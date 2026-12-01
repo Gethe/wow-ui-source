@@ -1014,14 +1014,12 @@ function BankPanelMixin:RefreshBankTabs()
 	end
 end
 
-function BankPanelMixin:GenerateAndPlaceOnePageOfItemButtons(numColumns, totalSlots, bagID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, ignorePages, lastRowStarterButton, lastCreatedButton)
+function BankPanelMixin:GenerateAndPlaceOnePageOfItemButtons(numColumns, totalSlots, bagID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, lastRowStarterButton, lastCreatedButton)
 	local maximumTotalSlotsPerPage = self:GetMaximumTotalSlotsPerPage();
 	local neededOffsetToReachPage = (self.currentPage-1) * maximumTotalSlotsPerPage;
 	local maximumOffsetForPage = neededOffsetToReachPage + maximumTotalSlotsPerPage;
-	local useUniformItemSlotSpacing = self.useUniformItemSlotSpacing;
-	local numSubColumns = 2;
 	for containerSlotID = slotIDOffset + 1, slotIDOffset + totalSlots do
-		if (ignorePages or (containerSlotID > neededOffsetToReachPage and containerSlotID <= maximumOffsetForPage)) then
+		if (containerSlotID > neededOffsetToReachPage) and (containerSlotID <= maximumOffsetForPage) then
 			local button = self.itemButtonPool:Acquire();
 
 			local needNewRow = (containerSlotID % numColumns) == 1;
@@ -1038,16 +1036,7 @@ function BankPanelMixin:GenerateAndPlaceOnePageOfItemButtons(numColumns, totalSl
 			else
 				currentColumn = currentColumn + 1;
 
-				local xOffset, yOffset = 8, 0;
-				if not useUniformItemSlotSpacing then
-					-- We reached the last subcolumn, time to add space for a new "big" column
-					local startNewBigColumn = (currentColumn % numSubColumns == 1);
-					if startNewBigColumn then
-						xOffset = 19;
-					end
-				else
-					xOffset = 13;
-				end
+				local xOffset, yOffset = 13, 0;
 				button:SetPoint("TOPLEFT", lastCreatedButton, "TOPRIGHT", xOffset, yOffset);
 			end
 
@@ -1135,22 +1124,52 @@ function BankPanelMixin:GenerateItemSlotsForSelectedTab()
 		local currentColumn = 1;
 		local slotIDOffset = 0;
 		local firstButtonXOffset = 47;
-		local ignorePages = false;
 		for index, bankTabData in ipairs(self.purchasedBankTabData) do
 			local numSlots = C_Container.GetContainerNumSlots(bankTabData.ID);
-			isFirstButton, currentColumn, lastRowStarterButton, lastCreatedButton = self:GenerateAndPlaceOnePageOfItemButtons(numColumns, numSlots, bankTabData.ID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, ignorePages, lastRowStarterButton, lastCreatedButton);
+			isFirstButton, currentColumn, lastRowStarterButton, lastCreatedButton = self:GenerateAndPlaceOnePageOfItemButtons(numColumns, numSlots, bankTabData.ID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, lastRowStarterButton, lastCreatedButton);
 			slotIDOffset = slotIDOffset + numSlots;
 		end
 	else
 		EventRegistry:TriggerEvent("BankPanelMixin.PageInfoChanged", 1);
-		local numColumns = 14;
-		local totalSlots = C_Container.GetContainerNumSlots(self.selectedTabID);
-		local isFirstButton = true;
-		local currentColumn = 1;
-		local slotIDOffset = 0;
-		local firstButtonXOffset = 26;
-		local ignorePages = true;
-		self:GenerateAndPlaceOnePageOfItemButtons(numColumns, totalSlots, self.selectedTabID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, ignorePages);
+		self:GenerateColumnMajorItemSlotsForSelectedTab();
+	end
+end
+
+function BankPanelMixin:GenerateColumnMajorItemSlotsForSelectedTab()
+	local numRows = 7;
+	local numSubColumns = 2;
+	local lastColumnStarterButton;
+	local lastCreatedButton;
+	local currentColumn = 1;
+	for containerSlotID = 1, C_Container.GetContainerNumSlots(self.selectedTabID) do
+		local button = self.itemButtonPool:Acquire();
+
+		local isFirstButton = containerSlotID == 1;
+		local needNewColumn = (containerSlotID % numRows) == 1;
+		if isFirstButton then
+			local xOffset, yOffset = 26, -63;
+			button:SetPoint("TOPLEFT", self, "TOPLEFT", currentColumn * xOffset, yOffset);
+			lastColumnStarterButton = button;
+		elseif needNewColumn then
+			currentColumn = currentColumn + 1;
+
+			local xOffset, yOffset = 8, 0;
+			-- We reached the last subcolumn, time to add space for a new "big" column
+			local startNewBigColumn = (currentColumn % numSubColumns == 1);
+			if startNewBigColumn then
+				xOffset = 19;
+			end
+			button:SetPoint("TOPLEFT", lastColumnStarterButton, "TOPRIGHT", xOffset, yOffset);
+			lastColumnStarterButton = button;
+		else
+			local xOffset, yOffset = 0, -10;
+			button:SetPoint("TOPLEFT", lastCreatedButton, "BOTTOMLEFT", xOffset, yOffset);
+		end
+
+		button:Init(self.bankType, self.selectedTabID, containerSlotID);
+		button:Show();
+
+		lastCreatedButton = button;
 	end
 end
 

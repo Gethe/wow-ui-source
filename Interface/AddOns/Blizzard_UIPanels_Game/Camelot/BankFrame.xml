@@ -87,7 +87,6 @@
 				<KeyValues>
 					<KeyValue key="itemButtonTemplate" value="CamelotBankItemButtonTemplate" type="string"/>
 					<KeyValue key="maximumTotalSlotsPerPage" value="88" type="number"/>
-					<KeyValue key="useUniformItemSlotSpacing" value="true" type="boolean"/>
 				</KeyValues>
 				<Size x="480" y="460"/>
 				<Anchors>
