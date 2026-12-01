@@ -1381,6 +1381,16 @@ local PvpInfo =
 			SynchronousEvent = true,
 		},
 		{
+			Name = "PlayerPvpFlagChanged",
+			Type = "Event",
+			LiteralName = "PLAYER_PVP_FLAG_CHANGED",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "isPvpFlagged", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "PostMatchCurrencyRewardUpdate",
 			Type = "Event",
 			LiteralName = "POST_MATCH_CURRENCY_REWARD_UPDATE",
@@ -1855,6 +1865,7 @@ local PvpInfo =
 				{ Name = "honorGained", Type = "number", Nilable = false },
 				{ Name = "faction", Type = "number", Nilable = false, NeverSecret = true },
 				{ Name = "raceName", Type = "string", Nilable = false, NeverSecret = true },
+				{ Name = "gender", Type = "number", Nilable = false, NeverSecret = true },
 				{ Name = "className", Type = "string", Nilable = false, NeverSecret = true },
 				{ Name = "classToken", Type = "string", Nilable = false, NeverSecret = true },
 				{ Name = "damageDone", Type = "number", Nilable = false },
@@ -1865,7 +1876,7 @@ local PvpInfo =
 				{ Name = "mmrChange", Type = "number", Nilable = false },
 				{ Name = "postmatchMMR", Type = "number", Nilable = false },
 				{ Name = "talentSpec", Type = "string", Nilable = false },
-				{ Name = "honorLevel", Type = "number", Nilable = false },
+				{ Name = "honorLevel", Type = "number", Nilable = false, NeverSecret = true },
 				{ Name = "roleAssigned", Type = "number", Nilable = false },
 				{ Name = "stats", Type = "table", InnerType = "PVPStatInfo", Nilable = false },
 			},

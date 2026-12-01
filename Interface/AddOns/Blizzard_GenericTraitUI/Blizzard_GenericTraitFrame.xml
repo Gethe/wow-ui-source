@@ -1,5 +1,13 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+	<Frame name="GenericTraitEmptyNodeOverlayTemplate" mixin="GenericTraitEmptyNodeOverlayMixin" virtual="true">
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Texture" setAllPoints="true" alpha="0.6"/>
+			</Layer>
+		</Layers>
+	</Frame>
+
 	<Frame name="GenericTraitFrame" mixin="GenericTraitFrameMixin" inherits="AutoCommitTraitFrameTemplate" parent="UIParent" toplevel="true" enableMouse="true" hidden="true">
 		<KeyValues>
 			<KeyValue key="getEdgeTemplateType" value="GenericTraitUtil.GetEdgeTemplateType" type="global"/>
@@ -33,7 +41,6 @@
 		</Layers>
 		
 		<Frames>
-			
 			<Button parentKey="CloseButton" inherits="UIPanelCloseButton" frameLevel="5000">
 				<Anchors>
 					<Anchor point="TOPRIGHT" x="-3" y="-10"/>
@@ -57,6 +64,22 @@
 							</Anchors>
 						</Texture>
 					</Layer>
+				</Layers>
+			</Frame>
+
+			<Frame parentKey="FrameTitleContainer" frameLevel="500">
+				<Size x="1" y="1"/>
+				<Anchors>
+					<Anchor point="TOP"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY" textureSubLevel="4">
+					<FontString parentKey="FrameTitle" inherits="GameFontNormal">
+						<Anchors>
+							<Anchor point="TOP"/>
+						</Anchors>
+					</FontString>
+				</Layer>
 				</Layers>
 			</Frame>
 

@@ -9,6 +9,9 @@
 		</Anchors>
 		<Frames>
 			<Button parentKey="OutfitIcon" registerForClicks="LeftButtonUp, RightButtonUp">
+				<KeyValues>
+					<KeyValue key="buttonContext" value="ButtonContext_TransmogOutfitButton" type="string"/>
+				</KeyValues>
 				<Size x="45" y="45"/>
 				<Anchors>
 					<Anchor point="LEFT" x="5" y="0"/>
@@ -49,6 +52,9 @@
 				<HighlightTexture parentKey="HighlightTexture" atlas="transmog-outfit-spellframe" alphaMode="ADD"/>
 			</Button>
 			<Button parentKey="OutfitButton" registerForClicks="LeftButtonUp, RightButtonUp">
+				<KeyValues>
+					<KeyValue key="buttonContext" value="ButtonContext_TransmogOutfitButton" type="string"/>
+				</KeyValues>
 				<Size x="208" y="43"/>
 				<Anchors>
 					<Anchor point="LEFT" relativeKey="$parent.OutfitIcon" relativePoint="RIGHT" x="3" y="0"/>
@@ -155,6 +161,9 @@
 	</Frame>
 
 	<Button name="TransmogAppearanceSlotTemplate" mixin="TransmogAppearanceSlotMixin" motionScriptsWhileDisabled="true" registerForClicks="LeftButtonUp, RightButtonUp" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_TransmogAppearanceSlot" type="string"/>
+		</KeyValues>
 		<Size x="59" y="59"/>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -193,17 +202,25 @@
 		<Frames>
 			<DropdownButton parentKey="FlyoutDropdown" mixin="TransmogSlotFlyoutDropdownMixin" hidden="true">
 				<KeyValues>
-					<KeyValue key="menuPoint" type="string" value="BOTTOM"/>
-					<KeyValue key="menuPointX" type="number" value="0"/>
-					<KeyValue key="menuPointY" type="number" value="-5"/>
-					<KeyValue key="menuRelativePoint" type="string" value="TOP"/>
+					<KeyValue key="shortSideLength" type="number" value="19"/>
+					<KeyValue key="longSideLength" type="number" value="43"/>
+					<KeyValue key="smartNavigationIgnored" type="boolean" value="true"/>
 				</KeyValues>
-				<Size x="43" y="19"/>
-				<Anchors>
-					<Anchor point="BOTTOM" relativePoint="TOP" y="-4"/>
-				</Anchors>
-				<NormalTexture parentKey="NormalTexture" atlas="transmog-button-pullup" useAtlasSize="true"/>
-				<PushedTexture parentKey="PushedTexture" atlas="transmog-button-pullup-pressed" useAtlasSize="true"/>
+				<HighlightTexture parentKey="HighlightTexture" atlas="transmog-button-pullup" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</HighlightTexture>
+				<NormalTexture parentKey="NormalTexture" atlas="transmog-button-pullup" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</NormalTexture>
+				<PushedTexture parentKey="PushedTexture" atlas="transmog-button-pullup-pressed" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</PushedTexture>
 				<Scripts>
 					<OnLoad method="OnLoad"/>
 					<OnMouseDown method="OnMouseDown"/>
@@ -847,6 +864,9 @@
 	</Button>
 
 	<DressUpModel name="TransmogItemModelTemplate" mixin="TransmogItemModelMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_TransmogItemModel" type="string"/>
+		</KeyValues>
 		<Size x="100" y="132"/>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -1058,6 +1078,17 @@
 					</Layer>
 				</Layers>
 			</Frame>
+			<Frame parentKey="WarnVisual" setAllPoints="true" hidden="true">
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Icon" atlas="transmog-icon-warning" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOPRIGHT" x="0" y="-2" relativePoint="TOPRIGHT"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
@@ -1073,6 +1104,9 @@
 	</DressUpModel>
 
 	<DressUpModel name="TransmogSetBaseModelTemplate" mixin="TransmogSetBaseModelMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_TransmogSetModel" type="string"/>
+		</KeyValues>
 		<Size x="178" y="218"/>
 		<Layers>
 			<Layer level="BACKGROUND">

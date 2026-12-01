@@ -1299,6 +1299,22 @@ local function SecureGetChildExtentPadding(menuFrame)
 	return padding.width, padding.height;
 end
 
+-- Lets frames override their extents for the final column and row count. Returns true if any frame did.
+function MenuMixin:FinalizeGridLayout(columns, rows)
+	local menuFrame = self:ToProxy();
+	local finalized = false;
+	for _index, frame in self.frames:Enumerate() do
+		local descriptionProxy = frame:GetElementDescription();
+		local description = Proxies:ToPrivate(descriptionProxy);
+
+		if description.finalizeGridLayout:IsSet() then
+			description.finalizeGridLayout:CallFunction(frame, descriptionProxy, menuFrame, columns, rows);
+			finalized = true;
+		end
+	end
+	return finalized;
+end
+
 function MenuMixin:PerformLayout()
 	--[[
 	GetTop() is returning inconsistently between openings despite it's anchor being fixed in space.
@@ -1363,6 +1379,39 @@ function MenuMixin:PerformLayout()
 			local maxMenuHeight = math.max(0, menuFrame:GetTop() - compactionMargin);
 			local maxRows = math.max(1, math.floor(maxMenuHeight / childMaxHeight));
 			finalColumns, finalRows = TransformColumnsAndRows(size, columns, rows, maxRows);
+
+			--[[
+			Only compacting menus are clamped to the screen width. Grids with an explicit column count
+			and no compaction margin are expected to be configured by the caller to fit.
+			Menus in external windows are not bounded by the top level parent.
+			]]--
+			if (finalColumns > 1) and (menuFrame:GetWindow() == nil) then
+				-- Convert the top level parent's width into this menu's (possibly scaled) units.
+				local boundsParent = GetAppropriateTopLevelParent();
+				local screenWidth = boundsParent:GetWidth() * boundsParent:GetEffectiveScale() / menuFrame:GetEffectiveScale();
+				local insetLeft, _insetTop, insetRight = securecallfunction(SecureGetInset, menuFrame);
+				local availableWidth = screenWidth - insetLeft - insetRight;
+				local gridPadding = self.menuDescription:GetGridPadding();
+
+				-- Frames are only narrower in a multi-column menu, so only measure them as such if they might not fit.
+				if ((finalColumns * childMaxWidth) + ((finalColumns - 1) * gridPadding)) > availableWidth then
+					-- Frame widths depend on the column count, so re-measure at each candidate until it fits.
+					while finalColumns > 1 do
+						local columnWidth = childMaxWidth;
+						if self:FinalizeGridLayout(finalColumns, finalRows) then
+							columnWidth = self:MeasureFrameExtents();
+						end
+
+						local maxColumns = math.max(1, math.floor((availableWidth + gridPadding) / (columnWidth + gridPadding)));
+						if finalColumns <= maxColumns then
+							break;
+						end
+
+						finalColumns = maxColumns;
+						finalRows = math.ceil(size / finalColumns);
+					end
+				end
+			end
 		else
 			finalColumns, finalRows = columns, rows;
 		end
@@ -1371,19 +1420,7 @@ function MenuMixin:PerformLayout()
 		The final column and row count may be required by some frames to override their extents.
 		If this occurs, we will have to recalculate the ideal frame size again.
 		]]--
-		local recalculateSize = false;
-
-		for index, frame in self.frames:Enumerate() do
-			local descriptionProxy = frame:GetElementDescription();
-			local description = Proxies:ToPrivate(descriptionProxy);
-
-			if description.finalizeGridLayout:IsSet() then
-				description.finalizeGridLayout:CallFunction(frame, descriptionProxy, menuFrame, finalColumns, finalRows);
-				recalculateSize = true;
-			end
-		end
-
-		if recalculateSize then
+		if self:FinalizeGridLayout(finalColumns, finalRows) then
 			childMaxWidth = self:MeasureFrameExtents();
 		end
 	end
@@ -1664,6 +1701,14 @@ function MenuMixin:ReinitializeAll()
 	self:PerformLayout();
 end
 
+local function SecureCallResetters(frame)
+	local descriptionProxy = frame:GetElementDescription();
+	local description = Proxies:ToPrivate(descriptionProxy);
+	description:GetResetters():ExecuteRange(function(index, resetter)
+		resetter(frame);
+	end);
+end
+
 function MenuMixin:DiscardChildFrames()
 	--[[
 	Releasing the compositors will cause any keys assigned or changed to be discarded.
@@ -1677,11 +1722,7 @@ function MenuMixin:DiscardChildFrames()
 
 	local isCompositorEnabled = self.menuDescription:IsCompositorEnabled();
 	for index, frame in self.frames:Enumerate() do
-		local descriptionProxy = frame:GetElementDescription();
-		local description = Proxies:ToPrivate(descriptionProxy);
-		description:GetResetters():ExecuteRange(function(index, resetter)
-			resetter(frame);
-		end);
+		securecallfunction(SecureCallResetters, frame);
 
 		-- Compositor check avoids iterating over the secure map if we don't need to.
 		if isCompositorEnabled then
@@ -1710,6 +1751,8 @@ function MenuMixin:Close(closeReason)
 	if self.onCloseCallback then
 		self.onCloseCallback(menuFrame, closeReason);
 	end
+
+	EventRegistry:TriggerEvent("MenuProxy.OnClose", menuFrame, closeReason);
 
 	-- Hide is necessary here to ensure any OnLeave scripts are fired on child frames before
 	-- the compositor flushes our keys.
@@ -1745,11 +1788,15 @@ do
 end
 
 function MenuProxyMixin:OnLoad()
+	self.isMenuProxy = true;
+
 	self.ScrollBox = CreateFrame("Frame", nil, self, "WowScrollBoxList");
 
 	self.ScrollBar = CreateFrame("EventFrame", nil, self, "MinimalScrollBar");
 	self.ScrollBar:SetPoint("TOPLEFT", self.ScrollBox, "TOPRIGHT");
 	self.ScrollBar:SetPoint("BOTTOMLEFT", self.ScrollBox, "BOTTOMRIGHT");
+
+	self:RegisterForTransitions();
 
 	local view = CreateScrollBoxListLinearView();
 
@@ -1772,6 +1819,37 @@ function MenuProxyMixin:OnLoad()
 	end);
 
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view);
+end
+
+function MenuProxyMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+end
+
+function MenuProxyMixin:SetupGamepad()
+	self.footer = GamepadSharedUtility.CreatePromptedBindingFooter(self, "MenuFooter");
+	self.footer:AddStandardSelectPrompt();
+	self.footer:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	self.footer:Finalize();
+end
+
+function MenuProxyMixin:FocusGamepad()
+	self.footer:ShowAndActivateBindings();
+	self.footer.inputLegend:SetClampedToScreen(true);
+end
+
+function MenuProxyMixin:UnfocusGamepad()
+	self.footer:HideAndDeactivateBindings();
+end
+
+function MenuProxyMixin:OnShow()
+	ResizeLayoutMixin.OnShow(self);
+
+	EventRegistry:TriggerEvent("MenuProxy.OnShow", self);
+end
+
+function MenuProxyMixin:OnHide()
+	EventRegistry:TriggerEvent("MenuProxy.OnHide", self);
 end
 
 function MenuProxyMixin:ClearScrollLayout()
@@ -2062,7 +2140,35 @@ end
 
 function MenuManagerMixin:GenerateSubmenuInternal(menuDescription, level, relativeFrame)
 	local function SetMenuPosition(menu)
-		menu:SetPoint("TOPLEFT", relativeFrame, "TOPRIGHT");
+		if InputUtil.IsGamepadUIEnabled() then
+			local left, top, right, bottom = securecallfunction(SecureGetInset, menu);
+
+			-- The intent is to open the root level menu with an anchor based on the quadrant the
+			-- menu owner is in, and for every submenu to use the same anchor behavior as its
+			-- parent menu. But since we can't trust every menu to use the default anchor point,
+			-- only use the parent anchor if the parent is also a submenu.
+			if level > 2 then
+				local point, _, relativePoint = relativeFrame:GetPoint();
+				local offsetX = point:match("RIGHT$") and -right or left;
+				local offsetY = point:match("^BOTTOM") and -bottom or top;
+				menu:SetPoint(point, relativeFrame, relativePoint, offsetX, offsetY);
+			else
+				local rootMenu = self:GetOpenMenu():ToProxy();
+				local rootOwner = rootMenu:GetOwnerRegion() or rootMenu;
+				local rootQuadrant = FrameUtil.GetScreenQuadrant(rootOwner);
+				if rootQuadrant == FrameUtilQuadrantEnum.BottomRight then
+					menu:SetPoint("BOTTOMRIGHT", relativeFrame, "BOTTOMLEFT", -right, -bottom);
+				elseif rootQuadrant == FrameUtilQuadrantEnum.BottomLeft then
+					menu:SetPoint("BOTTOMLEFT", relativeFrame, "BOTTOMRIGHT", left, -bottom);
+				elseif rootQuadrant == FrameUtilQuadrantEnum.TopRight then
+					menu:SetPoint("TOPRIGHT", relativeFrame, "TOPLEFT", -right, top);
+				else
+					menu:SetPoint("TOPLEFT", relativeFrame, "TOPRIGHT", left, top);
+				end
+			end
+		else
+			menu:SetPoint("TOPLEFT", relativeFrame, "TOPRIGHT");
+		end
 	end
 
 	local params = {};
@@ -2415,6 +2521,13 @@ function MenuManagerMixin:GenerateMenuInternal(params)
 		frameLevel = 9500;
 	end
 
+	-- The pool calls `SetToDefaults` on newly allocated objects and re-used objects.
+	-- `SetToDefaults` ends up calling `FreeScripts` so we need to re-set our scripts
+	-- here before `:Show()`. The pool reset func also sets the frame to hidden so we
+	-- are guaranteed the `:Show()` below will transition from hidden to visible.
+	proxy:SetScript("OnShow", MenuProxyMixin.OnShow);
+	proxy:SetScript("OnHide", MenuProxyMixin.OnHide);
+
 	proxy:SetFrameLevel(frameLevel + menu:GetLevel());
 	proxy:Show();
 
@@ -2515,7 +2628,22 @@ function MenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription)
 	assert(ownerRegion, "MenuManagerMixin:OpenContextMenu(ownerRegion, menuDescription): ownerRegion was not provided.");
 
 	local function SetMenuPosition(menuFrame)
-		InputUtil.AnchorRegionToCursor(menuFrame, "TOPLEFT");
+		if InputUtil.IsGamepadUIEnabled() then
+			menuFrame:ClearAllPoints();
+
+			local ownerQuadrant = FrameUtil.GetScreenQuadrant(ownerRegion);
+			if ownerQuadrant == FrameUtilQuadrantEnum.BottomRight then
+				menuFrame:SetPoint("BOTTOMRIGHT", ownerRegion, "BOTTOMLEFT");
+			elseif ownerQuadrant == FrameUtilQuadrantEnum.BottomLeft then
+				menuFrame:SetPoint("BOTTOMLEFT", ownerRegion, "BOTTOMRIGHT");
+			elseif ownerQuadrant == FrameUtilQuadrantEnum.TopRight then
+				menuFrame:SetPoint("TOPRIGHT", ownerRegion, "TOPLEFT");
+			else
+				menuFrame:SetPoint("TOPLEFT", ownerRegion, "TOPRIGHT");
+			end
+		else
+			InputUtil.AnchorRegionToCursor(menuFrame, "TOPLEFT");
+		end
 	end
 
 	local params = {};
@@ -2666,5 +2794,9 @@ do
 
 	function Menu.PrintOpenMenuTags()
 		print(table.concat(Menu.GetOpenMenuTags(), LIST_DELIMITER));
+	end
+
+	function Menu.IsMenuProxy(frame)
+		return frame.isMenuProxy == true;
 	end
 end

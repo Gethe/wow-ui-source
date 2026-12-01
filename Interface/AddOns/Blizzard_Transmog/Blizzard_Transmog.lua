@@ -109,6 +109,12 @@ TransmogFrameMixin = {
 	};
 };
 
+local OUTFIT_FOCUS = "Outfit";
+local CHARACTER_FOCUS = "Character";
+local WARDROBE_FOCUS = "Wardrobe";
+local GAMEPAD_ROTATION_SPEED = 300;
+local GAMEPAD_ZOOM_SPEED = 10;
+
 function TransmogFrameMixin:OnLoad()
 	self:SetPortraitAtlasRaw("transmog-icon-ui");
 	self:SetTitle(TRANSMOGRIFY);
@@ -137,6 +143,8 @@ function TransmogFrameMixin:OnLoad()
 	self.WardrobeCollection.GetCurrentTransmogInfoCallback = GenerateClosure(self.CharacterPreview.GetCurrentTransmogInfo, self.CharacterPreview);
 	self.WardrobeCollection.GetItemTransmogInfoListCallback = GenerateClosure(self.CharacterPreview.GetItemTransmogInfoList, self.CharacterPreview);
 	self.WardrobeCollection.GetSlotFrameCallback = GenerateClosure(self.CharacterPreview.GetSlotFrame, self.CharacterPreview);
+
+	self:RegisterForTransitions();
 end
 
 function TransmogFrameMixin:OnShow()
@@ -170,6 +178,10 @@ function TransmogFrameMixin:OnHide()
 	C_TransmogOutfitInfo.ClearAllPendingSituations();
 
 	C_PlayerInteractionManager.ClearInteraction(Enum.PlayerInteractionType.Transmogrifier);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.currentFocus = nil;
+	end
 end
 
 function TransmogFrameMixin:OnEvent(event, ...)
@@ -236,8 +248,8 @@ end
 
 function TransmogFrameMixin:RefreshSlots()
 	-- Some action was done that could have changed slot info (weapon options, enabled state, etc.). Refresh things to reflect any new state.
-	local clearCurrentWeaponOptionInfo = false;
-	self.CharacterPreview:RefreshSlotWeaponOptions(clearCurrentWeaponOptionInfo);
+	local clearCurrentOptionInfo = false;
+	self.CharacterPreview:RefreshSlotOptions(clearCurrentOptionInfo);
 	self.CharacterPreview:RefreshSlots();
 
 	-- Update collection in case the selected slot changed.
@@ -331,7 +343,7 @@ function TransmogFrameMixin:UpdateCostDisplay()
 	-- Always show 0 copper.
 	MoneyFrame_Update(self.OutfitCollection.MoneyFrame.Money, cost or 0, true);
 	self.OutfitCollection.SaveOutfitButton:SetEnabled(canApply);
-	self.CharacterPreview.ClearAllPendingButton:SetShown(canClear);
+	self.CharacterPreview.ClearAllPendingButton:SetShown(canClear and InputUtil.IsMKBUIEnabled());
 
 	if canApply and not C_TransmogOutfitInfo.IsUsableDiscountAvailable() then
 		local offsetX = 10;
@@ -339,6 +351,12 @@ function TransmogFrameMixin:UpdateCostDisplay()
 		GlowEmitterFactory:Show(self.OutfitCollection.SaveOutfitButton, GlowEmitterMixin.Anims.NPE_RedButton_GreenGlow, offsetX, offsetY);
 	else
 		GlowEmitterFactory:Hide(self.OutfitCollection.SaveOutfitButton);
+	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.outfitsFooter:Refresh();
+		self.characterPreviewFooter:Refresh();
+		self.wardrobeFooter:Refresh();
 	end
 end
 
@@ -365,6 +383,1080 @@ function TransmogFrameMixin:ToggleSheathe()
 	self.CharacterPreview:ToggleSheathe();
 end
 
+local INPUT_THRESHOLD = 0.5;
+local STICK_RESET_THRESHOLD = 0.25;
+function TransmogFrameMixin:NavigateSection(x, y, directionHandlers)
+	self.waitingForStickReset = self.waitingForStickReset or false;
+
+	if self.waitingForStickReset then
+		if math.abs(x) <= STICK_RESET_THRESHOLD and math.abs(y) <= STICK_RESET_THRESHOLD then
+			self.waitingForStickReset = false;
+		else
+			return;
+		end
+	end
+
+	local directionHandler;
+	if math.abs(x) >= math.abs(y) then
+		if x >= INPUT_THRESHOLD then
+			directionHandler = directionHandlers.right;
+		elseif x <= -INPUT_THRESHOLD then
+			directionHandler = directionHandlers.left;
+		end
+	else
+		if y >= INPUT_THRESHOLD then
+			directionHandler = directionHandlers.up;
+		elseif y <= -INPUT_THRESHOLD then
+			directionHandler = directionHandlers.down;
+		end
+	end
+
+	if directionHandler then
+		directionHandler();
+		self.waitingForStickReset = true;
+	end
+end
+
+local function IsDescendantOf(frame, ancestor)
+	while frame do
+		if frame == ancestor then
+			return true;
+		end
+
+		frame = frame:GetParent();
+	end
+
+	return false;
+end
+
+function TransmogFrameMixin:GetNavigationSections()
+	return {
+		{ frame = self.OutfitCollection, focusKey = OUTFIT_FOCUS },
+		{ frame = self.CharacterPreview, focusKey = CHARACTER_FOCUS },
+		{ frame = self.WardrobeCollection, focusKey = WARDROBE_FOCUS },
+	};
+end
+
+function TransmogFrameMixin:FocusSection(sectionIndex, isStickNavigation, direction)
+	local sections = self:GetNavigationSections();
+	local section = sections[sectionIndex];
+	if not section or not section.frame:IsShown() then
+		return;
+	end
+
+	local initialButton = self.returnSlotButton or section.frame:GetFirstButtonForSection(isStickNavigation, direction);
+	if not initialButton then
+		return;
+	end
+
+	self:ClearSectionBindings();
+
+	self.currentFocus = section.focusKey;
+	SmartNavigation:EnterFocusGroup(section.focusKey, nil, initialButton, nil);
+	SmartNavigation:SelectButton(initialButton);
+	self.returnSlotButton = nil;
+
+	if section.focusKey == OUTFIT_FOCUS then
+		self.outfitsFooter:ShowAndActivateBindings();
+		local outfitList = self.OutfitCollection.OutfitList;
+		SmartNavigation:SetScrollFrameForFrame(self, outfitList.ScrollBox);
+		GamepadScrollBarHint:SetOwner(outfitList.ScrollBar.Track.Thumb, "CENTER");
+		GamepadScrollBarHint:Show();
+	elseif section.focusKey == CHARACTER_FOCUS then
+		self.characterPreviewFooter:ShowAndActivateBindings();
+		self.cameraFooter:ShowAndActivateBindings();
+		GamepadMode.ActivateBindingGroup(self.cameraBindings);
+	elseif section.focusKey == WARDROBE_FOCUS then
+		self.wardrobeFooter:ShowAndActivateBindings();
+		self.TabIndicators:Show();
+		self:RefreshTabIndicators();
+		self:SetWardrobePageIconsShown(true);
+	end
+end
+
+function TransmogFrameMixin:UpdatePagedContentNavigation(pagedContent, tabID)
+	local wardrobe = self.WardrobeCollection;
+	local function NavigatePage(button, direction)
+		if SmartNavigation:GetActiveFrame() ~= self or not self:IsWardrobeFocused()
+			or TabSystemOwnerMixin.GetTab(wardrobe) ~= tabID then
+			return;
+		end
+
+		local currentX, currentY = button:GetCenter();
+		if not currentX or not currentY then
+			return;
+		end
+
+		for _, otherButton in ipairs(pagedContent:GetFrames()) do
+			local _, otherY = otherButton:GetCenter();
+			if otherButton ~= button and otherButton:IsShown() and otherY then
+				if direction == SMART_NAV_INPUT_DIRECTION.DOWN and otherY < currentY - 1 then
+					return;
+				elseif direction == SMART_NAV_INPUT_DIRECTION.UP and otherY > currentY + 1 then
+					return;
+				end
+			end
+		end
+
+		local pagingControls = pagedContent.PagingControls;
+		local currentPage = pagingControls:GetCurrentPage();
+		local maxPages = pagingControls:GetMaxPages();
+		if (direction == SMART_NAV_INPUT_DIRECTION.DOWN and currentPage >= maxPages)
+			or (direction == SMART_NAV_INPUT_DIRECTION.UP and currentPage <= 1) then
+			return;
+		end
+
+		if direction == SMART_NAV_INPUT_DIRECTION.DOWN then
+			pagingControls:NextPage();
+		else
+			pagingControls:PreviousPage();
+		end
+
+		SmartNavigation:RefreshButtonGroups();
+
+		-- Keep the horizontal position when possible
+		local targetButton;
+		local targetRowY;
+		local targetButtonX;
+		local targetFrames = pagedContent:GetFrames();
+		for _, targetFrame in ipairs(targetFrames) do
+			local targetX, targetY = targetFrame:GetCenter();
+			if targetFrame:IsShown() and targetX and targetY then
+				local isEdgeRow = not targetRowY
+					or (direction == SMART_NAV_INPUT_DIRECTION.DOWN and targetY > targetRowY)
+					or (direction == SMART_NAV_INPUT_DIRECTION.UP and targetY < targetRowY);
+				if isEdgeRow then
+					targetRowY = targetY;
+					targetButton = targetFrame;
+					targetButtonX = targetX;
+				elseif targetY == targetRowY and math.abs(targetX - currentX) < math.abs(targetButtonX - currentX) then
+					targetButton = targetFrame;
+					targetButtonX = targetX;
+				end
+			end
+		end
+
+		if targetButton then
+			SmartNavigation:SelectButton(targetButton);
+		end
+
+		return true;
+	end
+
+	for _, button in ipairs(pagedContent:GetFrames()) do
+		SmartNavigation_AddJumpNavigationOverride(button, SMART_NAV_INPUT_DIRECTION.DOWN, function()
+			return NavigatePage(button, SMART_NAV_INPUT_DIRECTION.DOWN);
+		end);
+		SmartNavigation_AddJumpNavigationOverride(button, SMART_NAV_INPUT_DIRECTION.UP, function()
+			return NavigatePage(button, SMART_NAV_INPUT_DIRECTION.UP);
+		end);
+	end
+end
+
+function TransmogFrameMixin:NavigateHorizontalSection(direction, isStickNavigation)
+	if SmartNavigation:GetActiveFrame() ~= self then
+		return;
+	end
+
+	local currentButton = SmartNavigation:GetCurrentButton();
+	if not currentButton then
+		return;
+	end
+
+	local navigationSections = self:GetNavigationSections();
+	local currentSectionIndex;
+	for index, section in ipairs(navigationSections) do
+		if IsDescendantOf(currentButton, section.frame) then
+			currentSectionIndex = index;
+			break;
+		end
+	end
+
+	if not currentSectionIndex then
+		return;
+	end
+
+	local sectionIndex = currentSectionIndex + direction;
+	if sectionIndex < 1 or sectionIndex > #navigationSections then
+		return;
+	end
+	
+	self:FocusSection(sectionIndex, isStickNavigation, direction);
+end
+
+function TransmogFrameMixin:NavigateVerticalSection(direction)
+	if SmartNavigation:GetActiveFrame() ~= self then
+		return;
+	end
+
+	local currentButton = SmartNavigation:GetCurrentButton();
+	if not currentButton then
+		return;
+	end
+
+	local focusedSectionKey;
+	for _, section in ipairs(self:GetNavigationSections()) do
+		if IsDescendantOf(currentButton, section.frame) then
+			focusedSectionKey = section.focusKey;
+			break;
+		end
+	end
+
+	if focusedSectionKey == OUTFIT_FOCUS then
+		local outfitList = self.OutfitCollection.OutfitList.ScrollBox;
+		local dataProvider = outfitList:GetDataProvider();
+		local elementIndex = direction > 0 and 1 or dataProvider:GetSize();
+		local elementData = dataProvider:Find(elementIndex);
+		if not elementData then
+			return;
+		end
+
+		local alignment = direction > 0 and ScrollBoxConstants.AlignBegin or ScrollBoxConstants.AlignEnd;
+		outfitList:ScrollToElementData(elementData, alignment);
+		RunNextFrame(function()
+			if SmartNavigation:GetActiveFrame() ~= self or not self:IsOutfitFocused() then
+				return;
+			end
+
+			local outfitFrame = outfitList:FindFrame(elementData);
+			local outfitButton = outfitFrame and outfitFrame.OutfitButton;
+			if outfitButton and outfitButton:IsShown() then
+				SmartNavigation:SelectButton(outfitButton);
+			end
+		end);
+		return;
+	end
+
+	-- Vertical paging only applies to the wardrobe grid tabs.
+	if focusedSectionKey ~= WARDROBE_FOCUS then
+		return;
+	end
+
+	local wardrobe = self.WardrobeCollection;
+	local currentTab = TabSystemOwnerMixin.GetTab(wardrobe);
+	local pagedContent;
+	if currentTab == wardrobe.itemsTabID then
+		pagedContent = wardrobe.TabContent.ItemsFrame.PagedContent;
+	elseif currentTab == wardrobe.setsTabID then
+		pagedContent = wardrobe.TabContent.SetsFrame.PagedContent;
+	elseif currentTab == wardrobe.customSetsTabID then
+		pagedContent = wardrobe.TabContent.CustomSetsFrame.PagedContent;
+	else
+		return;
+	end
+
+	local pagingControls = pagedContent.PagingControls;
+	if direction > 0 then
+		pagingControls:PreviousPage();
+	else
+		pagingControls:NextPage();
+	end
+end
+
+function TransmogFrameMixin:NavigatePreviousSection(isStickNavigation)
+	local direction = -1;
+	self:NavigateHorizontalSection(direction, isStickNavigation);
+end
+
+function TransmogFrameMixin:NavigateNextSection(isStickNavigation)
+	local direction = 1;
+	self:NavigateHorizontalSection(direction, isStickNavigation);
+end
+
+function TransmogFrameMixin:NavigateUp()
+	local direction = 1;
+	self:NavigateVerticalSection(direction);
+end
+
+function TransmogFrameMixin:NavigateDown()
+	local direction = -1;
+	self:NavigateVerticalSection(direction);
+end
+
+function TransmogFrameMixin:SetUpNavigation()
+	local TransmogFrameSectionHandlers = {
+		left = function()
+			self:NavigatePreviousSection(true);
+		end,
+
+		right = function()
+			self:NavigateNextSection(true);
+		end,
+
+		up = function()
+			self:NavigateUp();
+		end,
+
+		down = function()
+			self:NavigateDown();
+		end,
+	};
+
+	self.navigateTransmogFrameSection = GamepadMode.CreateBindingGroup("TransmogNavigateSection");
+	self.navigateTransmogFrameSection:AddAxisBinding(GAMEPAD_STICK_LEFT,
+		function(x, y)
+			self:NavigateSection(x, y, TransmogFrameSectionHandlers);
+		end
+	);
+end
+
+function TransmogFrameMixin:SetUpTabbing()
+	local wardrobe = self.WardrobeCollection;
+	local tabs = {
+		wardrobe:GetTabButton(wardrobe.itemsTabID),
+		wardrobe:GetTabButton(wardrobe.setsTabID),
+		wardrobe:GetTabButton(wardrobe.customSetsTabID),
+		wardrobe:GetTabButton(wardrobe.situationsTabID),
+	};
+	self.TabIndicators:SetUpTabs(tabs);
+end
+
+function TransmogFrameMixin:RefreshTabIndicators()
+	self.TabIndicators:UpdateTabVisibility();
+
+	local currentTabID = self.WardrobeCollection:GetTab();
+	local currentTabButton = self.WardrobeCollection:GetTabButton(currentTabID);
+	local visibleIndex = tIndexOf(self.TabIndicators.visibleTabs, currentTabButton);
+	if visibleIndex then
+		self.TabIndicators:SetCurrentIndex(visibleIndex);
+		self.TabIndicators:UpdateTabIndicators();
+	end
+end
+
+function TransmogFrameMixin:SetWardrobePageIconsShown(show)
+	self.WardrobeCollection.TabContent.ItemsFrame.PagedContent.PagingIcon:SetShown(show);
+	self.WardrobeCollection.TabContent.SetsFrame.PagedContent.PagingIcon:SetShown(show);
+	self.WardrobeCollection.TabContent.CustomSetsFrame.PagedContent.PagingIcon:SetShown(show);
+end
+
+function TransmogFrameMixin:SetUpCursorRotation()
+	-- North facing cursor for bottom slots
+	SmartNavigation_SetClampedCursorRotationForFrame(self.CharacterPreview.BottomSlots, 270);
+
+	-- West facing cursor for right slots
+	SmartNavigation_SetClampedCursorRotationForFrame(self.CharacterPreview.RightSlots, 180);
+end
+
+function TransmogFrameMixin:SetUpOutfitBindings()
+	local function CanChangeNameOrIcon()
+		if SmartNavigation:GetCurrentButtonContext() ~= "ButtonContext_TransmogOutfitButton" or C_TransmogOutfitInfo.InTransmogEvent() then
+			return false;
+		end
+
+		local currentButton = SmartNavigation:GetCurrentButton();
+		local element = currentButton and currentButton:GetParent();
+		return element ~= nil and element.OpenEditPopup ~= nil;
+	end
+
+	local function ChangeNameOrIcon()
+		if not CanChangeNameOrIcon() then
+			return;
+		end
+
+		GamepadMode.FrameControlsManager:SuspendFrame();
+
+		local currentButton = SmartNavigation:GetCurrentButton();
+		local element = currentButton:GetParent();
+		element:OpenEditPopup();
+	end
+
+	local function CanPurchaseSlot()
+		return self.OutfitCollection.PurchaseOutfitButton:IsEnabled();
+	end
+
+	local function PurchaseSlot()
+		if CanPurchaseSlot() then
+			self.OutfitCollection.PurchaseOutfitButton:Click();
+		end
+	end
+
+	local function CanUsePurchaseSlotBinding()
+		return CanChangeNameOrIcon() or CanPurchaseSlot();
+	end
+
+	local function CanBindOutfit()
+		return SmartNavigation:GetCurrentButtonContext() == "ButtonContext_TransmogOutfitButton";
+	end
+
+	local function BindOutfit()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		if not currentButton or not CanBindOutfit() then
+			return;
+		end
+
+		local outfitID;
+		if currentButton == self.OutfitCollection.ShowEquippedGearSpellFrame.Button then
+			outfitID = 0;
+		else
+			local element = currentButton:GetParent();
+			local elementData = element and element:GetElementData();
+			outfitID = elementData and elementData.outfitID;
+		end
+		
+		if outfitID then
+			GamepadMode.FrameControlsManager:SuspendFrame();
+			GamepadActionBarEditFrame:BindOutfit(outfitID);
+		end
+	end
+
+	local function CanSaveOutfit()
+		return self.OutfitCollection.SaveOutfitButton:IsEnabled();
+	end
+
+	local function SaveOutfit()
+		if CanSaveOutfit() then
+			self.OutfitCollection.SaveOutfitButton:Click();
+		end
+	end
+
+	local function CanUseOutfitBinding()
+		return CanBindOutfit() or CanSaveOutfit();
+	end
+
+	local holdTime = 0.5;
+	local function ToggleOutfitLock()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		if not currentButton then
+			return;
+		end
+
+		if currentButton == self.OutfitCollection.ShowEquippedGearSpellFrame.Button then
+			if currentButton:IsShown() and currentButton:IsEnabled() then
+				currentButton:Click("RightButton");
+			end
+			return;
+		end
+
+		local outfitFrame = currentButton:GetParent();
+		local outfitIcon = outfitFrame and outfitFrame.OutfitIcon;
+		if outfitIcon and outfitIcon:IsShown() and outfitIcon:IsEnabled() then
+			outfitIcon:Click("RightButton");
+		end
+	end
+
+	local toggleOutfitLock = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_BOTTOM, holdTime,
+		GenerateClosure(SmartNavigation.Click, SmartNavigation), ToggleOutfitLock, FRAME_ACTION_TOGGLE_OUTFIT_LOCK);
+	toggleOutfitLock:AddButtonContext("ButtonContext_TransmogOutfitButton");
+	toggleOutfitLock:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
+
+	local purchaseSlot = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_TOP, holdTime, nil, nil, TRANSMOG_PURCHASE_OUTFIT_SLOT);
+	purchaseSlot:AddCondition(CanPurchaseSlot);
+
+	local purchaseSlotIcon = GamepadMode.AddGamepadIconToButton(self.OutfitCollection.PurchaseOutfitButton, GAMEPAD_FACE_TOP, { isHoldAction = true, });
+	local purchaseSlotIconBinding = purchaseSlot:AddCustomPromptBinding({
+		conditions = { CanUsePurchaseSlotBinding },
+		frame = purchaseSlotIcon,
+	});
+	purchaseSlot:AddCustomPromptHoldFunction(purchaseSlotIconBinding, {
+		holdTime = holdTime,
+		onTap = ChangeNameOrIcon,
+		onHeld = PurchaseSlot,
+	});
+
+	local changeNameOrIconAction = GamepadSharedUtility.CreateExtensiblePromptedBinding(GAMEPAD_FACE_TOP, "ChangeNameOrIcon");
+	changeNameOrIconAction:AddFooterBinding({
+		label = TRANSMOG_EDIT_OUTFIT_SLOT,
+		buttonContexts = { "ButtonContext_TransmogOutfitButton" },
+		conditions = { CanChangeNameOrIcon },
+	});
+
+	local saveOutfit = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_LEFT, holdTime, nil, nil, TRANSMOG_SAVE_OUTFIT);
+	saveOutfit:AddCondition(CanSaveOutfit);
+
+	local saveOutfitIcon = GamepadMode.AddGamepadIconToButton(self.OutfitCollection.SaveOutfitButton, GAMEPAD_FACE_LEFT, { isHoldAction = true });
+	local saveOutfitIconBinding = saveOutfit:AddCustomPromptBinding({
+		conditions = { CanUseOutfitBinding },
+		frame = saveOutfitIcon,
+	});
+	saveOutfit:AddCustomPromptHoldFunction(saveOutfitIconBinding, {
+		holdTime = holdTime,
+		onTap = BindOutfit,
+		onHeld = SaveOutfit,
+	});
+
+	local bindPrompt = GamepadSharedUtility.CreateExtensiblePromptedBinding(GAMEPAD_FACE_LEFT, "BindOutfitPrompt");
+	bindPrompt:AddFooterBinding({
+		label = CONTEXT_ACTION_LABEL_BIND_TO_GAMEPAD_ACTION_BAR,
+		buttonContexts = { "ButtonContext_TransmogOutfitButton" },
+	});
+
+	self.outfitsFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "TransmogOutfitsFooter");
+	self.outfitsFooter:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	self.outfitsFooter:AddStandardSelectPrompt();
+	self.outfitsFooter:AddPromptedBinding(toggleOutfitLock);
+	self.outfitsFooter:AddPromptedBinding(changeNameOrIconAction);
+	self.outfitsFooter:AddPromptedBinding(saveOutfit);
+	self.outfitsFooter:AddPromptedBinding(bindPrompt);
+	self.outfitsFooter:AddPromptedBinding(purchaseSlot);
+	self.outfitsFooter:Finalize();
+end
+
+function TransmogFrameMixin:SetUpCharacterPreviewBindings()
+	local function OpenSlotSettings()
+		local currentButton = SmartNavigation:GetCurrentButton();
+
+		if currentButton and currentButton.FlyoutDropdown then
+			currentButton.FlyoutDropdown:OpenMenu();
+		end
+	end
+
+	local function CanOpenSlotSettings()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		return currentButton and currentButton.FlyoutDropdown and currentButton.FlyoutDropdown:IsShown();
+	end
+
+	local function UndoSlotChanges()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		if not currentButton then
+			return;
+		end
+
+		currentButton:OnClick("RightButton");
+	end
+
+	local function CanUndoSlotChanges()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		local outfitSlotInfo = currentButton:GetSlotInfo();
+
+		return outfitSlotInfo and outfitSlotInfo.hasPending;
+	end
+
+	local function UndoAllChanges()
+		self.CharacterPreview.ClearAllPendingButton:Click();
+	end
+
+	local function CanUndoAllChanges()
+		local cost = C_TransmogOutfitInfo.GetPendingTransmogCost();
+		return cost and cost > 0;
+	end
+
+	local function CanSaveOutfit()
+		return self.OutfitCollection.SaveOutfitButton:IsEnabled();
+	end
+
+	local function SaveOutfit()
+		if CanSaveOutfit() then
+			self.OutfitCollection.SaveOutfitButton:Click();
+		end
+	end
+
+	local function CanUseSaveorSettingsBinding()
+		return CanOpenSlotSettings() or CanSaveOutfit();
+	end
+
+	local function Select()
+		local currentButton = SmartNavigation:GetCurrentButton();
+		if not currentButton then
+			return;
+		end
+
+		-- Focus Wardrobe section and select currently assigned appearance for slot
+		if currentButton.buttonContext == "ButtonContext_TransmogAppearanceSlot" then
+			currentButton:OnSelect();
+			self:NavigateNextSection(false);
+
+			local itemsFrame = self.WardrobeCollection.TabContent.ItemsFrame;
+			local slotInfo = currentButton:GetSlotInfo();
+			local targetButton;
+			if slotInfo then
+				if slotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned then
+					targetButton = itemsFrame.DisplayTypes.DisplayTypeUnassignedButton;
+				elseif slotInfo.displayType == Enum.TransmogOutfitDisplayType.Equipped then
+					targetButton = itemsFrame.DisplayTypes.DisplayTypeEquippedButton;
+				else
+					targetButton = itemsFrame:PageToTransmogID(slotInfo.transmogID);
+				end
+			end
+
+			if targetButton and targetButton:IsShown() then
+				SmartNavigation:RefreshButtonGroups();
+				SmartNavigation:SelectButton(targetButton);
+			end
+			self.returnSlotButton = currentButton;
+			self.wardrobeFooter:Refresh();
+			return;
+		end
+
+		currentButton:Click();
+	end
+
+	local holdTime = 0.5;
+	local undoAllChanges = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_TOP, holdTime, UndoSlotChanges, UndoAllChanges, TRANSMOGRIFY_CLEAR_ALL_PENDING);
+	undoAllChanges:AddCondition(CanUndoAllChanges);
+	undoAllChanges:AddButtonContext("ButtonContext_TransmogAppearanceSlot");
+
+	local undoSlotChanges = GamepadSharedUtility.CreateExtensiblePromptedBinding(GAMEPAD_FACE_TOP, "UndoSlotChanges");
+	undoSlotChanges:AddFooterBinding({
+		label = RESET,
+		buttonContexts = { "ButtonContext_TransmogAppearanceSlot" },
+		conditions = { CanUndoSlotChanges },
+	});
+
+	local saveOutfit = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_LEFT, holdTime, nil, nil, TRANSMOG_SAVE_OUTFIT);
+	saveOutfit:AddCondition(CanSaveOutfit);
+
+	local saveOutfitIcon = GamepadMode.AddGamepadIconToButton(self.OutfitCollection.SaveOutfitButton, GAMEPAD_FACE_LEFT, { isHoldAction = true });
+	local saveOutfitIconBinding = saveOutfit:AddCustomPromptBinding({
+		conditions = { CanUseSaveorSettingsBinding },
+		frame = saveOutfitIcon,
+	});
+	saveOutfit:AddCustomPromptHoldFunction(saveOutfitIconBinding, {
+		holdTime = holdTime,
+		onTap = OpenSlotSettings,
+		onHeld = SaveOutfit,
+	});
+
+	local slotSettings = GamepadSharedUtility.CreateExtensiblePromptedBinding(GAMEPAD_FACE_LEFT, "SlotSettingsPrompt");
+	slotSettings:AddFooterBinding({
+		label = SETTINGS,
+		conditions = { CanOpenSlotSettings },
+	});
+
+	local select = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, Select, ACTION_LABEL_SELECT);
+
+	self.characterPreviewFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "TransmogCharacterPreviewFooter");
+	self.characterPreviewFooter:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	self.characterPreviewFooter:AddPromptedBinding(select);
+	self.characterPreviewFooter:AddPromptedBinding(saveOutfit);
+	self.characterPreviewFooter:AddPromptedBinding(slotSettings);
+	self.characterPreviewFooter:AddPromptedBinding(undoAllChanges);
+	self.characterPreviewFooter:AddPromptedBinding(undoSlotChanges);
+
+	local footerAnchor = CreateAnchor("TOPLEFT", self.CharacterPreview, "BOTTOMLEFT");
+	self.characterPreviewFooter:SetCustomAnchor(footerAnchor);
+	self.characterPreviewFooter:Finalize();
+end
+
+function TransmogFrameMixin:SetUpWardrobeBindings()
+	local function CanUndoAllChanges()
+		local cost = C_TransmogOutfitInfo.GetPendingTransmogCost();
+		return cost and cost > 0;
+	end
+
+	local function CanOpenMoreMenu()
+		local currentTab = TabSystemOwnerMixin.GetTab(self.WardrobeCollection);
+		if currentTab == self.WardrobeCollection.situationsTabID then
+			return false;
+		end
+
+		local buttonContext = SmartNavigation:GetCurrentButtonContext();
+		return buttonContext == "ButtonContext_TransmogItemModel" or buttonContext == "ButtonContext_TransmogSetModel";
+	end
+
+	local function OpenMoreMenu()
+		if not CanOpenMoreMenu() then
+			return;
+		end
+
+		local currentButton = SmartNavigation:GetCurrentButton();
+		currentButton:OnMouseUp("RightButton");
+	end
+
+	local function CanUndoSituationChanges()
+		return TabSystemOwnerMixin.GetTab(self.WardrobeCollection) == self.WardrobeCollection.situationsTabID
+			and C_TransmogOutfitInfo.HasPendingOutfitSituations();
+	end
+
+	local function CanUndo()
+		local currentTab = TabSystemOwnerMixin.GetTab(self.WardrobeCollection);
+		if currentTab == self.WardrobeCollection.situationsTabID then
+			return CanUndoSituationChanges();
+		end
+
+		return CanUndoAllChanges();
+	end
+
+	local function CanUseTopFaceBinding()
+		return CanOpenMoreMenu() or CanUndo();
+	end
+
+	local function UndoAllChanges()
+		if not CanUndo() then
+			return;
+		end
+
+		local currentTab = TabSystemOwnerMixin.GetTab(self.WardrobeCollection);
+		if currentTab == self.WardrobeCollection.situationsTabID then
+			self.WardrobeCollection.TabContent.SituationsFrame.UndoButton:Click();
+			return;
+		end
+
+		if CanUndoAllChanges() then
+			self.CharacterPreview.ClearAllPendingButton:Click();
+		end
+	end
+
+	local function CanSaveOutfit()
+		local currentTab = TabSystemOwnerMixin.GetTab(self.WardrobeCollection);
+		if currentTab == self.WardrobeCollection.situationsTabID then
+			return false;
+		end
+
+		return self.OutfitCollection.SaveOutfitButton:IsEnabled();
+	end
+
+	local function SaveOutfit()
+		if CanSaveOutfit() then
+			self.OutfitCollection.SaveOutfitButton:Click();
+		end
+	end
+
+	local function Back()
+		if self.returnSlotButton then
+			self:NavigatePreviousSection(false);
+			return;
+		end
+
+		self.CloseButton:Click();
+	end
+
+	local function CanApplySituationChanges()
+		local applyButton = self.WardrobeCollection.TabContent.SituationsFrame.ApplyButton;
+		return TabSystemOwnerMixin.GetTab(self.WardrobeCollection) == self.WardrobeCollection.situationsTabID
+			and applyButton:IsShown() and applyButton:IsEnabled();
+	end
+
+	local function ApplySituationChanges()
+		if CanApplySituationChanges() then
+			self.WardrobeCollection.TabContent.SituationsFrame.ApplyButton:Click();
+		end
+	end
+
+	local function OpenFilterDropdown()
+		self.WardrobeCollection.TabContent.ItemsFrame.FilterButton:OpenMenu();
+	end
+
+	local holdTime = 0.5;
+	local undoAllChanges = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_TOP, holdTime, nil, nil, TRANSMOGRIFY_CLEAR_ALL_PENDING);
+	undoAllChanges:AddCondition(CanUndo);
+	undoAllChanges:SetLabelFunction(function()
+		if TabSystemOwnerMixin.GetTab(self.WardrobeCollection) == self.WardrobeCollection.situationsTabID then
+			return TRANSMOG_SITUATIONS_UNDO;
+		end
+
+		return TRANSMOGRIFY_CLEAR_ALL_PENDING;
+	end);
+
+	local undoAllChangesIconBinding = undoAllChanges:AddCustomPromptBinding({
+		frame = self.WardrobeCollection.TabContent.SituationsFrame.GamepadUndoButton,
+		conditions = { CanUseTopFaceBinding },
+		-- Input eligibility is shared, but this icon belongs only to situation undo.
+		visibilityType = function()
+			return CanUndoSituationChanges() and PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE
+				or PromptedBindingMixin.VISIBILITY_TYPE.NEVER;
+		end,
+	});
+	undoAllChanges:AddCustomPromptHoldFunction(undoAllChangesIconBinding, {
+		holdTime = holdTime,
+		onTap = OpenMoreMenu,
+		onHeld = UndoAllChanges,
+	});
+
+	local moreAction = GamepadSharedUtility.CreateExtensiblePromptedBinding(GAMEPAD_FACE_TOP, "MoreAction");
+	moreAction:AddFooterBinding({
+		label = CONTEXT_ACTION_LABEL_MORE_ACTIONS,
+		buttonContexts = { "ButtonContext_TransmogItemModel", "ButtonContext_TransmogSetModel" },
+		conditions = { CanOpenMoreMenu },
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+	});
+
+	local saveOutfit = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_LEFT, holdTime, nil, nil, TRANSMOG_SAVE_OUTFIT);
+	saveOutfit:AddCondition(CanSaveOutfit);
+	saveOutfit:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
+
+	local saveOutfitIcon = GamepadMode.AddGamepadIconToButton(self.OutfitCollection.SaveOutfitButton, GAMEPAD_FACE_LEFT, { isHoldAction = true });
+	local saveOutfitIconBinding = saveOutfit:AddCustomPromptBinding({
+		conditions = { CanSaveOutfit },
+		frame = saveOutfitIcon,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+	});
+	saveOutfit:AddCustomPromptHoldFunction(saveOutfitIconBinding, {
+		holdTime = holdTime,
+		onHeld = SaveOutfit,
+	});
+
+	local applySituationChanges = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, ApplySituationChanges, TRANSMOG_SITUATIONS_APPLY, "ApplySituationChanges");
+	applySituationChanges:AddFooterBinding({
+		label = TRANSMOG_SITUATIONS_APPLY,
+		conditions = { CanApplySituationChanges },
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+	});
+
+	local applySituationChangesIcon = GamepadMode.AddGamepadIconToButton(self.WardrobeCollection.TabContent.SituationsFrame.ApplyButton, GAMEPAD_FACE_LEFT);
+	applySituationChanges:AddCustomPromptBinding({
+		conditions = { CanApplySituationChanges },
+		frame = applySituationChangesIcon,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+	});
+
+	local back = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, Back);
+	back:SetLabelFunction(function()
+		if self.returnSlotButton then
+			return FRAME_ACTION_BACK;
+		end
+
+		return FRAME_ACTION_CLOSE;
+	end);
+
+	local openDropdown = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, OpenFilterDropdown,  nil);
+	openDropdown:SetCustomPromptFrame(self.WardrobeCollection.TabContent.ItemsFrame.DropdownIcon);
+
+	local focusSearch = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function() self.WardrobeCollection.TabContent.ItemsFrame.SearchBox:SetFocus(); end,  nil);
+	focusSearch:SetCustomPromptFrame(self.WardrobeCollection.TabContent.ItemsFrame.SearchBoxIcon);
+
+	self.wardrobeFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "TransmogWardrobeFooter");
+	self.wardrobeFooter:AddStandardSelectPrompt();
+	self.wardrobeFooter:AddPromptedBinding(back);
+	self.wardrobeFooter:AddPromptedBinding(undoAllChanges);
+	self.wardrobeFooter:AddPromptedBinding(moreAction);
+	self.wardrobeFooter:AddPromptedBinding(saveOutfit);
+	self.wardrobeFooter:AddPromptedBinding(applySituationChanges);
+	self.wardrobeFooter:AddPromptedBinding(openDropdown);
+	self.wardrobeFooter:AddPromptedBinding(focusSearch);
+	self.wardrobeFooter:SetAlignmentType(PromptedBindingFooterMixin.ALIGNMENT_TYPE.RIGHT);
+	self.wardrobeFooter:Finalize();
+end
+
+function TransmogFrameMixin:SetUpCameraBindings()
+	local function Reset()
+		self.CharacterPreview.ModelScene:Reset();
+	end
+
+	self.cameraBindings = GamepadMode.CreateBindingGroup("CameraBindings");
+	self.cameraBindings:AddAxisBinding(GAMEPAD_STICK_RIGHT, GenerateClosure(self.CharacterPreview.SetZoomAndRotateSpeeds, self.CharacterPreview));
+	self.cameraBindings:AddFunctionBinding(GAMEPAD_STICK_RIGHT_PRESS, Reset);
+
+	local rotateCamera = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_HORIZONTAL, nil, ACTION_LABEL_ROTATE);
+	local zoomCamera = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_VERTICAL, nil, FRAME_ACTION_ZOOM);
+	local resetCamera = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, nil, RESET_CAMERA);	
+
+	self.cameraFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "TransmogCameraFooter");
+	self.cameraFooter:AddPromptedBinding(rotateCamera);
+	self.cameraFooter:AddPromptedBinding(zoomCamera);
+	self.cameraFooter:AddPromptedBinding(resetCamera);
+
+	local footerAnchor = CreateAnchor("TOPRIGHT", self.CharacterPreview, "TOPRIGHT", -20, -5);
+	self.cameraFooter:SetCustomAnchor(footerAnchor);
+	self.cameraFooter:SetBackgroundArtHidden(true);
+	self.cameraFooter:Finalize();
+end
+
+function TransmogFrameMixin:SetUpSearch()
+	local searchBox = self.WardrobeCollection.TabContent.ItemsFrame.SearchBox;
+
+	local function ClearText()
+		searchBox:SetText("");
+		searchBox:SetFocus();
+	end
+
+	local function HasText()
+		return searchBox:GetText() ~= "";
+	end
+
+	local function Back()
+		searchBox:ClearFocus();
+	end
+
+	local clear = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, ClearText, NARRATION_OBJECT_CLEAR_BUTTON);
+	clear:AddCondition(HasText);
+
+	local back = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, Back, BACK);
+
+	local unfocusSearch = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, Back, nil);
+	unfocusSearch:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.NEVER);
+
+	local search = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, Back, SEARCH);
+	search:AddCondition(HasText);
+
+	local searchBoxFooter = GamepadSharedUtility.CreatePromptedBindingFooter(searchBox, "TransmogSearchBoxFooter");
+	searchBoxFooter:AddPromptedBinding(search);
+	searchBoxFooter:AddPromptedBinding(clear);
+	searchBoxFooter:AddPromptedBinding(back);
+	searchBoxFooter:AddPromptedBinding(unfocusSearch);
+	searchBoxFooter:Finalize();
+	searchBoxFooter.inputLegend:SetFrameStrata("HIGH");
+
+	local function OnSearchBoxFocusGained()
+		GamepadMode.FrameControlsManager:SuspendFrame();
+		GamepadMode.FrameControlsManager:FrameShown(searchBox);
+		searchBoxFooter:ShowAndActivateBindings();
+	end
+
+	local function OnSearchBoxFocusLost()
+		searchBoxFooter:HideAndDeactivateBindings();
+		GamepadMode.FrameControlsManager:FrameHidden(searchBox);
+		GamepadMode.FrameControlsManager:UnsuspendFrame();
+	end
+
+	local function OnTextChanged()
+		searchBoxFooter:Refresh();
+	end
+
+	SmartNavigation_MarkFrameIgnored(searchBox.clearButton);
+	searchBox:HookScript("OnEditFocusGained", OnSearchBoxFocusGained);
+	searchBox:HookScript("OnEditFocusLost", OnSearchBoxFocusLost);
+	searchBox:HookScript("OnTextChanged", OnTextChanged);
+end
+
+function TransmogFrameMixin:SetUpGamepad()
+	self.currentFocus = nil;
+	for _, section in ipairs(self:GetNavigationSections()) do
+		SmartNavigation_MarkFrameSubSection(section.frame, section.focusKey);
+	end
+
+	local function RegisterPagedContentNavigation(pagedContent, tabID)
+		pagedContent:RegisterCallback(PagedContentFrameBaseMixin.Event.OnUpdate, function()
+			self:UpdatePagedContentNavigation(pagedContent, tabID);
+			SmartNavigation:RefreshButtonGroups();
+		end, self);
+		self:UpdatePagedContentNavigation(pagedContent, tabID);
+	end
+
+	RegisterPagedContentNavigation(self.WardrobeCollection.TabContent.ItemsFrame.PagedContent, self.WardrobeCollection.itemsTabID);
+	RegisterPagedContentNavigation(self.WardrobeCollection.TabContent.CustomSetsFrame.PagedContent, self.WardrobeCollection.customSetsTabID);
+
+	self:SetUpOutfitBindings();
+	self:SetUpCharacterPreviewBindings();
+	self:SetUpCameraBindings();
+	self:SetUpWardrobeBindings();
+
+	self:SetUpNavigation();
+	self:SetUpTabbing();
+	self:SetUpCursorRotation();
+	self:SetUpSearch();
+end
+
+function TransmogFrameMixin:FocusOutfit()
+	local sectionIndex = 1;
+	self:FocusSection(sectionIndex);
+end
+
+function TransmogFrameMixin:FocusCharacter()
+	local sectionIndex = 2;
+	self:FocusSection(sectionIndex);
+end
+
+function TransmogFrameMixin:FocusWardrobe()
+	local sectionIndex = 3;
+	self:FocusSection(sectionIndex);
+end
+
+function TransmogFrameMixin:IsOutfitFocused()
+	return self.currentFocus == OUTFIT_FOCUS;
+end
+
+function TransmogFrameMixin:IsCharacterFocused()
+	return self.currentFocus == CHARACTER_FOCUS;
+end
+
+function TransmogFrameMixin:IsWardrobeFocused()
+	return self.currentFocus == WARDROBE_FOCUS;
+end
+
+function TransmogFrameMixin:ClearSectionBindings()
+	self.outfitsFooter:HideAndDeactivateBindings();
+	self.characterPreviewFooter:HideAndDeactivateBindings();
+	self.cameraFooter:HideAndDeactivateBindings();
+	self.wardrobeFooter:HideAndDeactivateBindings();
+	GamepadMode.DeactivateBindingGroup(self.cameraBindings);
+	self.CharacterPreview:SetZoomAndRotateSpeeds(0, 0);
+
+	GamepadScrollBarHint:Hide();
+	SmartNavigation:SetScrollFrameForFrame(self, nil);
+	self.TabIndicators:Hide();
+	self:SetWardrobePageIconsShown(false);
+end
+
+function TransmogFrameMixin:ClearBindings()
+	self:ClearSectionBindings();
+	GamepadMode.DeactivateBindingGroup(self.navigateTransmogFrameSection);
+
+	SmartNavigation:UnregisterCallback("HitRightEdge", self);
+	SmartNavigation:UnregisterCallback("HitLeftEdge", self);
+end
+
+function TransmogFrameMixin:FocusGamepad()
+	GamepadMode.ActivateBindingGroup(self.navigateTransmogFrameSection);
+	SmartNavigation:RegisterCallback("HitLeftEdge", self.NavigatePreviousSection, self, false);
+	SmartNavigation:RegisterCallback("HitRightEdge", self.NavigateNextSection, self, false);
+	self.waitingForStickReset = false;
+
+	local sectionIndexToRestore;
+	for sectionIndex, section in ipairs(self:GetNavigationSections()) do
+		if section.focusKey == self.currentFocus then
+			sectionIndexToRestore = sectionIndex;
+			break;
+		end
+	end
+
+	if sectionIndexToRestore then
+		self:FocusSection(sectionIndexToRestore);
+	else
+		self:FocusOutfit();
+	end
+end
+
+function TransmogFrameMixin:UnfocusGamepad()
+	self:ClearBindings();
+end
+
+function TransmogFrameMixin:SetUpPagingArt(tabContentFrame)
+	local pagingControls = tabContentFrame.PagedContent.PagingControls;
+	local prevPageButton = pagingControls.PrevPageButton;
+	local nextPageButton = pagingControls.NextPageButton;
+
+	pagingControls:ClearAllPoints();
+	pagingControls:SetPoint("BOTTOMRIGHT", tabContentFrame.PagedContent, "BOTTOMRIGHT", 0, 5);
+
+	prevPageButton:SetNormalAtlas("ui-journeys-delve-arrow-big-left");
+	prevPageButton:SetHighlightAtlas("ui-journeys-delve-arrow-big-left", "ADD");
+	prevPageButton:SetDisabledAtlas("ui-journeys-delve-arrow-big-left-disable");
+	prevPageButton:SetPushedAtlas("ui-journeys-delve-arrow-big-left-pressed");
+	prevPageButton:GetNormalTexture():SetRotation(math.pi / 2);
+	prevPageButton:GetHighlightTexture():SetRotation(math.pi / 2);
+	prevPageButton:GetDisabledTexture():SetRotation(math.pi / 2);
+	prevPageButton:GetPushedTexture():SetRotation(math.pi / 2);
+	prevPageButton:SetWidth(20);
+
+	nextPageButton:SetNormalAtlas("ui-journeys-delve-arrow-big-left");
+	nextPageButton:SetHighlightAtlas("ui-journeys-delve-arrow-big-left", "ADD");
+	nextPageButton:SetDisabledAtlas("ui-journeys-delve-arrow-big-left-disable");
+	nextPageButton:SetPushedAtlas("ui-journeys-delve-arrow-big-left-pressed");
+	nextPageButton:GetNormalTexture():SetRotation(-math.pi / 2);
+	nextPageButton:GetHighlightTexture():SetRotation(-math.pi / 2);
+	nextPageButton:GetDisabledTexture():SetRotation(-math.pi / 2);
+	nextPageButton:GetPushedTexture():SetRotation(-math.pi / 2);
+	nextPageButton:SetWidth(20);
+end
+
+function TransmogFrameMixin:InitializeGamepad()
+	-- Hide unnecessary TransmogFrame elements for gamepad.
+	self.CloseButton:Hide();
+	self.CharacterPreview.ModelScene.ControlFrame:Hide();
+
+	local situationsFrame = self.WardrobeCollection.TabContent.SituationsFrame;
+	situationsFrame.UndoButton:ClearAllPoints();
+	situationsFrame.UndoButton:SetPoint("LEFT", situationsFrame.GamepadUndoButton, "RIGHT");
+
+	local itemsFrame = self.WardrobeCollection.TabContent.ItemsFrame;
+	itemsFrame.FilterButton:SetHeight(25);
+	itemsFrame.FilterButton:ClearAllPoints();
+	itemsFrame.FilterButton:SetPoint("TOPRIGHT", itemsFrame, "TOPRIGHT", -45, -24);
+
+	itemsFrame.SearchBox:SetSize(385, 25);
+	itemsFrame.SearchBox:ClearAllPoints();
+	itemsFrame.SearchBox:SetPoint("RIGHT", itemsFrame.DropdownIcon, "LEFT", -3, 0);
+
+	self:SetUpPagingArt(itemsFrame);
+	self:SetUpPagingArt(self.WardrobeCollection.TabContent.SetsFrame);
+	self:SetUpPagingArt(self.WardrobeCollection.TabContent.CustomSetsFrame);
+end
+
+function TransmogFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetUpGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+end
 
 TransmogOutfitCollectionMixin = {
 	DYNAMIC_EVENTS = {
@@ -406,6 +1498,12 @@ function TransmogOutfitCollectionMixin:OnLoad()
 
 	view:SetElementInitializer("TransmogOutfitEntryTemplate", function(frame, elementData)
 		frame:Init(elementData);
+
+		local function SelectEntry()
+			frame:SelectEntry();
+		end
+		frame.OutfitButton.OnSmartNavSelect = SelectEntry;
+		frame.OutfitIcon.OnSmartNavSelect = SelectEntry;
 	end);
 
 	local padTop = 8;
@@ -414,6 +1512,20 @@ function TransmogOutfitCollectionMixin:OnLoad()
 	view:SetPadding(padTop, pad, pad, pad, spacing);
 
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.OutfitList.ScrollBox, self.OutfitList.ScrollBar, view);
+
+	local scrollBox = self.OutfitList.ScrollBox;
+	scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnUpdate, function()
+		self:RefreshSmartNavJumps();
+	end, self);
+
+	scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnReleasedFrame, function(_, frame)
+		SmartNavigation_ClearJumpNavigationOverridesInDirection(frame.OutfitButton, SMART_NAV_INPUT_DIRECTION.DOWN);
+		SmartNavigation_ClearJumpNavigationOverridesInDirection(frame.OutfitIcon, SMART_NAV_INPUT_DIRECTION.DOWN);
+		SmartNavigation_ClearJumpNavigationOverridesInDirection(self.PurchaseOutfitButton, SMART_NAV_INPUT_DIRECTION.UP);
+		SmartNavigation_ClearJumpNavigationOverridesInDirection(frame.OutfitButton, SMART_NAV_INPUT_DIRECTION.UP);
+	end, self);
+
+
 	ScrollUtil.AddResizableChildrenBehavior(self.OutfitList.ScrollBox);
 
 	self.PurchaseOutfitButton:SetScript("OnMouseDown", function(button)
@@ -492,7 +1604,7 @@ function TransmogOutfitCollectionMixin:OnEvent(event, ...)
 	if event == "VIEWED_TRANSMOG_OUTFIT_CHANGED" then
 		self:UpdateSelectedOutfit();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS" then
-		local _slot, _type, _weaponOption = ...;
+		local _slot, _type, _option = ...;
 
 		self:RefreshUsableDiscountText();
 
@@ -662,6 +1774,56 @@ function TransmogOutfitCollectionMixin:SetCostModifierTooltip(tooltip)
 	self.costModifierTooltip = tooltip;
 end
 
+function TransmogOutfitCollectionMixin:GetCurrentlyViewedOutfitEntry()
+	local viewedOutfitID = C_TransmogOutfitInfo.GetCurrentlyViewedOutfitID();
+	local outfitButtons = self.OutfitList.ScrollBox;
+	local selectedOutfit;
+
+	outfitButtons:ForEachFrame(function(frame)
+		local elementData = frame:GetElementData();
+		if elementData and elementData.outfitID == viewedOutfitID then
+			selectedOutfit = frame;
+			return;
+		end
+	end);
+
+	return selectedOutfit;
+end
+
+function TransmogOutfitCollectionMixin:GetFirstButtonForSection()
+	local outfitButtons = self.OutfitList.ScrollBox;
+	local selectedOutfit = self:GetCurrentlyViewedOutfitEntry() or outfitButtons[1];
+	return selectedOutfit and selectedOutfit.OutfitButton;
+end
+
+function TransmogOutfitCollectionMixin:RefreshSmartNavJumps()
+	local scrollBox = self.OutfitList.ScrollBox;
+
+	-- Clear previous overrides
+	for _, frame in ipairs(scrollBox:GetFrames()) do
+		-- Cross-section navigation is handled by HitRightEdge so the focus group changes with the selection.
+		SmartNavigation_ClearJumpNavigationOverridesInDirection(frame.OutfitButton, SMART_NAV_INPUT_DIRECTION.RIGHT);
+	end
+	SmartNavigation_ClearJumpNavigationOverridesInDirection(self.PurchaseOutfitButton, SMART_NAV_INPUT_DIRECTION.UP);
+
+	-- Add jump override for last outft button
+	local dataProvider = scrollBox:GetDataProvider();
+	if not dataProvider or dataProvider:GetSize() == 0 then
+		return;
+	end
+
+	local firstElementData = dataProvider:Find(1);
+	local firstFrame = scrollBox:FindFrame(firstElementData);
+	if firstFrame then
+		SmartNavigation_AddJumpNavigationOverride(firstFrame.OutfitButton, SMART_NAV_INPUT_DIRECTION.UP, self.ShowEquippedGearSpellFrame.Button);
+	end
+
+	local lastElementData = dataProvider:Find(dataProvider:GetSize());
+	local lastFrame = scrollBox:FindFrame(lastElementData);
+	if not lastFrame then
+		return;
+	end
+end
 
 ShowEquippedGearSpellFrameMixin = {};
 
@@ -674,6 +1836,8 @@ function ShowEquippedGearSpellFrameMixin:OnLoad()
 	self.Button.Icon:ClearAllPoints();
 	self.Button.Icon:SetSize(36, 36);
 	self.Button.Icon:SetPoint("CENTER");
+
+	self.Button.buttonContext = "ButtonContext_TransmogOutfitButton";
 
 	self.Button:ClearPushedTexture();
 	self.Button:SetHighlightAtlas("transmog-outfit-spellframe", "ADD");
@@ -722,10 +1886,25 @@ function TransmogOutfitPopupMixin:OnShow()
 		self.BorderBox.SelectedIconArea.SelectedIconButton:SetIconTexture(icon);
 
 		-- Index is not yet set, but we know if an icon in IconSelector was selected it was in the list, so set directly.
-		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_CLICK);
+		if InputUtil.IsMKBUIEnabled() then
+			self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_CLICK);
+		else
+			local iconAtlas = InputIconTextureSetUtility.GetNormalActiveInputIconButtonTexture(GAMEPAD_STICK_RIGHT_PRESS);
+			local inputIcon = CreateAtlasMarkup(iconAtlas, 35, 35, 0, 5);
+			self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_GAMEPAD:format(inputIcon));
+		end
 		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetFontObject(GameFontHighlightSmall);
 	end
 	self.IconSelector:SetSelectedCallback(OnIconSelected);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		local returnButton;
+		if (self.openedFromContextActionMenu) then
+			returnButton = GamepadSharedUtility.ContextActionManager:GetPreviousFocusedButton();
+			self.openedFromContextActionMenu = nil;
+		end
+		self:GiveGamepadFocus(TransmogFrame, returnButton);
+	end
 end
 
 -- Overridden.
@@ -789,7 +1968,7 @@ TransmogCharacterMixin = {
 		"VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS",
 		"VIEWED_TRANSMOG_OUTFIT_CHANGED",
 		"VIEWED_TRANSMOG_OUTFIT_SLOT_REFRESH",
-		"VIEWED_TRANSMOG_OUTFIT_SLOT_WEAPON_OPTION_CHANGED",
+		"VIEWED_TRANSMOG_OUTFIT_SLOT_OPTION_CHANGED",
 		"VIEWED_TRANSMOG_OUTFIT_SECONDARY_SLOTS_CHANGED",
 		"TRANSMOG_DISPLAYED_OUTFIT_CHANGED",
 		"PLAYER_EQUIPMENT_CHANGED"
@@ -822,6 +2001,11 @@ function TransmogCharacterMixin:OnLoad()
 	self.CharacterIllusionSlotFramePool = CreateFramePool("BUTTON", self, "TransmogIllusionSlotTemplate", OnSlotReleased);
 
 	self.ModelScene.ControlFrame:SetModelScene(self.ModelScene);
+	self.ModelScene:SetScript("OnDressModel", function()
+		-- This fires once per item added or removed, so a single refresh can trigger it many times.
+		-- QueueAuraVisualKitRefresh coalesces them into one pass once the actor has settled.
+		self:QueueAuraVisualKitRefresh();
+	end);
 end
 
 function TransmogCharacterMixin:InitToggleOptions()
@@ -908,6 +2092,9 @@ function TransmogCharacterMixin:OnShow()
 		self:RegisterUnitEvent("UNIT_FORM_CHANGED", "player");
 		self.inAlternateForm = inAlternateForm;
 	end
+	if C_GameRules.IsWoWHack() then
+		self:RegisterUnitEvent("UNIT_AURA", "player");
+	end
 	FrameUtil.RegisterFrameForEvents(self, self.DYNAMIC_EVENTS);
 
 	self.ModelScene:TransitionToModelSceneID(290, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_DISCARD, true);
@@ -919,6 +2106,7 @@ end
 
 function TransmogCharacterMixin:OnHide()
 	self:UnregisterEvent("UNIT_FORM_CHANGED");
+	self:UnregisterEvent("UNIT_AURA");
 	FrameUtil.UnregisterFrameForEvents(self, self.DYNAMIC_EVENTS);
 
 	self:SetSelectedSlotData(nil);
@@ -927,8 +2115,10 @@ end
 function TransmogCharacterMixin:OnEvent(event, ...)
 	if event == "UNIT_FORM_CHANGED" then
 		self:HandleFormChanged();
+	elseif event == "UNIT_AURA" then
+		self:Refresh();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS" then
-		local slot, type, _weaponOption = ...;
+		local slot, type, _option = ...;
 		local slotFrame = self:GetSlotFrame(slot, type);
 		if slotFrame then
 			slotFrame:OnTransmogrifySuccess();
@@ -941,22 +2131,22 @@ function TransmogCharacterMixin:OnEvent(event, ...)
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_REFRESH" or event == "TRANSMOG_DISPLAYED_OUTFIT_CHANGED" then
 		self:RefreshSlots();
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-		local clearCurrentWeaponOptionInfo = true;
-		self:RefreshSlotWeaponOptions(clearCurrentWeaponOptionInfo);
+		local clearCurrentOptionInfo = true;
+		self:RefreshSlotOptions(clearCurrentOptionInfo);
 		self:RefreshSelectedSlot();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_CHANGED" or event == "VIEWED_TRANSMOG_OUTFIT_SECONDARY_SLOTS_CHANGED" then
 		self:SetupSlots();
 		self:RefreshSelectedSlot();
-	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_WEAPON_OPTION_CHANGED" then
-		local slot, weaponOption = ...;
+	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_OPTION_CHANGED" then
+		local slot, option = ...;
 		local appearanceType = Enum.TransmogType.Appearance;
 		local slotFrame = self:GetSlotFrame(slot, appearanceType);
 		if slotFrame then
-			slotFrame:SetCurrentWeaponOption(weaponOption);
+			slotFrame:SetCurrentOption(option);
 
 			local illusionSlotFrame = slotFrame:GetIllusionSlotFrame();
 			if illusionSlotFrame then
-				illusionSlotFrame:SetCurrentWeaponOptionInfo(slotFrame:GetCurrentWeaponOptionInfo());
+				illusionSlotFrame:SetCurrentOptionInfo(slotFrame:GetCurrentOptionInfo());
 			end
 		end
 	end
@@ -1004,21 +2194,39 @@ function TransmogCharacterMixin:SetupSlots()
 		-- Make sure we are selecting the same slot after refreshing our frames, if the slot still exists.
 		local slotFrameFound = false;
 		if self.selectedSlotData.transmogLocation then
-			local slotFrame = self:GetSlotFrame(self.selectedSlotData.transmogLocation:GetSlot(), self.selectedSlotData.transmogLocation:GetType());
+			local slot = self.selectedSlotData.transmogLocation:GetSlot();
+			local slotFrame = self:GetSlotFrame(slot, self.selectedSlotData.transmogLocation:GetType());
+
+			if not slotFrame then
+				-- Try to select the primary slot if this was the secondary slot that is now hidden
+				local linkedSlotsInfo = C_TransmogOutfitInfo.GetLinkedSlotInfo(slot);
+				if linkedSlotsInfo and slot == linkedSlotsInfo.secondarySlotInfo.slot then
+					slotFrame = self:GetSlotFrame(linkedSlotsInfo.primarySlotInfo.slot, linkedSlotsInfo.primarySlotInfo.type);
+				end
+			end
+
 			if slotFrame then
 				slotFrameFound = true;
 				slotFrame:SetSelected(true);
+				self:SetSelectedSlotData(slotFrame.slotData);
 			end
 		end
 
 		if not slotFrameFound then
-			-- Whatever slot we were selecting is no longer present (split slot that is now hidden).
+			-- Whatever slot we were selecting is no longer present.
 			self:SetSelectedSlotData(nil);
 		end
 	end
 end
 
 function TransmogCharacterMixin:SetupSlotSection(groupData)
+	-- The bottom group contains weapon appearances and their illusions.
+	-- WoWHack's weapons are handled differently, so we skip the bottom group for them
+	-- and disallow transmogging them.
+	if C_GameRules.IsWoWHack() and groupData.position == Enum.TransmogOutfitSlotPosition.Bottom then
+		return;
+	end
+
 	local parentFrame;
 	if groupData.position == Enum.TransmogOutfitSlotPosition.Left then
 		parentFrame = self.LeftSlots;
@@ -1036,12 +2244,13 @@ function TransmogCharacterMixin:SetupSlotSection(groupData)
 		local slotData = {
 			transmogLocation = transmogLocation,
 			transmogFrame = TransmogFrame,
-			currentWeaponOptionInfo = nil,
+			currentOptionInfo = nil,
 			-- Appearance specific fields.
-			weaponOptionsInfo = nil,
+			optionsInfo = nil,
 			artifactOptionsInfo = nil
 		};
 		slotFrame.layoutIndex = index;
+		slotFrame.FlyoutDropdown:InitTransmogFlyout(groupData.position);
 
 		slotFrame:Init(slotData);
 		slotFrame:SetParent(parentFrame);
@@ -1062,7 +2271,7 @@ function TransmogCharacterMixin:SetupSlotSection(groupData)
 			local illusionSlotData = {
 				transmogLocation = transmogLocation,
 				transmogFrame = TransmogFrame,
-				currentWeaponOptionInfo = slotFrame:GetCurrentWeaponOptionInfo()
+				currentOptionInfo = slotFrame:GetCurrentOptionInfo()
 			};
 
 			illusionSlotFrame:Init(illusionSlotData);
@@ -1123,16 +2332,52 @@ function TransmogCharacterMixin:RefreshPlayerModel()
 		local hideWeapons = false;
 		actor:SetModelByUnit("player", sheatheWeapons, autoDress, hideWeapons, PlayerUtil.ShouldUseNativeFormInModelScene());
 		modelScene.previousActor = actor;
+
+		-- Rebuilding the model rebuilds the actor's character component, dropping any kits applied to it.
+		-- In WoWHack the gear appearance comes entirely from those kits, so the actor can finish dressing
+		-- without any items and never fire OnDressModel. Queue the refresh so the kits are always reapplied.
+		self:QueueAuraVisualKitRefresh();
 	end
 end
 
-function TransmogCharacterMixin:RefreshSlotWeaponOptions(clearCurrentWeaponOptionInfo)
+function TransmogCharacterMixin:ApplyAuraVisualKits(actor)
+	if not actor then
+		return;
+	end
+
+	local activeSpellVisualKitIDs;
+	if C_GameRules.IsWoWHack() then
+		-- WoWHack uses Spell Visual Kits to provide the appearance of Gear, so we need to apply the kits to the model scene
+		activeSpellVisualKitIDs = C_WoWHackAppearance.GetPlayerAuraSpellVisualKitIDs();
+	end
+
+	for _, spellVisualKitID in ipairs(activeSpellVisualKitIDs or {}) do
+		actor:SetSpellVisualKit(spellVisualKitID);
+	end
+end
+
+-- This should be called when we want the Spell Visual Kits to be applied after a model has been dressed
+function TransmogCharacterMixin:QueueAuraVisualKitRefresh()
+	if self.auraVisualKitRefreshPending then
+		return;
+	end
+
+	self.auraVisualKitRefreshPending = true;
+	RunNextFrame(function()
+		self.auraVisualKitRefreshPending = false;
+		if self:IsShown() then
+			self:ApplyAuraVisualKits(self.ModelScene:GetPlayerActor());
+		end
+	end);
+end
+
+function TransmogCharacterMixin:RefreshSlotOptions(clearCurrentOptionInfo)
 	for slotFrame in self.CharacterAppearanceSlotFramePool:EnumerateActive() do
-		if clearCurrentWeaponOptionInfo then
-			slotFrame:SetCurrentWeaponOptionInfo(slotFrame.DEFAULT_WEAPON_OPTION_INFO);
+		if clearCurrentOptionInfo then
+			slotFrame:SetCurrentOptionInfo(slotFrame.DEFAULT_OPTION_INFO);
 		end
 
-		slotFrame:RefreshWeaponOptions();
+		slotFrame:RefreshOptions();
 	end
 end
 
@@ -1145,10 +2390,11 @@ function TransmogCharacterMixin:RefreshSlots()
 	-- Force the character preview to use the ranged weapon if the ranged toggle is enabled or we have the ranged slot selected
 	local mainOrOHSlotSelected = self.selectedSlotData and self.selectedSlotData.transmogLocation:IsEitherHand();
 	local rangedSlotSelected = self.selectedSlotData and self.selectedSlotData.transmogLocation:IsRangedSlot();
-	local previewRangedWeapon = C_PaperDollInfo.IsRangedSlotShown() and ((GetCVarBool("transmogPreviewedWeaponToggle") and not mainOrOHSlotSelected) or rangedSlotSelected);
+	local previewRangedSlotWeapon = C_PaperDollInfo.IsRangedSlotShown() and ((GetCVarBool("transmogPreviewedWeaponToggle") and not mainOrOHSlotSelected) or rangedSlotSelected);
 
 	for slotFrame in self.CharacterAppearanceSlotFramePool:EnumerateActive() do
 		slotFrame:Update();
+		local slotInfo = slotFrame:GetSlotInfo();
 
 		-- Slot that was selected is now disabled, will need to select a new slot.
 		local selectedSlotTransmogLocation = self.selectedSlotData and self.selectedSlotData.transmogLocation or nil;
@@ -1174,7 +2420,7 @@ function TransmogCharacterMixin:RefreshSlots()
 			local secondaryAppearanceID = Constants.Transmog.NoTransmogID;
 			if linkedSlotInfo then
 				-- Use primary slot option.
-				local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(linkedSlotInfo.secondarySlotInfo.slot, linkedSlotInfo.secondarySlotInfo.type, slotFrame:GetCurrentWeaponOptionInfo().weaponOption);
+				local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(linkedSlotInfo.secondarySlotInfo.slot, linkedSlotInfo.secondarySlotInfo.type, slotFrame:GetCurrentOptionInfo().type);
 				if outfitSlotInfo then
 					secondaryAppearanceID = outfitSlotInfo.transmogID;
 				end
@@ -1194,20 +2440,23 @@ function TransmogCharacterMixin:RefreshSlots()
 				local slotID = transmogLocation:GetSlotID();
 				if slotID ~= nil then
 					local appearanceID = slotFrame:GetEffectiveTransmogID();
-					local itemTransmogInfo = ItemUtil.CreateItemTransmogInfo(appearanceID, secondaryAppearanceID, illusionID);
+					local itemTransmogInfo = nil;
+					if appearanceID ~= 0 or secondaryAppearanceID ~= 0 or illusionID ~= 0 then
+						itemTransmogInfo = ItemUtil.CreateItemTransmogInfo(appearanceID, secondaryAppearanceID, illusionID);
+					end
 					local currentItemTransmogInfo = actor:GetItemTransmogInfo(slotID);
 
 					-- Need the main category for mainhand.
 					local mainHandCategoryID;
 					local isLegionArtifact = false;
-					if transmogLocation:IsMainHand() then
+					if transmogLocation:IsMainHand() and appearanceID ~= 0 then
 						mainHandCategoryID = C_TransmogOutfitInfo.GetItemModifiedAppearanceEffectiveCategory(appearanceID);
 						isLegionArtifact = TransmogUtil.IsCategoryLegionArtifact(mainHandCategoryID);
 						itemTransmogInfo:ConfigureSecondaryForMainHand(isLegionArtifact);
 					end
 
 					-- Update only if there is a change or it can recurse (offhand is processed first and mainhand might override offhand).
-					if not itemTransmogInfo:IsEqual(currentItemTransmogInfo) or isLegionArtifact then
+					if (itemTransmogInfo and not itemTransmogInfo:IsEqual(currentItemTransmogInfo)) or isLegionArtifact then
 						-- if we are replacing, we need to reset the sheathing location for removal
 					
 						if transmogLocation:IsEitherHand() or transmogLocation:IsRangedSlot() then
@@ -1217,14 +2466,19 @@ function TransmogCharacterMixin:RefreshSlots()
 						if appearanceID == Constants.Transmog.NoTransmogID then
 							actor:UndressSlot(slotID);
 						else
-
+							local isRangedSlotWeapon = transmogLocation:IsRangedSlot();
+							local isRangedMainHandWeapon = mainHandCategoryID and TransmogUtil.IsCategoryRangedWeapon(mainHandCategoryID);
 							local slotToSetID = slotID;
-							-- Don't specify a slot for ranged weapons.
-							if transmogLocation:IsRangedSlot() or (mainHandCategoryID and TransmogUtil.IsCategoryRangedWeapon(mainHandCategoryID)) then
+							if isRangedSlotWeapon or isRangedMainHandWeapon then
+								-- Don't specify a slot for ranged weapons.
 								slotToSetID = nil;
 							end
 
-							if not previewRangedWeapon or not transmogLocation:IsEitherHand() then
+							if previewRangedSlotWeapon and not transmogLocation:IsEitherHand() then
+								-- If we want to display the ranged weapon, SetItemTransmogInfo on everything BUT MH/OH
+								actor:SetItemTransmogInfo(itemTransmogInfo, slotToSetID);
+							elseif not previewRangedSlotWeapon and not isRangedSlotWeapon then
+								-- If we want to display MH/OH, SetItemTransmogInfo on everything BUT ranged slot
 								actor:SetItemTransmogInfo(itemTransmogInfo, slotToSetID);
 							end
 						end
@@ -1232,8 +2486,7 @@ function TransmogCharacterMixin:RefreshSlots()
 
 					-- If this is a weapon slot, make sure that the current sheathing type is reflected correctly.
 					if transmogLocation:IsEitherHand() or transmogLocation:IsRangedSlot() then
-						local slotInfo = slotFrame:GetSlotInfo();
-						actor:SetSheathedCategory(slotID, slotInfo.sheatheCategory);
+						actor:SetSheathedCategory(slotID, slotInfo and slotInfo.sheatheCategory or Enum.TransmogOutfitSlotOptionSheatheCategory.Default);
 					end
 				end
 			end
@@ -1244,6 +2497,9 @@ function TransmogCharacterMixin:RefreshSlots()
 	if not self.selectedSlotData then
 		self:SetInitialSelectedSlot();
 	end
+
+	self:ApplyAuraVisualKits(actor);
+	self:RefreshSmartNavJumps();
 end
 
 function TransmogCharacterMixin:RefreshSelectedSlot()
@@ -1256,6 +2512,42 @@ function TransmogCharacterMixin:RefreshSelectedSlot()
 		local forceRefresh = true;
 		TransmogFrame:SelectSlot(slotFrame, forceRefresh);
 	end
+end
+
+function TransmogCharacterMixin:RefreshSmartNavJumps()
+	local leftSlotButtons = self.LeftSlots:GetLayoutChildren();
+	local rightSlotButtons = self.RightSlots:GetLayoutChildren();
+	local bottomSlotButtons = self.BottomSlots:GetLayoutChildren();
+
+	-- Clear previous overrides
+	for _, button in ipairs(leftSlotButtons) do
+		SmartNavigation_ClearJumpNavigationOverrides(button);
+	end
+	
+	for _, button in ipairs(bottomSlotButtons) do
+		SmartNavigation_ClearJumpNavigationOverrides(button);
+	end
+
+	for _, button in ipairs(rightSlotButtons) do
+		SmartNavigation_ClearJumpNavigationOverrides(button);
+	end
+
+	-- Add slot jump overrides
+	local lastLeftSlotButton = leftSlotButtons[#leftSlotButtons];
+	local firstBottomSlotButton = bottomSlotButtons[1];
+	local lastBottomSlotButton = bottomSlotButtons[#bottomSlotButtons];
+	
+	local lastRightSlotButton = rightSlotButtons[#rightSlotButtons];
+
+	SmartNavigation_AddJumpNavigationOverride(lastBottomSlotButton, SMART_NAV_INPUT_DIRECTION.RIGHT, lastRightSlotButton);
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(lastLeftSlotButton, SMART_NAV_INPUT_DIRECTION.DOWN, firstBottomSlotButton);
+
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(leftSlotButtons[2], SMART_NAV_INPUT_DIRECTION.RIGHT, rightSlotButtons[1]);
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(leftSlotButtons[3], SMART_NAV_INPUT_DIRECTION.RIGHT, rightSlotButtons[2]);
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(leftSlotButtons[4], SMART_NAV_INPUT_DIRECTION.RIGHT, rightSlotButtons[3]);
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(leftSlotButtons[5], SMART_NAV_INPUT_DIRECTION.RIGHT, rightSlotButtons[4]);
+	SmartNavigation_AddJumpNavigationOverride(leftSlotButtons[6], SMART_NAV_INPUT_DIRECTION.RIGHT, rightSlotButtons[4]);
+	SmartNavigation_AddJumpNavigationOverride(bottomSlotButtons[2], SMART_NAV_INPUT_DIRECTION.UP, lastLeftSlotButton);
 end
 
 function TransmogCharacterMixin:SetInitialSelectedSlot()
@@ -1421,6 +2713,35 @@ function TransmogCharacterMixin:GetItemTransmogInfoList()
 	return actor:GetItemTransmogInfoList();
 end
 
+function TransmogCharacterMixin:GetFirstButtonForSection(isStickNavigation, direction)
+	local slots = self.LeftSlots;
+	-- D-pad entry from the wardrobe should land on the adjacent side of the character preview
+	if isStickNavigation == false and direction and direction < 0 then
+		slots = self.RightSlots;
+	end
+
+	local slotButtons = slots:GetLayoutChildren();
+	return slotButtons and slotButtons[1];
+end
+
+function TransmogCharacterMixin:SetZoomAndRotateSpeeds(rotation, zoom)
+	self.rotationSpeed = rotation * GAMEPAD_ROTATION_SPEED;
+	self.zoomSpeed = zoom * GAMEPAD_ZOOM_SPEED;
+
+	if rotation ~= 0 or zoom ~= 0 then
+		self:SetScript("OnUpdate", self.OnUpdate);
+	else
+		self:SetScript("OnUpdate", nil);
+	end
+end
+
+function TransmogCharacterMixin:OnUpdate(elapsed)
+	local camera = self.ModelScene:GetActiveCamera();
+	if camera then
+		camera:AdjustYaw(self.rotationSpeed * elapsed, 0);
+		camera:ZoomBy(self.zoomSpeed * elapsed);
+	end
+end
 
 TransmogWardrobeMixin = {
 	HELPTIP_INFO = {
@@ -1481,7 +2802,7 @@ function TransmogWardrobeMixin:OnLoad()
 
 	self.itemsTabID = self:AddNamedTab(TRANSMOG_TAB_ITEMS, self.TabContent.ItemsFrame);
 	self.setsTabID = self:AddNamedTab(TRANSMOG_TAB_SETS, self.TabContent.SetsFrame);
-	self.custmSetsTabID = self:AddNamedTab(TRANSMOG_TAB_CUSTOM_SETS, self.TabContent.CustomSetsFrame);
+	self.customSetsTabID = self:AddNamedTab(TRANSMOG_TAB_CUSTOM_SETS, self.TabContent.CustomSetsFrame);
 	self.situationsTabID = self:AddNamedTab(TRANSMOG_TAB_SITUATIONS, self.TabContent.SituationsFrame);
 
 	self:UpdateTabs();
@@ -1504,8 +2825,8 @@ end
 
 function TransmogWardrobeMixin:UpdateTabs()
 	self.TabHeaders:SetTabShown(self.itemsTabID, true);
-	self.TabHeaders:SetTabShown(self.setsTabID, true);
-	self.TabHeaders:SetTabShown(self.custmSetsTabID, true);
+	self.TabHeaders:SetTabShown(self.setsTabID, C_TransmogSets:HasAnyValidSets());
+	self.TabHeaders:SetTabShown(self.customSetsTabID, true);
 	self.TabHeaders:SetTabShown(self.situationsTabID, true);
 end
 
@@ -1523,6 +2844,14 @@ function TransmogWardrobeMixin:SetTab(tabID)
 	TabSystemOwnerMixin.SetTab(self, tabID);
 
 	self:CheckShowHelptips(tabID);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		local targetButton = self:GetFirstButtonForTab();
+		SmartNavigation:SelectButton(targetButton);
+
+		TransmogFrame.wardrobeFooter:Refresh();
+		TransmogFrame:RefreshTabIndicators();
+	end
 end
 
 function TransmogWardrobeMixin:CheckShowHelptips(tabID)
@@ -1537,7 +2866,7 @@ function TransmogWardrobeMixin:CheckShowHelptips(tabID)
 		local customSets = C_TransmogCollection.GetCustomSets();
 		if #customSets > 0 then
 			bitfieldFlag = Enum.FrameTutorialAccount.TransmogCustomSetsMigration;
-			helpTipParent = self:GetTabButton(self.custmSetsTabID);
+			helpTipParent = self:GetTabButton(self.customSetsTabID);
 		else
 			local helptipInfo = self.HELPTIP_INFO[Enum.FrameTutorialAccount.TransmogCustomSetsMigration];
 			if helptipInfo then
@@ -1549,7 +2878,7 @@ function TransmogWardrobeMixin:CheckShowHelptips(tabID)
 	if not bitfieldFlag then
 		if tabID == self.setsTabID then
 			bitfieldFlag = Enum.FrameTutorialAccount.TransmogSets;
-		elseif tabID == self.custmSetsTabID then
+		elseif tabID == self.customSetsTabID then
 			bitfieldFlag = Enum.FrameTutorialAccount.TransmogCustomSets;
 		elseif tabID == self.situationsTabID then
 			bitfieldFlag = Enum.FrameTutorialAccount.TransmogSituations;
@@ -1571,6 +2900,30 @@ function TransmogWardrobeMixin:UpdateSlot(slotData, forceRefresh)
 	self:SetToItemsTab();
 end
 
+function TransmogWardrobeMixin:GetFirstButtonForSection()
+	local currentTabID = self:GetTab();
+	return self:GetFirstButtonForTab(currentTabID);
+end
+
+function TransmogWardrobeMixin:GetFirstButtonForTab()
+	SmartNavigation:RefreshButtonGroups();
+	local targetButton;
+
+	if TabSystemOwnerMixin.GetTab(self) == self.itemsTabID then
+		local wardrobeItems = self.TabContent.ItemsFrame.PagedContent:GetFrames();
+		targetButton = wardrobeItems[1] or self.TabContent.ItemsFrame.DisplayTypes.DisplayTypeUnassignedButton;
+	elseif TabSystemOwnerMixin.GetTab(self) == self.setsTabID then
+		local wardrobeSets = self.TabContent.SetsFrame.PagedContent:GetFrames();
+		targetButton = wardrobeSets[1] or nil;
+	elseif TabSystemOwnerMixin.GetTab(self) == self.customSetsTabID then
+		local customWardrobeSets = self.TabContent.CustomSetsFrame.PagedContent:GetFrames();
+		targetButton = customWardrobeSets[1] or self.TabContent.CustomSetsFrame.NewCustomSetButton;
+	elseif TabSystemOwnerMixin.GetTab(self) == self.situationsTabID then
+		targetButton = self.TabContent.SituationsFrame.DefaultsButton;
+	end
+
+	return targetButton;
+end
 
 TransmogWardrobeItemsMixin = {
 	DYNAMIC_EVENTS = {
@@ -1606,7 +2959,7 @@ function TransmogWardrobeItemsMixin:OnLoad()
 		end
 
 		local transmogID = Constants.Transmog.NoTransmogID;
-		C_TransmogOutfitInfo.SetPendingTransmog(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption, transmogID, displayType);
+		C_TransmogOutfitInfo.SetPendingTransmog(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type, transmogID, displayType);
 	end
 
 	local displayTypeUnassignedButton = self.DisplayTypes.DisplayTypeUnassignedButton;
@@ -1653,7 +3006,7 @@ function TransmogWardrobeItemsMixin:OnLoad()
 		else
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF);
 		end
-		C_TransmogOutfitInfo.SetSecondarySlotState(selectedSlotData.transmogLocation:GetSlot(), toggledOn);
+		C_TransmogOutfitInfo.SetSecondarySlotState(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, toggledOn);
 		self.SecondaryAppearanceToggle.Text:SetFontObject(toggledOn and "GameFontHighlight" or "GameFontNormal");
 	end);
 
@@ -1708,7 +3061,7 @@ function TransmogWardrobeItemsMixin:OnEvent(event, ...)
 		self:RefreshActiveSlotTitle();
 		self:RefreshCameras();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS" then
-		local slot, type, weaponOption = ...;
+		local slot, type, option = ...;
 		local selectedSlotData = self:GetSelectedSlotCallback();
 		if not selectedSlotData or not selectedSlotData.transmogLocation then
 			return;
@@ -1719,7 +3072,7 @@ function TransmogWardrobeItemsMixin:OnEvent(event, ...)
 			return;
 		end
 
-		local outfitSlotSaved = selectedSlotData.transmogLocation:GetSlot() == slot and selectedSlotData.transmogLocation:GetType() == type and selectedSlotData.currentWeaponOptionInfo.weaponOption == weaponOption;
+		local outfitSlotSaved = selectedSlotData.transmogLocation:GetSlot() == slot and selectedSlotData.transmogLocation:GetType() == type and selectedSlotData.currentOptionInfo.type == option;
 		self:SetOutfitSlotSavedState(outfitSlotSaved);
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
 		self:RefreshDisplayTypeButtons();
@@ -1815,23 +3168,30 @@ function TransmogWardrobeItemsMixin:RefreshActiveSlotTitle()
 		return;
 	end
 
-	local slotName = _G[selectedSlotData.transmogLocation:GetSlotName()];
+	local slot = _G[selectedSlotData.transmogLocation:GetSlotName()];
+	local option = nil;
 	if selectedSlotData.transmogLocation:IsIllusion() then
-		slotName = WEAPON_ENCHANTMENT;
+		slot = WEAPON_ENCHANTMENT;
 	else
-		-- Use weapon option name if set.
+		-- Use option name if set.
 		-- Use different names if slots are split.
-		if selectedSlotData.currentWeaponOptionInfo.weaponOption ~= Enum.TransmogOutfitSlotOption.None then
-			slotName = selectedSlotData.currentWeaponOptionInfo.name;
-		elseif C_TransmogOutfitInfo.GetSecondarySlotState(selectedSlotData.transmogLocation:GetSlot()) then
+		if selectedSlotData.currentOptionInfo.type ~= Enum.TransmogOutfitSlotOption.None then
+			option = selectedSlotData.currentOptionInfo.name;
+		elseif C_TransmogOutfitInfo.GetSecondarySlotState(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type) then
 			if selectedSlotData.transmogLocation:GetSlot() == Enum.TransmogOutfitSlot.ShoulderRight then
-				slotName = RIGHTSHOULDERSLOT;
+				slot = RIGHTSHOULDERSLOT;
 			elseif selectedSlotData.transmogLocation:GetSlot() == Enum.TransmogOutfitSlot.ShoulderLeft then
-				slotName = LEFTSHOULDERSLOT;
+				slot = LEFTSHOULDERSLOT;
 			end
 		end
 	end
-	self.ActiveSlotTitle:SetText(slotName);
+
+	local formattedTitle = slot;
+	if option then
+		formattedTitle = TRANSMOG_ACTIVE_SLOT_TITLE_FORMAT:gsub("$slot", slot);
+		formattedTitle = formattedTitle:gsub("$option", option);
+	end
+	self.ActiveSlotTitle:SetText(formattedTitle);
 end
 
 function TransmogWardrobeItemsMixin:RefreshFilterButtons()
@@ -1861,7 +3221,7 @@ function TransmogWardrobeItemsMixin:RefreshWeaponDropdown()
 		return;
 	end
 
-	local activeCollectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentWeaponOptionInfo.weaponOption, self.activeCategoryID);
+	local activeCollectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, self.activeCategoryID);
 	if not activeCollectionInfo or not activeCollectionInfo.isWeapon then
 		self.WeaponDropdown:Hide();
 		return;
@@ -1869,7 +3229,7 @@ function TransmogWardrobeItemsMixin:RefreshWeaponDropdown()
 
 	local validCategories = {};
 	for categoryID = FIRST_TRANSMOG_COLLECTION_WEAPON_TYPE, LAST_TRANSMOG_COLLECTION_WEAPON_TYPE do
-		local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentWeaponOptionInfo.weaponOption, categoryID);
+		local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, categoryID);
 		if collectionInfo and collectionInfo.isWeapon then
 			validCategories[categoryID] = collectionInfo.name;
 		end
@@ -1916,7 +3276,7 @@ function TransmogWardrobeItemsMixin:RefreshDisplayTypeButtons()
 		return;
 	end
 
-	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption);
+	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type);
 	if not outfitSlotInfo then
 		unassignedButton:Hide();
 		equippedButton:Hide();
@@ -1928,13 +3288,13 @@ function TransmogWardrobeItemsMixin:RefreshDisplayTypeButtons()
 	local artifactOptionsInfo = selectedSlotData.artifactOptionsInfo;
 	if not artifactOptionsInfo and selectedSlotData.transmogLocation:IsIllusion() then
 		-- Illusions have no knowledge of possible weapon options, try to grab them here.
-		local _weaponOptionsInfo;
-		_weaponOptionsInfo, artifactOptionsInfo = C_TransmogOutfitInfo.GetWeaponOptionsForSlot(selectedSlotData.transmogLocation:GetSlot());
+		local _optionsInfo;
+		_optionsInfo, artifactOptionsInfo = C_TransmogOutfitInfo.GetOptionsForSlot(selectedSlotData.transmogLocation:GetSlot());
 	end
 
 	if artifactOptionsInfo then
 		for _index, artifactOptionInfo in ipairs(artifactOptionsInfo) do
-			if artifactOptionInfo.weaponOption == selectedSlotData.currentWeaponOptionInfo.weaponOption then
+			if artifactOptionInfo.type == selectedSlotData.currentOptionInfo.type then
 				artifactOptionSelected = true;
 				break;
 			end
@@ -2045,7 +3405,7 @@ function TransmogWardrobeItemsMixin:RefreshSecondaryAppearanceToggle()
 	local hasSecondary = C_TransmogOutfitInfo.SlotHasSecondary(slot);
 	if hasSecondary then
 		self.SecondaryAppearanceToggle:Show();
-		local toggledOn = C_TransmogOutfitInfo.GetSecondarySlotState(slot);
+		local toggledOn = C_TransmogOutfitInfo.GetSecondarySlotState(slot, selectedSlotData.currentOptionInfo.type);
 		self.SecondaryAppearanceToggle.Checkbox:SetChecked(toggledOn);
 		self.SecondaryAppearanceToggle.Text:SetFontObject(toggledOn and "GameFontHighlight" or "GameFontNormal");
 	else
@@ -2063,7 +3423,7 @@ function TransmogWardrobeItemsMixin:RefreshWeaponSheatheDropdown()
 		return;
 	end
 
-	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption);
+	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type);
 	if not outfitSlotInfo or outfitSlotInfo.transmogID == Constants.Transmog.NoTransmogID or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned then
 		self.WeaponSheatheDropdown:Hide();
 		return;
@@ -2087,7 +3447,7 @@ function TransmogWardrobeItemsMixin:RefreshWeaponSheatheDropdown()
 		if categoryID ~= self.weaponSheatheCategoryID then
 			self:SetWeaponSheatheCategory(categoryID);
 
-			C_TransmogOutfitInfo.SetPendingTransmogSheatheCategory(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentWeaponOptionInfo.weaponOption, self.weaponSheatheCategoryID);
+			C_TransmogOutfitInfo.SetPendingTransmogSheatheCategory(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, self.weaponSheatheCategoryID);
 		end
 	end
 
@@ -2108,7 +3468,8 @@ function TransmogWardrobeItemsMixin:RefreshCollectionEntries()
 	if self.transmogLocation:IsIllusion() then
 		self.itemCollectionEntries = C_TransmogCollection.GetIllusions(self.activeCategoryID);
 	else
-		self.itemCollectionEntries = C_TransmogCollection.GetCategoryAppearances(self.activeCategoryID, self.transmogLocation:GetData());
+		local selectedSlotData = self:GetSelectedSlotCallback();
+		self.itemCollectionEntries = C_TransmogCollection.GetCategoryAppearances(self.activeCategoryID, self.transmogLocation:GetData(), selectedSlotData.currentOptionInfo.type);
 	end
 
 	local retainCurrentPage = true;
@@ -2127,7 +3488,7 @@ function TransmogWardrobeItemsMixin:RefreshPagedEntry()
 		return;
 	end
 
-	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption);
+	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type);
 	if not outfitSlotInfo or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Equipped then
 		self.PagedContent.PagingControls:SetCurrentPage(1);
 	else
@@ -2170,7 +3531,7 @@ function TransmogWardrobeItemsMixin:SelectVisual(visualID)
 				displayType = Enum.TransmogOutfitDisplayType.Hidden;
 			end
 		end
-		C_TransmogOutfitInfo.SetPendingTransmog(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption, sourceID, displayType);
+		C_TransmogOutfitInfo.SetPendingTransmog(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type, sourceID, displayType);
 
 		PlaySound(SOUNDKIT.UI_TRANSMOG_ITEM_CLICK);
 	end
@@ -2183,7 +3544,7 @@ function TransmogWardrobeItemsMixin:UpdateSelectedVisualFromKeyPress(key)
 	end
 
 	-- Keyboard navigation only works if selecting something in the paged grid.
-	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption);
+	local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type);
 	if not outfitSlotInfo or outfitSlotInfo.transmogID == NoTransmogID or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Equipped then
 		return;
 	end
@@ -2266,7 +3627,7 @@ function TransmogWardrobeItemsMixin:UpdateSelectedVisualFromKeyPress(key)
 		local item = Item:CreateFromItemID(itemID);
 		item:ContinueOnItemLoad(function()
 			-- Since the player may have run another key press while waiting here on a previous item, make sure the starting info is still the same to ensure a valid state.
-			local currentOutfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentWeaponOptionInfo.weaponOption);
+			local currentOutfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.transmogLocation:GetType(), selectedSlotData.currentOptionInfo.type);
 			if currentOutfitSlotInfo.transmogID ~= outfitSlotInfo.transmogID or currentOutfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned or currentOutfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Equipped then
 				return;
 			end
@@ -2354,6 +3715,22 @@ function TransmogWardrobeItemsMixin:RefreshAppearanceTooltip()
 	end
 
 	local sources = CollectionWardrobeUtil.GetSortedAppearanceSourcesForClass(self.tooltipVisualID, C_TransmogCollection.GetClassFilter(), self.activeCategoryID, self.transmogLocation);
+
+	local hasValidSourceForEquippedItem = false;
+	for i = 1, #sources do
+		if sources[i].isValidForEquippedItem then
+			hasValidSourceForEquippedItem = true;
+			break
+		end
+	end
+
+	local showWarningsAsError = false;
+	local noValidSourceWarning = nil;
+	if not hasValidSourceForEquippedItem then
+		noValidSourceWarning = TRANSMOGRIFY_INVALID_ITEM_LOW_LEVEL;
+		showWarningsAsError = true;
+	end
+
 	local appearanceData = {
 		sources = sources,
 		primarySourceID = self:GetChosenVisualSource(self.tooltipVisualID),
@@ -2361,7 +3738,8 @@ function TransmogWardrobeItemsMixin:RefreshAppearanceTooltip()
 		showUseError = true,
 		inLegionArtifactCategory = TransmogUtil.IsCategoryLegionArtifact(self.activeCategoryID),
 		subheaderString = nil,
-		warningString = CollectionWardrobeUtil.GetBestVisibilityWarning(self.tooltipModel, self.transmogLocation, sources),
+		warningString = noValidSourceWarning or CollectionWardrobeUtil.GetBestVisibilityWarning(self.tooltipModel, self.transmogLocation, sources),
+		showWarningAsError = showWarningsAsError,
 		showTrackingInfo = false,
 		slotType = nil
 	}
@@ -2379,36 +3757,7 @@ function TransmogWardrobeItemsMixin:SetCollectionEntries(entries, retainCurrentP
 	local compareEntries = function(element1, element2)
 		local source1 = element1.appearanceInfo;
 		local source2 = element2.appearanceInfo;
-
-		if source1.isCollected ~= source2.isCollected then
-			return source1.isCollected;
-		end
-
-		if source1.isUsable ~= source2.isUsable then
-			return source1.isUsable;
-		end
-
-		if source1.isFavorite ~= source2.isFavorite then
-			return source1.isFavorite;
-		end
-
-		if source1.canDisplayOnPlayer ~= source2.canDisplayOnPlayer then
-			return source1.canDisplayOnPlayer;
-		end
-
-		if source1.isHideVisual ~= source2.isHideVisual then
-			return source1.isHideVisual;
-		end
-
-		if source1.hasActiveRequiredHoliday ~= source2.hasActiveRequiredHoliday then
-			return source1.hasActiveRequiredHoliday;
-		end
-
-		if source1.uiOrder and source2.uiOrder then
-			return source1.uiOrder > source2.uiOrder;
-		end
-
-		return source1.sourceID > source2.sourceID;
+		return CollectionWardrobeUtil.CompareAppearance(element1.appearanceInfo, element2.appearanceInfo);
 	end
 
 	local collectionElements = {};
@@ -2437,7 +3786,7 @@ function TransmogWardrobeItemsMixin:UpdateSlot(slotData, forceRefresh)
 
 	local transmogLocation = slotData.transmogLocation;
 	if transmogLocation then
-		local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(transmogLocation:GetSlot(), transmogLocation:GetType(), slotData.currentWeaponOptionInfo.weaponOption);
+		local outfitSlotInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(transmogLocation:GetSlot(), transmogLocation:GetType(), slotData.currentOptionInfo.type);
 		if outfitSlotInfo then
 			local isUnassignedOrEquipped = outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Unassigned or outfitSlotInfo.displayType == Enum.TransmogOutfitDisplayType.Equipped;
 			if not transmogLocation:IsEqual(self.transmogLocation) or forceRefresh then
@@ -2509,7 +3858,7 @@ function TransmogWardrobeItemsMixin:IsValidWeaponCategoryForSlot(categoryID)
 		return false;
 	end
 
-	local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentWeaponOptionInfo.weaponOption, categoryID);
+	local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, categoryID);
 	return collectionInfo and collectionInfo.isWeapon;
 end
 
@@ -2519,7 +3868,7 @@ function TransmogWardrobeItemsMixin:PageToTransmogID(transmogID)
 		return;
 	end
 
-	self.PagedContent:GoToElementByPredicate(function(elementData)
+	return self.PagedContent:GoToElementByPredicate(function(elementData)
 		if self.transmogLocation:IsAppearance() then
 			local mustBeUsable = true;
 			local sourceID = self:GetAnAppearanceSourceFromVisual(elementData.appearanceInfo.visualID, mustBeUsable);
@@ -2549,7 +3898,7 @@ function TransmogWardrobeItemsMixin:SetActiveCategory(categoryID)
 
 	if self.transmogLocation:IsAppearance() then
 		C_TransmogCollection.SetSearchAndFilterCategory(self.activeCategoryID);
-		local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentWeaponOptionInfo.weaponOption, self.activeCategoryID);
+		local collectionInfo = C_TransmogOutfitInfo.GetCollectionInfoForSlotAndOption(selectedSlotData.transmogLocation:GetSlot(), selectedSlotData.currentOptionInfo.type, self.activeCategoryID);
 		if collectionInfo and collectionInfo.isWeapon then
 			self.lastWeaponCategoryID = self.activeCategoryID;
 		end
@@ -2652,7 +4001,7 @@ function TransmogWardrobeSetsMixin:OnEvent(event, ...)
 	elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 		self:RefreshCameras();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS" then
-		local _slot, _type, _weaponOption = ...;
+		local _slot, _type, _option = ...;
 
 		-- Already set to true, do not stomp if multiple slots are changing.
 		if self:GetOutfitSlotSavedState() then
@@ -2865,7 +4214,7 @@ function TransmogWardrobeCustomSetsMixin:OnEvent(event, ...)
 	elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 		self:RefreshCameras();
 	elseif event == "VIEWED_TRANSMOG_OUTFIT_SLOT_SAVE_SUCCESS" then
-		local _slot, _type, _weaponOption = ...;
+		local _slot, _type, _option = ...;
 
 		-- Already set to true, do not stomp if multiple slots are changing.
 		if self:GetOutfitSlotSavedState() then
@@ -2973,8 +4322,8 @@ function TransmogWardrobeCustomSetsMixin:GetFirstMatchingCustomSetID()
 					slotMatched = false;
 
 					local appearanceType = Enum.TransmogType.Appearance;
-					local weaponOption = Enum.TransmogOutfitSlotOption.None;
-					local outfitInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, appearanceType, weaponOption);
+					local option = Enum.TransmogOutfitSlotOption.None;
+					local outfitInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, appearanceType, option);
 					if outfitInfo.transmogID ~= customSetInfo.appearanceID then
 						break;
 					end
@@ -2983,7 +4332,7 @@ function TransmogWardrobeCustomSetsMixin:GetFirstMatchingCustomSetID()
 					if customSetInfo.secondaryAppearanceID ~= Constants.Transmog.NoTransmogID then
 						local linkedSlotInfo = C_TransmogOutfitInfo.GetLinkedSlotInfo(slot);
 						if linkedSlotInfo then
-							local secondaryOutfitInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(linkedSlotInfo.secondarySlotInfo.slot, linkedSlotInfo.secondarySlotInfo.type, weaponOption);
+							local secondaryOutfitInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(linkedSlotInfo.secondarySlotInfo.slot, linkedSlotInfo.secondarySlotInfo.type, option);
 							if secondaryOutfitInfo and secondaryOutfitInfo.transmogID ~= customSetInfo.secondaryAppearanceID then
 								break;
 							end
@@ -3131,4 +4480,8 @@ function TransmogWardrobeSituationsMixin:Refresh()
 	local hasPending = C_TransmogOutfitInfo.HasPendingOutfitSituations();
 	self.ApplyButton:SetEnabled(hasPending and (situationsAreValid or not situationsEnabled));
 	self.UndoButton:SetShown(hasPending);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		TransmogFrame.wardrobeFooter:Refresh();
+	end
 end

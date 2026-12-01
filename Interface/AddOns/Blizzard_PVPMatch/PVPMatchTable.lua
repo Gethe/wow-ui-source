@@ -37,7 +37,7 @@ function PVPHeaderMixin:OnClick()
 	if sortType then
         SortBattlefieldScoreData(sortType);
 	end
-	
+
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 end
 
@@ -88,7 +88,8 @@ function PVPCellClassMixin:OnEnter()
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	local className = self.rowData.className or "";
 	local talentSpec = self.rowData.talentSpec;
-	if talentSpec then
+	-- Some games have a single spec per class named after the class.
+	if talentSpec and talentSpec ~= className then
 		local tooltipText = format(TALENT_SPEC_AND_CLASS, talentSpec, className);
 		GameTooltip_AddNormalLine(GameTooltip, tooltipText, true);
 	else
@@ -103,20 +104,43 @@ end
 
 PVPCellHonorLevelMixin = CreateFromMixins(TableBuilderCellMixin);
 
-function PVPCellHonorLevelMixin:Populate(rowData, dataIndex)
+function PVPCellHonorLevelMixin:GetIconAtlas(rowData)
+	return nil;
+end
+
+function PVPCellHonorLevelMixin:GetIconTexture(rowData)
 	local honorLevel = rowData.honorLevel;
 	if honorLevel then
 		local honorRewardInfo = C_PvP.GetHonorRewardInfo(honorLevel);
-		local fileID = honorRewardInfo and honorRewardInfo.badgeFileDataID;
-		self.icon:SetTexture(fileID);
+		return honorRewardInfo and honorRewardInfo.badgeFileDataID;
+	end
+
+	return nil;
+end
+
+function PVPCellHonorLevelMixin:GetTooltipText(rowData)
+	local honorLevel = rowData.honorLevel;
+	if honorLevel and honorLevel > 0 then
+		return HONOR_LEVEL_TOOLTIP:format(honorLevel);
+	end
+
+	return nil;
+end
+
+function PVPCellHonorLevelMixin:Populate(rowData, dataIndex)
+	local atlas = self:GetIconAtlas(rowData);
+	if atlas then
+		self.icon:SetAtlas(atlas);
+	else
+		self.icon:SetTexture(self:GetIconTexture(rowData));
 	end
 end
 
 function PVPCellHonorLevelMixin:OnEnter()
-	local honorLevel = self.rowData.honorLevel;
-	if honorLevel and honorLevel > 0 then
+	local tooltipText = self:GetTooltipText(self.rowData);
+	if tooltipText then
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip_AddNormalLine(GameTooltip, HONOR_LEVEL_TOOLTIP:format(honorLevel), true);
+		GameTooltip_AddNormalLine(GameTooltip, tooltipText, true);
 		GameTooltip:Show();
 	end
 end
@@ -135,7 +159,7 @@ function PVPHeaderStringMixin:Init(textID, textAlignment, sortType, tooltipTitle
 	local text = self.text;
 	text:SetJustifyH(textAlignment);
 	text:SetText(self.textID);
-	
+
 	-- Clamp the width to force wrapping, if applicable.
 	local width = text:GetStringWidth();
 	local maxColumnWidth = 85;
@@ -189,6 +213,11 @@ function PVPCellStringMixin:OnEnter()
 				value = BreakUpLargeNumbers(value);
 			end
 
+			-- Nothing to add when the cell already shows the full value.
+			if value == self.text:GetText() then
+				return;
+			end
+
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 			GameTooltip_AddNormalLine(GameTooltip, value, true);
 			GameTooltip:Show();
@@ -218,7 +247,7 @@ end
 function PVPCellNameMixin:OnEnter()
 	local tooltipOffset = 0 - self.text:GetWidth();
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT", tooltipOffset, 0);
-	
+
 	local className = self.rowData.className or "";
 	local raceName = self.rowData.raceName or "";
 	GameTooltip_AddNormalLine(GameTooltip, self.rowData.name);
@@ -234,6 +263,7 @@ function PVPCellNameMixin:OnClick(button)
 	if button == "RightButton" then
 		local contextData =
 		{
+			ownerFrame = self,
 			unit = self.rowData.guid,
 			name = self.rowData.name,
 		};
@@ -336,10 +366,18 @@ local function ShouldShowRatingColumns()
 	return C_PvP.DoesMatchOutcomeAffectRating();
 end
 
+function GetHonorableKillsHeaderTextID()
+	return SCORE_HONORABLE_KILLS;
+end
+
+function TryAddHonorColumn(_tableBuilder, _textPadding, _useAlternateColor)
+	-- Intentionally left empty for non-overridden game variants.
+end
+
 function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 	local iconPadding = 2;
 	local textPadding = 15;
-	
+
 	tableBuilder:Reset();
 	tableBuilder:SetDataProvider(C_PvP.GetScoreInfo);
 	tableBuilder:SetTableMargins(5);
@@ -358,7 +396,7 @@ function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 	column:ConstructHeader("BUTTON", "PVPHeaderStringTemplate", NAME, "LEFT", "name");
 	local fillCoefficient = 1.0;
 	local namePadding = 4;
-	
+
 	local isSoloShuffle = C_PvP.IsSoloShuffle();
 	if isSoloShuffle then
 		column:ConstructCells("BUTTON", "PVPSoloShuffleCellNameTemplate", useAlternateColor);
@@ -395,14 +433,14 @@ function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 		column:ConstrainToHeader(textPadding);
 		column:ConstructCells("FRAME", "PVPCellStringTemplate", "killingBlows", useAlternateColor);
 	end
-	
+
 	if C_PvP.CanDisplayHonorableKills() then
 		column = tableBuilder:AddColumn();
-		column:ConstructHeader("BUTTON", "PVPHeaderStringTemplate", SCORE_HONORABLE_KILLS, "CENTER", "hk", HONORABLE_KILLS_TOOLTIP_TITLE, HONORABLE_KILLS_TOOLTIP);
+		column:ConstructHeader("BUTTON", "PVPHeaderStringTemplate", GetHonorableKillsHeaderTextID(), "CENTER", "hk", HONORABLE_KILLS_TOOLTIP_TITLE, HONORABLE_KILLS_TOOLTIP);
 		column:ConstrainToHeader(textPadding);
 		column:ConstructCells("FRAME", "PVPCellStringTemplate", "honorableKills", useAlternateColor);
 	end
-	 
+
 	if  C_PvP.CanDisplayDeaths() then
 		column = tableBuilder:AddColumn();
 		column:ConstructHeader("BUTTON", "PVPHeaderStringTemplate", DEATHS, "CENTER", "deaths", DEATHS_TOOLTIP_TITLE, DEATHS_TOOLTIP);
@@ -431,7 +469,7 @@ function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 		local cellStatTemplate = "PVPCellStatTemplate";
 		AddPVPStatColumns(cellStatTemplate);
 	end
-	
+
 	local mmrPre = false;
 	local ratingPre = false;
 	local ratingPost = false;
@@ -460,7 +498,7 @@ function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 		column:ConstrainToHeader(textPadding);
 		column:ConstructCells("FRAME", "PVPCellStringTemplate", "rating", useAlternateColor);
 	end
-	
+
 	if ratingPost then
 		column = tableBuilder:AddColumn();
 		column:ConstructHeader("BUTTON", "PVPHeaderStringTemplate", BATTLEGROUND_NEW_RATING, "CENTER", "bgratingPost", BATTLEGROUND_NEW_RATING_TOOLTIP_TITLE, BATTLEGROUND_NEW_RATING_TOOLTIP);
@@ -475,6 +513,8 @@ function ConstructPVPMatchTable(tableBuilder, useAlternateColor)
 		column:ConstrainToHeader(textPadding);
 		column:ConstructCells("FRAME", "PVPCellStringTemplate", "ratingChange", useAlternateColor);
 	end
+
+	TryAddHonorColumn(tableBuilder, textPadding, useAlternateColor);
 
 	tableBuilder:Arrange();
 end

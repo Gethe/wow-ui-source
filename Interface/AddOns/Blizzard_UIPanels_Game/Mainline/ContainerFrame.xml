@@ -1,12 +1,11 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\..\Blizzard_SharedXML\UI.xsd">
-	<Texture name="ItemSlotBackgroundCombinedBagsTemplate" file="Interface\ContainerFrame\UI-Bag-Components" virtual="true">
-		<TexCoords left="0.64453125" right="0.7890625" top="0.42578125" bottom="0.498046875"/>
-	</Texture>
+	<Texture name="BagEndDividerTemplate" atlas="BagEndDivider" useAtlasSize="true" virtual="true"/>
 
 	<Button name="ContainerFramePortraitButtonRouterTemplate" mixin="DropdownButtonProxyMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="routeToSibling" value="PortraitButton" type="string"/>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 		</KeyValues>
 		<Anchors>
 			<Anchor point="TOPLEFT" relativeKey="$parent.TitleContainer"/>
@@ -18,7 +17,7 @@
 			<OnMouseDown method="OnMouseDown"/>
 		</Scripts>
 	</Button>
-	
+
 	<Frame name="ContainerFrameExtendedItemButtonTemplate" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -57,6 +56,9 @@
 
 	<DropdownButton name="ContainerFramePortraitButtonTemplate" mixin="ContainerFramePortraitButtonMixin" virtual="true">
 		<Size x="50" y="40"/>
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_OpenBagDropdownSettings" type="string"/>
+		</KeyValues>
 		<Layers>
 			<Layer level="HIGHLIGHT">
 				<Texture parentKey="Highlight" atlas="bags-roundhighlight" alphaMode="ADD" setAllPoints="true" hidden="true">
@@ -74,10 +76,10 @@
 		</Scripts>
 	</DropdownButton>
 
-	<ItemButton name="ContainerFrameItemButtonTemplate" mixin="ContainerFrameItemButtonMixin" inherits="EnchantingItemButtonAnimTemplate" hidden="true" frameLevel="10" virtual="true">
+	<ItemButton name="ContainerFrameItemButtonTemplate" mixin="ContainerFrameItemButtonMixin" inherits="EnchantingItemButtonAnimTemplate, ItemSlotDropStateTemplate" hidden="true" frameLevel="10" virtual="true">
 		<Size x="37" y="37"/>
 		<KeyValues>
-			<KeyValue key="emptyBackgroundAtlas" value="bags-item-slot64" type="string"/>
+			<KeyValue key="buttonContext" value="ButtonContext_ContainerFrameItemButton" type="string"/>
 		</KeyValues>
 		<Anchors>
 			<Anchor point="BOTTOMRIGHT" x="0" y="0"/>
@@ -142,6 +144,16 @@
 					</Anchors>
 				</Texture>
 			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture parentKey="Highlight" alphaMode="ADD" file="Interface\Store\store-item-highlight" hidden="true">
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="EmptyBagIcon" setAllPoints="true" hidden="true"/>
+			</Layer>
 		</Layers>
 		<Frames>
 			<Cooldown name="$parentCooldown" parentKey="Cooldown" inherits="CooldownFrameTemplate"/>
@@ -190,6 +202,7 @@
 	<Frame name="ContainerMoneyFrameTemplate" inherits="SmallMoneyFrameTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="showCurrencyTracking" value="true" type="boolean"/>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 		</KeyValues>
 		<Frames>
 			<Frame parentKey="Border" inherits="ContainerFrameCurrencyBorderTemplate">
@@ -212,13 +225,14 @@
 			</OnLoad>
 		</Scripts>
 	</Frame>
-	
+
 	<Frame name="ContainerFrameContainer" parent="UIParent" setAllPoints="true" toplevel="true" inherits="PingTopLevelPassThroughAttributeTemplate"/>
 
 	<Frame name="ContainerFrameTemplate" inherits="PortraitFrameFlatTemplate" mixin="ContainerFrameMixin" parent="ContainerFrameContainer" parentArray="ContainerFrames" frameStrata="MEDIUM" movable="true" enableMouse="true" hidden="true" virtual="true">
 		<KeyValues>
 			<KeyValue key="layoutType" value="HeldBagLayout" type="string"/>
 			<KeyValue key="onCloseCallback" value="ContainerFrame_OnCloseButtonClicked" type="global"/>
+			<KeyValue key="isBagContainer" value="true" type="boolean"/>
 		</KeyValues>
 		<Size x="256" y="256"/>
 		<Layers>
@@ -274,6 +288,9 @@
 		<Frames>
 			<Frame name="$parentMoneyFrame" parentKey="MoneyFrame" inherits="ContainerMoneyFrameTemplate"/>
 		</Frames>
+		<KeyValues>
+			<KeyValue key="isBackpack" value="true" type="boolean"/>
+		</KeyValues>
 		<Scripts>
 			<OnHide method="OnHide"/>
 			<OnShow method="OnShow"/>
@@ -286,6 +303,14 @@
 	<Frame name="ContainerFrame4" inherits="ContainerFrameTemplate"/>
 	<Frame name="ContainerFrame5" inherits="ContainerFrameTemplate"/>
 	<Frame name="ContainerFrame6" inherits="ContainerFrameReagentBagTemplate"/>
+	<Frame name="ContainerFrame7" inherits="ContainerFrameTemplate"/>
+
+	<EditBox name="BagItemSearchBox" inherits="BagSearchBoxTemplate" parent="ContainerFrame1" letters="15" hidden="true">
+		<Size x="150" y="18"/>
+		<KeyValues>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+		</KeyValues>
+	</EditBox>
 
 	<Frame name="ContainerFrameCombinedBags" inherits="PortraitFrameFlatTemplate" mixin="ContainerFrameCombinedBagsMixin" parent="UIParent" frameStrata="MEDIUM" toplevel="true" movable="true" enableMouse="true" hidden="true" roleset="bags">
 		<KeyValues>
@@ -293,9 +318,38 @@
 			<KeyValue key="layoutType" value="HeldBagLayout" type="string"/>
 		</KeyValues>
 		<Frames>
-			<DropdownButton name="$parentPortraitButton" parentKey="PortraitButton" inherits="ContainerFramePortraitButtonTemplate"/>
+			<DropdownButton name="$parentPortraitButton" parentKey="PortraitButton" inherits="ContainerFramePortraitButtonTemplate">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnoreGrid" value="true" type="boolean"/>
+				</KeyValues>
+			</DropdownButton>
 			<Button inherits="ContainerFramePortraitButtonRouterTemplate"/>
 			<Frame parentKey="MoneyFrame" inherits="ContainerMoneyFrameTemplate"/>
+			<Frame parentKey="CountContainer" frameStrata="HIGH">
+				<Size x="100" y="100" />
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="Count" inherits="NumberFontNormalSmall" justifyH="RIGHT" hidden="true">
+						<Anchors>
+							<Anchor point="BOTTOM" y="5"/>
+						</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Anchors>
+					<Anchor point="BOTTOM" relativeKey="$parent.PortraitContainer.portrait"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="SearchBoxIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeTo="BagItemSearchBox" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnEvent function="ContainerFrame_OnEvent"/>
@@ -304,10 +358,6 @@
 			<OnShow method="OnShow"/>
 		</Scripts>
 	</Frame>
-
-	<EditBox name="BagItemSearchBox" inherits="BagSearchBoxTemplate" parent="ContainerFrame1" letters="15" hidden="true">
-		<Size x="96" y="18"/>
-	</EditBox>
 
 	<Button name="BagItemAutoSortButton" parent="ContainerFrame1" hidden="true">
 		<Size x="28" y="26"/>

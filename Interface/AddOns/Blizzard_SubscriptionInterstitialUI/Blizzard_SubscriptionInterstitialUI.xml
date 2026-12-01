@@ -1,7 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
-	<Script file="Blizzard_SubscriptionInterstitialUI.lua"/>
-
 	<Frame name="SubscriptionInterstitialBulletPointTemplate" virtual="true">
 		<Size x="320" y="16"/>
 		<Layers>
@@ -39,11 +37,10 @@
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnShow method="OnShow"/>
-			<OnClick method="OnClick"/>
 		</Scripts>
 	</Button>
 
-	<Frame name="SubscriptionInterstitialFrame" mixin="SubscriptionInterstitialFrameMixin" inherits="DefaultPanelTemplate" parent="UIParent" toplevel="true" hidden="true">
+	<Frame name="SubscriptionInterstitialFrame" mixin="SubscriptionInterstitialFrameMixin" inherits="DefaultPanelTemplate, GamepadBaseDialogTemplate, FocusFramesInterfaceTemplate" parent="UIParent" toplevel="true" hidden="true">
 		<Size x="816" y="536"/>
 		<Anchors>
 			<Anchor point="CENTER" x="0" y="100"/>
@@ -53,13 +50,6 @@
 				<Anchors>
 					<Anchor point="TOPLEFT" x="4" y="-26"/>
 					<Anchor point="BOTTOMRIGHT" x="-6" y="26"/>
-				</Anchors>
-			</Frame>
-
-			<Frame parentKey="ShadowOverlay" inherits="ShadowOverlaySmallTemplate" frameLevel="500">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.Inset" relativePoint="TOPLEFT" x="3" y="-3"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Inset" relativePoint="BOTTOMRIGHT" x="-3" y="2"/>
 				</Anchors>
 			</Frame>
 
@@ -154,27 +144,21 @@
 				</Layers>
 			</Button>
 
-			<Button parentKey="CloseButton" mixin="SubscriptionInterstitialCloseButtonMixin" inherits="UIPanelCloseButtonNoScripts">
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors">
 				<Anchors>
 					<Anchor point="TOPRIGHT" x="1" y="-1"/>
 				</Anchors>
-				<Scripts>
-					<OnClick method="OnClick"/>
-				</Scripts>
 			</Button>
 
-			<Button parentKey="ClosePanelButton" mixin="SubscriptionInterstitialCloseButtonMixin" inherits="UIPanelButtonTemplate" text="CLOSE">
+			<Button parentKey="ClosePanelButton" inherits="UIPanelButtonTemplate" text="CLOSE">
 				<Size x="120" y="22"/>
 				<Anchors>
 					<Anchor point="BOTTOM" x="0" y="4"/>
 				</Anchors>
-				<Scripts>
-					<OnClick method="OnClick"/>
-				</Scripts>
 			</Button>
 		</Frames>
 		<Scripts>
-			<OnLoad method="OnLoad"/>
+			<OnLoad method="OnLoad" inherit="prepend"/>
 			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>
 			<OnEvent method="OnEvent"/>

@@ -8,6 +8,9 @@
 	</Button>
 
 	<Frame name="BarberShopFrame" mixin="BarberShopMixin" inherits="TopLevelParentScaleFrameTemplate" toplevel="true" setAllPoints="true" enableKeyboard="true" hidden="true">
+		<KeyValues>
+			<KeyValue key="disallowGamepadUnfocus" type="boolean" value="true"/>
+		</KeyValues>
 		<Layers>
 			<Layer level="OVERLAY">
 				<Texture parentKey="TopBackgroundOverlay" atlas="charactercreate-vignette-top">
@@ -60,6 +63,28 @@
 					<KeyValue key="barberShopOnClickMethod" value="Reset" type="string"/>
 				</KeyValues>
 			</Button>
+
+			<CheckButton parentKey="SDToggleButton" mixin="BarberShopSDToggleMixin" hidden="true" inherits="UICheckButtonTemplate">
+				<Size x="30" y="30"/>
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" x="-245" y="130"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" inherits="GameFontNormalMed2" justifyH="LEFT" text="HIGH-DEFINITION_MODELS">
+							<Size x ="180"/>
+							<Anchors>
+								<Anchor point="LEFT" x="30" y="0"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+					<OnShow method="OnShow"/>
+					<OnClick method="OnClick"/>
+				</Scripts>
+			</CheckButton>
 
 			<Button parentKey="AcceptButton" inherits="BarberShopButtonTemplate" text="ACCEPT">
 				<Anchors>

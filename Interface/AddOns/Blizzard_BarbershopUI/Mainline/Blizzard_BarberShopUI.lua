@@ -7,9 +7,14 @@ function BarberShopMixin:OnLoad()
 	self:RegisterEvent("BARBER_SHOP_APPEARANCE_APPLIED");
 
 	CharCustomizeFrame:AttachToParentFrame(self);
-	CharCustomizeFrame:SetOptionsSpacingConfiguration(CharCustomizeFrame.Categories, self.AcceptButton);
+
+	-- The SD/HD checkbox sits above the accept button, so the options must stay clear of it when it's shown.
+	local optionsBottomFrame = self.SDToggleButton:IsShown() and self.SDToggleButton or self.AcceptButton;
+	CharCustomizeFrame:SetOptionsSpacingConfiguration(CharCustomizeFrame.Categories, optionsBottomFrame);
 
 	self.sexButtonPool = CreateFramePool("CHECKBUTTON", self.BodyTypes, "CharCustomizeBodyTypeButtonTemplate");
+
+	SmartNavigation_AddJumpNavigationOverride(self.SDToggleButton, SMART_NAV_INPUT_DIRECTION.DOWN, self.AcceptButton);
 end
 
 function BarberShopMixin:OnEvent(event, ...)
@@ -124,7 +129,7 @@ function BarberShopMixin:UpdateButtons()
 	self.ResetButton:SetEnabled(hasAnyChanges);
 end
 
-function BarberShopMixin:UpdateCharCustomizationFrame(alsoReset)
+function BarberShopMixin:UpdateCharCustomizationFrame(alsoReset, dontResetCamera)
 	local customizationCategoryData = C_BarberShop.GetAvailableCustomizations();
 	if not customizationCategoryData then
 		-- This means we are calling GetAvailableCustomizations when there is no character component set up. Do nothing
@@ -139,7 +144,7 @@ function BarberShopMixin:UpdateCharCustomizationFrame(alsoReset)
 	local useAlteredFormsDropdown = C_BarberShop.HasCustomizationFeature(Enum.ChrModelFeatureFlags.Mounts);
 	CharCustomizeFrame:SetAlteredFormsUseDropdown(useAlteredFormsDropdown);
 
-	CharCustomizeFrame:SetCustomizations(customizationCategoryData);
+	CharCustomizeFrame:SetCustomizations(customizationCategoryData, dontResetCamera);
 
 	self:UpdateButtons();
 end
@@ -250,4 +255,25 @@ function BarberShopButtonMixin:OnClick()
 	elseif self.barberShopFunction then
 		C_BarberShop[self.barberShopFunction]();
 	end
+end
+
+BarberShopSDToggleMixin = {};
+
+function BarberShopSDToggleMixin:OnLoad()
+	if(C_GameRules.IsSDHDToggleEnabled()) then
+		self:Show();
+	else
+		self:Hide();
+	end
+end
+
+function BarberShopSDToggleMixin:OnShow()
+	self:SetChecked(not C_GameRules.AccountHasSDEnabled());
+end
+
+function BarberShopSDToggleMixin:OnClick()
+	C_GameRules.SetSDHDToggleValue(not self:GetChecked(), Enum.SdToggleUsageLocationUI.BarberShop);
+	local alsoReset = true;
+	local dontResetCamera = true;
+	BarberShopFrame:UpdateCharCustomizationFrame(alsoReset, dontResetCamera);
 end

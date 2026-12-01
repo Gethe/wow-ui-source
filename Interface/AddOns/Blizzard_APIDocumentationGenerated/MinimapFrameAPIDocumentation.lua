@@ -288,6 +288,16 @@ local MinimapFrameAPI =
 			},
 		},
 		{
+			Name = "SetUsingSoftCursor",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "usingSoftCursor", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "SetZoom",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

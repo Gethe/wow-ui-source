@@ -96,6 +96,10 @@ function AlertFrameQueueMixin:OnLoad(alertFrameTemplate, setUpFunction, maxAlert
 	self.maxQueue = maxQueue or 6;
 end
 
+function AlertFrameQueueMixin:SetShouldIgnoreAlertsFunction(func)
+	self.shouldIgnoreAlertsFunc = func;
+end
+
 function AlertFrameQueueMixin:SetAlwaysReplace(alwaysReplace)
 	self.alwaysReplace = alwaysReplace;
 end
@@ -112,6 +116,9 @@ function AlertFrameQueueMixin:OnFrameHide(frame)
 end
 
 function AlertFrameQueueMixin:AddAlert(...)
+	if self.shouldIgnoreAlertsFunc and self.shouldIgnoreAlertsFunc() then
+		return false;
+	end
 	if self:CanShowMore() then
 		self:ShowAlert(...);
 		return true;
@@ -275,7 +282,7 @@ function AlertContainerMixin:OnLoad()
 		self:SetEnabledFlag("playerEnteredWorld", true);
 		self:SetEnabledFlag("variablesLoaded", true);
 		-- The first frame immediately after a load can take a long time and miss alert frames, so we enable this flag the frame after
-		C_Timer.After(0, GenerateClosure(self.SetEnabledFlag, self, "firstFrameRendered", true));
+		RunNextFrame(GenerateClosure(self.SetEnabledFlag, self, "firstFrameRendered", true));
 	end
 
 	EventUtil.ContinueAfterAllEvents(Callback, "VARIABLES_LOADED", "PLAYER_ENTERING_WORLD", "FIRST_FRAME_RENDERED");

@@ -231,7 +231,7 @@ local function GetDefaultActorInfo(modelSceneID, playerRaceName, playerRaceNameA
 		local returnActorInfo;
 		for i, defaultActorID in ipairs(defaultActorIDs) do
 			local tempActorInfo = C_ModelInfo.GetModelSceneActorInfoByID(defaultActorID);
-			
+
 			if tempActorInfo.scriptTag == playerRaceNameActorTag then
 				return tempActorInfo;
 			end
@@ -255,7 +255,7 @@ end
 --[[
 
 CatalogShopUtil is a system for taking relevant product info and "flattening" it into a single "display data" table.  There is an auto tools system
-used by the UI team and it can only work with a single flat table.  
+used by the UI team and it can only work with a single flat table.
 
 ]]
 CatalogShopUtil = {
@@ -316,6 +316,8 @@ function CatalogShopUtil.ExtractProductInfoForDisplayData(productInfo)
 	end
 	return data
 end
+
+
 
 function CatalogShopUtil.TranslateProductInfoToProductDisplayData(productInfo, defaultModelSceneID, overrideModelSceneID)
 	local selectedModelSceneID = overrideModelSceneID or defaultModelSceneID;
@@ -392,23 +394,25 @@ function CatalogShopUtil.TranslateProductInfoToProductDisplayData(productInfo, d
 	if overrideActorIDs and #overrideActorIDs > 0 then
 		local currentFlags = newDisplayData.overrideFlagsData.flags;
 		newDisplayData.overrideActorDisplayBucket = {};
-		local actorInfo = C_ModelInfo.GetModelSceneActorInfoByID(overrideActorIDs[1]); -- only one override actor
-		if actorInfo then
-			local actorDisplayData = ConvertActorInfoToDisplayData(actorInfo, currentFlags);
+		for _, overrideActorID in ipairs(overrideActorIDs) do
+			local actorInfo = C_ModelInfo.GetModelSceneActorInfoByID(overrideActorID);
+			if actorInfo then
+				local actorDisplayData = ConvertActorInfoToDisplayData(actorInfo, currentFlags);
 
-			if not C_Glue.IsOnGlueScreen() then
-				local hasAlternateForm = C_PlayerInfo.GetAlternateFormInfo();
-				local cardType = productInfo.productType;
-				if hasAlternateForm and cardType == "Transmog" then
-					local useAlternateForm = true;
-					local playerRaceName, playerRaceNameActorTag = CatalogShopUtil.GetPlayerActorLabelTag(useAlternateForm);
-					local alternateFormActorInfo = GetDefaultActorInfo(productInfo.defaultPreviewModelSceneID, playerRaceName, playerRaceNameActorTag);
-					if alternateFormActorInfo then
-						actorDisplayData.alternateFormDisplayData = ConvertActorInfoToDisplayData(alternateFormActorInfo, currentFlags);
+				if not C_Glue.IsOnGlueScreen() then
+					local hasAlternateForm = C_PlayerInfo.GetAlternateFormInfo();
+					local cardType = productInfo.productType;
+					if hasAlternateForm and cardType == "Transmog" then
+						local useAlternateForm = true;
+						local playerRaceName, playerRaceNameActorTag = CatalogShopUtil.GetPlayerActorLabelTag(useAlternateForm);
+						local alternateFormActorInfo = GetDefaultActorInfo(productInfo.defaultPreviewModelSceneID, playerRaceName, playerRaceNameActorTag);
+						if alternateFormActorInfo then
+							actorDisplayData.alternateFormDisplayData = ConvertActorInfoToDisplayData(alternateFormActorInfo, currentFlags);
+						end
 					end
 				end
+				table.insert(newDisplayData.overrideActorDisplayBucket, actorDisplayData);
 			end
-			table.insert(newDisplayData.overrideActorDisplayBucket, actorDisplayData);
 		end
 	end
 
@@ -655,6 +659,10 @@ function CatalogShopUtil.SetupModelSceneForMounts(modelScene, modelSceneID, disp
 				return;
 			end
 
+			-- We don't currently have the mountID to fetch extra mount info from C_MountJournal, so we default to isSelfMount = false
+			-- If we ever need to support a self-mounted mount in Shop, we would need to resolve the mountID to get the isSelfMount flag from C_MountJournal
+			--local _defaultCreatureDisplayID, _descriptionText, _sourceText, isSelfMount, _, _, _animID, _spellVisualKitID, _disablePlayerMountPreview = C_MountJournal.GetMountInfoExtraByID(data.mountID);
+			local isSelfMount = false;
 			if (isSelfMount) then
 				actor:SetAnimationBlendOperation(Enum.ModelBlendOperation.None);
 				actor:SetAnimation(CatalogShopConstants.DefaultAnimID.MountSelfIdle);
@@ -665,13 +673,11 @@ function CatalogShopUtil.SetupModelSceneForMounts(modelScene, modelSceneID, disp
 			local showPlayer = forceHidePlayer == nil or not forceHidePlayer; -- fetch this instead
 			local useNativeForm = ShouldUseNativeForm();
 
-			local isSelfMount = false;
 			local disablePlayerMountPreview = false; -- some mounts are flagged to not show the player on the mount - this is static data we need to fetch
 			local spellVisualInfo = C_CatalogShop.GetSpellVisualInfoForMount(displayData.spellVisualID);
 			local spellVisualKitID = spellVisualInfo and spellVisualInfo.spellVisualKitID or nil;
 			local animID = spellVisualInfo and spellVisualInfo.animID or nil;
 
-			--local defaultCreatureDisplayID, descriptionText, sourceText, isSelfMount, _, _, animID, spellVisualKitID, disablePlayerMountPreview = C_MountJournal.GetMountInfoExtraByID(data.mountID);
 			-- RNM : This would be nice to skip if it's a card
 			if (showPlayer) then
 				modelScene:AttachPlayerToMount(actor, animID, isSelfMount, disablePlayerMountPreview, spellVisualKitID, useNativeForm, optionalRiderTag);
@@ -689,7 +695,7 @@ function CatalogShopUtil.SetupPlayerModelSceneForInGame(playerData, modelLoadedC
 	if not playerData then
 		return;
 	end
-		
+
 	local actor = nil;
 	if playerData.overrideActorName then
 		actor = playerData.modelScene:GetPlayerActor(playerData.overrideActorName);
@@ -762,7 +768,9 @@ function CatalogShopUtil.SetupPlayerModelSceneForGlues(playerData, modelLoadedCB
 	end
 
 	if not actor then
-		error("CatalogShopUtil.SetupPlayerModelSceneForGlues : invalid actor")
+		-- We've seen this happen for the following causes:
+		--	ModelScene of one type configured for a product of another (i.e. a Transmog product configured with a mount ModelScene, https://t2jira.corp.blizzard.net/browse/TECH-13041)
+		error("CatalogShopUtil.SetupPlayerModelSceneForGlues : invalid actor, see comments for possible causes")
 		return nil;
 	end
 	if modelLoadedCB then
@@ -817,7 +825,6 @@ function CatalogShopUtil.SetupModelSceneForTransmogsInternal(modelScene, modelSc
 			end
 		end
 	end
-
 	if actorDisplayData then
 		hideWeapon = actorDisplayData.hideWeapon;
 		sheatheWeapon = actorDisplayData.sheatheWeapon;
@@ -825,8 +832,8 @@ function CatalogShopUtil.SetupModelSceneForTransmogsInternal(modelScene, modelSc
 		autoDress = actorDisplayData.autoDress or false;
 		--itemModifiedAppearanceID = displayData.itemModifiedAppearanceID;
 		itemModifiedAppearanceIDs = displayData.itemModifiedAppearanceIDs;
-	end	
-	
+	end
+
 	local hasSubItems = data and data.hasSubItems or nil; -- not valid yet
 	local overrideActorName = displayData.modelSceneTag;
 	local playerData = CatalogShopUtil.TranslatePlayerModelData(modelScene, overrideActorName, itemModifiedAppearanceIDs, hasSubItems, sheatheWeapon, autoDress, hideWeapon, useNativeForm, forceSceneChange);
@@ -857,7 +864,7 @@ function CatalogShopUtil.SetupModelSceneForTransmogsInternal(modelScene, modelSc
 	end
 
 	if displayData and not preserveCurrentView then
-		local tryOverrideAttackAnimations = false;
+		local tryOverrideAttackAnimations = isBundleChildProduct;
 		CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData, tryOverrideAttackAnimations);
 	end
 	EventRegistry:TriggerEvent("CatalogShop.OnModelSceneChanged", modelScene);
@@ -887,7 +894,7 @@ function CatalogShopUtil.SetupModelSceneForPets(modelScene, modelSceneID, displa
 				EventRegistry:TriggerEvent("CatalogShop.OnModelSceneActorFailedToLoad", displayData);
 			end
 
-			actor:SetAnimationBlendOperation(Enum.ModelBlendOperation.None);			
+			actor:SetAnimationBlendOperation(Enum.ModelBlendOperation.None);
 			local tryUseOverrideAnim = true;
 			CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData, tryUseOverrideAnim);
 		end
@@ -924,6 +931,10 @@ end
 
 function CatalogShopUtil.CatalogShopTryOn(actor, itemModifiedAppearanceID, allowOffHand)
 	local itemID = C_TransmogCollection.GetSourceItemID(itemModifiedAppearanceID);
+	if not itemID then
+		return;
+	end
+
 	local invType = select(4, C_Item.GetItemInfoInstant(itemID));
 
 	local isEquippedInOffhand = invType == "INVTYPE_SHIELD"
@@ -996,19 +1007,22 @@ function CatalogShopUtil.UpdateActorWithDisplayData(actor, actorDisplayData, pro
 		end
 
 		local actorDisplayInfoData = actorDisplayData.actorDisplayInfoData;
-		actor:SetSpellVisualKit(nil);
 		actor:StopAnimationKit();
 		actor:SetAnimation(0, 0, 1.0);
 		if tryUseOverrideAnim then
 			SetAnimations(actor, actorDisplayInfoData);
-		end		
+		end
 		actor:SetSpellVisualKit(actorDisplayInfoData.spellVisualKitID or actorDisplayData.spellVisualID);
 	else
 		local x, y, z = actorDisplayData.actorX, actorDisplayData.actorY, actorDisplayData.actorZ;
 		actor:SetPosition(x, y, z);
 
 		local actorDisplayInfoData = actorDisplayData.actorDisplayInfoData;
-		actor:SetSpellVisualKit(nil);
+		local spellVisualKitID = actorDisplayInfoData.spellVisualKitID or actorDisplayData.spellVisualID; -- can be nil;
+		-- An override without a kit must not clear the kit applied by the default actor data.
+		if spellVisualKitID or not isOverrideData then
+			actor:SetSpellVisualKit(spellVisualKitID);
+		end
 		actor:StopAnimationKit();
 		actor:SetAnimation(0, 0, 1.0);
 		SetAnimations(actor, actorDisplayInfoData);
@@ -1041,6 +1055,47 @@ function CatalogShopUtil.UpdateModelSceneCameraOnlyWithDisplayData(modelScene, d
 			UpdateCamera(camera, overrideCameraDisplayData);
 		end
 	end
+end
+
+-- Mirrors the actor that UpdateModelSceneWithDisplayData applies override data to; the Model Scene Tool edits this actor.
+function CatalogShopUtil.GetOverrideTargetActor(modelScene, displayData)
+	if not modelScene or not displayData then
+		return nil;
+	end
+
+	local productType = displayData.productType;
+	if productType == CatalogShopConstants.ProductType.Transmog then
+		return modelScene.CachedPlayerActor;
+	end
+
+	local modelSceneTag = displayData.modelSceneTag;
+	if modelSceneTag == nil then
+		if productType == CatalogShopConstants.ProductType.Mount then
+			modelSceneTag = CatalogShopConstants.DefaultActorTag.Mount;
+		elseif productType == CatalogShopConstants.ProductType.Pet then
+			modelSceneTag = CatalogShopConstants.DefaultActorTag.Pet;
+		elseif productType == CatalogShopConstants.ProductType.Decor then
+			modelSceneTag = CatalogShopConstants.DefaultActorTag.Decor;
+		end
+	end
+	return modelSceneTag and modelScene:GetActorByTag(modelSceneTag) or nil;
+end
+
+-- Falls back to the first override actor when none shares the tag.
+local function FindOverrideActorDisplayData(displayData, scriptTag)
+	local overrideBucket = displayData.overrideActorDisplayBucket;
+	if not overrideBucket then
+		return nil;
+	end
+
+	if scriptTag then
+		for _, overrideActorDisplayData in ipairs(overrideBucket) do
+			if overrideActorDisplayData.scriptTag == scriptTag then
+				return overrideActorDisplayData;
+			end
+		end
+	end
+	return overrideBucket[1];
 end
 
 function CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData, tryUseOverrideAnim)
@@ -1083,19 +1138,31 @@ function CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData
 
 	if productType == CatalogShopConstants.ProductType.Transmog then
 		actor = modelScene.CachedPlayerActor;
+		if modelSceneTag then
+			for _, actorDisplayDataFromBucket in ipairs(actorDisplayBucket) do
+				if actorDisplayDataFromBucket.scriptTag == modelSceneTag then
+					actorDisplayData = actorDisplayDataFromBucket;
+					break;
+				end
+			end
+		end
+		-- Fall back to 1. Otherwise, we don't have actorDisplayData. Which causes it to early out during UpdateActorWithDisplayData
+		actorDisplayData = actorDisplayData or actorDisplayBucket[1];
 	elseif modelSceneTag ~= nil then
 		actor = modelScene:GetActorByTag(modelSceneTag);
-		for i, actorDisplayDataFromBucket in ipairs(actorDisplayBucket) do
-			if actorDisplayDataFromBucket.scriptTag == modelSceneTag then
-				actorDisplayData = actorDisplayDataFromBucket;
-				break;
+		if actorDisplayBucket then
+			for i, actorDisplayDataFromBucket in ipairs(actorDisplayBucket) do
+				if actorDisplayDataFromBucket.scriptTag == modelSceneTag then
+					actorDisplayData = actorDisplayDataFromBucket;
+					break;
+				end
 			end
 		end
 	end
 
-	local overrideActorDiplayData = displayData.overrideActorDisplayBucket and displayData.overrideActorDisplayBucket[1] or nil;
 	if actor then
 		CatalogShopUtil.UpdateActorWithDisplayData(actor, actorDisplayData, productType, tryUseOverrideAnim)
+		local overrideActorDiplayData = FindOverrideActorDisplayData(displayData, actorDisplayData and actorDisplayData.scriptTag or modelSceneTag);
 		if overrideActorDiplayData then
 			local isOverrideData = true;
 			CatalogShopUtil.UpdateActorWithDisplayData(actor, overrideActorDiplayData, productType, tryUseOverrideAnim, isOverrideData)
@@ -1108,6 +1175,7 @@ function CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData
 			actor = modelScene:GetActorByTag(actorDisplayDataFromBucket.scriptTag);
 			if actor then
 				CatalogShopUtil.UpdateActorWithDisplayData(actor, actorDisplayDataFromBucket, productType, tryUseOverrideAnim)
+				local overrideActorDiplayData = FindOverrideActorDisplayData(displayData, actorDisplayDataFromBucket.scriptTag);
 				if overrideActorDiplayData then
 					local isOverrideData = true;
 					CatalogShopUtil.UpdateActorWithDisplayData(actor, overrideActorDiplayData, productType, tryUseOverrideAnim, isOverrideData)
@@ -1174,9 +1242,12 @@ end
 
 function CatalogShopUtil.GetTypeText(productInfo)
 	-- Grab our current environment so we can access the loaded global strings
+
+	local productType = productInfo.cardDisplayData.productType;
+
 	local secureEnv = GetCurrentEnvironment();
 	if (productInfo.type) then
-		if (productInfo.isBundle or false) then
+		if (productInfo.isBundle and productType ~= CatalogShopConstants.ProductType.BYOB) then
 			return string.format(secureEnv[productInfo.type], productInfo.numBundleDetailCards);
 		else
 			return secureEnv[productInfo.type];
@@ -1219,7 +1290,7 @@ function CatalogShopUtil.ItemAppearancesHaveSameCategory(itemModifiedAppearanceI
 		return false;
 	end
 
-	-- weapons have multiple category slots and we want to treat them as a single slot for the purpose of 
+	-- weapons have multiple category slots and we want to treat them as a single slot for the purpose of
 	-- iterating over transmog items in a carousel.
 	-- Example: a transmog set is all Enum.TransmogCollectionType.Back, we want to return TRUE so this will carousel
 	-- or - this transmog set has ALL weapons (but different slots) - we want to return TRUE so this will carousel
@@ -1281,6 +1352,22 @@ function CatalogShopUtil.GetTimeTexture(productInfo, productType)
 	end
 end
 
+local function CreateDisplayDataForChildrenProducts( childrenProductData, displayInfoTable, defaultModelSceneID, overrideModelSceneID )
+	for _, childData in ipairs(childrenProductData) do
+		local childProductDisplayInfo = C_CatalogShop.GetCatalogShopProductDisplayInfo(childData.childProductID)
+
+		if not childProductDisplayInfo.hasUnknownLicense then
+			if displayInfoTable then
+				local childProductData = CatalogShopUtil.TranslateProductInfoToProductDisplayData(childProductDisplayInfo, defaultModelSceneID, overrideModelSceneID)
+				childProductData.displayOrder = childData.displayOrder or 999;
+				childProductData.cameraDisplayData = nil;
+
+				table.insert(displayInfoTable, childProductData);
+			end
+		end
+	end
+end
+
 function CatalogShopUtil.GetProductInfo(productID)
 	local productInfo = C_CatalogShop.GetProductInfo(productID)
 	if not productInfo then
@@ -1292,7 +1379,7 @@ function CatalogShopUtil.GetProductInfo(productID)
 		error("CatalogShopMixin:GetProductInfo : product display info not found!")
 		return productInfo;
 	end
-		
+
 	local defaultPreviewModelSceneID = productDisplayInfo.defaultPreviewModelSceneID;
 	local overridePreviewModelSceneID = productDisplayInfo.overridePreviewModelSceneID or nil;
 	local defaultCardModelSceneID = productDisplayInfo.defaultCardModelSceneID;
@@ -1310,51 +1397,35 @@ function CatalogShopUtil.GetProductInfo(productID)
 	if defaultWideCardModelSceneID then
 		productInfo.wideCardDisplayData = CatalogShopUtil.TranslateProductInfoToProductDisplayData(productDisplayInfo, defaultWideCardModelSceneID, overrideWideCardModelSceneID);
 	end
-				
+
 	-- get bundle children display data
 	if productDisplayInfo.productType == CatalogShopConstants.ProductType.Bundle then
 		local childrenProductData = C_CatalogShop.GetProductIDsForBundle(productID);
 		if productInfo.sceneDisplayData then
 			productInfo.sceneDisplayData.bundleChildrenDisplayData = {};
+			CreateDisplayDataForChildrenProducts( childrenProductData, productInfo.sceneDisplayData.bundleChildrenDisplayData , defaultPreviewModelSceneID, overridePreviewModelSceneID )
 		end
 		if productInfo.cardDisplayData then
 			productInfo.cardDisplayData.bundleChildrenDisplayData = {};
+			CreateDisplayDataForChildrenProducts( childrenProductData, productInfo.cardDisplayData.bundleChildrenDisplayData, defaultCardModelSceneID, overrideCardModelSceneID )
 		end
 		if productInfo.wideCardDisplayData then
 			productInfo.wideCardDisplayData.bundleChildrenDisplayData = {};
+			CreateDisplayDataForChildrenProducts( childrenProductData, productInfo.wideCardDisplayData.bundleChildrenDisplayData, defaultWideCardModelSceneID, overrideWideCardModelSceneID )
 		end
-		for _, childData in ipairs(childrenProductData) do
-			local childProductDisplayInfo = C_CatalogShop.GetCatalogShopProductDisplayInfo(childData.childProductID)
-			-- If this product has a missing license (unknown to server) then we can't use this product in our model scene (it's from another game)
-			if not childProductDisplayInfo.hasUnknownLicense then
-				if productInfo.sceneDisplayData then
-					local childProductData = CatalogShopUtil.TranslateProductInfoToProductDisplayData(childProductDisplayInfo, defaultPreviewModelSceneID, overridePreviewModelSceneID)
-					childProductData.displayOrder = childData.displayOrder or 999;
-					-- Special case for bundle children (reminder a product could be in a bundle AND not in a bundle in the storefront)
-					-- We don't want to adjust the model scene's camera based on child data, so we are nilling it out of our childProductData
-					childProductData.cameraDisplayData = nil;
-					table.insert(productInfo.sceneDisplayData.bundleChildrenDisplayData, childProductData);
-				end
-				if productInfo.cardDisplayData then
-					local childProductData = CatalogShopUtil.TranslateProductInfoToProductDisplayData(childProductDisplayInfo, defaultCardModelSceneID, overrideCardModelSceneID)
-					childProductData.displayOrder = childData.displayOrder or 999;
-					-- Special case for bundle children (reminder a product could be in a bundle AND not in a bundle in the storefront)
-					-- We don't want to adjust the model scene's camera based on child data, so we are nilling it out of our childProductData
-					childProductData.cameraDisplayData = nil;
-					table.insert(productInfo.cardDisplayData.bundleChildrenDisplayData, childProductData);
-				end
-				if productInfo.wideCardDisplayData then
-					local childProductData = CatalogShopUtil.TranslateProductInfoToProductDisplayData(childProductDisplayInfo, defaultWideCardModelSceneID, overrideWideCardModelSceneID)
-					childProductData.displayOrder = childData.displayOrder or 999;
-					-- Special case for bundle children (reminder a product could be in a bundle AND not in a bundle in the storefront)
-					-- We don't want to adjust the model scene's camera based on child data, so we are nilling it out of our childProductData
-					childProductData.cameraDisplayData = nil;
-					table.insert(productInfo.wideCardDisplayData.bundleChildrenDisplayData, childProductData);
-				end
-			end
+	elseif productDisplayInfo.productType == CatalogShopConstants.ProductType.BYOB then
+		productInfo.selectionGroupInfos = C_CatalogShop.GetSelectionGroupInfo(productID);
+
+		for i, selectionGroupInfo in ipairs(productInfo.selectionGroupInfos) do
+			local childrenProductData = selectionGroupInfo.products;
+
+			selectionGroupInfo.sceneDisplayData = {};
+			CreateDisplayDataForChildrenProducts( childrenProductData, selectionGroupInfo.sceneDisplayData, defaultPreviewModelSceneID, overridePreviewModelSceneID );
+
+			selectionGroupInfo.cardDisplayData = {};
+			CreateDisplayDataForChildrenProducts( childrenProductData, selectionGroupInfo.cardDisplayData, defaultCardModelSceneID, overrideCardModelSceneID );
 		end
 	end
-
 	return productInfo;
 end
 

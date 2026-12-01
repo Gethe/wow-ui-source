@@ -386,7 +386,7 @@ local function GetRequesterNameColor(elementData)
 end
 
 local function BuildRequesterNameDisplayText(elementData)
-	local accountName = elementData.accountName or "";
+	local accountName = BNet_GetNameForDisplayByFriendLevel(elementData.accountName or "", elementData.friendLevel);
 	local nameColor = GetRequesterNameColor(elementData);
 	return nameColor:WrapTextInColorCode(accountName);
 end
@@ -520,6 +520,10 @@ function FriendRequestsListSocialCardDeclineButtonMixin:OnLoad()
 
 		local declineButton = rootDescription:CreateButton(DECLINE, function()
 			ClosePendingFriendRequestDialogs();
+			if not self.inviteID then
+				return;
+			end
+
 			BNDeclineFriendInvite(self.inviteID);
 		end);
 		declineButton:AddInitializer(SocialUIUtil.InitializeUserScaledDropdownButton);
@@ -534,11 +538,12 @@ function FriendRequestsListSocialCardDeclineButtonMixin:OnLoad()
 		end);
 		reportButton:AddInitializer(SocialUIUtil.InitializeUserScaledDropdownButton);
 
-		if ModeSupportsStaticPopups() then
+		local canShowBlockInvitesButton = ModeSupportsStaticPopups() and FriendsListUtil.CanAddFriendRequestSenderToBattleNetBlockList(self.inviteIndex);
+		if canShowBlockInvitesButton then
 			local blockButton = rootDescription:CreateButton(BLOCK_INVITES, function()
 				local inviteInfo = C_BattleNet.GetFriendInviteInfo(self.inviteIndex);
 				local inviteID = inviteInfo and inviteInfo.inviteID or nil;
-				local accountName = inviteInfo and inviteInfo.accountName or nil;
+				local accountName = inviteInfo and BNet_GetNameForDisplayByFriendLevel(inviteInfo.accountName, inviteInfo.friendLevel) or nil;
 				StaticPopup_Show("CONFIRM_BLOCK_INVITES", accountName, nil, inviteID);
 			end);
 			blockButton:AddInitializer(SocialUIUtil.InitializeUserScaledDropdownButton);

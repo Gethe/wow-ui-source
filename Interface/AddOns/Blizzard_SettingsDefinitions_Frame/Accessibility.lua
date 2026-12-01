@@ -45,7 +45,11 @@ local function Register()
 	Settings.LoadAddOnCVarWatcher("enableMovePad", MovePad_LoadUI);
 
 	-- Alternate Full Screen Effects
-	AccessibilityOverrides.CreatePhotosensitivitySetting(category);
+	do
+		local setting, initializer = Settings.SetupCVarCheckbox(category, "overrideScreenFlash", ALTERNATE_SCREEN_EFFECTS, OPTION_TOOLTIP_ALTERNATE_SCREEN_EFFECTS);
+		initializer:AddSearchTags(ALTERNATE_SCREEN_EFFECTS_SEARCH_TAG);
+		initializer:AddSearchTags(MOTION_SICKNESS_CHECKBOX);
+	end
 
 	-- Minimum Name Size
 	RegisterMinimumCharacterNameSize(category);
@@ -151,7 +155,7 @@ local function Register()
 	end
 
 	-- Enable Dracthyr Tap Controls (Source in Combat)
-	if C_CVar.GetCVar("empowerTapControls") then
+	if CombatOverrides.HasEmpowerTapControls() then
 		layout:AddMirroredInitializer(Settings.EmpoweredTapControlsInitializer);
 	end
 

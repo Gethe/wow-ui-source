@@ -3,6 +3,7 @@ local _addonName, addonTable = ...;
 local stubDebugger = {
 	LogCooldown = function(...) end,
 	LogCooldownItem = function(...) end,
+	LogCooldownMessage = function(...) end,
 	CheckDisplayCooldownState = function(...) end,
 	CheckDisplayCooldownInfo = function(...) end,
 };
@@ -31,7 +32,7 @@ local function GetEditModeIcon(index)
 		EditModeIconDataProvider = CreateAndInitFromMixin(IconDataProviderMixin, IconDataProviderExtraType.Spellbook, spellIconsOnly);
 	end
 
-	return EditModeIconDataProvider:GetIconByIndex(index);
+	return EditModeIconDataProvider:GetIconByWrappedIndex(index);
 end
 
 local function GetEditModeDuration(index)
@@ -189,7 +190,7 @@ function CooldownViewerItemMixin:OnUnitAuraAddedEvent(unitAuraUpdateInfo)
 	-- If an aura was added and its spell matches the base, override, or a linked spell then the item needs to be refreshed.
 	for _, aura in ipairs(unitAuraUpdateInfo.addedAuras) do
 		if self:NeedsAddedAuraUpdate(aura) then
-			-- CDMDebugGetDebugger():LogCooldownItem(self, "OnUnitAuraRemovedEvent");
+			-- CDMDebugGetDebugger():LogCooldownItem(self, "OnUnitAuraAddedEvent");
 			self:RefreshData();
 			break;
 		end
@@ -754,6 +755,8 @@ function CooldownViewerCooldownItemMixin:ResetCooldownData()
 	self.cooldownChargesShown = nil;
 	self.preferredTotemUpdateSlot = nil;
 	self.cachedSpellChargeInfo = nil;
+	self.cachedChargeSource = nil;
+	self.cachedSpellCastCount = nil;
 
 	if self.needsRangeCheck then
 		C_Spell.EnableSpellRangeCheck(self.rangeCheckSpellID, false);
@@ -802,7 +805,14 @@ function CooldownViewerCooldownItemMixin:OnSpellActivationOverlayGlowHideEvent(s
 	self:RefreshOverlayGlow(hideStateFromEvent);
 end
 
+function CooldownViewerCooldownItemMixin:OnSpellUpdateChargesEvent()
+	if self:RefreshSpellChargeInfo() then
+		self:RefreshCooldownOnly();
+	end
+end
+
 function CooldownViewerCooldownItemMixin:OnSpellUpdateUsesEvent(spellID, baseSpellID)
+	-- CDMDebugGetDebugger():LogCooldownItem(self, "OnSpellUpdateUsesEvent");
 	if not self:NeedSpellUseUpdate(spellID, baseSpellID) then
 		return;
 	end
@@ -975,10 +985,10 @@ end
 
 function CooldownViewerCooldownItemMixin:CheckCacheCooldownValuesFromSpellCooldown(timeNow)
 	if not self:HasVisualDataSource_Charges() then
-		local spellCooldownInfo = self:GetSpellCooldownInfo();
+		-- NOTE: In the case of spell category cooldowns, the spellID may not be meaningful because it's a cover spell, or has no associated cooldown.
+		local spellCooldownInfo, spellID = self:GetSpellCooldownInfo();
 
 		if self:ShouldDisplaySpellCooldown(spellCooldownInfo) then
-			local spellID = self:GetSpellID();
 			-- CDMDebugGetDebugger():CheckDisplayCooldownInfo("CheckCacheCooldownValuesFromSpellCooldown", spellID, spellCooldownInfo);
 
 			local endTime = spellCooldownInfo.startTime + spellCooldownInfo.duration;
@@ -1005,7 +1015,7 @@ function CooldownViewerCooldownItemMixin:CheckCacheCooldownValuesFromSpellCooldo
 			self.cooldownDesaturated = self.isOnActualCooldown;
 			self.cooldownPlayFlash = self.isOnActualCooldown;
 
-			-- CDMDebugGetDebugger():LogCooldown(spellID, "CheckCacheCooldownValuesFromSpellCooldown:ItemData", "Start: %.2f, Duration: %.2f, active: %s", self.cooldownStartTime, self.cooldownDuration, tostring(self.cooldownIsActive));
+			-- CDMDebugGetDebugger():LogCooldownItem(self, "CheckCacheCooldownValuesFromSpellCooldown:ItemData", "Start: %.2f, Duration: %.2f, active: %s", self.cooldownStartTime, self.cooldownDuration, tostring(self.cooldownIsActive));
 		end
 	end
 end
@@ -1103,27 +1113,71 @@ function CooldownViewerCooldownItemMixin:SetCachedChargeValues(count, shown)
 	end
 end
 
+-- Utilities to see if charge info or cast count have changed
+local CHARGE_SOURCE_NONE = 0;
+local CHARGE_SOURCE_CHARGE_INFO = 1;
+local CHARGE_SOURCE_CAST_COUNT = 2;
+
+local function IsChargeInfoDirty(cooldownItem, oldChargeSource, oldChargeInfo, oldSpellCastCount)
+	local chargeSource = cooldownItem.cachedChargeSource;
+
+	if chargeSource ~= oldChargeSource then
+		return true;
+	end
+
+	-- NOTE: At this point both charge sources must be the same.
+	-- So either the old and new are both using ChargeInfo or they're both using CastCount.
+	if chargeSource == CHARGE_SOURCE_CHARGE_INFO then
+		local chargeInfo = cooldownItem.cachedSpellChargeInfo;
+
+		-- Even though only the current charges are shown, if max charges changes then the recharge swipe would need to display
+		return chargeInfo.currentCharges ~= oldChargeInfo.currentCharges or chargeInfo.maxCharges ~= oldChargeInfo.maxCharges;
+	end
+
+	return (chargeSource == CHARGE_SOURCE_CAST_COUNT) and (cooldownItem.cachedSpellCastCount ~= oldSpellCastCount);
+end
+
 function CooldownViewerCooldownItemMixin:CacheChargeValues()
-	-- Give precedence to spells set up with explicit charge info that have more than one max charge.
+	local oldChargeSource = self.cachedChargeSource;
+	local oldSpellChargeInfo = self.cachedSpellChargeInfo;
+	local oldSpellCastCount = self.cachedSpellCastCount;
+
 	local spellChargeInfo = self:GetSpellChargeInfo();
 	self.cachedSpellChargeInfo = spellChargeInfo;
+	self.cachedSpellCastCount = 0;
+	self.cachedChargeSource = CHARGE_SOURCE_NONE;
+
+	-- Give precedence to spell charge info
 	if spellChargeInfo and spellChargeInfo.maxCharges > 1 then
+		self.cachedChargeSource = CHARGE_SOURCE_CHARGE_INFO;
 		local showCharges = true;
 		self:SetCachedChargeValues(spellChargeInfo.currentCharges, showCharges);
-		return;
+
+		-- CDMDebugGetDebugger():LogCooldownItem(self, "CacheChargeValues:SCI", "Current[%d] Max[%d]", spellChargeInfo.currentCharges or -1, spellChargeInfo.maxCharges or -1);
 	end
 
 	-- Some spells are set up to show 'cast count' (also called 'use count') which can have different meanings base on the context of the spell.
-	local spellID = self:GetSpellID();
-	if spellID then
-		local charges = C_Spell.GetSpellCastCount(spellID);
-		self:SetCachedChargeValues(charges, charges > 0);
-		return;
+	if self.cachedChargeSource == CHARGE_SOURCE_NONE then
+		local spellID = self:GetSpellID();
+		if spellID then
+			self.cachedChargeSource = CHARGE_SOURCE_CAST_COUNT;
+			self.cachedSpellCastCount = C_Spell.GetSpellCastCount(spellID);
+			self:SetCachedChargeValues(self.cachedSpellCastCount, self.cachedSpellCastCount > 0);
+
+			-- CDMDebugGetDebugger():LogCooldownItem(self, "CacheChargeValues:SCC", "Current[%d]", self.cachedSpellCastCount);
+		end
 	end
 
 	-- Passing in the current charges to preserve previous behavior since neither of the above cases applied.
-	local hideCharges = false;
-	self:SetCachedChargeValues(self.cooldownChargesCount, hideCharges);
+	-- NOTE: This means there's no spellID to use.
+	if self.cachedChargeSource == CHARGE_SOURCE_NONE then
+		local hideCharges = false;
+		self:SetCachedChargeValues(self.cooldownChargesCount, hideCharges);
+
+		-- CDMDebugGetDebugger():LogCooldownItem(self, "CacheChargeValues", "No charges, there was no spell id to use");
+	end
+
+	return IsChargeInfoDirty(self, oldChargeSource, oldSpellChargeInfo, oldSpellCastCount);
 end
 
 function CooldownViewerCooldownItemMixin:IsExpired()
@@ -1181,15 +1235,16 @@ function CooldownViewerCooldownItemMixin:RefreshSpellCooldownInfo()
 end
 
 function CooldownViewerCooldownItemMixin:RefreshSpellChargeInfo()
-	self:CacheChargeValues();
+	local needsCooldownUpdate = self:CacheChargeValues();
 
 	local chargeCountFrame = self:GetChargeCountFrame();
-
 	chargeCountFrame:SetShown(self.cooldownChargesShown);
 
 	if self.cooldownChargesShown then
 		chargeCountFrame.Current:SetText(self.cooldownChargesCount);
 	end
+
+	return needsCooldownUpdate;
 end
 
 function CooldownViewerCooldownItemMixin:RefreshIconDesaturation()
@@ -1251,6 +1306,7 @@ function CooldownViewerCooldownItemMixin:RefreshOverlayGlow(desiredShowStateFrom
 end
 
 function CooldownViewerCooldownItemMixin:RefreshData()
+	-- CDMDebugGetDebugger():LogCooldownItem(self, "RefreshData");
 	self:ClearVisualDataSource();
 	self:RefreshAuraInstance();
 	self:RefreshSpellChargeInfo();
@@ -1263,8 +1319,8 @@ function CooldownViewerCooldownItemMixin:RefreshData()
 	self:RefreshActive();
 end
 
--- Lightweight path for GCD-only updates: auras, texture, icon color, border, overlay glow,
--- and charge count are unchanged by the global cooldown so they can be skipped.
+-- Lightweight update path for cooldown-only updates such as GCD.
+-- The goal is to change a minimal set of properties related to cooldowns.
 function CooldownViewerCooldownItemMixin:RefreshCooldownOnly()
 	self:ClearVisualDataSource();
 	self:RefreshSpellCooldownInfo();
@@ -1675,6 +1731,8 @@ function CooldownViewerMixin:OnLoad()
 	EventRegistry:RegisterCallback("CooldownViewerSettings.OnShow", self.OnViewerSettingsShownStateChange, self);
 	EventRegistry:RegisterCallback("CooldownViewerSettings.OnHide", self.OnViewerSettingsShownStateChange, self);
 
+	EventRegistry:RegisterCallback("EditMode.RefreshCooldownViewer", self.OnEditModeRefreshCooldownViewer, self);
+
 	self:UpdateShownState();
 
 	-- The edit mode selection indicator uses the bounds of the item container to more closely match the player's expectation.
@@ -1759,6 +1817,15 @@ end
 
 function CooldownViewerMixin:OnCooldownViewerEnabledCVarChanged()
 	self:UpdateShownState();
+end
+
+function CooldownViewerMixin:OnEditModeRefreshCooldownViewer(showCooldownViewer)
+	self:SetIsEditing(showCooldownViewer);
+	if showCooldownViewer then
+		self:HighlightSystem();
+	else
+		self:ClearHighlight();
+	end
 end
 
 function CooldownViewerMixin:OnEvent(event, ...)
@@ -1871,9 +1938,14 @@ end
 
 function CooldownViewerMixin:OnPlayerTargetChanged()
 	local currentTarget = UnitGUID("target");
+	-- CDMDebugGetDebugger():LogCooldownMessage("CDViewer", "OnPlayerTargetChanged", "alreadyDone[%s] currentTarget[%s] cachedTarget[%s]", tostring(self.hasDoneInitialTargetUpdate), tostring(currentTarget), tostring(self.currentTarget));
 	if not self.hasDoneInitialTargetUpdate or self.currentTarget ~= currentTarget then
 		self.hasDoneInitialTargetUpdate = true;
 		self.currentTarget = currentTarget;
+
+		-- The aura cache only expires when GetTime() advances, so a macro that retargets several times
+		-- within a single frame would otherwise keep reading the first target's auras.
+		CooldownViewer_MarkAuraCacheDirty(currentTarget);
 
 		self:RefreshActiveFramesForTargetChange();
 	end
@@ -2149,6 +2221,7 @@ function CooldownViewerCooldownMixin:OnShow()
 	self:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW");
 	self:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE");
 	self:RegisterEvent("SPELL_UPDATE_USES");
+	self:RegisterEvent("SPELL_UPDATE_CHARGES");
 	self:RegisterEvent("SPELL_UPDATE_USABLE");
 	self:RegisterEvent("SPELL_RANGE_CHECK_UPDATE");
 end
@@ -2161,6 +2234,7 @@ function CooldownViewerCooldownMixin:OnHide()
 	self:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW");
 	self:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE");
 	self:UnregisterEvent("SPELL_UPDATE_USES");
+	self:UnregisterEvent("SPELL_UPDATE_CHARGES");
 	self:UnregisterEvent("SPELL_UPDATE_USABLE");
 	self:UnregisterEvent("SPELL_RANGE_CHECK_UPDATE");
 end
@@ -2187,6 +2261,11 @@ function CooldownViewerCooldownMixin:OnEvent(event, ...)
 		local spellID, baseSpellID = ...;
 		for itemFrame in self.itemFramePool:EnumerateActive() do
 			itemFrame:OnSpellUpdateUsesEvent(spellID, baseSpellID);
+		end
+	elseif event == "SPELL_UPDATE_CHARGES" then
+		-- This event carries no spell, so every item has to re-read its own charge data.
+		for itemFrame in self.itemFramePool:EnumerateActive() do
+			itemFrame:OnSpellUpdateChargesEvent();
 		end
 	elseif event == "SPELL_UPDATE_USABLE" then
 		for itemFrame in self.itemFramePool:EnumerateActive() do

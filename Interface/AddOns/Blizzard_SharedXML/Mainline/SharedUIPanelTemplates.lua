@@ -134,10 +134,12 @@ function ButtonFrameTemplateMinimizable_ShowPortrait(self)
 	self:SetPortraitShown(true);
 end
 
-UIPanelCloseButtonNarrationMixin = {};
+UIPanelCloseButtonDefaultAnchorsMixin = {};
 
-function UIPanelCloseButtonNarrationMixin:NarrationGetName()
-	return NARRATION_OBJECT_CLOSE_BUTTON;
+function UIPanelCloseButtonDefaultAnchorsMixin:OnLoad()
+	self:SetSize(24, 24);
+	self:ClearAllPoints();
+	self:SetPoint("TOPRIGHT", 1, 0);
 end
 
 -- A bit ugly, we want the talent frame to display a dialog box in certain conditions.
@@ -298,69 +300,6 @@ function PanelTopTabButtonMixin:OnLoad()
 	self.isTopTab = true;
 end
 
-SidePanelTabButtonMixin = { };
-
-function SidePanelTabButtonMixin:OnMouseDown(button)
-	if button == "LeftButton" then
-		self.Icon:SetPoint("CENTER", -1, -1);
-	end
-end
-
-function SidePanelTabButtonMixin:OnMouseUp(button, upInside)
-	if button == "LeftButton" then
-		self.Icon:SetPoint("CENTER", -2, 0);
-		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB);
-	end
-
-	if self.customMouseUpHandler then
-		self.customMouseUpHandler(self, button, upInside);
-	end
-end
-
-function SidePanelTabButtonMixin:SetCustomOnMouseUpHandler(handler)
-	self.customMouseUpHandler = handler;
-end
-
-function SidePanelTabButtonMixin:SetChecked(checked)
-	if checked then
-		self.Icon:SetAtlas(self.activeAtlas, TextureKitConstants.UseAtlasSize);
-	else
-		self.Icon:SetAtlas(self.inactiveAtlas, TextureKitConstants.UseAtlasSize);
-	end
-	if self.SelectedTexture then
-		self.SelectedTexture:SetShown(checked);
-	end
-end
-
-function SidePanelTabButtonMixin:GetTooltipTextSetupFunction()
-	-- override as needed
-	return nil;
-end
-
-function SidePanelTabButtonMixin:OnEnter()
-	local tooltip = GetAppropriateTooltip();
-	tooltip:SetOwner(self, "ANCHOR_RIGHT", -4, -4);
-	
-	local setupFn = self:GetTooltipTextSetupFunction();
-	if not setupFn or not setupFn(tooltip) then
-		tooltip:SetText(self.tooltipText);
-	end
-
-	tooltip:Show();
-end
-
-function SidePanelTabButtonMixin:OnLeave()
-	GetAppropriateTooltip():Hide();
-end
-
-function SidePanelTabButtonMixin:SetTabGlowAnimationPlaying(playing)
-	self.TabGlowAnimation:SetPlaying(playing);
-end
-
-function SidePanelTabButtonMixin:IsTabGlowAnimationPlaying()
-	return self.TabGlowAnimation:IsPlaying();
-end
-
 -- functions to manage tab interfaces where only one tab of a group may be selected
 function PanelTemplates_Tab_OnClick(self, frame)
 	PanelTemplates_SetTab(frame, self:GetID())
@@ -470,6 +409,17 @@ end
 function PanelTemplates_SetNumTabs(frame, numTabs)
 	frame.numTabs = numTabs;
 	PanelTemplates_AnchorTabs(frame);
+
+	if frame and frame.GetFocusFrameGlow and (frame.numTabs > 0) then
+		local frameGlow = frame:GetFocusFrameGlow();
+		local firstTab = GetTabByIndex(frame, 1);
+		local frameStrata = frame:GetFrameStrata();
+
+		if (frameStrata == frameGlow:GetFrameStrata()) and (frameStrata == firstTab:GetFrameStrata()) then
+			local tabLevel = firstTab:GetFrameLevel();
+			frameGlow:SetFrameLevel(tabLevel - 1);
+		end
+	end
 end
 
 function PanelTemplates_AnchorTabs(frame, numTabs)
@@ -587,6 +537,10 @@ function PanelTemplates_SetDisabledTabState(tab)
 end
 
 MaximizeMinimizeButtonFrameMixin = {};
+
+function MaximizeMinimizeButtonFrameMixin:OnLoad()
+	self:SetSize(24, 24);
+end
 
 function MaximizeMinimizeButtonFrameMixin:OnShow()
 	if self.isAutomaticAction then
@@ -710,6 +664,9 @@ function TruncatedTooltipFontStringMixin:OnEnterInternal(owner)
 		local tooltip = GetAppropriateTooltip();
 		tooltip:SetOwner(owner or self, "ANCHOR_RIGHT");
 		local r, g, b, a = self:GetTextColor();
+		if self.tooltipTextColor then
+			r, g, b, a = self.tooltipTextColor:GetRGBA();
+		end
 		local wordwrap = true;
 		tooltip:SetText(self:GetText(), r, g, b, a, wordwrap);
 		tooltip:Show();
@@ -1166,6 +1123,32 @@ function SharedEditBoxMixin:OnLoad()
 	if self.justifyH then
 		self:SetJustifyH(self.justifyH);
 	end
+	if self.instructionsText then
+		self.Instructions:SetText(self.instructionsText);
+	end
+end
+
+function SharedEditBoxMixin:OnEnter()
+	if (not self.tooltipText) then
+		return;
+	end
+
+	local tooltip = GetAppropriateTooltip();
+	tooltip:SetOwner(self, "ANCHOR_BOTTOM");
+	GameTooltip_AddNormalLine(tooltip, self.tooltipText);
+	tooltip:Show();
+end
+
+function SharedEditBoxMixin:OnLeave()
+	if (not self.tooltipText) then
+		return;
+	end
+
+	GetAppropriateTooltip():Hide();
+end
+
+function SharedEditBoxMixin:OnTextChanged()
+	self.Instructions:SetShown(self.instructionsText and self:GetText() == "");
 end
 
 SliderControlFrameMixin = {};
@@ -1253,9 +1236,11 @@ DropdownWithSteppersMixin = {};
 function DropdownWithSteppersMixin:OnLoad()
 	self.IncrementButton:SetPoint("LEFT", self.Dropdown, "RIGHT", (self.incrementOffsetX or 4), 0);
 	self.IncrementButton:SetScript("OnClick", GenerateClosure(self.OnIncrementClicked, self));
+	SmartNavigation_MarkFrameIgnored(self.IncrementButton);
 
 	self.DecrementButton:SetPoint("RIGHT", self.Dropdown, "LEFT", (self.decrementOffsetX or -5), 0);
 	self.DecrementButton:SetScript("OnClick", GenerateClosure(self.OnDecrementClicked, self));
+	SmartNavigation_MarkFrameIgnored(self.DecrementButton);
 
 	local function OnUpdate(o, previousRadio, nextRadio, selections)
 		local canDecrement = previousRadio ~= nil;
@@ -1264,6 +1249,12 @@ function DropdownWithSteppersMixin:OnLoad()
 	end
 
 	self.Dropdown:RegisterCallback(DropdownButtonMixin.Event.OnUpdate, OnUpdate);
+	SmartNavigation_MarkFrameIgnored(self.Dropdown);
+
+	-- Smart nav will land on the containing frame instead of the increment, decrement, or dropdown.
+	SmartNavigation_MarkFrameFocusable(self);
+	local smartNavDefaultCursorPosition = CreateAnchor("RIGHT", self.DecrementButton, "LEFT");
+	SmartNavigation_SetCustomCursorAnchorPointForFrame(self, smartNavDefaultCursorPosition);
 end
 
 function DropdownWithSteppersMixin:SetEnabled(enabled)
@@ -1324,10 +1315,21 @@ function DropdownWithSteppersMixin:UpdateSteppers()
 		self:SetSteppersEnabled(canDecrement, canIncrement);
 	else
 		self:SetSteppersEnabled(false, false);
-end
+	end
 end
 
 DropdownWithSteppersAndLabelMixin = CreateFromMixins(DropdownWithSteppersMixin);
+
+function DropdownWithSteppersAndLabelMixin:OnLoad()
+	DropdownWithSteppersMixin.OnLoad(self);
+
+	-- If specified, the default dropdown with steppers anchor will be used instead.
+	if (not self.useDropdownWithSteppersDefaultSmartNavCursorAnchor) then
+		-- Update the default smart nav cursor position to be to the left of the label.
+		local defaultSmartNavCursorPosition = CreateAnchor("RIGHT", self.Label, "LEFT");
+		SmartNavigation_SetCustomCursorAnchorPointForFrame(self, defaultSmartNavCursorPosition);
+	end
+end
 
 function DropdownWithSteppersAndLabelMixin:SetText(text)
 	self.Label:SetText(text);
@@ -1731,6 +1733,8 @@ function IconSelectorPopupFrameTemplateMixin:OnLoad()
 	self.BorderBox.IconTypeDropdown:SetWidth(150);
 
 	self:UpdateDropdown();
+
+	self:RegisterForTransitions();
 end
 
 -- Usually overridden by inheriting frame.
@@ -1744,6 +1748,11 @@ function IconSelectorPopupFrameTemplateMixin:OnShow()
 	self.BorderBox.IconSelectorEditBox:SetIconSelector(self);
 
 	self:UpdateStateFromCursorType();
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.oldButton = SmartNavigation:GetCurrentButton();
+		GamepadMode.FrameControlsManager:HandlePopupShown(self);
+	end
 end
 
 -- Usually overridden by inheriting frame.
@@ -1751,6 +1760,14 @@ function IconSelectorPopupFrameTemplateMixin:OnHide()
 	IconSelectorPopupFramesShown = IconSelectorPopupFramesShown - 1;
 	self:UnregisterEvent("CURSOR_CHANGED");
 	self:UnregisterEvent("GLOBAL_MOUSE_UP");
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:HandlePopupHide(self);
+		if self.oldButton then
+			SmartNavigation:SelectButton(self.oldButton);
+			self.oldButton = nil;
+		end
+	end
 end
 
 -- Usually overridden by inheriting frame.
@@ -1838,7 +1855,13 @@ end
 
 function IconSelectorPopupFrameTemplateMixin:SetSelectedIconText()
 	if ( self:GetSelectedIndex() ) then
-		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_CLICK);
+		if InputUtil.IsMKBUIEnabled() then
+			self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_CLICK);
+		else
+			local iconAtlas = InputIconTextureSetUtility.GetNormalActiveInputIconButtonTexture(GAMEPAD_STICK_RIGHT_PRESS);
+			local icon = CreateAtlasMarkup(iconAtlas, 35, 35, 0, 5);
+			self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_GAMEPAD:format(icon));
+		end
 		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetFontObject(GameFontHighlightSmall);
 	else
 		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_NOTINLIST);
@@ -1902,6 +1925,105 @@ function IconSelectorPopupFrameTemplateMixin:ReevaluateSelectedIcon()
 	self:SetSelectedIconText();
 end
 
+function IconSelectorPopupFrameTemplateMixin:ConfirmIcon()
+	self:OkayButton_OnClick();
+end
+
+function IconSelectorPopupFrameTemplateMixin:ExitIconSelector()
+	self:Hide();
+end
+
+-- Optionally override the button to restore when this popup closes.
+function IconSelectorPopupFrameTemplateMixin:GiveGamepadFocus(_optionalFocusGroupOwnerFrame, optionalReturnButton)
+	if optionalReturnButton then
+		self.oldButton = optionalReturnButton;
+	end
+
+	self:SelectCurrentIconForGamepad();
+end
+
+function IconSelectorPopupFrameTemplateMixin:SelectCurrentIconForGamepad()
+	local currentIndex = self:GetSelectedIndex();
+
+	if currentIndex then
+		self.IconSelector:ScrollToElementDataIndex(currentIndex, ScrollBoxConstants.AlignCenter, 0, true);
+		SmartNavigation:RefreshButtonGroups();
+
+		local firstButton = nil;
+		for button in self.IconSelector:EnumerateButtons() do
+			if button:GetSelectionIndex() == currentIndex then
+				firstButton = button;
+				break;
+			end
+		end
+
+		if firstButton then
+			SmartNavigation:SelectButton(firstButton);
+		end
+	end
+end
+
+function IconSelectorPopupFrameTemplateMixin:FocusGamepad()
+	self.iconSelectorFooter:ShowAndActivateBindings();
+
+	SmartNavigation:SetScrollFrameForFrame(self, self.IconSelector.ScrollBox);
+	GamepadScrollBarHint:SetOwner(self.IconSelector.ScrollBar.Track.Thumb, "CENTER");
+	GamepadScrollBarHint:Show();
+	self:SelectCurrentIconForGamepad();
+end
+
+function IconSelectorPopupFrameTemplateMixin:UnfocusGamepad()
+	self.iconSelectorFooter:HideAndDeactivateBindings();
+	SmartNavigation:SetScrollFrameForFrame(self, nil);
+	GamepadScrollBarHint:Hide();
+end
+
+function IconSelectorPopupFrameTemplateMixin:SetupGamepad()
+	local function OpenFilterDropdown()
+		self.BorderBox.IconTypeDropdown:OpenMenu();
+	end
+
+	local function ViewIconInList()
+		self.BorderBox.SelectedIconArea.SelectedIconButton:Click();
+	end
+
+	local selectIcon =  GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, GenerateClosure(SmartNavigation.Click, SmartNavigation), ACTION_LABEL_SELECT);
+	local viewInList = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, ViewIconInList, FRAME_ACTION_VIEW_ICON_IN_LIST);
+	local confirmSelection = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_TOP, GenerateClosure(self.ConfirmIcon, self), FRAME_ACTION_CONFIRM);
+	local exitSelection = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, GenerateClosure(self.ExitIconSelector, self), FRAME_ACTION_EXIT);
+	local openFilter = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, OpenFilterDropdown, nil);
+	openFilter:SetCustomPromptFrame(self.BorderBox.DropdownIcon);
+
+	self.iconSelectorFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "IconSelectorFooter");
+	self.iconSelectorFooter:AddPromptedBinding(selectIcon);
+	self.iconSelectorFooter:AddPromptedBinding(viewInList);
+	self.iconSelectorFooter:AddPromptedBinding(confirmSelection);
+	self.iconSelectorFooter:AddPromptedBinding(exitSelection);
+	self.iconSelectorFooter:AddPromptedBinding(openFilter);
+	self.iconSelectorFooter:Finalize();
+end
+
+function IconSelectorPopupFrameTemplateMixin:InitializeGamepad()
+	self.BorderBox.CancelButton:Hide();
+	self.BorderBox.OkayButton:Hide();
+	self.BorderBox.BottomRightCorner:SetAtlas("macropopup-bottomleft", true);
+	self.BorderBox.BottomRightCorner:SetTexCoord(1,0,0,1);--Mirror the texture for the right side.
+end
+
+function IconSelectorPopupFrameTemplateMixin:UninitializeGamepad()
+	self.BorderBox.BottomRightCorner:SetAtlas("macropopup-bottomright", true);
+	self.BorderBox.BottomRightCorner:SetTexCoord(0,1,0,1);
+	self.BorderBox.CancelButton:Show();
+	self.BorderBox.OkayButton:Show();
+end
+
+function IconSelectorPopupFrameTemplateMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
+end
+
 function IsAnyIconSelectorPopupFrameShown()
 	return IconSelectorPopupFramesShown and IconSelectorPopupFramesShown > 0;
 end
@@ -1917,11 +2039,16 @@ function SelectedIconButtonMixin:GetIconTexture()
 end
 
 function SelectedIconButtonMixin:OnClick()
-	if ( self:GetIconSelectorPopupFrame():GetSelectedIndex() == nil ) then
+	local popupFrame = self:GetIconSelectorPopupFrame();
+	if ( popupFrame:GetSelectedIndex() == nil ) then
 		return;
 	end
 
-	self:GetIconSelectorPopupFrame().IconSelector:ScrollToSelectedIndex();
+	if InputUtil.IsGamepadUIEnabled() then
+		popupFrame:SelectCurrentIconForGamepad();
+	else
+		popupFrame.IconSelector:ScrollToSelectedIndex();
+	end
 end
 
 function SelectedIconButtonMixin:GetIconSelectorPopupFrame()

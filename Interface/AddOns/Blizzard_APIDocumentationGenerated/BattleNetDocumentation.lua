@@ -17,6 +17,24 @@ local BattleNet =
 			},
 		},
 		{
+			Name = "AreHighResTexturesInstalled",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "installed", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "AreRealIDFriendsEnabled",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "areRealIDFriendsEnabled", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "AreTitleFriendCustomNamesEnabled",
 			Type = "Function",
 
@@ -111,6 +129,22 @@ local BattleNet =
 			},
 		},
 		{
+			Name = "GetDefaultTitleWhisperTarget",
+			Type = "Function",
+			MayReturnNothing = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "id", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "whisperTarget", Type = "string", Nilable = false },
+			},
+		},
+		{
 			Name = "GetFriendAccountInfo",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -155,6 +189,21 @@ local BattleNet =
 			Returns =
 			{
 				{ Name = "inviteInfo", Type = "BNetFriendInviteInfo", Nilable = true },
+			},
+		},
+		{
+			Name = "GetFriendLevelFromInviteText",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "inviteText", Type = "cstring", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "friendLevel", Type = "BattleNetFriendLevel", Nilable = false },
 			},
 		},
 		{
@@ -233,6 +282,36 @@ local BattleNet =
 			Returns =
 			{
 				{ Name = "isBattleNetFriendsListSupported", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsFriendTagSupportedForCurrentGameType",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "friendTag", Type = "BattleNetFriendTag", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isFriendTagSupportedForCurrentGameType", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsGameAccountOnSameRealm",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "id", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isOnSameRealm", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -321,6 +400,18 @@ local BattleNet =
 			Arguments =
 			{
 				{ Name = "isAppearOffline", Type = "bool", Nilable = false, Default = true },
+			},
+		},
+		{
+			Name = "SetBlocked",
+			Type = "Function",
+			HasRestrictions = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "bnetAccountID", Type = "number", Nilable = false },
+				{ Name = "block", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -446,6 +537,7 @@ local BattleNet =
 				{ Name = "realmName", Type = "string", Nilable = true },
 				{ Name = "realmDisplayName", Type = "string", Nilable = true },
 				{ Name = "realmID", Type = "number", Nilable = true },
+				{ Name = "hasRealmInfo", Type = "bool", Nilable = false },
 				{ Name = "factionName", Type = "string", Nilable = true },
 				{ Name = "raceName", Type = "string", Nilable = true },
 				{ Name = "classID", Type = "number", Nilable = true },

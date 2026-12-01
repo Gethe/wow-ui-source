@@ -438,7 +438,7 @@ function GameTooltip_SetTooltipWaitingForData(self, waitingForData)
 	self.waitingForData = waitingForData;
 end
 
-function GameTooltip_IsUpdateNeeded(self, elapsed)
+function GameTooltip_IsUpdateNeeded(self, elapsed) 
 	self.updateTooltipTimer = self.updateTooltipTimer - elapsed;
 	if self.updateTooltipTimer > 0 then
 		return false;

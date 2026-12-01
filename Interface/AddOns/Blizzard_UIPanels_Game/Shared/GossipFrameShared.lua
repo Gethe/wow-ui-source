@@ -25,7 +25,6 @@ end
 
 GossipSharedQuestButtonMixin = CreateFromMixins(GossipSharedTitleButtonMixin);
 function GossipSharedQuestButtonMixin:UpdateTitleForQuest(questID, titleText, isIgnored, isTrivial)
-
 	if ( isIgnored ) then
 		self:SetFormattedText(IGNORED_QUEST_DISPLAY, titleText);
 		self.Icon:SetVertexColor(0.5,0.5,0.5);
@@ -255,6 +254,7 @@ function GossipFrameSharedMixin:Update()
 
 	local availableQuests = C_GossipInfo.GetAvailableQuests();
 	local hasAvailableQuests = availableQuests and #availableQuests > 0;
+	self.hasAvailableQuests = hasAvailableQuests;
 
 	local index = 1;
 	for _, questInfo in ipairs(availableQuests) do

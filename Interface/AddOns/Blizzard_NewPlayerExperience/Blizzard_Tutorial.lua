@@ -7,6 +7,7 @@ end
 function NewPlayerExperience:Begin()
 	EventRegistry:RegisterCallback("TutorialManager.TutorialsEnabled", self.OnTutorialsEnabled, self);
 	EventRegistry:RegisterCallback("TutorialManager.TutorialsDisabled", self.OnTutorialsDisabled, self);
+	EventRegistry:RegisterCallback("TutorialManager.SkipTutorial", self.OnSkipTutorial, self);
 
 	-- TutorialManager may have already broadcast TutorialsEnabled before this addon finished loading, so sync state now.
 	if TutorialManager:GetIsActive() then
@@ -19,24 +20,26 @@ function NewPlayerExperience:OnTutorialsEnabled()
 		-- Guard against a duplicate TutorialsEnabled broadcast re-running TutorialLogic:Begin().
 		return;
 	end
-	self.IsActive = true;
 
+	-- The early-outs below don't Shutdown: TutorialLogic never began, and its Shutdown would remove same-named GameTutorials tutorials.
 	local _, _, _, completed = GetAchievementInfo(TutorialManager.NPE_AchievementID);
 	if ( completed == true ) then
 		-- we have completed the NPE at least once, check to see if Tutorials are on
 		local showTutorials = GetCVarBool("showTutorials");
 		if ( not showTutorials ) then
-			-- Tutorials are off, just Shutdown
-			self:Shutdown();
 			return;
 		end
 	else
 		-- this player does not have the achievement, but they also aren't elligible
 		if not C_PlayerInfo.IsPlayerEligibleForNPEv2() then
-			self:Shutdown();
 			return;
 		end
 	end
+
+	if not TutorialLogic:IsNPEAllowed() then
+		return;
+	end
+	self.IsActive = true;
 
 	Dispatcher:RegisterEvent("PLAYER_LEVEL_UP", self);
 	HelpTip:SetHelpTipsEnabled("NPEv2", false);
@@ -54,11 +57,14 @@ function NewPlayerExperience:OnTutorialsDisabled()
 end
 
 function NewPlayerExperience:PLAYER_LEVEL_UP(newLevel)
-	local isRestricted = C_PlayerInfo.IsPlayerNPERestricted();
-	if not isRestricted then
+	if self:ShouldNPEShutdownOnLevelUp() then
 		-- the player has leveled up beyond the NPE
 		self:Shutdown();
 	end
+end
+
+function NewPlayerExperience:ShouldNPEShutdownOnLevelUp()
+	return not C_PlayerInfo.IsPlayerNPERestricted();
 end
 
 function NewPlayerExperience:Shutdown()
@@ -71,6 +77,10 @@ end
 
 function NewPlayerExperience:GetIsActive()
 	return self.IsActive;
+end
+
+function NewPlayerExperience:OnSkipTutorial()
+	self:Shutdown();
 end
 
 NewPlayerExperience:Initialize();

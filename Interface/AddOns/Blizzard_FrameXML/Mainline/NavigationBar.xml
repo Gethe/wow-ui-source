@@ -149,6 +149,9 @@
 		</Layers>
 		<Frames>
 			<DropdownButton parentKey="MenuArrowButton" hidden="true">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Size x="27" y="31"/>
 				<Anchors>
 					<Anchor point="RIGHT" relativePoint="TOPRIGHT" x="-2" y="-15"/>

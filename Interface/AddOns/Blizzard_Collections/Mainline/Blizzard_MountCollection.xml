@@ -77,7 +77,10 @@
 		</Animations>
 	</Button>
 
-	<Button name="MountListButtonTemplate" motionScriptsWhileDisabled="true" virtual="true">
+	<Button name="MountListButtonTemplate" mixin="MountListButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_MountListButton" type="string"/>
+		</KeyValues>
 		<Size x="208" y="46"/>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -180,7 +183,7 @@
 				</Scripts>
 			</Button>
 		</Frames>
-		<HighlightTexture atlas="PetList-ButtonHighlight"/>
+		<HighlightTexture atlas="PetList-ButtonHighlight" parentKey="HighlightTexture"/>
 		<Scripts>
 			<OnLoad>
 				self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
@@ -214,7 +217,7 @@
 		</HighlightTexture>
 	</Button>
 	
-	<Frame name="MountJournal" parent="CollectionsJournal" setAllPoints="true">
+	<Frame name="MountJournal" mixin="MountJournalMixin" parent="CollectionsJournal" setAllPoints="true">
 		<Frames>
 			<Frame parentKey="SummonRandomFavoriteSpellFrame" inherits="UIPanelSpellButtonFrameTemplate" mixin="MountJournalSummonRandomFavoriteSpellFrameMixin">
 				<Size x="206" y="33"/>
@@ -400,16 +403,6 @@
 					<Anchor point="BOTTOMLEFT" relativeKey="$parent.LeftInset" relativePoint="BOTTOMRIGHT" x="20" y="-85"/>
 				</Anchors>
 			</Frame>
-			<EditBox name="$parentSearchBox" inherits="SearchBoxTemplate" parentKey="searchBox" letters="40">
-				<Size x="145" y="20"/>
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.LeftInset" x="15" y="-9"/>
-				</Anchors>
-				<Scripts>
-					<OnTextChanged function="MountJournal_OnSearchTextChanged"/>
-					<OnHide function="MountJournal_ClearSearch"/>
-				</Scripts>
-			</EditBox>
 			<DropdownButton parentKey="FilterDropdown" inherits="WowStyle1FilterDropdownTemplate">
 				<KeyValues>
 					<KeyValue key="resizeToText" type="boolean" value="false"/>
@@ -418,26 +411,37 @@
 					<Anchor point="TOPRIGHT" relativeKey="$parent.LeftInset" x="-5" y="-10"/>
 				</Anchors>
 			</DropdownButton>
-			<Frame parentKey="MountCount" useParentLevel="true" inherits="InsetFrameTemplate3">
-				<Size x="130" y="20"/>
+			<EditBox name="$parentSearchBox" inherits="SearchBoxTemplate" parentKey="searchBox" letters="40">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="145" y="20"/>
 				<Anchors>
-					<Anchor point="TOPLEFT" x="70" y="-35"/>
+					<!-- Overidden in CollectionsJournal_SearchBox_OnLoad -->
+					<Anchor point="TOPLEFT" relativeKey="$parent.LeftInset" x="15" y="-9"/>
 				</Anchors>
-				<Layers>
-					<Layer level="ARTWORK">
-						<FontString parentKey="Count" inherits="GameFontHighlightSmall" justifyH="RIGHT">
-							<Anchors>
-								<Anchor point="RIGHT" x="-10" y="0"/>
-							</Anchors>
-						</FontString>
-						<FontString parentKey="Label" inherits="GameFontNormalSmall" text="TOTAL_MOUNTS" justifyH="LEFT">
-							<Anchors>
-								<Anchor point="LEFT" x="10" y="0"/>
-								<Anchor point="RIGHT" relativeKey="$parent.Count" relativePoint="LEFT" x="-3" y="0"/>
-							</Anchors>
-						</FontString>
-					</Layer>
-				</Layers>
+				<Frames>
+					<Frame parentKey="GamepadFocusIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="28" y="28"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativePoint="LEFT" x="-8" y="0"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnLoad function="CollectionsJournal_SearchBox_OnLoad" inherit="prepend"/>
+					<OnTextChanged function="MountJournal_OnSearchTextChanged"/>
+					<OnHide function="MountJournal_ClearSearch"/>
+				</Scripts>
+			</EditBox>
+			<Frame parentKey="MountCount" inherits="CollectionsCountTemplate">
+				<KeyValues>
+					<KeyValue key="labelText" value="TOTAL_MOUNTS" type="global"/>
+				</KeyValues>
 			</Frame>
 			<Frame parentKey="MountDisplay">
 				<Anchors>
@@ -465,6 +469,9 @@
 				<Frames>
 					<Frame parentKey="ShadowOverlay" inherits="ShadowOverlayTemplate" useParentLevel="true" setAllPoints="true"/>
 					<Button parentKey="InfoButton" motionScriptsWhileDisabled="true" inherits="InlineHyperlinkFrameTemplate">
+						<KeyValues>
+							<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+						</KeyValues>
 						<KeyValues>
 							<KeyValue key="hasIconHyperlinks" value="true" type="boolean"/>
 						</KeyValues>
@@ -520,18 +527,27 @@
 							</Layer>
 						</Layers>
 					</Button>
-					<ModelScene parentKey="ModelScene" useParentLevel="true" inherits="WrappedAndUnwrappedModelScene">
+					<ModelScene parentKey="ModelScene" mixin="MountJournalModelSceneMixin" useParentLevel="true" inherits="WrappedAndUnwrappedModelScene">
+						<KeyValues>
+							<KeyValue key="buttonContext" value="ButtonContext_MountModelScene" type="string"/>
+						</KeyValues>
 						<Anchors>
 							<Anchor point="TOPLEFT"/>
 							<Anchor point="BOTTOMRIGHT"/>
 						</Anchors>
 						<Frames>
 							<Frame parentKey="ControlFrame" frameLevel="500" inherits="ModelSceneControlFrameTemplate" >
+								<KeyValues>
+									<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+								</KeyValues>
 								<Anchors>
 									<Anchor point="BOTTOM" x="0" y="10"/>
 								</Anchors>
 							</Frame>
 							<CheckButton parentKey="TogglePlayer" mixin="PlayerPreviewToggle" inherits="UICheckButtonTemplate" >
+								<KeyValues>
+									<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+								</KeyValues>
 								<Anchors>
 									<Anchor point="BOTTOMRIGHT" >
 										<Offset x="0" y="0"/>
@@ -580,7 +596,7 @@
 			</EventFrame>
 			
 			<Button parentKey="MountButton" name="$parentMountButton" motionScriptsWhileDisabled="true" inherits="MagicButtonTemplate" text="MOUNT">
-				<Size x="140" y="22"/>
+				<Size x="160" y="22"/>
 				<Anchors>
 					<Anchor point="BOTTOMLEFT"/>
 				</Anchors>

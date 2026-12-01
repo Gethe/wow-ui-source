@@ -150,7 +150,14 @@ function UnitFrame_Update (self, isParty)
 			name = self.unit;
 		end
 
-		local nameText = GetUnitName(name, isParty);
+		local nameText = "";
+		local isMyPlayer = UnitIsUnit(self.unit, "player");
+		if (RegionalUniqueNamesEnabled() and isMyPlayer and (not C_PlayerInfo.ShouldDisplaySurname())) then
+			nameText = NameUtil.GetUnitFirstName(name);
+		else
+			nameText = GetUnitName(name, isParty);
+		end
+
 		if ( nameText ) then
 			if ( UnitInPartyIsAI(self.unit) and (C_LFGInfo.IsInLFGFollowerDungeon() or C_PartyInfo.IsPartyWalkIn()) ) then
 				nameText = LFG_FOLLOWER_NAME_PREFIX:format(nameText);
@@ -195,7 +202,7 @@ function UnitFrame_OnEvent(self, event, ...)
 	local unit = self.unit;
 	if ( eventUnit == unit ) then
 		if ( event == "UNIT_NAME_UPDATE" ) then
-			self.name:SetText(GetUnitName(unit));
+			UnitFrame_Update(self);
 		elseif ( event == "UNIT_PORTRAIT_UPDATE" ) then
 			UnitFramePortrait_Update(self);
 		elseif ( event == "UNIT_DISPLAYPOWER" ) then
@@ -820,8 +827,9 @@ function UnitFrameHealthBar_Update(statusbar, unit)
 			if ( not statusbar.lockColor ) then
 				statusbar:SetStatusBarColor(0.5, 0.5, 0.5);
 			end
-			statusbar:SetValue(maxValue);
-			statusbar.currValue = maxValue;
+			local disconnectedValue = UnitIsDead(unit) and 0 or maxValue;
+			statusbar:SetValue(disconnectedValue);
+			statusbar.currValue = disconnectedValue;
 		else
 			local currValue = UnitHealth(unit);
 			if ( not statusbar.lockColor ) then
@@ -943,8 +951,9 @@ function UnitFrameManaBar_Update(statusbar, unit)
 
 		statusbar.disconnected = not UnitIsConnected(unit);
 		if ( statusbar.disconnected ) then
-			statusbar:SetValue(maxValue);
-			statusbar.currValue = maxValue;
+			local disconnectedValue = UnitIsDead(unit) and 0 or maxValue;
+			statusbar:SetValue(disconnectedValue);
+			statusbar.currValue = disconnectedValue;
 			if ( not statusbar.lockColor ) then
 				statusbar:SetStatusBarColor(0.5, 0.5, 0.5);
 			end
@@ -1082,22 +1091,8 @@ function UnitFrame_UpdateReplacePortraitSettingRegistration(self)
 	end
 end
 
-function GetUnitName(unit, showServerName)
-	local name, server = UnitName(unit);
-	local relationship = UnitRealmRelationship(unit);
-	if ( server and server ~= "" ) then
-		if ( showServerName ) then
-			return name.."-"..server;
-		else
-			if (relationship == LE_REALM_RELATION_VIRTUAL) then
-				return name;
-			else
-				return name..FOREIGN_SERVER_LABEL;
-			end
-		end
-	else
-		return name;
-	end
+function GetUnitName(unit, showSurname)
+	return NameUtil.FormatUnitNameForDisplay(unit, showSurname);
 end
 
 function ShowNumericThreat()
