@@ -1,6 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
-	<Script file="Blizzard_ChallengesUI.lua"/>
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="MythicPlusSeasonChangesNoticeTemplate" frameStrata="DIALOG" enableMouse="true" virtual="true">
 		<Layers>
 			<Layer level="ARTWORK" textureSubLevel="2">
@@ -918,11 +916,11 @@
 							<Button parentKey="DungeonScoreInfo" mixin="DungeonScoreInfoMixin" hidden="true">
 								<Size x="200" y="70"/>
 								<Anchors>
-									<Anchor point="TOP" relativeKey="$parent.WeeklyChest" relativePoint="BOTTOM" x="0" y="-30"/>
+									<Anchor point="TOP" relativeKey="$parent.WeeklyChest" relativePoint="BOTTOM" x="-110" y="-30"/>
 								</Anchors>
 								<Layers>
 									<Layer level="ARTWORK">
-										<FontString parentKey="Title" justifyV="TOP" inherits="GameFontHighlightMedium" text="DUNGEON_SCORE">
+										<FontString parentKey="Title" justifyV="TOP" inherits="GameFontHighlightMedium" text="DUNGEON_SCORE_HIGHEST">
 											<Size x="200" y="0"/>
 											<Anchors>
 												<Anchor point="TOP"/>
@@ -942,6 +940,35 @@
 									<OnClick method="OnClick"/>
 								</Scripts>
 							</Button>
+							<Frame parentKey="PercentileInfo" mixin="MythicPlusPercentileInfoMixin" hidden="true" enableMouse="true">
+								<Size x="200" y="70"/>
+								<Anchors>
+									<Anchor point="TOP" relativeKey="$parent.WeeklyChest" relativePoint="BOTTOM" x="110" y="-30"/>
+								</Anchors>
+								<Layers>
+									<Layer level="ARTWORK">
+										<FontString parentKey="Title" justifyV="TOP" inherits="GameFontHighlightMedium">
+											<Size x="200" y="0"/>
+											<Anchors>
+												<Anchor point="TOP"/>
+											</Anchors>
+										</FontString>
+										<FontString parentKey="Value" justifyV="TOP" inherits="SystemFont_Huge2">
+											<Size x="200" y="0"/>
+											<Anchors>
+												<Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" x="0" y="-5"/>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnShow method="OnShow"/>
+									<OnHide method="OnHide"/>
+									<OnEvent method="OnEvent"/>
+									<OnEnter method="OnEnter"/>
+									<OnLeave method="OnLeave"/>
+								</Scripts>
+							</Frame>
 						</Frames>
 					<Animations>
 						<AnimationGroup parentKey="RunesSmallRotateAnim" looping="REPEAT">
@@ -979,6 +1006,42 @@
 				</ScrollChild>
 						</ScrollFrame>
 						<Frame inherits="ChallengesDungeonIconFrameTemplate" hidden="true"/>
+				<Frame parentKey="SeasonalRewardsFrame" mixin="MythicPlusSeasonalRewardsFrameMixin" enableMouse="true" hidden="true">
+					<Size x="60" y="60"/>
+					<Anchors>
+						<Anchor point="BOTTOMRIGHT" x="-20" y="95"/>
+					</Anchors>
+					<Layers>
+						<Layer level="ARTWORK">
+							<Texture parentKey="Icon" file="Interface\Icons\INV_Competition-Placement-Ribbon_Gold">
+								<Size x="40" y="40"/>
+								<Anchors>
+									<Anchor point="CENTER"/>
+								</Anchors>
+							</Texture>
+							<MaskTexture parentKey="CircleMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
+								<Anchors>
+									<Anchor point="TOPLEFT" relativeKey="$parent.Icon"/>
+									<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Icon"/>
+								</Anchors>
+								<MaskedTextures>
+									<MaskedTexture childKey="Icon"/>
+								</MaskedTextures>
+							</MaskTexture>
+						</Layer>
+						<Layer level="OVERLAY">
+							<Texture parentKey="Border" atlas="honorsystem-bar-rewardborder-prestige" useAtlasSize="true">
+								<Anchors>
+									<Anchor point="CENTER"/>
+								</Anchors>
+							</Texture>
+						</Layer>
+					</Layers>
+					<Scripts>
+						<OnEnter method="OnEnter"/>
+						<OnLeave method="OnLeave"/>
+					</Scripts>
+				</Frame>
 				<Frame parentKey="SeasonChangeNoticeFrame" hidden="true" inherits="MythicPlusSeasonChangesNoticeTemplate">
 					<Size x="545" y="390"/>
 					<Anchors>

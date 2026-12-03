@@ -48,6 +48,15 @@ local MailInfo =
 			},
 		},
 		{
+			Name = "IsCODEnabled",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "isCODEnabled", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsCommandPending",
 			Type = "Function",
 
@@ -113,6 +122,12 @@ local MailInfo =
 				{ Name = "attachSlot", Type = "luaIndex", Nilable = false },
 				{ Name = "itemLink", Type = "cstring", Nilable = false },
 			},
+		},
+		{
+			Name = "MailOpenAllCanceled",
+			Type = "Event",
+			LiteralName = "MAIL_OPEN_ALL_CANCELED",
+			SynchronousEvent = true,
 		},
 		{
 			Name = "MailSendInfoUpdate",

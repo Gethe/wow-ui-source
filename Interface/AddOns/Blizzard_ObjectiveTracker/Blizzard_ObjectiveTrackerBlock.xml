@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="ObjectiveTrackerBlockTemplate" mixin="ObjectiveTrackerBlockMixin" hidden="true" virtual="true">
 		<Layers>
@@ -14,6 +13,10 @@
 		</Layers>
 		<Frames>
 			<Button parentKey="HeaderButton" mixin="ObjectiveTrackerBlockHeaderMixin">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+					<KeyValue key="buttonContext" value="ButtonContext_QuestHeaderButton" type="string"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.HeaderText"/>
 					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.HeaderText"/>
@@ -27,5 +30,5 @@
 			</Button>
 		</Frames>
 	</Frame>
-	
+
 </Ui>

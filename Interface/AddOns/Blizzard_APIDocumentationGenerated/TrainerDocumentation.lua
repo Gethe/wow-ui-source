@@ -7,6 +7,34 @@ local Trainer =
 
 	Functions =
 	{
+		{
+			Name = "GetCategorizeTrainerUI",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "value", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "GetTrainerType",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "trainerType", Type = "TrainerType", Nilable = false },
+			},
+		},
+		{
+			Name = "SetCategorizeTrainerUI",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "value", Type = "bool", Nilable = false },
+			},
+		},
 	},
 
 	Events =
@@ -28,6 +56,7 @@ local Trainer =
 			Type = "Event",
 			LiteralName = "TRAINER_SERVICE_INFO_NAME_UPDATE",
 			UniqueEvent = true,
+			Documentation = { "No longer signaled; spell data is always loaded. Kept so addons that register it do not error." },
 		},
 		{
 			Name = "TrainerShow",

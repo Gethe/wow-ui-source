@@ -270,6 +270,7 @@ HousingBlueprintExportSuccessContentMixin = {};
 
 function HousingBlueprintExportSuccessContentMixin:OnLoad()
 	self.ShareCodeBox.EditBox:SetAutoFocus(false);
+	self.ShareCodeBox.EditBox:SetReadOnly(true);
 
 	-- Ensure the success content's min size is wide enough for the localized text in both final share buttons, while also keeping them equal sizes
 	local chatLinkWidth = self.ChatLinkButton:GetTextWidth() + 40;

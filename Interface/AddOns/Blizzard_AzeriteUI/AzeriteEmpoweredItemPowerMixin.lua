@@ -92,8 +92,6 @@ end
 function AzeriteEmpoweredItemPowerMixin:Update()
 	self.spellID = self.azeriteItemDataSource:GetPowerSpellID(self.azeritePowerID);
 	self.isSelected = self.azeriteItemDataSource:IsPowerSelected(self.azeritePowerID);
-
-	C_Spell.RequestLoadSpellData(self:GetSpellID()); -- Try to minimize tooltips popping as spell data loads
 end
 
 function AzeriteEmpoweredItemPowerMixin:IsFinalPower()

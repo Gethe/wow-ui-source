@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<ScopedModifier forbidden="true" hideFromGlobalEnv="true">
 
 		<Frame name="PrivateAuraUnitWatcherTemplate" hidden="true" virtual="true"/>

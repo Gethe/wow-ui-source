@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="EditModeCheckButtonTemplate" inherits="ResizeCheckButtonBehaviorTemplate" mixin="EditModeCheckButtonMixin" virtual="true">
 		<Frames>
@@ -166,6 +165,26 @@
 					<Size x="300" y="32"/>
 					<Anchors>
 						<Anchor point="LEFT" relativeKey="$parent.Button" relativePoint="RIGHT" x="5"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+
+	<Frame name="EditModeSettingDividerTemplate" mixin="EditModeSettingDividerMixin" hidden="true" virtual="true">
+		<Size x="343" y="40"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Divider" file="Interface\FriendsFrame\UI-FriendsFrame-OnlineDivider">
+					<Size x="330" y="16"/>
+					<Anchors>
+						<Anchor point="TOP"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Label" inherits="GameFontHighlightLarge" justifyH="CENTER">
+					<Size x="300" y="32"/>
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.Divider" relativePoint="BOTTOM" y="10"/>
 					</Anchors>
 				</FontString>
 			</Layer>

@@ -166,8 +166,13 @@ end
 
 function HouseEditorLayoutModeMixin:UpdateShownInstructions()
 	local isAnythingSelected = C_HousingLayout.HasAnySelections();
+	local isRoomSelected = isAnythingSelected and (C_HousingLayout.HasSelectedRoom() or C_HousingLayout.IsDraggingRoom());
 	self:SetInstructionShown(self.Instructions.UnselectedInstructions, not isAnythingSelected);
 	self:SetInstructionShown(self.Instructions.SelectedInstructions, isAnythingSelected);
+	self:SetInstructionShown(self.Instructions.SelectedRoomInstructions, isRoomSelected);
+
+	self:UpdateCombinedInstructions();
+
 	self.Instructions:UpdateLayout();
 end
 
@@ -195,7 +200,20 @@ function HouseEditorLayoutModeMixin:UpdateFloorInstructions()
 	self.Instructions:UpdateLayout();
 end
 
+local MouseWheelOptions = {
+	["MOUSEWHEELUP"] = true,
+	["MOUSEWHEELDOWN"] = true,
+};
+function HouseEditorLayoutModeMixin:UpdateCombinedInstructions()
+	local zoomInstructions = {
+		self.Instructions.ZoomInInstruction,
+		self.Instructions.ZoomOutInstruction,
+	};
+	self.Instructions:UpdateCombinedInstructions(zoomInstructions, self.Instructions.ZoomCombinedInstruction, MouseWheelOptions);
+end
+
 function HouseEditorLayoutModeMixin:UpdateKeybinds()
+	self:UpdateCombinedInstructions();
 	self.Instructions:UpdateAllControls();
 end
 

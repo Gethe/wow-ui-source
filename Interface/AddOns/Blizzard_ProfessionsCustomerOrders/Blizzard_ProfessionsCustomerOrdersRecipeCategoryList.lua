@@ -173,10 +173,12 @@ function ProfessionsCustomerOrdersRecipeCategoryListMixin:OnLoad()
 		else
 			if data.isRecraftCategory then
 				button:SetScript("OnClick", function()
+					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 					EventRegistry:TriggerEvent("ProfessionsCustomerOrders.RecraftCategorySelected");
 				end);
 			else
 				button:SetScript("OnClick", function()
+					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 					local wasCollapsed = node:IsCollapsed();
 					self:SetCategoryFilter(categoryInfo.type, wasCollapsed and categoryInfo.categoryID or nil);
 				end);

@@ -1,7 +1,9 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="ActionButtonSpellAlertTemplate" virtual="true" mixin="ActionButtonSpellAlertMixin" hidden="true">
+		<AccessRestrictions>
+			<AccessRestriction restriction="DenyTaintedAccessWhenAurasAreSecret"/>
+		</AccessRestrictions>
 			<Layers>
 				<Layer level="ARTWORK">
 					<Texture parentKey="ProcStartFlipbook" atlas="UI-HUD-ActionBar-Proc-Start-Flipbook" alpha="1">

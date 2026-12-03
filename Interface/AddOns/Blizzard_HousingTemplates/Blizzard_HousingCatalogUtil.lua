@@ -1,5 +1,3 @@
-local HearthsteelAtlasMarkup = CreateAtlasMarkup("hearthsteel-icon-32x32", 16, 16, 0, -1);
-
 local RefundTimeFormatter = CreateFromMixins(SecondsFormatterMixin);
 RefundTimeFormatter:Init(0, SecondsFormatter.Abbreviation.OneLetter, SecondsFormatter.Interval.Minutes, true, true);
 RefundTimeFormatter:SetStripIntervalWhitespace(true);
@@ -8,7 +6,7 @@ RefundTimeFormatter:SetMinInterval(SecondsFormatter.Interval.Minutes);
 Blizzard_HousingCatalogUtil = {};
 
 function Blizzard_HousingCatalogUtil.FormatPrice(price)
-	return price .. HearthsteelAtlasMarkup;
+	return price .. CatalogShopUtil.GetVCMarkupByCurrencyCode(Constants.CatalogShopVirtualCurrencyConstants.HEARTHSTEEL_VC_CURRENCY_CODE);
 end
 
 function Blizzard_HousingCatalogUtil.FormatRefundTime(refundTimeStamp)
@@ -69,6 +67,89 @@ end
 
 function Blizzard_HousingCatalogUtil.GetEntryTotalOwned(entryInfo)
 	return entryInfo.totalNumStored + entryInfo.remainingRedeemable + entryInfo.totalNumPlaced;
+end
+
+local CurrencyIconSize = 16;
+local TooltipCurrencyIconSize = 20;
+local BuyFromUICurrencyLinkType = "currency";
+
+-- Returns the formatted cost string and whether the player can currently afford it.
+-- If colorUnaffordable is true, any portion of the cost the player can't afford is shown in red.
+-- If useHyperlinks is true, currency icons are hyperlinks so a dialog can show a tooltip for them (see ShowBuyFromUICurrencyTooltip).
+function Blizzard_HousingCatalogUtil.FormatBuyFromUIPrice(buyFromUIInfo, colorUnaffordable, useHyperlinks)
+	if not buyFromUIInfo.priceAvailable then
+		return RETRIEVING_ITEM_INFO, false;
+	end
+
+	local parts = {};
+	local canAfford = true;
+
+	if buyFromUIInfo.copperCost > 0 then
+		local hasEnoughMoney = GetMoney() >= buyFromUIInfo.copperCost;
+		canAfford = canAfford and hasEnoughMoney;
+		local color = (colorUnaffordable and not hasEnoughMoney) and RED_FONT_COLOR or nil;
+		table.insert(parts, GetMoneyString(buyFromUIInfo.copperCost, MoneyStringConstants.SeparateThousands, nil, nil, color));
+	end
+
+	for _, currencyCost in ipairs(buyFromUIInfo.currencies) do
+		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyCost.currencyID);
+		if not currencyInfo then
+			return RETRIEVING_ITEM_INFO, false;
+		end
+
+		local hasEnoughCurrency = currencyInfo.quantity >= currencyCost.amount;
+		canAfford = canAfford and hasEnoughCurrency;
+		local amountText = FormatLargeNumber(currencyCost.amount);
+		if colorUnaffordable and not hasEnoughCurrency then
+			amountText = RED_FONT_COLOR:WrapTextInColorCode(amountText);
+		end
+
+		local iconMarkup = currencyInfo.iconFileID and CreateSimpleTextureMarkup(currencyInfo.iconFileID, CurrencyIconSize, CurrencyIconSize) or "";
+		if useHyperlinks and iconMarkup ~= "" then
+			iconMarkup = LinkUtil.FormatLink(BuyFromUICurrencyLinkType, iconMarkup, currencyCost.currencyID);
+		end
+		table.insert(parts, amountText .. " " .. iconMarkup);
+	end
+
+	for _, itemCost in ipairs(buyFromUIInfo.items) do
+		local hasEnoughItems = C_Item.GetItemCount(itemCost.itemID, false, false, true) >= itemCost.amount;
+		canAfford = canAfford and hasEnoughItems;
+		local amountText = FormatLargeNumber(itemCost.amount);
+		if colorUnaffordable and not hasEnoughItems then
+			amountText = RED_FONT_COLOR:WrapTextInColorCode(amountText);
+		end
+
+		local iconFileID = C_Item.GetItemIconByID(itemCost.itemID);
+		if not iconFileID then
+			return RETRIEVING_ITEM_INFO, false;
+		end
+		local iconMarkup = CreateSimpleTextureMarkup(iconFileID, CurrencyIconSize, CurrencyIconSize);
+		table.insert(parts, amountText .. " " .. iconMarkup);
+	end
+
+	if #parts == 0 then
+		return FREE, canAfford;
+	end
+
+	return table.concat(parts, " "), canAfford;
+end
+
+-- Handler for dialog hyperlink enter/leave on the currency icons created by FormatBuyFromUIPrice(..., useHyperlinks)
+function Blizzard_HousingCatalogUtil.ShowBuyFromUICurrencyTooltip(link, region)
+	local linkType, currencyID = strsplit(":", link);
+	if linkType ~= BuyFromUICurrencyLinkType then
+		return;
+	end
+
+	local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(tonumber(currencyID));
+	if not currencyInfo then
+		return;
+	end
+
+	GameTooltip:SetOwner(region, "ANCHOR_CURSOR_RIGHT");
+	local iconMarkup = currencyInfo.iconFileID and (CreateSimpleTextureMarkup(currencyInfo.iconFileID, TooltipCurrencyIconSize, TooltipCurrencyIconSize) .. " ") or "";
+	GameTooltip_SetTitle(GameTooltip, iconMarkup .. currencyInfo.name);
+	GameTooltip:Show();
 end
 
 function Blizzard_HousingCatalogUtil.AddDecorEntryTooltipTitle(tooltip, entryInfo, variantInfo)

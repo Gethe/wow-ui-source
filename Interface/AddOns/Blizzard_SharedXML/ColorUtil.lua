@@ -3,12 +3,31 @@ COLOR_FORMAT_RGB = "RRGGBB";
 COLOR_FORMAT_ARGB = "AARRGGBB";
 FONT_COLOR_CODE_CLOSE = "|r";
 
+local COLOR_FORMAT_RGBA_LEN = #COLOR_FORMAT_RGBA;
+local COLOR_FORMAT_RGB_LEN = #COLOR_FORMAT_RGB;
+local COLOR_FORMAT_ARGB_LEN = #COLOR_FORMAT_ARGB;
+
+local expectedColorStringFormatLengths = {
+	[COLOR_FORMAT_RGBA_LEN] = true,
+	[COLOR_FORMAT_RGB_LEN] = true,
+	[COLOR_FORMAT_ARGB_LEN] = true,
+};
+
+function IsStringAHexColorCode(str)
+	local isHexString = (type(str) == "string") and (str:match("^%x+$") ~= nil);
+	if isHexString then
+		return expectedColorStringFormatLengths[#str];
+	end
+
+	return false;
+end
+
 function ExtractColorValueFromHex(str, index)
 	return tonumber(str:sub(index, index + 1), 16) / 255;
 end
 
 function CreateColorFromHexString(hexColor)
-	if #hexColor == #COLOR_FORMAT_ARGB then
+	if #hexColor == COLOR_FORMAT_ARGB_LEN then
 		local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
 		return CreateColor(r, g, b, a);
 	end
@@ -18,7 +37,7 @@ function CreateColorFromHexString(hexColor)
 end
 
 function CreateColorFromRGBAHexString(hexColor)
-	if #hexColor == #COLOR_FORMAT_RGBA then
+	if #hexColor == COLOR_FORMAT_RGBA_LEN then
 		local r, g, b, a = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
 		return CreateColor(r, g, b, a);
 	end
@@ -28,7 +47,7 @@ function CreateColorFromRGBAHexString(hexColor)
 end
 
 function CreateColorFromRGBHexString(hexColor)
-	if #hexColor == #COLOR_FORMAT_RGB then
+	if #hexColor == COLOR_FORMAT_RGB_LEN then
 		local r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5);
 		return CreateColor(r, g, b, 1);
 	end
@@ -37,11 +56,12 @@ function CreateColorFromRGBHexString(hexColor)
 	return nil;
 end
 
+-- Returns the color and whether or not the hex color had its own alpha (true) or used the default alpha of 1.
 function CreateColorFromBestRGBHexString(hexColor)
-	if #hexColor == #COLOR_FORMAT_RGBA then
-		return CreateColorFromRGBAHexString(hexColor);
-	elseif #hexColor == #COLOR_FORMAT_RGB then
-		return CreateColorFromRGBHexString(hexColor);
+	if #hexColor == COLOR_FORMAT_RGBA_LEN then
+		return CreateColorFromRGBAHexString(hexColor), true;
+	elseif #hexColor == COLOR_FORMAT_RGB_LEN then
+		return CreateColorFromRGBHexString(hexColor), false;
 	end
 
 	assertsafe(false, "CreateColorFromBestRGBHexString input must be hexadecimal digits in either of these formats: %s / %s", COLOR_FORMAT_RGBA, COLOR_FORMAT_RGB);

@@ -23,7 +23,6 @@ FRIENDS_TEXTURE_ONLINE = "Interface\\FriendsFrame\\StatusIcon-Online";
 FRIENDS_TEXTURE_AFK = "Interface\\FriendsFrame\\StatusIcon-Away";
 FRIENDS_TEXTURE_DND = "Interface\\FriendsFrame\\StatusIcon-DnD";
 FRIENDS_TEXTURE_OFFLINE = "Interface\\FriendsFrame\\StatusIcon-Offline";
-FRIENDS_TEXTURE_BROADCAST = "Interface\\FriendsFrame\\BroadcastIcon";
 SQUELCH_TYPE_IGNORE = 1;
 SQUELCH_TYPE_BLOCK_INVITE = 2;
 FRIENDS_TOOLTIP_MAX_GAME_ACCOUNTS = 5;
@@ -218,6 +217,7 @@ function FriendsFrame_ShowDropdown(name, connected, lineID, chatType, chatFrame,
 			chatFrame = chatFrame,
 			bnetIDAccount = nil,
 			guid = guid,
+			ownerFrame = chatFrame,
 		};
 
 		-- MENU RETEST IsOnGlueScreen
@@ -240,8 +240,10 @@ function FriendsFrame_ShowBNDropdown(name, connected, lineID, chatType, chatFram
 			chatType = chatType,
 			chatTarget = name,
 			chatFrame = chatFrame,
+			displayName = BNet_GetAccountNameForDisplay(name, bnetIDAccount, chatFrame),
 			bnetIDAccount = bnetIDAccount,
 			battleTag = battleTag,
+			ownerFrame = chatFrame,
 		};
 
 		-- MENU RETEST IsOnGlueScreen
@@ -300,8 +302,6 @@ function FriendsFrame_OnLoad(self)
 	self:RegisterEvent("BN_FRIEND_INVITE_LIST_INITIALIZED");
 	self:RegisterEvent("BN_FRIEND_INVITE_ADDED");
 	self:RegisterEvent("BN_FRIEND_INVITE_REMOVED");
-	self:RegisterEvent("BN_CUSTOM_MESSAGE_CHANGED");
-	self:RegisterEvent("BN_CUSTOM_MESSAGE_LOADED");
 	self:RegisterEvent("BN_BLOCK_LIST_UPDATED");
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
 	self:RegisterEvent("BN_CONNECTED");
@@ -315,6 +315,12 @@ function FriendsFrame_OnLoad(self)
 	self:RegisterEvent("GROUP_JOINED");
 	self:RegisterEvent("GROUP_LEFT");
 	self:RegisterEvent("PLAYER_GUILD_UPDATE");
+
+	CVarCallbackRegistry:RegisterCallback("battleTagNameMasking", function() FriendsList_Update(true); end);
+	CVarCallbackRegistry:RegisterCallback("playerBattleTagNameMasking", function() FriendsList_Update(true); FriendsFrame_CheckBattlenetStatus(); end);
+	CVarCallbackRegistry:RegisterCallback("realIDNameMasking", function() FriendsList_Update(true); end);
+	CVarCallbackRegistry:RegisterCallback("streamerNameMasking", function() FriendsList_Update(true); end);
+	CVarCallbackRegistry:RegisterCallback("streamerMode", function() FriendsList_Update(true); end);
 
 	PanelTemplates_UpdateTabs(self);
 	self.selectedFriend = 1;
@@ -436,7 +442,7 @@ function FriendsFrame_OnShow(self)
 		PanelTemplates_SetTabEnabled(self, 3, enableRaidTab);
 	end
 
-	if enableRaidTab then
+	if enableRaidTab or not ShouldDisplayStoryModeTooltipInSocialFrame() then
 		FriendsFrameTab3:SetScript("OnEnter", nil);
 	else
 		FriendsFrameTab3:SetScript("OnEnter", function()
@@ -765,7 +771,8 @@ function FriendsFrameInviteTemplateMixin:OnLoad()
 			ReportFrame:InitiateReport(reportInfo, name, playerLocation, bnetIDAccount ~= nil);
 		end);
 
-		if StaticPopup_Show then
+		local canShowBlockInvitesButton = StaticPopup_Show and FriendsListUtil.CanAddFriendRequestSenderToBattleNetBlockList(self.inviteIndex);
+		if canShowBlockInvitesButton then
 			rootDescription:CreateButton(BLOCK_INVITES, function()
 				local inviteInfo = C_BattleNet.GetFriendInviteInfo(self.inviteIndex);
 				local inviteID = inviteInfo and inviteInfo.inviteID or nil;
@@ -1239,15 +1246,6 @@ function FriendsFrame_OnEvent(self, event, ...)
 				FriendsFriendsFrame:Update();
 			end
 		end
-	elseif ( event == "BN_CUSTOM_MESSAGE_CHANGED" ) then
-		local arg1 = ...;
-		if ( arg1 ) then	--There is no bnetIDAccount given if this is ourself.
-			FriendsList_Update();
-		else
-			FriendsFrameBattlenetFrame.BroadcastFrame:UpdateBroadcast();
-		end
-	elseif ( event == "BN_CUSTOM_MESSAGE_LOADED" ) then
-			FriendsFrameBattlenetFrame.BroadcastFrame:UpdateBroadcast();
 	elseif ( event == "NEW_MATCHMAKING_PARTY_INVITE" ) then
 		local collapsed = GetCVarBool("partyInvitesCollapsed_Glue");
 		if ( collapsed ) then
@@ -1394,7 +1392,7 @@ function FriendsFrameUnsquelchButton_OnClick(self)
 		C_FriendList.DelIgnoreByIndex(C_FriendList.GetSelectedIgnore());
 	elseif ( selectedSquelchType == SQUELCH_TYPE_BLOCK_INVITE ) then
 		local blockID = BNGetBlockedInfo(BNGetSelectedBlock());
-		BNSetBlocked(blockID, false);
+		C_BattleNet.SetBlocked(blockID, false);
 	end
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 end
@@ -1420,7 +1418,7 @@ function FriendsFrame_UnIgnore(button, name)
 end
 
 function FriendsFrame_UnBlock(button, blockID)
-	BNSetBlocked(blockID, false);
+	C_BattleNet.SetBlocked(blockID, false);
 end
 
 function FriendsFrame_RemoveFriend()
@@ -1737,9 +1735,8 @@ function FriendsFrame_CheckBattlenetStatus()
 
 	if ( BNFeaturesEnabled() ) then
 		if ( BNConnected() ) then
-			FriendsFrameBattlenetFrame.BroadcastFrame:UpdateBroadcast();
-			local _, battleTag = BNGetInfo();
-			if ( battleTag ) then
+			local battleTag = BNet_GetBattleTagSelfForDisplay();
+			if ( battleTag ~= "" ) then
 				local symbol = string.find(battleTag, "#");
 				if ( symbol ) then
 					local suffix = string.sub(battleTag, symbol);
@@ -1926,7 +1923,7 @@ function FriendsFrame_UpdateFriendInviteButton(button, elementData)
 
 	local inviteInfo = C_BattleNet.GetFriendInviteInfo(id);
 	local inviteID = inviteInfo and inviteInfo.inviteID or nil;
-	local accountName = inviteInfo and inviteInfo.accountName or nil;
+	local accountName = inviteInfo and BNet_GetNameForDisplayByFriendLevel(inviteInfo.accountName, inviteInfo.friendLevel) or nil;
 	button.Name:SetText(accountName);
 	button.inviteID = inviteID;
 	button.inviteIndex = button.id;
@@ -1995,7 +1992,7 @@ function FriendsFrame_UpdateFriendButton(button, elementData)
 					infoText = GetOnlineInfoText(accountInfo.gameAccountInfo.clientProgram, accountInfo.rafLinkType, accountInfo.gameAccountInfo.areaName);
 				end
 
-					C_Texture.SetTitleIconTexture(button.gameIcon, accountInfo.gameAccountInfo.clientProgram, Enum.TitleIconVersion.Medium);
+					C_Texture.SetTitleIconTexture(button.gameIcon, accountInfo.gameAccountInfo.clientProgram, nil, accountInfo.gameAccountInfo.subIcon);
 
 				local fadeIcon = (accountInfo.gameAccountInfo.clientProgram == BNET_CLIENT_WOW) and (accountInfo.gameAccountInfo.wowProjectID ~= WOW_PROJECT_ID);
 				if fadeIcon then
@@ -2093,44 +2090,7 @@ function FriendsFrame_UpdateFriendButton(button, elementData)
 	return height;
 end
 
-FriendsBroadcastFrameMixin = {};
-
-function FriendsBroadcastFrameMixin:ShowFrame()
-	self:UpdateBroadcast();
-	self:Show();
-	self.EditBox:SetFocus();
-end
-
-function FriendsBroadcastFrameMixin:HideFrame()
-	self:Hide();
-end
-
-function FriendsBroadcastFrameMixin:ToggleFrame()
-	PlaySound(SOUNDKIT.IG_CHAT_EMOTE_BUTTON);
-	if self:IsShown() then
-		self:HideFrame();
-	else
-		self:ShowFrame();
-	end
-end
-
-function FriendsBroadcastFrameMixin:UpdateBroadcast()
-	local _, _, _, broadcastText = BNGetInfo();
-	broadcastText = broadcastText or "";
-	self.EditBox:SetText(broadcastText);
-end
-
-function FriendsBroadcastFrameMixin:SetBroadcast()
-	local newBroadcastText = self.EditBox:GetText();
-	local _, _, _, broadcastText = BNGetInfo();
-	if newBroadcastText ~= broadcastText then
-		C_BattleNet.SetCustomMessage(newBroadcastText);
-	end
-	self:HideFrame();
-end
-
 function FriendsFrameBattlenetFrame_HideSubFrames()
-	FriendsFrameBattlenetFrame.BroadcastFrame:HideFrame();
 	FriendsFrameBattlenetFrame.UnavailableInfoFrame:Hide();
 end
 
@@ -2260,20 +2220,6 @@ function FriendsListButtonMixin:OnEnter()
 				FriendsTooltipNoteIcon:Hide();
 				FriendsTooltipNoteText:Hide();
 			end
-			-- broadcast
-			if accountInfo.customMessage ~= "" then
-				FriendsTooltipBroadcastIcon:Show();
-				if not HasTimePassed(accountInfo.customMessageTime, SECONDS_PER_YEAR) then
-					accountInfo.customMessage = accountInfo.customMessage.."|n"..FRIENDS_BROADCAST_TIME_COLOR_CODE..string.format(BNET_BROADCAST_SENT_TIME, FriendsFrame_GetLastOnline(accountInfo.customMessageTime)..FONT_COLOR_CODE_CLOSE);
-				end
-				anchor = FriendsFrameTooltip_SetLine(FriendsTooltipBroadcastText, anchor, accountInfo.customMessage, -8);
-				FriendsTooltip.hasBroadcast = true;
-			else
-				FriendsTooltipBroadcastIcon:Hide();
-				FriendsTooltipBroadcastText:Hide();
-				FriendsTooltip.hasBroadcast = nil;
-			end
-
 			if accountInfo.gameAccountInfo.isOnline then
 				FriendsTooltipLastOnline:Hide();
 				numGameAccounts = C_BattleNet.GetFriendNumGameAccounts(self.id);
@@ -2301,8 +2247,6 @@ function FriendsListButtonMixin:OnEnter()
 			FriendsTooltipNoteIcon:Hide();
 			FriendsTooltipNoteText:Hide();
 		end
-		FriendsTooltipBroadcastIcon:Hide();
-		FriendsTooltipBroadcastText:Hide();
 		FriendsTooltipLastOnline:Hide();
 	end
 
@@ -2333,12 +2277,12 @@ function FriendsListButtonMixin:OnEnter()
 				characterNameString = _G["FriendsTooltipGameAccount"..gameAccountIndex.."Name"];
 				gameAccountInfoString = _G["FriendsTooltipGameAccount"..gameAccountIndex.."Info"];
 				text = "";
-				if C_Texture.IsTitleIconTextureReady(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small) then
+				if C_Texture.IsTitleIconTextureReady(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, gameAccountInfo.subIcon) then
 					C_Texture.GetTitleIconTexture(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, function(success, texture)
 						if success then
 							text = BNet_GetClientEmbeddedTexture(texture, 32, 32, 0).." ";
 						end
-					end);
+					end, gameAccountInfo.subIcon);
 				end
 				if (gameAccountInfo.clientProgram == BNET_CLIENT_WOW) and (gameAccountInfo.wowProjectID == WOW_PROJECT_ID) then
 					if (gameAccountInfo.realmName == playerRealmName) and (gameAccountInfo.factionName == playerFactionGroup) then
@@ -2501,12 +2445,12 @@ function FriendsFrame_SetupTravelPassDropdown(friendIndex, attachedTo)
 				end
 			else
 				restriction = INVITE_RESTRICTION_CLIENT;
-				if C_Texture.IsTitleIconTextureReady(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small) then
+				if C_Texture.IsTitleIconTextureReady(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, gameAccountInfo.subIcon) then
 					C_Texture.GetTitleIconTexture(gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, function(success, texture)
 						if success then
 							text = BNet_GetClientEmbeddedTexture(texture, 32, 32, 18);
 						end
-					end);
+					end, gameAccountInfo.subIcon);
 				end
 			end
 
@@ -2590,6 +2534,8 @@ function FriendsFrame_GetDisplayedInviteTypeAndGuid(index)
 end
 
 function FriendsFrame_GetInviteRestriction(index)
+	local currentPlayerFactionGroup = UnitFactionGroup("player");
+	local currentPlayerRealmID = GetRealmID();
 	local restriction = INVITE_RESTRICTION_NO_GAME_ACCOUNTS;
 	local numGameAccounts = C_BattleNet.GetFriendNumGameAccounts(index);
 	for i = 1, numGameAccounts do
@@ -2605,7 +2551,7 @@ function FriendsFrame_GetInviteRestriction(index)
 				end
 
 			-- Party info isn't available in the front end yet.
-			elseif C_PartyInfo and ((not C_PartyInfo.CanFormCrossFactionParties() or C_QuestSession.Exists()) and gameAccountInfo.factionName ~= playerFactionGroup) then
+			elseif C_PartyInfo and ((not C_PartyInfo.CanFormCrossFactionParties() or C_QuestSession.Exists()) and gameAccountInfo.factionName ~= currentPlayerFactionGroup) then
 				if C_QuestSession.Exists() then
 					restriction = max(INVITE_RESTRICTION_QUEST_SESSION, restriction);
 				elseif not C_PartyInfo.CanFormCrossFactionParties() then
@@ -2613,7 +2559,7 @@ function FriendsFrame_GetInviteRestriction(index)
 				end
 			elseif gameAccountInfo.realmID == 0 then
 				restriction = max(INVITE_RESTRICTION_INFO, restriction);
-			elseif (gameAccountInfo.wowProjectID == WOW_PROJECT_CLASSIC) and (gameAccountInfo.realmID ~= playerRealmID) then
+			elseif (gameAccountInfo.wowProjectID == WOW_PROJECT_CLASSIC) and (gameAccountInfo.realmID ~= currentPlayerRealmID) then
 				restriction = max(INVITE_RESTRICTION_REALM, restriction);
 			elseif not gameAccountInfo.isInCurrentRegion then
 				restriction = INVITE_RESTRICTION_REGION;
@@ -2784,13 +2730,6 @@ end
 function ContactsMenuMixin:Refresh()
 	self:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("CONTACTS_MENU");
-
-		local canUseBroadCastFrame = BNFeaturesEnabled() and BNConnected();
-		if canUseBroadCastFrame then
-			rootDescription:CreateButton(CONTACTS_MENU_BROADCAST_BUTTON_NAME, function()
-				self:GetParent().BroadcastFrame:ToggleFrame();
-			end);
-		end
 
 		rootDescription:CreateButton(CONTACTS_MENU_IGNORE_BUTTON_NAME, function()
 			FriendsFrame.IgnoreListWindow:ToggleFrame();

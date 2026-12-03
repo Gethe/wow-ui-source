@@ -26,6 +26,7 @@ function SpellMixin:IsSpellEmpty()
 end
 
 -- Spell API
+-- SpellSparseRemoval - Spell data is always loaded; kept for addon compatibility.
 function SpellMixin:IsSpellDataCached()
 	if not self:IsSpellEmpty() then
 		return C_Spell.IsSpellDataCached(self:GetSpellID());
@@ -33,9 +34,9 @@ function SpellMixin:IsSpellDataCached()
 	return true;
 end
 
+-- SpellSparseRemoval - Spell data is never evicted; kept for ContinuableContainer and addon compatibility.
 function SpellMixin:IsDataEvictable()
-	-- Spell data could be evicted from the cache
-	return true;
+	return false;
 end
 
 function SpellMixin:GetSpellName()
@@ -58,6 +59,7 @@ function SpellMixin:GetSpellDescriptionForItemLocation(itemLocation)
 	return C_Spell.GetSpellDescriptionForItemLocation(self:GetSpellID(), itemLocation);
 end
 
+-- SpellSparseRemoval - Spell data is always loaded, so the callback runs before this returns; kept for addon compatibility.
 -- Add a callback to be executed when spell data is loaded, if the spell data is already loaded then execute it immediately
 function SpellMixin:ContinueOnSpellLoad(callbackFunction)
 	if type(callbackFunction) ~= "function" or self:IsSpellEmpty() then
@@ -67,6 +69,7 @@ function SpellMixin:ContinueOnSpellLoad(callbackFunction)
 	SpellEventListener:AddCallback(self:GetSpellID(), callbackFunction);
 end
 
+-- SpellSparseRemoval - Spell data is always loaded, so the callback runs before this returns; kept for addon compatibility.
 -- Same as ContinueOnSpellLoad, except it returns a function that when called will cancel the continue
 function SpellMixin:ContinueWithCancelOnSpellLoad(callbackFunction)
 	if type(callbackFunction) ~= "function" or self:IsSpellEmpty() then
@@ -77,10 +80,12 @@ function SpellMixin:ContinueWithCancelOnSpellLoad(callbackFunction)
 end
 
 -- Generic aliases for use with ContinuableContainer
+-- SpellSparseRemoval - Resolves immediately; kept for ContinuableContainer and addon compatibility.
 function SpellMixin:ContinueWithCancelOnRecordLoad(callbackFunction)
 	return self:ContinueWithCancelOnSpellLoad(callbackFunction);
 end
 
+-- SpellSparseRemoval - Spell data is always loaded; kept for ContinuableContainer and addon compatibility.
 function SpellMixin:IsRecordDataCached()
 	return self:IsSpellDataCached();
 end

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="LootFrameBaseElementTemplate" mixin="LootFrameBaseElementMixin" virtual="true">
 		<Size x="157" y="46"/>
 	</Frame>
@@ -58,9 +57,12 @@
 			<AnimationGroup parentKey="ShowAnim" looping="NONE" setToFinalAlpha="true">
 				<Alpha duration="0.1" fromAlpha="0" toAlpha="1" smoothing="IN"/>
 			</AnimationGroup>
-			<AnimationGroup parentKey="SlideOutRightAnim" looping="NONE" setToFinalAlpha="true">
+			<AnimationGroup parentKey="SlideOutRightAnim" mixin="LootFrameElementSlideOutRightAnimMixin" looping="NONE" setToFinalAlpha="true">
 				<Translation duration="0.3" offsetX="100" smoothing="IN"/>
 				<Alpha duration="0.2" fromAlpha="1" toAlpha="0" startDelay="0.1" smoothing="IN"/>
+				<Scripts>
+					<OnFinished method="OnAnimFinished"/>
+				</Scripts>
 			</AnimationGroup>
 		</Animations>
 		<Scripts>

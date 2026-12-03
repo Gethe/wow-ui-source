@@ -1,0 +1,22 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="GameLogoDarkBackdropTemplate" mixin="GameLogoDarkBackdropMixin" virtual="true">
+		<Size x="1024" y="512"/>
+		<Anchors>
+			<Anchor point="TOPLEFT"/>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="BackdropTexture" alphaMode="BLEND" alpha="0.7" file="Interface\Glues\CharacterSelect\Glues-CharacterSelect-Logo-BG.blp">
+					<Size x="1024" y="512"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>

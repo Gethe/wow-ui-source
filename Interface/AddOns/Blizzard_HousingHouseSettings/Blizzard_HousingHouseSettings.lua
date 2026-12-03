@@ -4,6 +4,7 @@ local HouseSettingsFrameShownEvents =
 {
 	"PLAYER_CHARACTER_LIST_UPDATED",
 	"CURRENT_HOUSE_INFO_RECIEVED",
+	"VISIT_CODE_GENERATED",
 };
 
 local HouseAccessFlags =
@@ -30,24 +31,51 @@ local BlueprintExportFlags =
 	Enum.HouseSettingFlags.BlueprintExportParty,
 };
 
+local GuestbookAccessFlags =
+{
+	Enum.HouseSettingFlags.GuestbookAccessNeighbors,
+	Enum.HouseSettingFlags.GuestbookAccessGuild,
+	Enum.HouseSettingFlags.GuestbookAccessFriends,
+	Enum.HouseSettingFlags.GuestbookAccessParty,
+};
+
 function HousingHouseSettingsFrameMixin:OnLoad()
 	self.PlotAccess:SetupOptions(HOUSING_HOUSE_SETTINGS_PLOTACCESS, PlotAccessFlags, Enum.HouseSettingFlags.PlotAccessAnyone);
 	self.PlotAccess:SetOptionSelectedCallback(self.OnAccessChanged);
 	self.PlotAccess:SetupAccessTypeDropdown();
+	self.PlotAccess:SetTooltipText(HOUSING_HOUSE_SETTINGS_PLOTACCESS_TOOLTIP);
 
 	self.HouseAccess:SetupOptions(HOUSING_HOUSE_SETTINGS_HOUSEACCESS, HouseAccessFlags, Enum.HouseSettingFlags.HouseAccessAnyone);
 	self.HouseAccess:SetOptionSelectedCallback(self.OnAccessChanged);
 	self.HouseAccess:SetupAccessTypeDropdown();
+	self.HouseAccess:SetTooltipText(HOUSING_HOUSE_SETTINGS_HOUSEACCESS_TOOLTIP);
 
 	self.BlueprintExport:SetupOptions(HOUSING_HOUSE_SETTINGS_BLUEPRINTEXPORT, BlueprintExportFlags, Enum.HouseSettingFlags.BlueprintExportAnyone);
 	self.BlueprintExport:SetOptionSelectedCallback(self.OnAccessChanged);
 	self.BlueprintExport:SetupAccessTypeDropdown();
+	self.BlueprintExport:SetTooltipText(HOUSING_HOUSE_SETTINGS_BLUEPRINTEXPORT_TOOLTIP);
+
+	self.GuestbookAccess:SetupOptions(HOUSING_HOUSE_SETTINGS_GUESTBOOK, GuestbookAccessFlags, Enum.HouseSettingFlags.GuestbookAccessAnyone);
+	self.GuestbookAccess:SetOptionSelectedCallback(self.OnAccessChanged);
+	self.GuestbookAccess:SetupAccessTypeDropdown();
+	self.GuestbookAccess:SetTooltipText(HOUSING_HOUSE_SETTINGS_GUESTBOOK_TOOLTIP);
 
 	self.IgnoreListButton:SetScript("OnClick", self.OnIgnoreListClicked);
 	self.AbandonHouseButton:SetScript("OnClick", GenerateClosure(self.OnAbandonHouseClicked, self));
 	self.SaveButton:SetScript("OnClick", GenerateClosure(self.OnSaveClicked, self));
 
 	self.HouseOwnerDropdown:SetWidth(200);
+	self.VisitCodeButton:SetScript("OnClick", function()
+		C_Housing.RequestNewVisitCode();
+		self.VisitCodeButton:Hide();
+	end);
+	self.VisitCodeEditBoxContainer.VisitCodeBox.EditBox:SetAutoFocus(false);
+	self.VisitCodeEditBoxContainer.ClipboardButton:SetScript("OnClick", function()
+		CopyToClipboard(self.VisitCodeEditBoxContainer.VisitCodeBox.EditBox:GetText());
+	end);
+	self.VisitCodeEditBoxContainer.RefreshButton:SetScript("OnClick", function()
+		C_Housing.RequestNewVisitCode();
+	end);
 end
 
 function HousingHouseSettingsFrameMixin:SetHouseInfo(houseInfo)
@@ -64,10 +92,20 @@ function HousingHouseSettingsFrameMixin:SetHouseInfo(houseInfo)
 	end
 	self.houseInfo = houseInfo;
 	self.HouseNameText:SetText(houseInfo.houseName);
+
+	if houseInfo.privateVisitCode and houseInfo.privateVisitCode ~= "" then
+		self.VisitCodeEditBoxContainer.VisitCodeBox.EditBox:SetText(houseInfo.privateVisitCode);
+		self.VisitCodeEditBoxContainer:Show();
+		self.VisitCodeButton:Hide();
+	else
+		self.VisitCodeEditBoxContainer:Hide();
+		self.VisitCodeButton:Show();
+	end
 	local selectedSettings = C_Housing.GetHousingAccessFlags();
 	self.PlotAccess:SetSelectedSettings(selectedSettings);
 	self.HouseAccess:SetSelectedSettings(selectedSettings);
 	self.BlueprintExport:SetSelectedSettings(selectedSettings);
+	self.GuestbookAccess:SetSelectedSettings(selectedSettings);
 	self.AbandonHouseButton:Enable();
 	if self.selectedOwnerID and self.selectedOwnerID ~= -1 then
 		self.SaveButton:Enable();
@@ -85,6 +123,10 @@ function HousingHouseSettingsFrameMixin:OnEvent(event, ...)
 	elseif event == "CURRENT_HOUSE_INFO_UPDATED" then
 		local houseInfo = ...;
 		self:SetHouseInfo(houseInfo);
+	elseif event == "VISIT_CODE_GENERATED" then
+		local visitcode = ...;
+		self.VisitCodeEditBoxContainer.VisitCodeBox.EditBox:SetText(visitcode);
+		self.VisitCodeEditBoxContainer:Show();
 	end
 end
 
@@ -195,7 +237,8 @@ function HousingHouseSettingsFrameMixin:OnSaveClicked()
 	if self.characterList then
 		local newOwnerGUID = self.characterList[self.selectedOwnerID].playerGUID;
 		local accessSettings = FlagsUtil.Combine(self.PlotAccess.selectedOptions, self.HouseAccess.selectedOptions, true);
-		accessSettings = FlagsUtil.Combine(accessSettings, self.BlueprintExport.selectedOptions, true)
+		accessSettings = FlagsUtil.Combine(accessSettings, self.BlueprintExport.selectedOptions, true);
+		accessSettings = FlagsUtil.Combine(accessSettings, self.GuestbookAccess.selectedOptions, true);
 		C_Housing.SaveHouseSettings(newOwnerGUID, accessSettings);
 	end
 	HideUIPanel(self);
@@ -206,108 +249,113 @@ HouseSettingsAccessOptionsMixin = {}
 function HouseSettingsAccessOptionsMixin:SetSelectedSettings(currentlySelectedSettings)
 	self.selectedOptions = 0;
 	if FlagsUtil.IsSet(currentlySelectedSettings, self.anyoneAccessFlag) then
-		self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, self.anyoneAccessFlag, true);
-		self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_ANYONE);
+		self:ToggleAnyoneAcessType();
 	else
-		local noneSelected = true;
-		for _i, accessOption in pairs(self.accessOptions) do
-			if FlagsUtil.IsSet(currentlySelectedSettings, accessOption.Checkbox.accessType) then
+		for _i, accessType in pairs(self.accessTypes) do
+			if FlagsUtil.IsSet(currentlySelectedSettings, accessType) then
 				local isSet = true;
-				local shouldCallback = false;
-				self:OptionSelected(accessOption.Checkbox.accessType, isSet, shouldCallback);
-				noneSelected = false;
+				local skipSFX = true;
+				self:OptionSelected(accessType, isSet, skipSFX);
 			end
 		end
-		if noneSelected then
-			self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_NOONE);
-		end
 	end
+	self.AccessTypeDropdown:Update();
+	self.AccessTypeDropdown:Enable();
 end
 
 function HouseSettingsAccessOptionsMixin:DisableSettings()
-	for _i, accessOption in pairs(self.accessOptions) do
-		accessOption.Checkbox:Disable();
-		accessOption.OptionLabel:SetTextColor(DISABLED_FONT_COLOR:GetRGB());
-	end
+	self.AccessTypeDropdown:Disable();
+end
+
+function HouseSettingsAccessOptionsMixin:SetTooltipText(tooltipText)
+	self.tooltipText = tooltipText;
+end
+
+function HouseSettingsAccessOptionsMixin:OnEnter()
+	GameTooltip:SetOwner(self, "ANCHOR_TOP");
+	GameTooltip_AddNormalLine(GameTooltip, self.tooltipText);
+	GameTooltip:Show();
+end
+
+function HouseSettingsAccessOptionsMixin:OnLeave()
+	GameTooltip:Hide();
 end
 
 function HouseSettingsAccessOptionsMixin:SetupAccessTypeDropdown()
 
+	self.AccessTypeDropdown:SetWidth(200);
+
 	self.AccessTypeDropdown:SetupMenu(function(dropdown, rootDescription)
 
-		rootDescription:CreateButton(HOUSING_HOUSE_SETTINGS_ANYONE, function() self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_ANYONE) end);
-		rootDescription:CreateButton(HOUSING_HOUSE_SETTINGS_NOONE, function() self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_NOONE) end);
-		rootDescription:CreateButton(HOUSING_HOUSE_SETTINGS_LIMITED, function() self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_LIMITED) end);
+		rootDescription:CreateButton(UNCHECK_ALL, function() self:UncheckAll() end);
+		rootDescription:CreateSpacer();
+		rootDescription:CreateCheckbox(HOUSING_HOUSE_SETTINGS_ANYONE, function() return self:IsOptionSelected(self.anyoneAccessFlag) end, function()
+			self:ToggleAnyoneAcessType() end);
+		rootDescription:CreateDivider();
+		for _i, accessType in pairs(self.accessTypes) do
+			rootDescription:CreateCheckbox(HousingAccessTypeStrings[accessType], function() return self:IsOptionSelected(accessType) end, function()
+			self:OptionSelected(accessType, not self:IsOptionSelected(accessType)) end);
+		end
 
 	end);
 
-	self:OnAccessTypeSelected(HOUSING_HOUSE_SETTINGS_LIMITED)
+	self.AccessTypeDropdown:SetDefaultText(HOUSING_HOUSE_SETTINGS_NOONE);
+	self.AccessTypeDropdown:SetSelectionText(function(selections)
+		if self:IsOptionSelected(self.anyoneAccessFlag) then
+			return HOUSING_HOUSE_SETTINGS_ANYONE;
+		end
+
+
+	end);
 end
 
-function HouseSettingsAccessOptionsMixin:OnAccessTypeSelected(accessType)
-
-	self.AccessTypeDropdown:OverrideText(accessType);
-	if accessType == HOUSING_HOUSE_SETTINGS_ANYONE then
+function HouseSettingsAccessOptionsMixin:ToggleAnyoneAcessType()
+	if self:IsOptionSelected(self.anyoneAccessFlag) then
+		local skipSFX = true;
+		self:OptionSelected(self.anyoneAccessFlag, false, skipSFX);
+	else
 		self.selectedOptions = 0;
 		self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, self.anyoneAccessFlag, true);
-		for _i, accessOption in pairs(self.accessOptions) do
-			accessOption.Checkbox:SetChecked(true);
-			self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, accessOption.Checkbox.accessType, true);
-			accessOption.Checkbox:Disable();
-			accessOption.OptionLabel:SetTextColor(DISABLED_FONT_COLOR:GetRGB());
-		end
-	elseif accessType == HOUSING_HOUSE_SETTINGS_NOONE then
-		self.selectedOptions = 0;
-		for _i, accessOption in pairs(self.accessOptions) do
-			accessOption.Checkbox:SetChecked(false);
-			self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, accessOption.Checkbox.accessType, false);
-			accessOption.Checkbox:Disable();
-			accessOption.OptionLabel:SetTextColor(DISABLED_FONT_COLOR:GetRGB());
-		end
-	elseif accessType == HOUSING_HOUSE_SETTINGS_LIMITED then
-		self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, self.anyoneAccessFlag, false);
-		for _i, accessOption in pairs(self.accessOptions) do
-			accessOption.Checkbox:Enable();
-			accessOption.OptionLabel:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB());
+		for _i, accessType in pairs(self.accessTypes) do
+			self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, accessType, true);
 		end
 	end
+end
 
+function HouseSettingsAccessOptionsMixin:UncheckAll()
+	self.selectedOptions = 0;
 end
 
 function HouseSettingsAccessOptionsMixin:SetupOptions(label, accessTypes, anyoneAccessFlag)
-	self.accessOptions = {};
+	self.accessTypes = accessTypes;
 	self.anyoneAccessFlag = anyoneAccessFlag;
 	self.selectedOptions = 0;
 	self.Label:SetText(label);
-	for i, accessType in pairs(accessTypes) do
-		local option = CreateFrame("FRAME", nil, self.Options, "HouseSettingsAccessButtonTemplate");
-		option.layoutIndex = i;
-		option.OptionLabel:SetText(HousingAccessTypeStrings[accessType]);
-		option.Checkbox.accessType = accessType;
-		option.Checkbox.accessOptionsMixin = self;
-		option.Checkbox:SetScript("OnClick", function(self)
-			self.accessOptionsMixin:OptionSelected(self.accessType, self:GetChecked(), true);
-			PlaySound(SOUNDKIT.HOUSING_SETTINGS_TOGGLE_CHECKBOX);
-		end);
-		--option.Checkbox:SetChecked(FlagsUtil.IsSet(selectedAccessTypes, accessType));
-		table.insert(self.accessOptions, option);
-	end
-	self.Options:Layout();
+
 end
 
 function HouseSettingsAccessOptionsMixin:SetOptionSelectedCallback(callbackFunction)
 	self.callbackFunction = callbackFunction;
 end
 
-function HouseSettingsAccessOptionsMixin:OptionSelected(accessType, isChecked, shouldCallback)
+function HouseSettingsAccessOptionsMixin:OptionSelected(accessType, isChecked, skipSFX)
 	self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, accessType, isChecked);
-	for _i, accessOption in ipairs(self.accessOptions) do
-		accessOption.Checkbox:SetChecked(FlagsUtil.IsSet(self.selectedOptions, accessOption.Checkbox.accessType));
+	if not isChecked then
+		--anyone can only be true when all other flags are true
+		self.selectedOptions = FlagsUtil.Combine(self.selectedOptions, self.anyoneAccessFlag, false);
+	end
+
+	if not skipSFX then
+		PlaySound(SOUNDKIT.HOUSING_SETTINGS_TOGGLE_CHECKBOX);
 	end
 
 	if self.callbackFunction then
 		self.callbackFunction(self.selectedOptions);
 	end
+end
+
+function HouseSettingsAccessOptionsMixin:IsOptionSelected(accessType)
+	return FlagsUtil.IsSet(self.selectedOptions, accessType);
 end
 
 AbandonHouseConfirmationDialogMixin = {}

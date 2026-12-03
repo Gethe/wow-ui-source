@@ -71,6 +71,41 @@ function RenownRewardUtil.GetRenownRewardInfo(rewardInfo, onItemUpdateCallback)
 	return icon, name and formatString and formatString:format(name) or name, description;
 end
 
+function RenownRewardUtil.CanPreviewRenownRewardInDressingRoom(rewardInfo)
+	if not rewardInfo then
+		return false;
+	end
+
+	return (rewardInfo.mountID ~= nil) or (rewardInfo.transmogID ~= nil) or (rewardInfo.transmogSetID ~= nil) or (rewardInfo.transmogIllusionSourceID ~= nil);
+end
+
+function RenownRewardUtil.PreviewRenownRewardInDressingRoom(rewardInfo)
+	if not rewardInfo then
+		return;
+	end
+
+	if rewardInfo.mountID then
+		DressUpMount(rewardInfo.mountID);
+	elseif rewardInfo.transmogID then
+		DressUpVisual(rewardInfo.transmogID);
+	elseif rewardInfo.transmogSetID then
+		local sourcesForTransmogSet = C_TransmogSets.GetAllSourceIDs(rewardInfo.transmogSetID);
+		DressUpTransmogSet(sourcesForTransmogSet);
+	elseif rewardInfo.transmogIllusionSourceID then
+		local weaponSlot, weaponSourceID = TransmogUtil.GetBestWeaponInfoForIllusionDressup();
+		DressUpVisual(weaponSourceID, weaponSlot, rewardInfo.transmogIllusionSourceID);
+	end
+end
+
+-- Run this every frame while you hover over a reward you can preview, so the cursor keeps up with you pressing and releasing the key
+function RenownRewardUtil.UpdateDressingRoomPreviewCursor()
+	if IsModifiedClick("DRESSUP") then
+		ShowInspectCursor();
+	else
+		ResetCursor();
+	end
+end
+
 function RenownRewardUtil.AddRenownRewardsToTooltip(tooltip, renownRewards, callback)
 	GameTooltip_AddHighlightLine(GameTooltip, MAJOR_FACTION_BUTTON_TOOLTIP_NEXT_REWARDS);
 

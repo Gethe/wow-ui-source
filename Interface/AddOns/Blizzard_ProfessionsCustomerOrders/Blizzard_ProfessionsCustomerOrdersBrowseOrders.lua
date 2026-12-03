@@ -31,7 +31,10 @@ function ProfessionsCustomerOrdersBrowsePageMixin:OnLoad()
 	FrameUtil.RegisterFrameForEvents(self, ProfessionsCustomerOrdersBrowsePageEvents);
 
 	-- Init search button
-	self.SearchBar.SearchButton:SetScript("OnClick", function() self:StartSearch(false); end);
+	self.SearchBar.SearchButton:SetScript("OnClick", function()
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+		self:StartSearch(false);
+	end);
 
 	-- Init search box
 	self.SearchBar.SearchBox:SetScript("OnEnterPressed", function(box)
@@ -41,7 +44,10 @@ function ProfessionsCustomerOrdersBrowsePageMixin:OnLoad()
 
 	-- Init favorites button
 	self.SearchBar.FavoritesSearchButton.Icon:SetAtlas("auctionhouse-icon-favorite");
-	self.SearchBar.FavoritesSearchButton:SetScript("OnClick", function() self:StartSearch(true); end);
+	self.SearchBar.FavoritesSearchButton:SetScript("OnClick", function()
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+		self:StartSearch(true);
+	end);
 	self.SearchBar.FavoritesSearchButton:SetScript("OnEnter", function(frame)
 		GameTooltip:SetOwner(frame, "ANCHOR_RIGHT");
 		GameTooltip_AddHighlightLine(GameTooltip, FAVORITES);

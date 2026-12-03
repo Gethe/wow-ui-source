@@ -1,0 +1,49 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="TrainingRoomEncounterPanel" mixin="TrainingRoomEncounterPanelMixin" inherits="DefaultPanelBaseTemplate, RightManagedFrameTemplate" parent="UIParent" frameStrata="HIGH" enableMouse="true">
+		<Size x="304" y="159"/>
+		<KeyValues>
+			<KeyValue key="layoutIndex" value="2" type="number"/>
+		</KeyValues>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="TitanBackground" atlas="ui-frame-titan-dark-background">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="6" y="-20"/>
+						<Anchor point="BOTTOMRIGHT" x="-2" y="2"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="StatusText" inherits="GameFontHighlight" text="TRAINING_ROOM_ENCOUNTER_NOT_STARTED">
+					<Anchors>
+						<Anchor point="CENTER" relativePoint="TOP" x="0" y="-45"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="TimerText" inherits="GameFontNormalWTF2">
+					<Anchors>
+						<Anchor point="CENTER" relativePoint="TOP" x="0" y="-75"/>
+					</Anchors>
+					<Color color="DISABLED_FONT_COLOR"/>
+					<Shadow x="1" y="-1">
+						<Color color="BLACK_FONT_COLOR"/>
+					</Shadow>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button parentKey="ControlButton" inherits="SharedButtonTemplate" text="TRAINING_ROOM_RESET_COOLDOWNS">
+				<KeyValues>
+					<KeyValue key="disabledTooltip" value="TRAINING_ROOM_LEADER_ONLY_TOOLTIP" type="global"/>
+				</KeyValues>
+				<Size x="200" y="32"/>
+				<Anchors>
+					<Anchor point="TOP" x="0" y="-109"/>
+				</Anchors>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>

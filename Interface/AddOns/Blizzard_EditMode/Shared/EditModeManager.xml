@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="EditModeManagerFrame" inherits="ResizeLayoutFrame" parent="UIParent" hidden="true" enableMouse="true" movable="true" clampedToScreen="true" registerForDrag="LeftButton" dontSavePosition="true" frameStrata="DIALOG" mixin="EditModeManagerFrameMixin">
 		<Anchors>
@@ -410,6 +409,16 @@
 									<KeyValue key="advancedLayoutIndex" value="14" type="number"/>
 								</KeyValues>
 							</Frame>
+							<Frame parentKey="SwingTimer" inherits="EditModeManagerSettingCheckButtonTemplate">
+								<KeyValues>
+									<KeyValue key="labelText" value="HUD_EDIT_MODE_SWING_TIMER_LABEL" type="global"/>
+									<KeyValue key="category" value="EditModeManagerOptionsCategory.Combat" type="global"/>
+									<KeyValue key="advancedLayoutIndex" value="15" type="number"/>
+									<KeyValue key="disabledTooltipText" value="HUD_EDIT_MODE_SWING_TIMER_DISABLED_TOOLTIP" type="global"/>
+									<KeyValue key="shouldEnableCVarName" value="showSwingTimer" type="string"/>
+									<KeyValue key="allowAutoEnableCVar" value="true" type="boolean"/>
+								</KeyValues>
+							</Frame>
 
 							<!-- Misc Settings -->
 							<Frame parentKey="TalkingHeadFrame" inherits="EditModeManagerSettingCheckButtonTemplate">
@@ -486,6 +495,13 @@
 									<KeyValue key="labelText" value="HUD_EDIT_MODE_RAID_WARNING_LABEL" type="global"/>
 									<KeyValue key="category" value="EditModeManagerOptionsCategory.Misc" type="global"/>
 									<KeyValue key="advancedLayoutIndex" value="10" type="number"/>
+								</KeyValues>
+							</Frame>
+							<Frame parentKey="GroupFinder" inherits="EditModeManagerSettingCheckButtonTemplate">
+								<KeyValues>
+									<KeyValue key="labelText" value="HUD_EDIT_MODE_GROUP_FINDER_LABEL" type="global"/>
+									<KeyValue key="category" value="EditModeManagerOptionsCategory.Misc" type="global"/>
+									<KeyValue key="advancedLayoutIndex" value="11" type="number"/>
 								</KeyValues>
 							</Frame>
 						</Frames>

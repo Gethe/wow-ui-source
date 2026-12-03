@@ -495,6 +495,7 @@ local ChallengeModeInfo =
 			{
 				{ Name = "memberGUID", Type = "WOWGUID", Nilable = false },
 				{ Name = "name", Type = "string", Nilable = false },
+				{ Name = "specializationID", Type = "number", Nilable = false, Default = 0 },
 			},
 		},
 		{

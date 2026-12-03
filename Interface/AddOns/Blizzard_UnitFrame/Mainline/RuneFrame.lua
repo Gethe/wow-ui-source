@@ -20,6 +20,8 @@ function RuneFrameMixin:OnLoad()
 	end
 
 	self.spentAnimsActive = 0;
+	self.hiddenByPersonalResourceDisplay = false;
+	self.hiddenByVehicle = false;
 
 	if (self.tooltipTitle and self.tooltip) then
 		self:SetScript("OnEnter", self.OnEnter);
@@ -31,7 +33,29 @@ function RuneFrameMixin:OnLoad()
 
 	self.runeSortCompare = GenerateClosure(self.RuneButtonComparison, self);
 
+	if self.canBeHiddenByPersonalResourceDisplay then
+		EventRegistry:RegisterCallback("PersonalResourceDisplay.HideClassInfoOnPlayerFrameChanged", self.OnHideClassInfoOnPlayerFrameChanged, self);
+	end
+
 	self:Layout();
+end
+
+function RuneFrameMixin:OnHideClassInfoOnPlayerFrameChanged(hideClassInfoOnPlayerFrame)
+	if hideClassInfoOnPlayerFrame ~= self.hiddenByPersonalResourceDisplay then
+		self.hiddenByPersonalResourceDisplay = hideClassInfoOnPlayerFrame;
+		self:UpdateShown();
+	end
+end
+
+function RuneFrameMixin:SetHiddenByVehicle(hiddenByVehicle)
+	if hiddenByVehicle ~= self.hiddenByVehicle then
+		self.hiddenByVehicle = hiddenByVehicle;
+		self:UpdateShown();
+	end
+end
+
+function RuneFrameMixin:UpdateShown()
+	self:SetShown(not self.hiddenByPersonalResourceDisplay and not self.hiddenByVehicle);
 end
 
 function RuneFrameMixin:OnEvent(event, ...)

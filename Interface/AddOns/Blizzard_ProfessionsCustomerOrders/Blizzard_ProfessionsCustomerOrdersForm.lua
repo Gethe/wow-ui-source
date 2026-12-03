@@ -32,6 +32,7 @@ function ProfessionsCustomerOrderFormMixin:InitPaymentContainer()
 	self.PaymentContainer.TipMoneyInputFrame.CopperBox:Hide();
 
 	self.PaymentContainer.ListOrderButton:SetScript("OnClick", function()
+		PlaySound(SOUNDKIT.UI_PROFESSION_CUSTOMER_ORDER_PLACE);
 		local recraftAllocation = self.transaction:GetRecraftAllocation();
 		local warning = nil;
 		local hasRemovalWarning = nil;
@@ -213,7 +214,7 @@ function ProfessionsCustomerOrderFormMixin:InitButtons()
 	end);
 	self.FavoriteButton:SetScript("OnLeave", GameTooltip_Hide);
 
-	self.AllocateBestQualityCheckbox.text:SetText(LIGHTGRAY_FONT_COLOR:WrapTextInColorCode(PROFESSIONS_USE_BEST_QUALITY_REAGENTS));
+	self.AllocateBestQualityCheckbox.Text:SetText(LIGHTGRAY_FONT_COLOR:WrapTextInColorCode(PROFESSIONS_USE_BEST_QUALITY_REAGENTS));
 	self.AllocateBestQualityCheckbox:SetScript("OnClick", function(button, buttonName, down)
 		local checked = button:GetChecked();
 		local forCustomer = true;
@@ -452,6 +453,9 @@ function ProfessionsCustomerOrderFormMixin:OnEvent(event, ...)
 		local result = ...;
 		local success = (result == Enum.CraftingOrderResult.Ok);
 		if success then
+			if event == "CRAFTINGORDERS_ORDER_CANCEL_RESPONSE" then
+				PlaySound(SOUNDKIT.UI_PROFESSION_CUSTOMER_ORDER_CANCEL);
+			end
 			self:Hide();
 			CallMethodOnNearestAncestor(self, "SelectMode", ProfessionsCustomerOrdersMode.Orders);
 		else
@@ -463,6 +467,8 @@ function ProfessionsCustomerOrderFormMixin:OnEvent(event, ...)
 					errorText = CRAFTING_ORDER_FAILED_TARGET_CANT_CRAFT;
 				elseif result == Enum.CraftingOrderResult.MaxOrdersReached then
 					errorText = PROFESSIONS_MAX_ORDERS_REACHED;
+				elseif result == Enum.CraftingOrderResult.ClassTrial then
+					errorText = CRAFTING_ORDER_CLASS_TRIAL;
 				else
 					errorText = PROFESSIONS_ORDER_PLACEMENT_FAILED;
 				end
@@ -1117,6 +1123,7 @@ function ProfessionsCustomerOrderFormMixin:InitSchematic()
 			end
 		end);
 	else
+		self.OutputIcon.hasItem = false;
 		self.loader = CreateProfessionsRecipeLoader(recipeSchematic, function()
 			local reagents = nil;
 			local outputItemInfo = C_TradeSkillUI.GetRecipeOutputItemData(recipeID, reagents);
@@ -1146,10 +1153,12 @@ function ProfessionsCustomerOrderFormMixin:InitSchematic()
 			local minimumQuality = self.minQualityIDs and self.minQualityIDs[self.order.minQuality];
 			self.OutputIcon:SetScript("OnUpdate", function()
 				GameTooltip:SetRecipeResultItem(recipeSchematic.recipeID, optionalReagents, nilRecraftAllocation, nilRecipeLevel, minimumQuality);
+				InputUtil.CursorUpdate(self.OutputIcon);
 			end);
 		end);
 		self.OutputIcon:SetScript("OnLeave", function()
 			GameTooltip_Hide();
+			ResetCursor();
 			self.OutputIcon:SetScript("OnUpdate", nil);
 		end);
 		self.OutputIcon:SetScript("OnClick", function()
@@ -1426,13 +1435,16 @@ function ProfessionsCustomerOrderFormMixin:UpdateListOrderButton()
 	if self.committed then
 		return;
 	end
-	
+
 	local listOrderButton = self.PaymentContainer.ListOrderButton;
 
 	local enabled = true;
 	local errorText;
 
-	if self.pendingOrderPlacement then
+	if C_ClassTrial.IsClassTrialCharacter() then
+		enabled = false;
+		errorText = CRAFTING_ORDER_CLASS_TRIAL;
+	elseif self.pendingOrderPlacement then
 		enabled = false;
 	elseif self.order.isRecraft and not self.order.skillLineAbilityID then
 		enabled = false;

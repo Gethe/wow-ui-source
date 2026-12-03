@@ -79,6 +79,17 @@ function ScrollingEdit_OnUpdate(self, elapsed, scrollFrame)
 	end
 end
 
+local function InputScrollFrame_UpdateWidth(self, width)
+	self.EditBox:SetWidth(width - 18);
+	self.EditBox.Instructions:SetWidth(width);
+end
+
+function InputScrollFrame_OnSizeChanged(self, width)
+	if not self.disableAutoResize and self.EditBox and self.EditBox.Instructions then
+		InputScrollFrame_UpdateWidth(self, width);
+	end
+end
+
 function InputScrollFrame_OnLoad(self)
 	self.scrollBarX = -10;
 	self.scrollBarTopY = -1;
@@ -87,10 +98,9 @@ function InputScrollFrame_OnLoad(self)
 
 	ScrollFrame_OnLoad(self);
 
-	self.EditBox:SetWidth(self:GetWidth() - 18);
+	InputScrollFrame_UpdateWidth(self, self:GetWidth());
 	self.EditBox:SetMaxLetters(self.maxLetters);
 	InputScrollFrame_SetInstructions(self, self.instructions);
-	self.EditBox.Instructions:SetWidth(self:GetWidth());
 	self.CharCount:SetShown(not self.hideCharCount);
 end
 
@@ -210,6 +220,64 @@ function SearchBoxTemplateClearButton_OnClick(self)
 	SearchBoxTemplate_ClearText(self:GetParent());
 end
 
+SearchBoxGamepadMixin = {};
+
+-- Gamepad only. Returns the binding that focuses the search box; add it to the owning frame's footer.
+function SearchBoxGamepadMixin:SetupGamepadSearch()
+	local icon = CreateFrame("Frame", nil, self:GetParent(), "InputIconTextureFrameTemplate");
+	icon:SetInputKey(GAMEPAD_MENU_LEFT);
+	icon:SetSize(22, 22);
+	icon:SetPoint("RIGHT", self, "LEFT", -7, 0);
+	icon:Hide();
+
+	local function ClearText()
+		self:SetText("");
+		self:SetFocus();
+	end
+
+	local function HasText()
+		return self:GetText() ~= "";
+	end
+
+	local function Back()
+		self:ClearFocus();
+	end
+
+	local clear = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, ClearText, NARRATION_OBJECT_CLEAR_BUTTON);
+	clear:AddCondition(HasText);
+	local back = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, Back, BACK);
+	local unfocusSearch = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, Back, nil);
+	unfocusSearch:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.NEVER);
+
+	local footerName = (self:GetParentKey() or "") .. "GamepadSearchFooter";
+	local footer = GamepadSharedUtility.CreatePromptedBindingFooter(self:GetParent(), footerName);
+	footer:AddStandardSelectPrompt(SEARCH);
+	footer:AddPromptedBinding(clear);
+	footer:AddPromptedBinding(back);
+	footer:AddPromptedBinding(unfocusSearch);
+	footer:Finalize();
+
+	SmartNavigation_MarkFrameIgnored(self.clearButton);
+
+	self:HookScript("OnEditFocusGained", function()
+		GamepadMode.FrameControlsManager:SuspendFrame();
+		GamepadMode.FrameControlsManager:FrameShown(self);
+		footer:ShowAndActivateBindings();
+	end);
+
+	self:HookScript("OnEditFocusLost", function()
+		footer:HideAndDeactivateBindings();
+		GamepadMode.FrameControlsManager:FrameHidden(self);
+		GamepadMode.FrameControlsManager:UnsuspendFrame();
+	end);
+
+	GamepadMode.FrameControlsManager:DisableFrameFocusPagingWhenFocused(self);
+
+	local enterSearchBox = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, GenerateClosure(self.SetFocus, self), nil);
+	enterSearchBox:SetCustomPromptFrame(icon);
+	return enterSearchBox;
+end
+
 ClearButtonMixin = {};
 
 function ClearButtonMixin:OnEnter()
@@ -290,6 +358,14 @@ end
 
 function NumericInputSpinnerMixin:GetValue()
 	return self.currentValue or self.min or 0;
+end
+
+function NumericInputSpinnerMixin:GetMinValue()
+	return self.min;
+end
+
+function NumericInputSpinnerMixin:GetMaxValue()
+	return self.max;
 end
 
 function NumericInputSpinnerMixin:SetOnValueChangedCallback(onValueChangedCallback)

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="ReactivateDialogBackground" virtual="true">
 		<Frames>
 			<Frame parentKey="Border" inherits="DialogBorderTranslucentTemplate"/>
@@ -267,7 +266,10 @@
 	</Frame>
 
 	<!-- Not Enough Gold and no tokens. Display if attempt to login with a greater than level 20 character/ -->
-	<Frame name="SubscriptionRequestDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="DIALOG" hidden="true" inherits="ReactivateDialogBackground">
+	<Frame name="SubscriptionRequestDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="DIALOG" hidden="true" inherits="ReactivateDialogBackground, FocusFramesInterfaceTemplate" mixin="SubscriptionRequestDialogMixin">
+		<KeyValues>
+			<KeyValue key="layoutType" value="DialogFrameTemplate" type="string"/>
+		</KeyValues>
 		<Size x="450" y="64"/>
 		<Anchors>
 			<Anchor point="CENTER" x="0" y="64"/>
@@ -332,7 +334,9 @@
 			</Button>
 		</Frames>
 		<Scripts>
-			<OnHide function="AccountReactivate_RecheckEligibility"/>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
 		</Scripts>
 	</Frame>
 </Ui>

@@ -50,6 +50,7 @@ local SpellActivationOverlay =
 			Name = "SpellActivationOverlayHide",
 			Type = "Event",
 			LiteralName = "SPELL_ACTIVATION_OVERLAY_HIDE",
+			SecretWhenAurasRestricted = true,
 			SynchronousEvent = true,
 			Payload =
 			{
@@ -60,6 +61,7 @@ local SpellActivationOverlay =
 			Name = "SpellActivationOverlayShow",
 			Type = "Event",
 			LiteralName = "SPELL_ACTIVATION_OVERLAY_SHOW",
+			SecretWhenAurasRestricted = true,
 			SynchronousEvent = true,
 			Payload =
 			{

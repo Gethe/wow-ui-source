@@ -89,6 +89,7 @@ function ProfessionsCustomerOrdersRecipeListElementMixin:OnClick(button)
 		elseif IsModifiedClick("CHATLINK") then
 			UseItemLink(ChatFrameUtil.InsertLink);
 		else
+			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 			local unusableBOP = self.option.bindOnPickup and not self.option.canUse;
 			EventRegistry:TriggerEvent("ProfessionsCustomerOrders.RecipeSelected", self.option.itemID, self.option.spellID, self.option.skillLineAbilityID, unusableBOP);
 		end

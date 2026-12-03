@@ -1,61 +1,31 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 <Frame name="HouseSettingsAccessOptionsTemplate" mixin="HouseSettingsAccessOptionsMixin" virtual="true">
-	<Size x="160" y="225"/>
+	<Size x="500" y="30"/>
+	<Scripts>
+		<OnEnter method="OnEnter"/>
+		<OnLeave method="OnLeave"/>
+	</Scripts>
 	<Layers>
 		<Layer level="ARTWORK">
 			<FontString parentKey="Label" inherits="Game15Font_Shadow">
 				<Anchors>
-					<Anchor point="TOPLEFT"/>
+					<Anchor point="LEFT"/>
 				</Anchors>
+				<Color color="NORMAL_FONT_COLOR"/>
 			</FontString>
 		</Layer>
 	</Layers>
 	<Frames>
-		<DropdownButton parentKey="AccessTypeDropdown" inherits="WowStyle2DropdownTemplate">
+		<DropdownButton parentKey="AccessTypeDropdown" inherits="WowStyle1DropdownTemplate">
 			<KeyValues>
 				<KeyValue key="menuMixin" value="MenuStyle1Mixin" type="global"/>
 			</KeyValues>
 			<Anchors>
-				<Anchor point="TOPLEFT" relativeKey="$parent.Label" relativePoint="BOTTOMLEFT" y="-5"/>
+				<Anchor point="RIGHT"/>
 			</Anchors>
 		</DropdownButton>
-		<Frame parentKey="Options" inherits="VerticalLayoutFrame">
-			<Anchors>
-				<Anchor point="TOPLEFT" relativeKey="$parent.AccessTypeDropdown" relativePoint="BOTTOMLEFT" x="20" y="-24"/>
-			</Anchors>
-			<KeyValues>
-				<KeyValue key="spacing" value="14" type="number"/>
-			</KeyValues>
-		</Frame>
 	</Frames>
-</Frame>
-
-<Frame name="HouseSettingsAccessButtonTemplate" virtual="true">
-	<Size x="100" y="30"/>
-	<Frames>
-		<CheckButton parentKey="Checkbox">
-			<Size x="30" y="29"/>
-			<Anchors>
-				<Anchor point="LEFT"/>
-			</Anchors>
-			<NormalTexture atlas="checkbox-minimal" useAtlasSize="true"/>
-			<PushedTexture atlas="checkbox-minimal" useAtlasSize="true"/>
-			<CheckedTexture atlas="checkmark-minimal" useAtlasSize="true"/>
-			<DisabledCheckedTexture atlas="checkmark-minimal-disabled" useAtlasSize="true"/>
-		</CheckButton>
-	</Frames>
-	<Layers>
-		<Layer level="ARTWORK">
-			<FontString parentKey="OptionLabel" inherits="GameFontNormal" justifyH="LEFT">
-				<Size x="220"/>
-				<Anchors>
-					<Anchor point="LEFT" relativeKey="$parent.Checkbox" relativePoint="RIGHT" x="5"/>
-				</Anchors>
-			</FontString>
-		</Layer>
-	</Layers>
 </Frame>
 
 <Frame name="AbandonHouseConfirmationDialog" mixin="AbandonHouseConfirmationDialogMixin" toplevel="true" frameStrata="DIALOG" hidden="true" parent="UIParent" inherits="TranslucentFrameTemplate">
@@ -142,42 +112,111 @@
 		<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
 		<Frame parentKey="PlotAccess" inherits="HouseSettingsAccessOptionsTemplate">
 			<Anchors>
-				<Anchor point="TOPLEFT" x="46" y="-215"/>
+				<Anchor point="TOPLEFT" x="46" y="-270"/>
 			</Anchors>
 		</Frame>
 		<Frame parentKey="HouseAccess" inherits="HouseSettingsAccessOptionsTemplate">
 			<Anchors>
-				<Anchor point="TOPLEFT" relativeKey="$parent.PlotAccess" relativePoint="TOPRIGHT" x="20"/>
+				<Anchor point="TOPLEFT" relativeKey="$parent.PlotAccess" relativePoint="BOTTOMLEFT" y="-10"/>
 			</Anchors>
 		</Frame>
 		<Frame parentKey="BlueprintExport" inherits="HouseSettingsAccessOptionsTemplate">
 			<Anchors>
-				<Anchor point="TOPLEFT" relativeKey="$parent.HouseAccess" relativePoint="TOPRIGHT" x="20"/>
+				<Anchor point="TOPLEFT" relativeKey="$parent.HouseAccess" relativePoint="BOTTOMLEFT" y="-10"/>
 			</Anchors>
+		</Frame>
+		<Frame parentKey="GuestbookAccess" inherits="HouseSettingsAccessOptionsTemplate">
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeKey="$parent.BlueprintExport" relativePoint="BOTTOMLEFT" y="-10"/>
+			</Anchors>
+		</Frame>
+		<Button parentKey="VisitCodeButton" inherits="UIPanelButtonTemplate" text="HOUSING_HOUSE_SETTINGS_VISIT_CODE_BUTTON">
+			<Size x="152" y="28"/>
+			<Anchors>
+				<Anchor point="TOPRIGHT" x="-50" y="-160" />
+			</Anchors>
+		</Button>
+		<Frame parentKey="VisitCodeEditBoxContainer" hidden="true">
+			<Size x="300" y="30"/>
+			<Anchors>
+				<Anchor point="TOPRIGHT" x="-50" y="-160" />
+			</Anchors>
+			<Frames>
+				<Button parentKey="ClipboardButton">
+					<Size x="32" y="32"/>
+					<Anchors>
+						<Anchor point="RIGHT" />
+					</Anchors>
+					<Layers>
+						<Layer level="ARTWORK" textureSubLevel="5">
+							<Texture parentKey="Icon" atlas="common-icon-copy">
+								<Size x="16" y="16"/>
+								<Anchors>
+									<Anchor point="CENTER" x="-1" y="0"/>
+								</Anchors>
+								<Color color="NORMAL_FONT_COLOR"/>
+							</Texture>
+						</Layer>
+					</Layers>
+					<NormalTexture file="Interface\Buttons\UI-SquareButton-Up"/>
+					<PushedTexture file="Interface\Buttons\UI-SquareButton-Down"/>
+					<DisabledTexture file="Interface\Buttons\UI-SquareButton-Disabled"/>
+					<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+				</Button>
+				<ScrollFrame parentKey="VisitCodeBox" inherits="InputScrollFrameTemplate">
+					<Size y="15" x="270"/>
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.ClipboardButton" relativePoint="LEFT" x="-8" y="0"/>
+					</Anchors>
+					<KeyValues>
+						<KeyValue key="hideCharCount" value="true" type="boolean"/>
+					</KeyValues>
+				</ScrollFrame>
+				<Button parentKey="RefreshButton">
+					<Size x="32" y="32"/>
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.VisitCodeBox" relativePoint="LEFT" x="-5" y="0"/>
+					</Anchors>
+					<Layers>
+						<Layer level="ARTWORK" textureSubLevel="5">
+							<Texture parentKey="Icon" file="Interface\Buttons\UI-RefreshButton">
+								<Size x="16" y="16"/>
+								<Anchors>
+									<Anchor point="CENTER" x="-1" y="0"/>
+								</Anchors>
+							</Texture>
+						</Layer>
+					</Layers>
+					<NormalTexture file="Interface\Buttons\UI-SquareButton-Up"/>
+					<PushedTexture file="Interface\Buttons\UI-SquareButton-Down"/>
+					<DisabledTexture file="Interface\Buttons\UI-SquareButton-Disabled"/>
+					<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+				</Button>
+			</Frames>
 		</Frame>
 		<Button parentKey="IgnoreListButton" inherits="UIPanelButtonTemplate" text="HOUSING_HOUSE_SETTINGS_IGNORELIST_BUTTON">
 			<Size x="152" y="28"/>
 			<Anchors>
-				<Anchor point="BOTTOMLEFT" x="46" y="34" />
+				<Anchor point="TOPRIGHT" x="-50" y="-220" />
 			</Anchors>
 		</Button>
 		<Button parentKey="SaveButton" inherits="UIPanelButtonTemplate" text="SAVE">
 			<Size x="152" y="28"/>
 			<Anchors>
-				<Anchor point="BOTTOMRIGHT" x="-46" y="34" />
+				<Anchor point="BOTTOMRIGHT" x="-20" y="30" />
 			</Anchors>
 		</Button>
 
 		<DropdownButton parentKey="HouseOwnerDropdown" inherits="WowStyle1DropdownTemplate">
 			<Anchors>
-				<Anchor point="TOPLEFT" x="46" y="-132"/>
+				<Anchor point="TOPRIGHT" x="-55" y="-122"/>
 			</Anchors>
 		</DropdownButton>
 
 		<Button parentKey="AbandonHouseButton" inherits="UIPanelButtonTemplate" text="HOUSING_HOUSE_SETTINGS_ABANDON">
 			<Size x="152" y="28"/>
 			<Anchors>
-				<Anchor point="TOPLEFT"  relativeKey="$parent.HouseOwnerDropdown" relativePoint="TOPRIGHT" x="155" y="0"/>
+				<Anchor point="BOTTOMLEFT" x="20" y="30"/>
 			</Anchors>
 		</Button>
 	</Frames>
@@ -216,16 +255,39 @@
 				</Anchors>
 				<Color r="1.0" g="0.82" b="0"/>
 			</FontString>
+			<FontString parentKey="HouseInfoLabel" inherits="Game15Font_Shadow" text="HOUSING_HOUSE_SETTINGS_HOUSE_INFO">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="20" y="-95"/>
+				</Anchors>
+			</FontString>
 			<FontString parentKey="HouseOwnerLabel" inherits="Game15Font_Shadow" text="HOUSING_HOUSE_SETTINGS_HOUSEOWNER">
 				<Anchors>
-					<Anchor point="BOTTOMLEFT" relativeKey="$parent.HouseOwnerDropdown" relativePoint="TOPLEFT" y="8"/>
+					<Anchor point="TOPLEFT" x="50" y="-125"/>
+				</Anchors>
+				<Color color="NORMAL_FONT_COLOR"/>
+			</FontString>
+			<FontString parentKey="VisitCodeLabel" inherits="Game15Font_Shadow" text="HOUSING_HOUSE_SETTINGS_VISIT_CODE">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="50" y="-165"/>
+				</Anchors>
+				<Color color="NORMAL_FONT_COLOR"/>
+			</FontString>
+			<FontString parentKey="PermissionsLabel" inherits="Game15Font_Shadow" text="HOUSING_HOUSE_SETTINGS_PERMISSIONS">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="20" y="-225"/>
 				</Anchors>
 			</FontString>
 			<Texture parentKey="Spacer" atlas="Options_HorizontalDivider">
-					<Anchors>
-						<Anchor point="TOP" y="-174"/>
-					</Anchors>
-					<Size x="550" y="1"/>
+				<Anchors>
+					<Anchor point="TOP" y="-210"/>
+				</Anchors>
+				<Size x="550" y="1"/>
+			</Texture>
+			<Texture parentKey="Spacer2" atlas="Options_HorizontalDivider">
+				<Anchors>
+					<Anchor point="BOTTOM" y="75"/>
+				</Anchors>
+				<Size x="550" y="1"/>
 			</Texture>
 		</Layer>
 	</Layers>

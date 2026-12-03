@@ -69,6 +69,16 @@ local HousingExpertModeUI =
 			},
 		},
 		{
+			Name = "IsAnythingSelected",
+			Type = "Function",
+			Documentation = { "Returns true if either a decor instance or the house exterior is currently selected" },
+
+			Returns =
+			{
+				{ Name = "hasSelection", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsDecorSelected",
 			Type = "Function",
 			Documentation = { "Returns true if a placed decor instance is currently selected" },
@@ -76,15 +86,6 @@ local HousingExpertModeUI =
 			Returns =
 			{
 				{ Name = "hasSelectedDecor", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "IsGridVisible",
-			Type = "Function",
-
-			Returns =
-			{
-				{ Name = "gridVisible", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -137,16 +138,6 @@ local HousingExpertModeUI =
 			Name = "SelectNextRotationAxis",
 			Type = "Function",
 			Documentation = { "In the rotation submode, swaps the selected axis to the next available one, in order of X -> Y -> Z (wrapping back around to X again, etc); If no axis is selected, selects the first available one, also in that order" },
-		},
-		{
-			Name = "SetGridVisible",
-			Type = "Function",
-			SecretArguments = "AllowedWhenUntainted",
-
-			Arguments =
-			{
-				{ Name = "gridVisible", Type = "bool", Nilable = false },
-			},
 		},
 		{
 			Name = "SetPrecisionIncrementingActive",

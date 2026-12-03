@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Blizzard_SharedTalentFrame.lua"/>
 	
 	<Frame name="TalentFrameBaseTemplate" mixin="TalentFrameBaseMixin" virtual="true">
@@ -64,6 +63,9 @@
 			</Frame>
 
 			<Frame parentKey="ButtonsParent" mixin="TalentFrameBaseButtonsParentMixin" clipChildren="true" frameLevel="1000">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnoredDontPropagate" value="true" type="boolean"/>
+				</KeyValues>
 				<Scripts>
 					<OnUpdate method="OnUpdate"/>
 					<OnMouseDown method="OnMouseDown"/>

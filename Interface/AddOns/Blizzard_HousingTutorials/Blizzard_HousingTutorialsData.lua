@@ -40,16 +40,15 @@ HousingTutorialHelpTipSystems = {
 	Clean = "CleanHouseHelpTips",
 	Decorate = "DecorateHouseHelpTips",
 	Customize = "CustomizeHouseHelpTips",
-	ClippingGrid = "ClippingGridHouseHelpTips",
 	ModesUnlocked = "ModesUnlockedHelpTips",
 	ExpertMode = "ExpertModeHelpTips",
 	CleanupMode = "CleanupModeHelpTips",
-	MarketTab = "MarketTabHouseHelpTips",
 	Layout = "LayoutHouseHelpTips",
 	HouseFinderMap = "HouseFinderMapHelptips",
 	HouseFinderVisitHouse = "HouseFinderVisitHouseHelptips",
 	TeleportToHouse = "TeleportToHouseHelpTips",
-	PetBeds = "PetBedHelpTips",
+	-- System for different pieces of decor editing that we only want to show one helptip for at a time
+	DecorEditing = "DecorEditingHelptips",
 };
 ------------------------------------------
 
@@ -109,6 +108,8 @@ HousingTutorialData = {
 		LayoutFloorsFrame = "HouseEditorFrame.LayoutModeFrame.FloorSelect",
 		HouseChestTabSystem = "HouseEditorFrame.StoragePanel.TabSystem",
 		ModesBar = "HouseEditorFrame.ModeBar",
+		BasicModeMultiselectInstruction = "HouseEditorFrame.BasicDecorModeFrame.Instructions.MultiselectInstruction",
+		ExpertModeMultiselectInstruction = "HouseEditorFrame.ExpertDecorModeFrame.Instructions.MultiselectInstruction",
 
 		QuestTutorials = {
 			[HousingTutorialQuestIDs.CleanupQuest] = {

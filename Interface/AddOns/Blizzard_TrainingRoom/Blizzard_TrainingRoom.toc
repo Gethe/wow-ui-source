@@ -1,0 +1,9 @@
+## Title: Blizzard_TrainingRoom
+## LoadOnDemand: 1
+## AllowLoadGameType: standard
+## Dep: Blizzard_Settings_Shared
+Blizzard_TrainingRoom_Bootstrap.lua [Bootstrap]
+TrainingRoomSettings.lua
+TrainingRoomSettings.xml
+TrainingRoomEncounterPanel.lua
+TrainingRoomEncounterPanel.xml

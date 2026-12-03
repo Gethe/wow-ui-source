@@ -81,8 +81,11 @@ function ChatFrameEditBoxBaseMixin:ExtractTellTarget(msg, chatType)
 	-- Grab the string after the slash command
 	local target = strmatch(msg, "%s*(.*)");
 
+	-- Wherever regional unique names are enabled we need to support 'FirstName-SecondName' and 'FirstName SecondName' whisper constructions
+	local targetMatchString = RegionalUniqueNamesEnabled() and "[%s-](%S+)%s" or "%s";
+
 	--If we haven't even finished one word, we aren't done.
-	if ( not target or not strfind(target, "%s") ) then
+	if ( not target or not strfind(target, targetMatchString) ) then
 		return false;
 	end
 
@@ -96,20 +99,27 @@ function ChatFrameEditBoxBaseMixin:ExtractTellTarget(msg, chatType)
 	end
 
 	--Keep pulling off everything after the last space until we either have something on the AutoComplete list or only a single word is left.
-	while ( strfind(target, "%s") ) do
+	while ( strfind(target, targetMatchString) ) do
 		--Pull off everything after the last space.
 		target = strmatch(target, "(.+)%s+[^%s]*");
+
 		if ( #C_AutoComplete.GetAutoCompleteResults(target, 1, 0, true, tellTargetExtractionAutoComplete.include, tellTargetExtractionAutoComplete.exclude) > 0 ) then
 			break;
 		end
 	end
+
 	msg = strsub(msg, strlen(target) + 2);
 
-	if ( chatType ~= "WHISPER" and BNet_GetBNetIDAccount(target) ) then --"WHISPER" forces character whisper
+	local titleFriendWhisperTarget = (chatType ~= "WHISPER") and ChatFrameUtil.GetCharacterWhisperTargetIfTitleFriend(target);
+	if ( titleFriendWhisperTarget ) then
+		target = titleFriendWhisperTarget;
+		chatType = "WHISPER";
+	elseif ( chatType ~= "WHISPER" and BNet_GetBNetIDAccount(target) ) then --"WHISPER" forces character whisper
 		chatType = "BN_WHISPER";
 	else
 		chatType = "WHISPER";
 	end
+
 	return true, target, chatType, msg;
 end
 
@@ -328,7 +338,12 @@ function ChatFrameEditBoxMixin:OnLoad()
 
 	local function ChatEditAutoComplete(editBox, fullText, nameInfo, ambiguatedName)
 		if hash_ChatTypeInfoList[string.upper(editBox.command)] == "SMART_WHISPER" then
-			if nameInfo.bnetID ~= nil and nameInfo.bnetID ~= 0 then
+			local isBNetResult = nameInfo.bnetID ~= nil and nameInfo.bnetID ~= 0;
+			local titleFriendWhisperTarget = isBNetResult and C_BattleNet.GetDefaultTitleWhisperTarget(nameInfo.bnetID);
+			if titleFriendWhisperTarget then
+				editBox:SetTellTarget(titleFriendWhisperTarget);
+				editBox:SetChatType("WHISPER");
+			elseif isBNetResult then
 				editBox:SetTellTarget(nameInfo.name);
 				editBox:SetChatType("BN_WHISPER");
 			else
@@ -391,6 +406,9 @@ end
 function ChatFrameEditBoxMixin:OnEditFocusGained()
 	EventRegistry:TriggerEvent("ChatFrame.OnEditBoxFocusGained", self);
 	ChatFrameUtil.ActivateChat(self);
+
+	-- Handle case where edit box gains focus from the mouse rather than gamepad actions
+	self.chatFrame:SetGamepadFocus();
 end
 
 function ChatFrameEditBoxMixin:OnEditFocusLost()
@@ -400,12 +418,11 @@ function ChatFrameEditBoxMixin:OnEditFocusLost()
 	if self:ShouldDeactivateChatOnEditFocusLost() then
 		ChatFrameUtil.DeactivateChat(self);
 	end
+
+	self.chatFrame:ClearGamepadFocus();
 end
 
-function ChatFrameEditBoxMixin:OnEnterPressed()
-	if(AutoCompleteEditBox_OnEnterPressed(self)) then
-		return;
-	end
+function ChatFrameEditBoxMixin:SendMessage()
 	self:SendText(1);
 
 	if IsVoiceTranscription(SELECTED_CHAT_FRAME) then
@@ -431,9 +448,20 @@ function ChatFrameEditBoxMixin:OnEnterPressed()
 	self:ClearChat();
 end
 
+function ChatFrameEditBoxMixin:OnEnterPressed()
+	if(AutoCompleteEditBox_OnEnterPressed(self)) then
+		return;
+	end
+	self:SendMessage();
+end
+
 function ChatFrameEditBoxMixin:OnEscapePressed()
 	if ( not AutoCompleteEditBox_OnEscapePressed(self) ) then
-		self:ClearChat();
+		if InputUtil.IsGamepadUIEnabled() and self:GetText() == "" then
+			self:ClearFocus();
+		else
+			self:ClearChat();
+		end
 	end
 end
 
@@ -535,6 +563,8 @@ function ChatFrameEditBoxMixin:ClearChat()
 	if ( not self.isGM and ((not IsVoiceTranscription(self.chatFrame) and GetCVar("chatStyle") ~= "im")) ) then
 		self:SetText("");
 		self:Hide();
+	elseif InputUtil.IsGamepadUIEnabled() then
+		self:SetText("");
 	else
 		ChatFrameUtil.DeactivateChat(self);
 	end
@@ -623,18 +653,21 @@ function ChatFrameEditBoxMixin:UpdateHeader()
 	header:SetWidth(0);
 	--BN_WHISPER FIXME
 	if ( type == "SMART_WHISPER" ) then
-		--If we have a bnetIDAccount or this name, it's a BN whisper.
-		if ( BNet_GetBNetIDAccount(tellTarget) ) then
+		--If we have a bnetIDAccount or this name, it's a BN whisper. (Excluding title friends)
+		local titleFriendWhisperTarget = ChatFrameUtil.GetCharacterWhisperTargetIfTitleFriend(tellTarget);
+		if ( titleFriendWhisperTarget ) then
+			self:SetTellTarget(titleFriendWhisperTarget);
+			self:SetChatType("WHISPER");
+		elseif ( BNet_GetBNetIDAccount(tellTarget) ) then
 			self:SetChatType("BN_WHISPER");
 		else
 			self:SetChatType("WHISPER");
 		end
 		self:UpdateHeader();
 		return;
-	elseif ( type == "WHISPER" ) then
-		header:SetFormattedText(CHAT_WHISPER_SEND, tellTarget);
-	elseif ( type == "BN_WHISPER" ) then
-		header:SetFormattedText(CHAT_BN_WHISPER_SEND, tellTarget);
+	elseif ( type == "WHISPER" or type == "BN_WHISPER" ) then
+		local displayName = ChatFrameUtil.GetWhisperDisplayName(type, tellTarget, nil, self.chatFrame);
+		header:SetFormattedText(type == "WHISPER" and CHAT_WHISPER_SEND or CHAT_BN_WHISPER_SEND, displayName);
 	elseif ( type == "EMOTE" ) then
 		header:SetFormattedText(CHAT_EMOTE_SEND, UnitName("player"));
 	elseif ( type == "CHANNEL" ) then

@@ -1,0 +1,11 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Frame name="GamepadBaseDialogTemplate" mixin="GamepadBaseDialogMixin" virtual="true">
+		<Scripts>
+			<OnLoad method="GamepadBaseDialog_OnLoad"/>
+			<OnShow method="GamepadBaseDialog_OnShow"/>
+			<OnHide method="GamepadBaseDialog_OnHide"/>
+		</Scripts>
+	</Frame>
+
+</Ui>

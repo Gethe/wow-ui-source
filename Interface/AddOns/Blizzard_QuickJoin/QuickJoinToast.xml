@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="QuickJoinToast.lua"/>
 	<Frame name="QuickJoinToastTemplate" virtual="true">
 		<Size x="301" y="32"/>
@@ -28,7 +27,7 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	<ContainedAlertFrame  name="QuickJoinToastButton" frameStrata="LOW" frameLevel="4" parent="UIParent" inherits="QuickKeybindButtonTemplate" mixin="QuickJoinToastMixin" motionScriptsWhileDisabled="true" roleset="chat">
+	<ContainedAlertFrame  name="QuickJoinToastButton" frameStrata="LOW" frameLevel="4" parent="UIParent" inherits="QuickKeybindButtonTemplate" mixin="QuickJoinToastMixin" motionScriptsWhileDisabled="true" roleset="chat" hidden="true">
 		<Size x="32" y="32"/>
 		<KeyValues>
 			<KeyValue key="commandName" value="TOGGLESOCIAL" type="string"/>

@@ -11,8 +11,6 @@ local WARNING_FORMAT = [[|cffffd200Message:|r|cffffffff %s|r
 |cffffd200Count:|r|cffffffff %s|r]];
 
 local ExcessiveMessageLimit = 1000;
-local ErrorMessageType = 0;
-local WarningMessageType = 1;
 
 -- For internal use only.
 local shouldHideErrorFramePredicate = nil;
@@ -33,6 +31,7 @@ end
 ScriptErrorsFrameMixin = {};
 
 function ScriptErrorsFrameMixin:OnLoad()
+	self.Title:SetText(LUA_ERROR);
 	self:RegisterForDrag("LeftButton");
 	self.index = 0;
 	self.errorData = {};
@@ -40,15 +39,10 @@ function ScriptErrorsFrameMixin:OnLoad()
 	self.messageCounter = CreateCounter();
 	self.messageLimit = 1000;
 
-	AddLuaErrorHandler(function(errorMessage, stack, locals)
-		self:DisplayMessageInternal(errorMessage, ErrorMessageType, stack, locals);
-	end);
-
-	self:SetScript("OnEvent", function(self, event, ...)
-		if event == "LUA_WARNING" then
-			local warningMessage = ...;
-			self:DisplayMessageInternal(warningMessage, WarningMessageType);
-		end
+	-- The queue owns SCRIPT_ERROR registration and combat deferral; it calls
+	-- back whenever an error should be shown.
+	ScriptErrorsDisplayQueue.RegisterDisplayHandler(function(_errorType, message, stack, locals, count, time)
+		self:DisplayScriptError(message, stack, locals, count, time);
 	end);
 
 	self.ScrollFrame.Text:SetScript("OnUpdate", function(self, elapsed)
@@ -67,28 +61,30 @@ function ScriptErrorsFrameMixin:OnLoad()
 		self:ShowNext();
 	end);
 
-	self:RegisterEvent("LUA_WARNING");
+	self:RegisterForInterfaceTransitions();
 end
 
 function ScriptErrorsFrameMixin:OnShow()
 	self:Update();
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
 end
 
 -- For outlier cases where it's necessary to provide the script error frame
 -- with a warning message directly. Please avoid if possible.
 function ScriptErrorsFrameMixin:Warn(warningMessage)
-	self:DisplayMessageInternal(warningMessage, WarningMessageType);
+	self:DisplayMessageInternal(warningMessage);
 end
 
-function ScriptErrorsFrameMixin:DisplayMessageInternal(message, messageType, stack, locals)
-	if messageType == ErrorMessageType then
-		self.Title:SetText(LUA_ERROR);
-	elseif messageType == WarningMessageType then
-		self.Title:SetText(LUA_WARNING);
-	end
+function ScriptErrorsFrameMixin:DisplayScriptError(message, stack, locals, count, time)
+	self:DisplayMessageInternal(message, stack, locals, count, time);
+end
 
+function ScriptErrorsFrameMixin:DisplayMessageInternal(message, stack, locals, count, time)
 	stack = stack or "";
 	locals = locals or "<none>";
+	count = count or 1;
 
 	local messageKey = string.format("%s\n%s", message, stack);
 
@@ -111,9 +107,9 @@ function ScriptErrorsFrameMixin:DisplayMessageInternal(message, messageType, sta
 
 	if index then
 		local errorData = self:GetErrorData(index);
-		errorData.count = errorData.count + 1;
+		errorData.count = errorData.count + count;
 	else
-		index = self:AddErrorData(messageType, message, stack, locals);
+		index = self:AddErrorData(message, stack, locals, count, time);
 
 		if isMessageKeyMatchingAllowed then
 			self.seen[messageKey] = index;
@@ -135,16 +131,15 @@ function ScriptErrorsFrameMixin:DisplayMessageInternal(message, messageType, sta
 	end
 end
 
-local function PackageAndAddError(errors, messageType, message, stack, locals)
+local function PackageAndAddError(errors, message, stack, locals, count, time)
 	-- Message, stack, and local data should be decimal escaped here as we
 	-- need to support cases where Lua values dumped in those strings may
 	-- contain control characters or byte sequences rejected by EditBoxes
 	-- for display (such that the error reporter shows no text at all).
 	local errorData = {
-		count = 1,
+		count = count or 1,
 		message = C_StringUtil.EscapeDecimalNonPrintables(message),
-		messageType = messageType,
-		time = date(),
+		time = time or date(),
 		stack = C_StringUtil.EscapeDecimalNonPrintables(stack),
 		locals = C_StringUtil.EscapeDecimalNonPrintables(locals),
 	};
@@ -155,7 +150,7 @@ end
 
 local PackageAndAddErrorDelegate = CreateSecureDelegate(PackageAndAddError);
 
-function ScriptErrorsFrameMixin:AddErrorData(messageType, message, stack, locals)
+function ScriptErrorsFrameMixin:AddErrorData(message, stack, locals, count, time)
 	-- The goal here is to package the incoming message and append it to the
 	-- error data table even if we're being invoked from tainted code. This
 	-- requires a local secure delegate as opposed to a secure mixin method
@@ -163,7 +158,7 @@ function ScriptErrorsFrameMixin:AddErrorData(messageType, message, stack, locals
 	-- to an untainted state if any input parameter is secret from a tainted
 	-- context.
 
-	return PackageAndAddErrorDelegate(self.errorData, messageType, message, stack, locals);
+	return PackageAndAddErrorDelegate(self.errorData, message, stack, locals, count, time);
 end
 
 function ScriptErrorsFrameMixin:GetErrorData(index)
@@ -189,12 +184,13 @@ function ScriptErrorsFrameMixin:Update()
 		return;
 	end
 
-	local messageType = errorData.messageType;
 	local text;
-	if messageType == WarningMessageType then
-		text = WARNING_FORMAT:format(errorData.message, errorData.time, errorData.count);
-	elseif messageType == ErrorMessageType then
+	-- Warnings have no separate callstack data, so only use the detailed format when a Lua
+	-- error's captured stack exists.
+	if errorData.stack ~= "" then
 		text = ERROR_FORMAT:format(errorData.message, errorData.time, errorData.count, errorData.stack, errorData.locals);
+	else
+		text = WARNING_FORMAT:format(errorData.message, errorData.time, errorData.count);
 	end
 
 	local parent = editBox:GetParent();
@@ -210,6 +206,10 @@ function ScriptErrorsFrameMixin:Update()
 	parent:SetVerticalScroll(0);
 
 	self:UpdateButtons();
+
+	if (InputUtil.IsGamepadUIEnabled() and self.inputLegend) then
+		self.inputLegend:Refresh(); -- Force refresh in case the frame was already open.
+	end
 end
 
 local function GetNavigationButtonEnabledStates(count, index)
@@ -259,10 +259,54 @@ function ScriptErrorsFrameMixin:ShowNext()
 	self:ChangeDisplayedIndex(1);
 end
 
+function ScriptErrorsFrameMixin:RegisterForInterfaceTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+end
+
+function ScriptErrorsFrameMixin:SetupGamepad()
+	local function Setup()
+		local reloadUiAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_TOP, ReloadUI, FRAME_ACTION_RELOAD_UI);
+
+		local cycleErrorsPrompt = GamepadSharedUtility.CreateDoublePromptedBinding(GAMEPAD_DPAD_LEFT,
+																				   GAMEPAD_DPAD_RIGHT,
+																				   GenerateClosure(self.ShowPrevious, self),
+																				   GenerateClosure(self.ShowNext, self),
+																				   ACTION_LABEL_CYCLE_ERRORS);
+		cycleErrorsPrompt:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
+		cycleErrorsPrompt:SetCustomDisplayKey(GAMEPAD_DPAD_HORIZONTAL);
+
+		local function HasMultipleErrors()
+			return self:GetCount() > 1;
+		end
+		cycleErrorsPrompt:AddCondition(HasMultipleErrors);
+
+		self.inputLegend = GamepadSharedUtility.CreatePromptedBindingFooter(self, "ScriptErrorsFrame");
+		self.inputLegend:AddPromptedBinding(reloadUiAction);
+		self.inputLegend:AddPromptedBinding(cycleErrorsPrompt);
+		self.inputLegend:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+		self.inputLegend:Finalize();
+
+		self.OnSmartNavFocus = function()
+			self.inputLegend:ShowAndActivateBindings();
+		end
+
+		self.UnfocusGamepad = function()
+			self.inputLegend:HideAndDeactivateBindings();
+		end
+
+		-- Ignoring buttons instead of hiding them, since a LUA error in gamepad mode may want mouse and keyboard attention.
+		SmartNavigation_MarkFrameIgnored(self);
+	end
+
+	-- Delay setup until GamepadSharedUtility is loaded so we can have access to the input legend logic.
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_GamepadSharedUtility", Setup);
+end
+
 -- Some methods on the error frame need to be promoted to secure mixin methods
 -- to act as untainted delegates when dealing with errors from tainted code.
 --
--- Any method that accepts no parameters or simple scalar values should be 
+-- Any method that accepts no parameters or simple scalar values should be
 -- safe to elevate.
 
 ScriptErrorsFrameSecureMixin = {};

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 		<!--No longer to be used to create scroll bars. See the new scroll bar components instead.-->
 		<Texture name="UIPanelScrollBarButton" virtual="true">
 			<TexCoords left="0.20" right="0.80" top="0.25" bottom="0.75"/>

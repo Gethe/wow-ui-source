@@ -11,7 +11,8 @@ local NumericFormatterAPI =
 			Name = "FormatNumber",
 			Type = "Function",
 			ConstSecretAccessor = true,
-			SecretArguments = "AllowedWhenUntainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 
 			Arguments =
 			{

@@ -330,6 +330,7 @@ function HousingCatalogEntryMixin:GetDisplayContext()
 		displayContext = {
 			isDefault = true, -- For debugging sources of context values if needed
 			showMarketInfo = false,
+			showBuyFromUIInfo = false,
 			showVariantStacks = false,
 			showDestroyOptions = false,
 			showTrackingOptions = false,
@@ -505,6 +506,16 @@ function HousingCatalogDecorEntryMixin:GetEntryData()
 	return self:IsBundleItem() and C_HousingCatalog.GetCatalogEntryInfoByRecordID(Enum.HousingCatalogEntryType.Decor, self.bundleItemInfo.decorID) or HousingCatalogEntryMixin.GetEntryData(self);
 end
 
+-- Decor that isn't sold in the catalog shop (hearthsteel) can be purchased from the UI once it has been collected.
+-- Catalog and Storage enable purchase info independently of catalog shop market info.
+function HousingCatalogDecorEntryMixin:GetBuyFromUIInfo()
+	if self:IsBundleItem() or not self:GetDisplayContext().showBuyFromUIInfo or GetMarketInfoIfDecor(self.entryVariantID) then
+		return nil;
+	end
+
+	return self.entryInfo and self.entryInfo.buyFromUIInfo or nil;
+end
+
 function HousingCatalogDecorEntryMixin:AddTooltipTitle(tooltip)
 	-- Overrides HousingCatalogEntryMixin.
 
@@ -539,6 +550,20 @@ function HousingCatalogDecorEntryMixin:AddTooltipLines(tooltip)
 		end
 	end
 
+	-- Only decor that is unlocked (eligible) shows purchase info. Not-yet-unlocked and non-purchasable decor show nothing extra.
+	local buyFromUIInfo = self:GetBuyFromUIInfo();
+	if buyFromUIInfo and buyFromUIInfo.isEligible then
+		-- The blank line above keeps the taller currency icons from touching the category line
+		GameTooltip_AddBlankLineToTooltip(tooltip);
+		local priceText = Blizzard_HousingCatalogUtil.FormatBuyFromUIPrice(buyFromUIInfo, --[[colorUnaffordable=]]true);
+		if buyFromUIInfo.stackCount > 1 then
+			local quantityText = ITEM_QUANTITY_TEMPLATE:format(buyFromUIInfo.stackCount, entryInfo.name);
+			priceText = priceText .. " (" .. quantityText .. ")";
+		end
+		GameTooltip_AddHighlightLine(tooltip, HOUSING_DECOR_PRICE_FORMAT:format(priceText));
+		GameTooltip_AddBlankLineToTooltip(tooltip);
+	end
+
 	local stored = Blizzard_HousingCatalogUtil.GetEntryNumStored(entryInfo);
 	local total = Blizzard_HousingCatalogUtil.GetEntryTotalOwned(entryInfo);
 	if total ~= 0 then
@@ -571,6 +596,14 @@ function HousingCatalogDecorEntryMixin:AddTooltipLines(tooltip)
 		end
 
 		GameTooltip_AddInstructionLine(tooltip, HOUSING_BUNDLE_CLICK_TO_PLACE_DECOR);
+	end
+
+	-- Instruction lines for purchasing; the price itself is shown near the top of the tooltip, just after the name.
+	if buyFromUIInfo and buyFromUIInfo.isEligible then
+		if displayContext.showMarketInfo then
+			GameTooltip_AddNormalLine(tooltip, HOUSING_DECOR_BUY_FROM_UI_OR);
+		end
+		GameTooltip_AddInstructionLine(tooltip, HOUSING_DECOR_BUY_FROM_UI_INSTRUCTION);
 	end
 
 	local dyeNames = entryInfo.customizations;
@@ -632,6 +665,30 @@ StaticPopupDialogs["HOUSING_MAX_DECOR_REACHED"] = {
 	text = ERR_PLACED_DECOR_LIMIT_REACHED,
 	button1 = OKAY,
 	button2 = nil
+};
+
+StaticPopupDialogs["HOUSING_CONFIRM_PURCHASE_DECOR"] = {
+	text = HOUSING_DECOR_BUY_FROM_UI_PURCHASE_COST,
+	button1 = HOUSING_DECOR_BUY_FROM_UI_PURCHASE,
+	button2 = CANCEL,
+	OnShow = function(dialog, data)
+		-- Cancel is always enabled; Purchase requires the player to be able to afford the full cost.
+		local _, canAfford = Blizzard_HousingCatalogUtil.FormatBuyFromUIPrice(data.buyFromUIInfo);
+		dialog:GetButton1():SetEnabled(canAfford);
+	end,
+	OnAccept = function(dialog, data)
+		C_HousingCatalog.PurchaseDecor(data.decorID);
+	end,
+	OnHyperlinkEnter = function(dialog, link, text, region)
+		Blizzard_HousingCatalogUtil.ShowBuyFromUICurrencyTooltip(link, region);
+	end,
+	OnHyperlinkLeave = function(dialog)
+		GameTooltip:Hide();
+	end,
+	hideOnEscape = 1,
+	timeout = 0,
+	exclusive = 1,
+	whileDead = 1,
 };
 
 function HousingCatalogDecorEntryMixin:IsTrackable()
@@ -784,6 +841,22 @@ function HousingCatalogDecorEntryMixin:ShowContextMenu()
 		if timeStamp then
 			rootDescription:CreateButton(HOUSING_DECOR_STORAGE_ITEM_REFUND, function()
 				CatalogShopRefundFlowInboundInterface.SetShown(true);
+			end);
+		end
+
+		-- Purchase from UI. Hearthsteel/shop items are excluded by GetBuyFromUIInfo.
+		local buyFromUIInfo = self:GetBuyFromUIInfo();
+		if buyFromUIInfo and buyFromUIInfo.isEligible then
+			rootDescription:CreateButton(HOUSING_DECOR_BUY_FROM_UI_PURCHASE, function()
+				local colorUnaffordable = true;
+				local useHyperlinks = true;
+				local costText = Blizzard_HousingCatalogUtil.FormatBuyFromUIPrice(buyFromUIInfo, colorUnaffordable, useHyperlinks);
+				local quantityText = ITEM_QUANTITY_TEMPLATE:format(buyFromUIInfo.stackCount, self.entryInfo.name);
+				local popupData = {
+					decorID = self.entryVariantID.recordID,
+					buyFromUIInfo = buyFromUIInfo,
+				};
+				StaticPopup_Show("HOUSING_CONFIRM_PURCHASE_DECOR", quantityText, costText, popupData);
 			end);
 		end
 

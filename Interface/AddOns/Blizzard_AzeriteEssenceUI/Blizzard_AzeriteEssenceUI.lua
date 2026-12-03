@@ -968,18 +968,13 @@ function AzeriteMilestoneBaseMixin:OnEnter()
 	end
 
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	local spell = Spell:CreateFromSpellID(spellID);
-	spell:ContinueWithCancelOnSpellLoad(function()
-		if GameTooltip:GetOwner() == self then
-			local wrapText = true;
-			GameTooltip_SetTitle(GameTooltip, spell:GetSpellName());
-			GameTooltip_AddColoredLine(GameTooltip, spell:GetSpellDescription(), NORMAL_FONT_COLOR, wrapText);
-			if not self.unlocked then
-				self:AddStateToTooltip(AZERITE_ESSENCE_LOCKED_MILESTONE_LEVEL, AZERITE_ESSENCE_UNLOCK_MILESTONE);
-			end
-			GameTooltip:Show();
-		end
-	end);
+	local wrapText = true;
+	GameTooltip_SetTitle(GameTooltip, C_Spell.GetSpellName(spellID));
+	GameTooltip_AddColoredLine(GameTooltip, C_Spell.GetSpellDescription(spellID), NORMAL_FONT_COLOR, wrapText);
+	if not self.unlocked then
+		self:AddStateToTooltip(AZERITE_ESSENCE_LOCKED_MILESTONE_LEVEL, AZERITE_ESSENCE_UNLOCK_MILESTONE);
+	end
+	GameTooltip:Show();
 end
 
 function AzeriteMilestoneBaseMixin:OnLeave()

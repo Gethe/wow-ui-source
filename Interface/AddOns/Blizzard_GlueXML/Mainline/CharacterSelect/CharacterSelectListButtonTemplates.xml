@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="CharacterSelectListMoveButtonTemplate" mixin="CharacterSelectListMoveButtonMixin" motionScriptsWhileDisabled="true" virtual="true" hidden="true">
 		<!--
 			moveOffset: set the amount of offset that characters move in the scroll list when clicked (1 for down, -1 for up)

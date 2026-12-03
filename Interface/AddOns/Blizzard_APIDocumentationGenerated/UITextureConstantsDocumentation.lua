@@ -15,6 +15,18 @@ local UITextureConstants =
 			},
 		},
 		{
+			Name = "UITextureSliceShrinkMode",
+			Type = "Enumeration",
+			NumValues = 2,
+			MinValue = 0,
+			MaxValue = 1,
+			Fields =
+			{
+				{ Name = "Scale", Type = "UITextureSliceShrinkMode", EnumValue = 0 },
+				{ Name = "Slice", Type = "UITextureSliceShrinkMode", EnumValue = 1 },
+			},
+		},
+		{
 			Name = "UITextureSliceData",
 			Type = "Structure",
 			Fields =
@@ -24,6 +36,7 @@ local UITextureConstants =
 				{ Name = "marginRight", Type = "number", Nilable = false },
 				{ Name = "marginBottom", Type = "number", Nilable = false },
 				{ Name = "sliceMode", Type = "UITextureSliceMode", Nilable = false },
+				{ Name = "shrinkMode", Type = "UITextureSliceShrinkMode", Nilable = false },
 			},
 		},
 		{

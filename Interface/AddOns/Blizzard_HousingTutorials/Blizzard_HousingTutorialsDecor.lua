@@ -219,6 +219,8 @@ HouseDecorWatcherMixin = {};
 local HOUSE_DECOR_PLACEMENT_WATCHER_EVENTS = {
 	"HOUSE_EDITOR_MODE_CHANGED",
 	"HOUSING_NEW_DECOR_PLACE_COMPLETE",
+	"HOUSING_BASIC_MODE_HOVERED_TARGET_CHANGED",
+	"HOUSING_EXPERT_MODE_HOVERED_TARGET_CHANGED",
 };
 
 function HouseDecorWatcherMixin:StartWatching()
@@ -237,11 +239,11 @@ function HouseDecorWatcherMixin:StartWatching()
 		self.housingModesUnlocked:UpdateHelpTip();
 
 		self.housingModesUnlocked.OnAcknowledgeCallback = function()
-			self:HOUSE_EDITOR_MODE_CHANGED(C_HouseEditor.GetActiveHouseEditorMode());
+			self:UpdateModeSpecificTutorials();
 		end
 	end
 
-	EventRegistry:RegisterCallback("HousingMarketTab.VisibilityUpdated", self.OnMarketTabVisibilityUpdated, self);
+	EventRegistry:RegisterCallback("HousingMarketTab.VisibilityUpdated", self.UpdateModeSpecificTutorials, self);
 end
 
 function HouseDecorWatcherMixin:StopWatching()
@@ -261,6 +263,7 @@ function HouseDecorWatcherMixin:StopWatching()
 	self.expertModeTutorial = nil;
 	self.cleanupModeTutorial = nil;
 	self.petBedTutorial = nil;
+	self.copyPasteTutorial = nil;
 	if self.customizationTutorial then
 		self.customizationTutorial:Deactivate();
 		self.customizationTutorial = nil;
@@ -270,14 +273,15 @@ function HouseDecorWatcherMixin:StopWatching()
 		self.layoutTutorial = nil;
 	end
 
-	EventRegistry:UnregisterCallback("HousingMarketTab.VisibilityUpdated", self.OnMarketTabVisibilityUpdated, self);
+	EventRegistry:UnregisterCallback("HousingMarketTab.VisibilityUpdated", self);
 end
 
-function HouseDecorWatcherMixin:OnMarketTabVisibilityUpdated()
-	self:HOUSE_EDITOR_MODE_CHANGED(C_HouseEditor.GetActiveHouseEditorMode());
+function HouseDecorWatcherMixin:HOUSE_EDITOR_MODE_CHANGED()
+	self:UpdateModeSpecificTutorials();
 end
 
-function HouseDecorWatcherMixin:HOUSE_EDITOR_MODE_CHANGED(activeHouseMode)
+function HouseDecorWatcherMixin:UpdateModeSpecificTutorials()
+	local activeHouseMode = C_HouseEditor.GetActiveHouseEditorMode();
 	if self.housingModesUnlocked and self.housingModesUnlocked:CanBegin() then
 		self.housingModesUnlocked:UpdateHelpTip();
 		return;
@@ -286,12 +290,18 @@ function HouseDecorWatcherMixin:HOUSE_EDITOR_MODE_CHANGED(activeHouseMode)
 	if activeHouseMode == Enum.HouseEditorMode.BasicDecor then
 		if not self.clippingAndGridTutorial then
 			self.clippingAndGridTutorial = CreateFromMixins(HouseClippingAndGridTutorialMixin);
+			self.clippingAndGridTutorial.OnAcknowledgeCallback = function()
+				self:UpdateModeSpecificTutorials();
+			end
 		end
 
 		self.clippingAndGridTutorial:UpdateHelpTip();
-
+		
 		if not self.houseMarketTabTutorial then
 			self.houseMarketTabTutorial = CreateFromMixins(HouseMarketTabTutorialMixin);
+			self.houseMarketTabTutorial.OnAcknowledgeCallback = function()
+				self:UpdateModeSpecificTutorials();
+			end
 		end
 
 		self.houseMarketTabTutorial:UpdateHelpTip();
@@ -337,7 +347,7 @@ function HouseDecorWatcherMixin:HOUSE_EDITOR_MODE_CHANGED(activeHouseMode)
 			self.layoutTutorial:BeginInitialState();
 		end
 
-		HelpTip:HideAllSystem(HousingTutorialHelpTipSystems.MarketTab);
+		HelpTip:HideAllSystem(HousingTutorialHelpTipSystems.DecorEditing);
 	elseif self.layoutTutorial then
 		self.layoutTutorial:Deactivate();
 		HelpTip:HideAllSystem(self.layoutTutorial:GetSystem());
@@ -355,14 +365,36 @@ function HouseDecorWatcherMixin:HOUSING_NEW_DECOR_PLACE_COMPLETE(decorGUID)
 	end
 end
 
-local function ShouldShowClippingAndGridTutorial()
-	return not GetCVarBitfield(HOUSING_TUTORIAL_CVAR_BITFIELD, Enum.FrameTutorialAccount.HousingDecorClippingGrid);
+function HouseDecorWatcherMixin:HOUSING_BASIC_MODE_HOVERED_TARGET_CHANGED(isHovering, targetType)
+	if isHovering and targetType == Enum.HousingBasicModeTargetType.Decor then
+		self:OnDecorHovered();
+	end
+end
+function HouseDecorWatcherMixin:HOUSING_EXPERT_MODE_HOVERED_TARGET_CHANGED(isHovering, targetType)
+	if isHovering and targetType == Enum.HousingExpertModeTargetType.Decor then
+		self:OnDecorHovered();
+	end
+end
+
+function HouseDecorWatcherMixin:OnDecorHovered()
+	if self.housingModesUnlocked and self.housingModesUnlocked:IsActive() then
+		return;
+	end
+
+	if not self.copyPasteTutorial then
+		self.copyPasteTutorial = CreateFromMixins(HousingCopyPasteTutorialMixin);
+		self.copyPasteTutorial.OnAcknowledgeCallback = function()
+			self:UpdateModeSpecificTutorials();
+		end
+	end
+
+	self.copyPasteTutorial:UpdateHelpTip();
 end
 
 HouseClippingAndGridTutorialMixin = {};
 
 function HouseClippingAndGridTutorialMixin:CanBegin()
-	return ShouldShowClippingAndGridTutorial();
+	return not GetCVarBitfield(HOUSING_TUTORIAL_CVAR_BITFIELD, Enum.FrameTutorialAccount.HousingDecorClippingGrid);
 end
 
 function HouseClippingAndGridTutorialMixin:UpdateHelpTip()
@@ -377,11 +409,16 @@ function HouseClippingAndGridTutorialMixin:UpdateHelpTip()
 			alignment = HelpTip.Alignment.Center,
 			offsetX = 0,
 			offsetY = 0,
-			system = HousingTutorialHelpTipSystems.ClippingGrid,
+			system = HousingTutorialHelpTipSystems.DecorEditing,
+			systemPriority = 5,
 			autoHideWhenTargetHides = true,
 			cvarBitfield = HOUSING_TUTORIAL_CVAR_BITFIELD,
 			bitfieldFlag = Enum.FrameTutorialAccount.HousingDecorClippingGrid,
 		};
+
+		if self.OnAcknowledgeCallback then
+			helpTipInfo.onAcknowledgeCallback = self.OnAcknowledgeCallback;
+		end
 
 		HelpTip:Show(self.helpTipParent, helpTipInfo);
 	end
@@ -395,6 +432,10 @@ HouseModesUnlockedTutorialMixin = {};
 
 function HouseModesUnlockedTutorialMixin:CanBegin()
 	return ShouldShowModesUnlockedTutorial();
+end
+
+function HouseModesUnlockedTutorialMixin:IsActive()
+	return self:CanBegin() and HelpTip:IsShowingAnyInSystem(HousingTutorialHelpTipSystems.ModesUnlocked);
 end
 
 function HouseModesUnlockedTutorialMixin:UpdateHelpTip()
@@ -495,7 +536,7 @@ end
 HouseMarketTabTutorialMixin = {};
 
 function HouseMarketTabTutorialMixin:CanBegin()
-	if ShouldShowClippingAndGridTutorial() or GetCVarBitfield(HOUSING_TUTORIAL_CVAR_BITFIELD, Enum.FrameTutorialAccount.HousingMarketTab) then
+	if GetCVarBitfield(HOUSING_TUTORIAL_CVAR_BITFIELD, Enum.FrameTutorialAccount.HousingMarketTab) then
 		return false;
 	end
 
@@ -515,11 +556,16 @@ function HouseMarketTabTutorialMixin:UpdateHelpTip()
 			alignment = HelpTip.Alignment.Left,
 			offsetX = 0,
 			offsetY = 0,
-			system = HousingTutorialHelpTipSystems.MarketTab,
+			system = HousingTutorialHelpTipSystems.DecorEditing,
+			systemPriority = 2,
 			autoHideWhenTargetHides = true,
 			cvarBitfield = HOUSING_TUTORIAL_CVAR_BITFIELD,
 			bitfieldFlag = Enum.FrameTutorialAccount.HousingMarketTab,
 		};
+
+		if self.OnAcknowledgeCallback then
+			helpTipInfo.onAcknowledgeCallback = self.OnAcknowledgeCallback;
+		end
 
 		HelpTip:Show(self.helpTipParent, helpTipInfo);
 	end
@@ -607,7 +653,8 @@ function HousePetBedTutorialMixin:UpdateHelpTip()
 			alignment = HelpTip.Alignment.Top,
 			offsetX = 0,
 			offsetY = 0,
-			--system = HousingTutorialHelpTipSystems.PetBeds,
+			system = HousingTutorialHelpTipSystems.DecorEditing,
+			systemPriority = 10,
 			autoHideWhenTargetHides = true,
 			cvarBitfield = HOUSING_TUTORIAL_CVAR_BITFIELD,
 			bitfieldFlag = Enum.FrameTutorialAccount.HousingPetBeds,
@@ -615,4 +662,49 @@ function HousePetBedTutorialMixin:UpdateHelpTip()
 
 		HelpTip:Show(self.helpTipParent, helpTipInfo);
 	end
+end
+
+HousingCopyPasteTutorialMixin = {};
+
+function HousingCopyPasteTutorialMixin:CanBegin()
+	return not GetCVarBitfield(HOUSING_TUTORIAL_CVAR_BITFIELD, Enum.FrameTutorialAccount.HousingCopyPaste);
+end
+
+function HousingCopyPasteTutorialMixin:UpdateHelpTip()
+	if not self:CanBegin() then
+		return;
+	end
+
+	self.helpTipParent = nil;
+
+	local activeHouseMode = C_HouseEditor.GetActiveHouseEditorMode();
+	if activeHouseMode == Enum.HouseEditorMode.BasicDecor then
+		self.helpTipParent = HousingTutorialUtil.GetFrameFromData(HousingTutorialData.HouseDecorTutorial.BasicModeMultiselectInstruction);
+	elseif activeHouseMode == Enum.HouseEditorMode.ExpertDecor then
+		self.helpTipParent = HousingTutorialUtil.GetFrameFromData(HousingTutorialData.HouseDecorTutorial.ExpertModeMultiselectInstruction);
+	end
+
+	if not self.helpTipParent then
+		return;
+	end
+	
+	local helpTipInfo = {
+		text = HOUSING_DECOR_MULTI_COPY_TUTORIAL_TEXT,
+		buttonStyle = HelpTip.ButtonStyle.Close,
+		targetPoint = HelpTip.Point.LeftEdgeCenter,
+		alignment = HelpTip.Alignment.Right,
+		offsetX = 0,
+		offsetY = 0,
+		system = HousingTutorialHelpTipSystems.DecorEditing,
+		systemPriority = 1,
+		autoHideWhenTargetHides = true,
+		cvarBitfield = HOUSING_TUTORIAL_CVAR_BITFIELD,
+		bitfieldFlag = Enum.FrameTutorialAccount.HousingCopyPaste,
+	};
+
+	if self.OnAcknowledgeCallback then
+		helpTipInfo.onAcknowledgeCallback = self.OnAcknowledgeCallback;
+	end
+
+	HelpTip:Show(self.helpTipParent, helpTipInfo);
 end

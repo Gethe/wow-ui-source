@@ -14,6 +14,10 @@ BNSendWhisper = function(bnetAccountID, text)
 	C_BattleNet.SendWhisper(bnetAccountID, text);
 end
 
+C_BattleNet.SetCustomMessage = function(_text)
+	return false;
+end
+
 BNSetCustomMessage = function(text)
 	C_BattleNet.SetCustomMessage(text);
 end
@@ -34,4 +38,8 @@ BNGetFriendInviteInfo = function(inviteIndex)
 
 	local isBattleTag = inviteInfo.friendLevel == Enum.BattleNetFriendLevel.BattleTag;
 	return inviteInfo.inviteID, inviteInfo.accountName, isBattleTag, nil, inviteInfo.creationTimestamp;
+end
+
+BNSetBlocked = function(bnetAccountID, block)
+	C_BattleNet.SetBlocked(bnetAccountID, block);
 end

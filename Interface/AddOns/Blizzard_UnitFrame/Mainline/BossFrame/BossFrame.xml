@@ -1,0 +1,27 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<StatusBar name="BossUnitFrameCastingBarTemplate" ignoreParentAlpha="true" inherits="SmallCastingBarFrameTemplate" hidden="true" virtual="true">
+		<Size x="130" y="10"/>
+	</StatusBar>
+
+	<Frame name="BossFrameContainerTemplate" inherits="CompactUnitFrameContainerTemplate, EditModeBossFrameSystemTemplate" mixin="BossFrameContainerMixin" hidden="true" virtual="true">
+		<KeyValues>
+			<KeyValue key="horizontalSpacing" value="12" type="number"/>
+			<!-- Vertical stacking has to leave room for the 10 tall cast bar anchored 4 below each frame. -->
+			<KeyValue key="verticalSpacing" value="18" type="number"/>
+			<KeyValue key="stride" value="5" type="number"/>
+			<KeyValue key="isHorizontal" value="true" type="boolean"/>
+			<KeyValue key="layoutFramesGoingRight" value="true" type="boolean"/>
+		</KeyValues>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="BossFrameContainer" inherits="BossFrameContainerTemplate" parent="UIParent" toplevel="true">
+		<Anchors>
+			<Anchor point="TOP" x="0" y="-50"/>
+		</Anchors>
+	</Frame>
+</Ui>

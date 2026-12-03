@@ -344,7 +344,7 @@ function Class_PerksProgramActivitiesOpenWatcher:OnInitialize()
 end
 
 function Class_PerksProgramActivitiesOpenWatcher:ShowHelpTip()
-	self.target = EncounterJournalMonthlyActivitiesFrame.ThresholdBar;
+	self.target = EncounterJournalMonthlyActivitiesFrame.ThresholdContainer.ThresholdBar;
 	HelpTip:Show(EncounterJournalMonthlyActivitiesFrame, self.helpTipInfo, self.target);
 end
 
@@ -362,9 +362,7 @@ function Class_PerksProgramActivitiesOpenWatcher:OnEncounterJournalTabOpened(EJ,
 			self:ShowHelpTip();
 		end);
 	else
-		if self.target then
-			HelpTip:Hide(self.target, TUTORIAL_PERKS_PROGRAM_ACTIVITIES_INTRO);
-		end
+		HelpTip:Hide(EncounterJournalMonthlyActivitiesFrame, self.helpTipInfo.text);
 	end
 end
 
@@ -374,7 +372,7 @@ end
 
 function Class_PerksProgramActivitiesOpenWatcher:FinishTutorial()
 	TutorialManager:StopWatcher(self:Name(), true);
-	HelpTip:Hide(self.target, TUTORIAL_PERKS_PROGRAM_ACTIVITIES_INTRO);
+	HelpTip:Hide(EncounterJournalMonthlyActivitiesFrame, self.helpTipInfo.text);
 end
 
 -- ------------------------------------------------------------------------------------------------------------

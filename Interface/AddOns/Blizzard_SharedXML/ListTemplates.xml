@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="CollapseButtonTemplate" mixin="CollapseButtonMixin" registerForClicks="LeftButtonUp" propagateMouseInput="Both" virtual="true">
 		<Size x="20" y="20"/>
 		<Layers>
@@ -22,6 +21,9 @@
 	<Button name="ListHeaderVisualTemplate" mixin="ListHeaderVisualMixin" virtual="true">
 		<Frames>
 			<Button parentKey="CollapseButton" inherits="CollapseButtonTemplate">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="RIGHT" x="-6"/>
 				</Anchors>
@@ -29,8 +31,8 @@
 		</Frames>
 		<ButtonText parentKey="ButtonText" nonspacewrap="true" justifyH="LEFT">
 			<Anchors>
-				<Anchor point="LEFT" x="8" y="1"/>
-				<Anchor point="RIGHT" relativeKey="$parent.CollapseButton" relativePoint="LEFT" x="-4" y="1"/>
+				<Anchor point="LEFT" x="8" y="0"/>
+				<Anchor point="RIGHT" relativeKey="$parent.CollapseButton" relativePoint="LEFT" x="-4" y="0"/>
 			</Anchors>
 		</ButtonText>
 		<NormalTexture atlas="common-button-list-collapseExpand"/>

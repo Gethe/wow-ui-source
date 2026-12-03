@@ -154,14 +154,15 @@ local HouseEditorUI =
 		{
 			Name = "HouseEditorPlayerType",
 			Type = "Enumeration",
-			NumValues = 3,
+			NumValues = 4,
 			MinValue = 0,
-			MaxValue = 2,
+			MaxValue = 3,
 			Fields =
 			{
 				{ Name = "None", Type = "HouseEditorPlayerType", EnumValue = 0, Documentation = { "Not in a house or plot, or at one without even sufficient visiting permissions" } },
 				{ Name = "Owner", Type = "HouseEditorPlayerType", EnumValue = 1, Documentation = { "Owner of the current house or plot" } },
 				{ Name = "Visitor", Type = "HouseEditorPlayerType", EnumValue = 2, Documentation = { "A visitor of the current house or plot" } },
+				{ Name = "ShowcaseVisitor", Type = "HouseEditorPlayerType", EnumValue = 3, Documentation = { "A visitor of the current showcase house or plot" } },
 			},
 		},
 	},

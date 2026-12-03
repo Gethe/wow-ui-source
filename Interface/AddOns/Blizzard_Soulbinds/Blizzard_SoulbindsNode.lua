@@ -226,13 +226,10 @@ function SoulbindTraitNodeMixin:Init(node)
 end
 
 function SoulbindTraitNodeMixin:LoadTooltip()
-	local onSpellLoad = function()
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetSpellByID(self.spell:GetSpellID());
-		self:AddTooltipContents();
-		GameTooltip:Show();
-	end;
-	self.spell:ContinueOnSpellLoad(onSpellLoad);
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	GameTooltip:SetSpellByID(self.spell:GetSpellID());
+	self:AddTooltipContents();
+	GameTooltip:Show();
 end
 
 function SoulbindTraitNodeMixin:Reset()
@@ -521,12 +518,8 @@ function SoulbindConduitNodeMixin:DisplayConduit()
 	local conduit = self.conduit;
 	if conduit:IsValid() then
 		if not conduit.Matches(self:GetConduit()) then
-			local onConduitSpellLoad = function()
-				local spellID = conduit:GetSpellID();
-				self.Icon:SetTexture(C_Spell.GetSpellTexture(spellID));
-				self.Icon:Show();
-			end
-			conduit:ContinueOnSpellLoad(onConduitSpellLoad);
+			self.Icon:SetTexture(C_Spell.GetSpellTexture(conduit:GetSpellID()));
+			self.Icon:Show();
 		end
 	else
 		self.Icon:Hide();
@@ -584,17 +577,14 @@ end
 function SoulbindConduitNodeMixin:LoadTooltip()
 	local conduit = self:GetConduit();
 	if conduit:IsValid() then
-		local onConduitLoad = function()
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-			if self:IsEnhanced() then 
-				GameTooltip:SetEnhancedConduit(conduit:GetConduitID(), conduit:GetConduitRank());
-			else
-				GameTooltip:SetConduit(conduit:GetConduitID(), conduit:GetConduitRank()); 
-			end
-			self:AddTooltipContents();
-			GameTooltip:Show();
-		end;
-		conduit:ContinueOnSpellLoad(onConduitLoad);
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		if self:IsEnhanced() then 
+			GameTooltip:SetEnhancedConduit(conduit:GetConduitID(), conduit:GetConduitRank());
+		else
+			GameTooltip:SetConduit(conduit:GetConduitID(), conduit:GetConduitRank()); 
+		end
+		self:AddTooltipContents();
+		GameTooltip:Show();
 	else
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 		if Soulbinds.HasConduitAtCursor() and not C_Soulbinds.CanModifySoulbind() then

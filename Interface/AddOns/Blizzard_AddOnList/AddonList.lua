@@ -12,7 +12,7 @@ local function UpdateDefaultAddOnCharacter()
 	-- In Glue this defaults to "All", in-game it should default to the current character at design request.
 	if InGlue() then
 		addonCharacter = ALL_CHARACTERS;
-	else		
+	else
 		addonCharacter = UnitGUID("player");
 	end
 end
@@ -657,11 +657,11 @@ function AddonListMixin:OnShow()
 
 				-- Check each entry if it's an empty character.
 				if characterInfo then
-					rootDescription:CreateRadio(characterInfo.name, IsSelected, SetSelected, characterInfo.guid);
+					rootDescription:CreateRadio(characterInfo.fullName or characterInfo.characterName, IsSelected, SetSelected, characterInfo.guid);
 				end
 			end
 		else
-			local text = UnitName("player");
+			local text = NameUtil.FormatUnitNameForDisplay("player");
 			local guid = UnitGUID("player");
 			rootDescription:CreateRadio(text, IsSelected, SetSelected, guid);
 		end
@@ -893,6 +893,10 @@ function AddonTooltip_Update(owner)
 end
 
 function AddonTooltip_ActionBlocked(addon)
+	if not addon then
+		return;
+	end
+
 	ADDON_ACTIONS_BLOCKED[addon] = (ADDON_ACTIONS_BLOCKED[addon] or 0) + 1;
 end
 

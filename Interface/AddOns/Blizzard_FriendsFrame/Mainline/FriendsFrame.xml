@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="FriendsTabTemplate" inherits="TabSystemButtonTemplate" mixin="FriendsTabMixin" virtual="true">
 		<Size y="24"/>
 		<KeyValues>
@@ -578,139 +577,6 @@
 									</OnClick>
 								</Scripts>
 							</Button>
-							<Frame parentKey="BroadcastFrame" frameStrata="HIGH" enableMouse="true" hidden="true" mixin="FriendsBroadcastFrameMixin">
-								<Size x="338" y="140"/>
-								<Anchors>
-									<Anchor point="TOPLEFT" x="-110" y="-24"/>
-								</Anchors>
-								<Layers>
-									<Layer level="ARTWORK">
-										<FontString text="BATTLENET_BROADCAST" inherits="GameFontNormalMed3">
-											<Anchors>
-												<Anchor point="TOP" y="-20"/>
-											</Anchors>
-										</FontString>
-									</Layer>
-								</Layers>
-								<Frames>
-									<Frame parentKey="Border" inherits="DialogBorderOpaqueTemplate"/>
-									<EditBox parentKey="EditBox" multiLine="false" letters="127" countInvisibleLetters="true" autoFocus="false">
-										<Size x="256" y="30"/>
-										<Anchors>
-											<Anchor point="TOP" y="-45"/>
-										</Anchors>
-										<Layers>
-											<Layer level="BACKGROUND">
-												<Texture parentKey="TopLeftBorder" file="Interface\Common\Common-Input-Border-TL">
-													<Size x="8" y="8"/>
-													<Anchors>
-														<Anchor point="TOPLEFT" x="-4" y="4"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="TopRightBorder" file="Interface\Common\Common-Input-Border-TR">
-													<Size x="8" y="8"/>
-													<Anchors>
-														<Anchor point="TOPRIGHT" x="4" y="4"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="TopBorder" file="Interface\Common\Common-Input-Border-T">
-													<Anchors>
-														<Anchor point="TOPLEFT" relativeKey="$parent.TopLeftBorder" relativePoint="TOPRIGHT"/>
-														<Anchor point="BOTTOMRIGHT" relativeKey="$parent.TopRightBorder" relativePoint="BOTTOMLEFT"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="BottomLeftBorder" file="Interface\Common\Common-Input-Border-BL">
-													<Size x="8" y="8"/>
-													<Anchors>
-														<Anchor point="BOTTOMLEFT" x="-4" y="-3"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="BottomRightBorder" file="Interface\Common\Common-Input-Border-BR">
-													<Size x="8" y="8"/>
-													<Anchors>
-														<Anchor point="BOTTOMRIGHT" x="4" y="-3"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="BottomBorder" file="Interface\Common\Common-Input-Border-B">
-													<Anchors>
-														<Anchor point="TOPLEFT" relativeKey="$parent.BottomLeftBorder" relativePoint="TOPRIGHT"/>
-														<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BottomRightBorder" relativePoint="BOTTOMLEFT"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="LeftBorder" file="Interface\Common\Common-Input-Border-L">
-													<Anchors>
-														<Anchor point="TOPLEFT" relativeKey="$parent.TopLeftBorder" relativePoint="BOTTOMLEFT"/>
-														<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BottomLeftBorder" relativePoint="TOPRIGHT"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="RightBorder" file="Interface\Common\Common-Input-Border-R">
-													<Anchors>
-														<Anchor point="TOPLEFT" relativeKey="$parent.TopRightBorder" relativePoint="BOTTOMLEFT"/>
-														<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BottomRightBorder" relativePoint="TOPRIGHT"/>
-													</Anchors>
-												</Texture>
-												<Texture parentKey="MiddleBorder" file="Interface\Common\Common-Input-Border-M">
-													<Anchors>
-														<Anchor point="TOPLEFT" relativeKey="$parent.LeftBorder" relativePoint="TOPRIGHT"/>
-														<Anchor point="BOTTOMRIGHT" relativeKey="$parent.RightBorder" relativePoint="BOTTOMLEFT"/>
-													</Anchors>
-												</Texture>
-											</Layer>
-											<Layer level="BORDER">
-												<FontString parentKey="PromptText" inherits="FriendsFont_Small" justifyH="LEFT" justifyV="MIDDLE" text="FRIENDS_LIST_ENTER_TEXT">
-													<Anchors>
-														<Anchor point="LEFT"/>
-													</Anchors>
-													<Color r="0.35" g="0.35" b="0.35"/>
-												</FontString>
-											</Layer>
-										</Layers>
-										<Scripts>
-											<OnTextChanged>
-												if self:GetText() ~= "" then
-													self.PromptText:Hide();
-												else
-													self.PromptText:Show();
-												end
-											</OnTextChanged>
-											<OnCursorChanged function="ScrollingEdit_OnCursorChanged"/>
-											<OnEscapePressed>
-												self:ClearFocus();
-											</OnEscapePressed>
-											<OnEnterPressed>
-												self:GetParent():SetBroadcast();
-											</OnEnterPressed>
-										</Scripts>
-										<FontString inherits="FriendsFont_Small" spacing="2"/>
-									</EditBox>
-									<Button parentKey="UpdateButton" inherits="FriendsFrameButtonTemplate" text="UPDATE">
-										<Anchors>
-											<Anchor point="BOTTOMLEFT" x="20" y="20"/>
-										</Anchors>
-										<Scripts>
-											<OnClick>
-												self:GetParent():SetBroadcast();
-											</OnClick>
-										</Scripts>
-									</Button>
-									<Button parentKey="CancelButton" inherits="FriendsFrameButtonTemplate" text="CANCEL">
-										<Anchors>
-											<Anchor point="BOTTOMRIGHT" x="-20" y="20"/>
-										</Anchors>
-										<Scripts>
-											<OnClick>
-												self:GetParent():HideFrame();
-												self:GetParent():UpdateBroadcast();
-											</OnClick>
-										</Scripts>
-									</Button>
-								</Frames>
-								<Scripts>
-									<OnMouseDown>
-										self.EditBox:SetFocus();
-									</OnMouseDown>
-								</Scripts>
-							</Frame>
 							<Frame parentKey="UnavailableInfoFrame" inherits="DialogBorderTemplate" hidden="true">
 								<Size x="306" y="100"/>
 								<Layers>
@@ -1144,32 +1010,18 @@
 							</Anchors>
 							<Color r="1.0" g="0.82" b="0"/>
 						</Texture>
-						<FontString name="$parentBroadcastText" inherits="FriendsFont_UserText" justifyH="LEFT" justifyV="TOP" nonspacewrap="true">
-							<Size x="158" y="0"/>
-							<Anchors>
-								<Anchor point="LEFT" x="30" y="0"/>
-								<Anchor point="TOP" relativeTo="$parentNoteText" relativePoint="BOTTOM" x="0" y="-4"/>
-							</Anchors>
-							<Color r="0.345" g="0.667" b="0.867" />
-						</FontString>
-						<Texture name="$parentBroadcastIcon" file="Interface\FriendsFrame\BroadcastIcon">
-							<Size x="16" y="16"/>
-							<Anchors>
-								<Anchor point="TOPRIGHT" relativeTo="$parentBroadcastText" relativePoint="TOPLEFT" x="-2" y="1"/>
-							</Anchors>
-						</Texture>
 						<FontString name="$parentLastOnline" inherits="FriendsFont_Small" justifyH="LEFT" justifyV="TOP">
 							<Size x="176" y="0"/>
 							<Anchors>
 								<Anchor point="LEFT" x="12" y="0"/>
-								<Anchor point="TOP" relativeTo="$parentBroadcastText" relativePoint="BOTTOM" x="0" y="-4"/>
+								<Anchor point="TOP" relativeTo="$parentNoteText" relativePoint="BOTTOM" x="0" y="-4"/>
 							</Anchors>
 							<Color r="0.486" g="0.518" b="0.541" />
 						</FontString>
 						<FontString name="$parentOtherGameAccounts" inherits="FriendsFont_Normal" justifyH="LEFT" text="FRIENDS_LIST_PLAYING" hidden="true">
 							<Anchors>
 								<Anchor point="LEFT" x="12" y="0"/>
-								<Anchor point="TOP" relativeTo="$parentBroadcastText" relativePoint="BOTTOM" x="0" y="-12"/>
+								<Anchor point="TOP" relativeTo="$parentNoteText" relativePoint="BOTTOM" x="0" y="-12"/>
 							</Anchors>
 							<Color r="0.996" g="0.882" b="0.361"/>
 						</FontString>
@@ -1242,14 +1094,6 @@
 						</FontString>
 					</Layer>
 				</Layers>
-				<Scripts>
-					<OnUpdate>
-						-- need to update in case of alternate alphabet
-						if ( self.hasBroadcast ) then
-							self.button:OnEnter();
-						end
-					</OnUpdate>
-				</Scripts>
 			</Frame>
 		</Frames>
 		<Scripts>

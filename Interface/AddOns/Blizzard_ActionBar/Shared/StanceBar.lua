@@ -23,7 +23,8 @@ end
 function StanceBarMixin:ShouldShow()
 	return self.numForms > 0
 		and not C_ActionBar.IsPossessBarVisible()
-		and ActionBarController_GetCurrentActionBarState() ~= LE_ACTIONBAR_STATE_OVERRIDE;
+		and ActionBarController_GetCurrentActionBarState() ~= LE_ACTIONBAR_STATE_OVERRIDE
+		and InputUtil.IsMKBUIEnabled();
 end
 
 function StanceBarMixin:Update()
@@ -35,13 +36,19 @@ function StanceBarMixin:Update()
 	self.numButtonsShowable = self.numForms or self.numButtons;
 	if ( self.numForms > 0) then
 		self:UpdateBackgroundArt();
-		self:UpdateState();
+		local forceShownButtonsUpdate = true;
+		self:UpdateState(forceShownButtonsUpdate);
 	end
 
 	-- Don't update shown if action bars are busy
 	-- This is often related to vehicle bars or pet battles
 	if not ActionBarBusy() then
-		self:SetShown(self:ShouldShow());
+		-- SetShown is a Lua edit mode override that re-anchors every bottom bar even if the state is unchanged.
+		local shouldShow = self:ShouldShow();
+		local isShown = self:IsShown();
+		if shouldShow ~= isShown then
+			self:SetShown(shouldShow);
+		end
 	end
 end
 
@@ -57,27 +64,19 @@ function StanceBarMixin:UpdateBackgroundArt()
 	-- Override me!
 end
 
-function StanceBarMixin:UpdateState()
+function StanceBarMixin:UpdateState(forceShownButtonsUpdate)
 	local numForms = GetNumShapeshiftForms();
 	local texture, isActive, isCastable;
-	local icon, cooldown;
 	local start, duration, enable;
+	local shownButtonsChanged = forceShownButtonsUpdate or numForms ~= self.updatedNumForms;
+	self.updatedNumForms = numForms;
 
 	for i, button in pairs(self.actionButtons) do
-		icon = button.icon;
 		if ( i <= numForms ) then
 			texture, isActive, isCastable, button.spellID = GetShapeshiftFormInfo(i);
-			icon:SetTexture(texture);
-
-			--Cooldown stuffs
-			cooldown = button.cooldown;
-			if ( texture ) then
-				cooldown:Show();
-			else
-				cooldown:Hide();
-			end
 			start, duration, enable = GetShapeshiftFormCooldown(i);
-			CooldownFrame_Set(cooldown, start, duration, enable);
+			local hasActionChanged = button:UpdateForm(texture, isCastable, start, duration, enable);
+			shownButtonsChanged = shownButtonsChanged or hasActionChanged;
 
 			if ( isActive ) then
 				self.lastSelected = button:GetID();
@@ -85,13 +84,11 @@ function StanceBarMixin:UpdateState()
 			else
 				button:SetChecked(false);
 			end
-
-			if ( isCastable ) then
-				icon:SetVertexColor(1.0, 1.0, 1.0);
-			else
-				icon:SetVertexColor(0.4, 0.4, 0.4);
-			end
 		end
+	end
+
+	if not shownButtonsChanged then
+		return;
 	end
 
 	self:UpdateShownButtons();
@@ -113,6 +110,38 @@ function StanceButtonMixin:StanceButtonMixin_OnLoad()
 
 	self.cooldown:SetSwipeColor(0, 0, 0);
 	self:RegisterForClicks("AnyUp");
+end
+
+-- Returns whether the button's action presence (has a texture) changed.
+function StanceButtonMixin:UpdateForm(texture, isCastable, start, duration, enable)
+	local hasTexture = texture and true or false;
+	local hasActionChanged = hasTexture ~= self.hasFormTexture;
+	if hasActionChanged then
+		self.hasFormTexture = hasTexture;
+		self.cooldown:SetShown(hasTexture);
+	end
+
+	if self.formTexture ~= texture then
+		self.formTexture = texture;
+		self.icon:SetTexture(texture);
+	end
+
+	local castable = isCastable and true or false;
+	if self.isFormCastable ~= castable then
+		self.isFormCastable = castable;
+		local color = castable and WHITE_FONT_COLOR or DARKGRAY_COLOR;
+		local red, green, blue = color:GetRGB();
+		self.icon:SetVertexColor(red, green, blue);
+	end
+
+	if hasActionChanged or self.formCooldownStart ~= start or self.formCooldownDuration ~= duration or self.formCooldownEnable ~= enable then
+		self.formCooldownStart = start;
+		self.formCooldownDuration = duration;
+		self.formCooldownEnable = enable;
+		CooldownFrame_Set(self.cooldown, start, duration, enable);
+	end
+
+	return hasActionChanged;
 end
 
 function StanceButtonMixin:StanceButtonMixin_OnClick(button, down)

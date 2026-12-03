@@ -103,6 +103,30 @@ local SimpleScriptRegionAPI =
 			},
 		},
 		{
+			Name = "FocusEnter",
+			Type = "Function",
+			IsProtectedFunction = true,
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "fromMouseMotion", Type = "bool", Nilable = false, Default = true },
+			},
+		},
+		{
+			Name = "FocusExit",
+			Type = "Function",
+			IsProtectedFunction = true,
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "fromMouseMotion", Type = "bool", Nilable = false, Default = true },
+			},
+		},
+		{
 			Name = "GetBottom",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -569,6 +593,30 @@ local SimpleScriptRegionAPI =
 			},
 		},
 		{
+			Name = "MouseDown",
+			Type = "Function",
+			IsProtectedFunction = true,
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "button", Type = "cstring", Nilable = false, Default = "LeftButton" },
+			},
+		},
+		{
+			Name = "MouseUp",
+			Type = "Function",
+			IsProtectedFunction = true,
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "button", Type = "cstring", Nilable = false, Default = "LeftButton" },
+			},
+		},
+		{
 			Name = "SetCollapsesLayout",
 			Type = "Function",
 			IsProtectedFunction = true,
@@ -705,6 +753,17 @@ local SimpleScriptRegionAPI =
 
 			Arguments =
 			{
+			},
+		},
+		{
+			Name = "Signal",
+			Type = "Function",
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "argument", Type = "cstring", Nilable = true },
 			},
 		},
 	},

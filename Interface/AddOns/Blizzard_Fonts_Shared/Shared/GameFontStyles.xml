@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script>
 		UNIT_NAME_FONT_KOREAN = "Fonts\\2002B.TTF";
 		UNIT_NAME_FONT_CHINESE = "Fonts\\ARKai_T.ttf";
@@ -130,6 +129,9 @@
 		<Color r="1.0" g="0.82" b="0"/>
 	</Font>
 	<Font name="WhiteNormalNumberFont" inherits="NumberFont_GameNormal" virtual="true">
+		<Color r="1.0" g="1.0" b="1.0"/>
+	</Font>
+	<Font name="WhiteLargeNumberFont" inherits="NumberFont_GameLarge" virtual="true">
 		<Color r="1.0" g="1.0" b="1.0"/>
 	</Font>
 	<Font name="TextStatusBarTextLarge" inherits="SystemFont_Outline" virtual="true">

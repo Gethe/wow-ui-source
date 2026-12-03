@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Texture name="services-icon-bonus-large" file="Interface\Store\Services" virtual="true" >
 		<Size x="34" y="34"/>	
 		<TexCoords left="0.00097656" right="0.03417969" top="0.04589844" bottom="0.07910156"/>	

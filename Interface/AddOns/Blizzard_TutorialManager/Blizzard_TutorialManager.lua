@@ -4,7 +4,7 @@ TutorialManager.IsDebugging = false;
 TutorialManager.NPE_AchievementID = 14287;
 function TutorialManager:Initialize()
 	EventRegistry:RegisterFrameEventAndCallback("SETTINGS_LOADED", self.OnSettingsLoaded, self);
-	EventRegistry:RegisterFrameEventAndCallback("CVAR_UPDATE", self.OnCVARsUpdated, self);	
+	EventRegistry:RegisterFrameEventAndCallback("CVAR_UPDATE", self.OnCVARsUpdated, self);
 	self:Begin();
 end
 
@@ -49,13 +49,9 @@ end
 function TutorialManager:OnSettingsLoaded(cvar, value)
 	EventRegistry:TriggerEvent("TutorialManager.TutorialsInit");
 	local tutorialsSetting = Settings.GetSetting("showTutorials");
-	local isActive = tutorialsSetting and tutorialsSetting:GetValue() or false;
-	if isActive == self.IsActive then
-		-- Begin() may have already announced this state; only re-broadcast on an actual transition.
-		return;
-	end
-	self.IsActive = isActive;
+	self.IsActive = tutorialsSetting and tutorialsSetting:GetValue() or false;
 	if self.IsActive then
+		-- Always re-broadcast: dependents like Blizzard_Tutorials load after Begin() and rely on this one.
 		EventRegistry:TriggerEvent("TutorialManager.TutorialsEnabled");
 	else
 		self:DebugLog("TUTORIAL MANAGER DISABLED");
@@ -66,6 +62,12 @@ function TutorialManager:ResetTutorials()
 	EventRegistry:TriggerEvent("TutorialManager.TutorialsReset");
 end
 
+function TutorialManager:CanShutdownTutorial()
+	-- player is trying to shut the NPE Tutorial off
+	local _, _, _, completed = GetAchievementInfo(self.NPE_AchievementID);
+	return completed; -- they can  ONLY do that if the achievement is completed
+end
+
 function TutorialManager:OnCVARsUpdated(cvar, value)
 	if (cvar == "showTutorials" ) then
 		local isActive = (value == "1");
@@ -74,11 +76,9 @@ function TutorialManager:OnCVARsUpdated(cvar, value)
 		end
 		self.IsActive = isActive;
 		if self.IsActive then
-			self:Begin();			
+			self:Begin();
 		else
-			-- player is trying to shut the NPE Tutorial off
-			local _, _, _, completed = GetAchievementInfo(self.NPE_AchievementID);			
-			if (completed) then -- they can  ONLY do that if the achievement is completed
+			if self:CanShutdownTutorial() then
 				self:Shutdown();
 			end
 		end
@@ -136,7 +136,7 @@ function TutorialManager:Finished(tutorialKey)
 	local tutorial = self:GetTutorial(tutorialKey);
 	if tutorial then
 		tutorial:Complete();
-		
+
 		TutorialQueue:NotifyDone(tutorial);
 	end
 end
@@ -150,10 +150,16 @@ function TutorialManager:ShutdownTutorial(tutorialKey)
 	self:RemoveTutorial(tutorialKey);
 end
 
+function TutorialManager:CanShowSupertrackTutorial()
+	return true;
+end
+
 -- WATCHER API
 function TutorialManager:AddWatcher(tutorialInstance, autoStart, optionalOverrideKey, args)
 	if tutorialInstance and (tutorialInstance:Name() or optionalOverrideKey) then
 		local key = optionalOverrideKey or tutorialInstance:Name();
+		-- Replacing a watcher without stopping it leaves the old instance registered for events.
+		self:StopWatcher(key);
 		self.Watchers[key] = tutorialInstance;
 		self:DebugLog("  ADD WATCHER: "..key);
 		if tutorialInstance.OnAdded then
@@ -219,6 +225,10 @@ function TutorialManager:CheckHasCompletedTutorial(tutorialBitfield, tutorial, c
 		local hasCompleted = GetCVarBitfield(tutorialBitfield, tutorial);
 		callback(hasCompleted);
 	end);
+end
+
+function TutorialManager:CanBootstrapNPE()
+	return C_PlayerInfo.IsPlayerNPERestricted();
 end
 
 TutorialManager:Initialize();

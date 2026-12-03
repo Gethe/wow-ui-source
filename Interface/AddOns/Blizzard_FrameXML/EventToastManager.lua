@@ -1024,6 +1024,8 @@ EventToastAnimationsMixin = { };
 
 function EventToastAnimationsMixin:SetupSideDisplayToast(isFirstToast)
 	self.isSideDisplayToast = true;
+	self.TitleTextMouseOverFrame:SetPassThroughButtons();
+	self.SubTitleMouseOverFrame:SetPassThroughButtons();
 	self.animInStartDelay = 0.25;
 	self.animInEndDelay = 0;
 	self.fixedWidth = 230;

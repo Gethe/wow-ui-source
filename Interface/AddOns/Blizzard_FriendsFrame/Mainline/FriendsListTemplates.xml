@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="FriendsListSocialViewTemplate" inherits="SocialUIContactsFrameTemplate" mixin="FriendsListSocialViewMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
@@ -112,6 +111,7 @@
 			<KeyValue key="secondaryTextIndent" value="1" type="number"/>
 
 			<KeyValue key="stateDisplayXOffset" value="2" type="number"/>
+			<KeyValue key="buttonContext" value="ButtonContext_FriendsListCard" type="string"/>
 		</KeyValues>
 		<Frames>
 			<Frame parentKey="PresenceHolder" inherits="SocialCardPresenceHolderTemplate">
@@ -119,6 +119,9 @@
 			</Frame>
 
 			<Button parentKey="PartyButton" inherits="FriendsListSocialCardPartyButtonTemplate">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="RIGHT" x="-4"/>
 				</Anchors>

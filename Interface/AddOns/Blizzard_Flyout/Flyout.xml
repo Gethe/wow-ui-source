@@ -1,9 +1,8 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="FlyoutButtonTemplate" mixin="FlyoutButtonMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="popupDirection" value="DOWN" type="string"/>
-			<KeyValue key="popupOffset" value="-3" type="number"/>
+			<KeyValue key="popupOffset" value="9" type="number"/>
 			<KeyValue key="popupCrossAxisSize" value="38" type="number"/>
 			<KeyValue key="openArrowOffset" value="3" type="number"/>
 			<KeyValue key="closedArrowOffset" value="5" type="number"/>
@@ -43,10 +42,12 @@
 			<Frame parentKey="Background" setAllPoints="true">
 				<Layers>
 					<Layer level="BACKGROUND">
-						<Texture parentKey="End" atlas="UI-HUD-ActionBar-IconFrame-FlyoutButton" useAtlasSize="true"/>
-						<Texture parentKey="HorizontalMiddle" atlas="_UI-HUD-ActionBar-IconFrame-FlyoutMidLeft" useAtlasSize="true" horizTile="true" hidden="true"/>
-						<Texture parentKey="VerticalMiddle" atlas="!UI-HUD-ActionBar-IconFrame-FlyoutMid" useAtlasSize="true" vertTile="true" hidden="true"/>
-						<Texture parentKey="Start" atlas="UI-HUD-ActionBar-IconFrame-FlyoutBottom" useAtlasSize="true"/>
+						<Texture parentKey="BorderArt" atlas="UI-HUD-ActionBar-Frame">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="-8" y="8"/>
+								<Anchor point="BOTTOMRIGHT" x="9" y="-9"/>
+							</Anchors>
+						</Texture>
 					</Layer>
 				</Layers>
 				<KeyValues>

@@ -1,0 +1,201 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Frame name="GuestbookMessageEntryDialogTemplate" mixin="HousingGuestbookMessageDialogMixin" inherits="TranslucentFrameTemplate" virtual="true">
+		<Size x="350" y="300"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="HouseName" inherits="Game12Font">
+					<Anchors>
+						<Anchor point="TOP" x="0" y="-20"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Title" inherits="Game15Font_Shadow">
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.HouseName" relativePoint="BOTTOM" x="0" y="-8"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="TitleDivider" atlas="perks-divider-short">
+					<Size x="300" y="3"/>
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" x="0" y="-10"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseButton" parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="4" y="6"/>
+				</Anchors>
+			</Button>
+			<ScrollFrame parentKey="MessageEditBox" inherits="InputScrollFrameTemplate">
+				<Size x="280" y="150"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.TitleDivider" relativePoint="BOTTOM" x="0" y="-20"/>
+				</Anchors>
+				<KeyValues>
+					<KeyValue key="maxLetters" value="Constants.HousingConsts.GuestbookMessageMaxCharacters" type="global"/>
+					<KeyValue key="instructions" value="HOUSING_GUESTBOOK_SIGN_INSTRUCTIONS" type="global"/>
+				</KeyValues>
+			</ScrollFrame>
+			<Button parentKey="SignButton" inherits="UIPanelButtonTemplate" text="Sign">
+				<Size x="116" y="22"/>
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOM" x="-5" y="20"/>
+				</Anchors>
+			</Button>
+			<Button parentKey="CancelButton" inherits="UIPanelButtonTemplate" text="Cancel">
+				<Size x="116" y="22"/>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" relativePoint="BOTTOM" x="5" y="20"/>
+				</Anchors>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnHide method="OnHide"/>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="HousingGuestbookFrame" mixin="HousingGuestbookFrameMixin" inherits="PortraitFrameTemplate" toplevel="true" parent="UIParent" movable="true" enableMouse="true" hidden="true">
+		<Size x="809" y="883"/>
+		<Scripts>
+			<OnEvent method="OnEvent"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+		<Layers>
+			<Layer level ="BACKGROUND">
+				<Texture parentKey="BackgroundTop" atlas="spellbook-background-evergreen-header">
+					<Size x="806" y="54"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" y="-20"/>
+					</Anchors>
+					<TexCoords left="0" right="0.5" top="1.0" bottom="0.0"/>
+				</Texture>
+				<Texture parentKey="Background" atlas="guestbook-background-right" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" y="-75"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Title" inherits="SystemFont_Huge2">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="70" y="-150"/>
+					</Anchors>
+					<Color color="SPELLBOOK_FONT_COLOR" />
+				</FontString>
+				<Texture parentKey="TitleDivider" atlas="guestbook-divider" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="-20" y="-15"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="BACKGROUND" textureSubLevel="1">
+				<Texture parentKey="TitleBackplate" atlas="spellbook-list-backplate" alpha="0.65">
+					<Size x="416" y="106"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="0" y="-108"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseButton" parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="4" y="6"/>
+				</Anchors>
+			</Button>
+
+			<Frame parentKey="PagedContent" inherits="PagedVerticalListContentFrameTemplate">
+				<Size x="630" y="630"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="50" y="-200"/>
+				</Anchors>
+				<KeyValues>
+					<KeyValue key="viewsPerPage" value="1" type="number"/>
+					<KeyValue key="spacerSize" value="10" type="number"/>
+				</KeyValues>
+				<Frames>
+					<Frame parentKey="View" parentArray="ViewFrames" inherits="VerticalLayoutFrame">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="10" y="-10" />
+							<Anchor point="BOTTOMRIGHT" x="-10" y="10" />
+						</Anchors>
+						<KeyValues>
+							<KeyValue key="spacing" value="10" type="number"/>
+						</KeyValues>
+					</Frame>
+
+					<Frame parentKey="PagingControls" inherits="PagingControlsHorizontalTemplate">
+						<Anchors>
+							<Anchor point="BOTTOMRIGHT" x="72" y="-12"/>
+						</Anchors>
+						<KeyValues>
+							<KeyValue key="fontName" value="SystemFont_Med3" type="string" />
+							<KeyValue key="fontColor" value="SPELLBOOK_FONT_COLOR" type="global" />
+							<KeyValue key="spacing" value="8" type="number"/>
+							<KeyValue key="prevPageSound" value="SOUNDKIT.IG_ABILITY_PAGE_TURN" type="global"/>
+							<KeyValue key="nextPageSound" value="SOUNDKIT.IG_ABILITY_PAGE_TURN" type="global"/>
+						</KeyValues>
+					</Frame>
+				</Frames>
+			</Frame>
+
+			<Button parentKey="SignButton" inherits="UIPanelButtonTemplate" text="HOUSING_GUESTBOOK_SIGN_GUESTBOOK" motionScriptsWhileDisabled="true">
+				<Size x="116" y="22"/>
+				<Anchors>
+					<Anchor point="BOTTOM" x="0" y="45"/>
+				</Anchors>
+				<NormalFont style="GameFontNormalSmall"/>
+				<HighlightFont style="GameFontNormalSmall"/>
+				<DisabledFont style="GameFontHighlightSmall"/>
+				<HighlightTexture inherits="UIPanelButtonHighlightTexture"/>
+			</Button>
+
+			<Frame parentKey="MessageEntryDialog" hidden="true" inherits="GuestbookMessageEntryDialogTemplate" >
+				<Anchors>
+					<Anchor point="TOPLEFT"  relativePoint="TOPRIGHT" x="10" y="0"/>
+				</Anchors>
+			</Frame>
+		</Frames>
+	</Frame>
+
+	<Frame name="GuestbookEntryTemplate" mixin="GuestbookEntryElementFrameMixin" virtual="true">
+		<Size x="764" y="88"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="guestbook-item-backplate">
+					<Size x="764" y="128"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"  x="-20" y="20"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Message" inherits="SystemFont_Large" justifyH="LEFT" wordwrap="true">
+					<Size x="630"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="30" y="-23"/>
+					</Anchors>
+					<Color color="SPELLBOOK_FONT_COLOR" />
+				</FontString>
+				<FontString parentKey="SenderName" inherits="SystemFont_Large">
+					<Anchors>
+						<Anchor point="BOTTOMRIGHT" x="-100" y="7"/>
+					</Anchors>
+					<Color color="SPELLBOOK_FONT_COLOR" />
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<DropdownButton parentKey="GearDropdown" inherits="UIPanelIconDropdownButtonTemplate">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-100" y="-20"/>
+				</Anchors>
+			</DropdownButton>
+		</Frames>
+	</Frame>
+</Ui>

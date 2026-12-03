@@ -286,6 +286,20 @@ local SimpleTextureBaseAPI =
 			},
 		},
 		{
+			Name = "GetTextureSliceShrinkMode",
+			Type = "Function",
+			MayReturnNothing = true,
+
+			Arguments =
+			{
+			},
+
+			Returns =
+			{
+				{ Name = "shrinkMode", Type = "UITextureSliceShrinkMode", Nilable = false },
+			},
+		},
+		{
 			Name = "GetVertTile",
 			Type = "Function",
 
@@ -417,7 +431,7 @@ local SimpleTextureBaseAPI =
 			Name = "SetDesaturated",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Desaturation },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
 			{
@@ -428,7 +442,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetDesaturation",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Desaturation },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 
 			Arguments =
 			{
@@ -493,7 +508,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetRadialProgressBarPercent",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.RadialProgress },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Sets the fill percentage of the radial progress bar (0 to 1)." },
 
 			Arguments =
@@ -527,7 +543,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetRotation",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Rotation },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 
 			Arguments =
 			{
@@ -565,7 +582,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetSpriteSheetCell",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.TexCoords },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 
 			Arguments =
 			{
@@ -580,7 +598,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetTexCoord",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.TexCoords },
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenTaintedIfTagged",
+			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
 
 			Arguments =
 			{
@@ -641,6 +660,17 @@ local SimpleTextureBaseAPI =
 			Arguments =
 			{
 				{ Name = "sliceMode", Type = "UITextureSliceMode", Nilable = false },
+			},
+		},
+		{
+			Name = "SetTextureSliceShrinkMode",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Controls whether nineslicing still applies when the texture is smaller than its source asset. Scale shrinks the whole texture uniformly, Slice keeps the corners at full size until they no longer fit. Defaults to Scale." },
+
+			Arguments =
+			{
+				{ Name = "shrinkMode", Type = "UITextureSliceShrinkMode", Nilable = false },
 			},
 		},
 		{

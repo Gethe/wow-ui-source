@@ -157,17 +157,7 @@ function ClassNameplateBar:UpdatePredictedPowerCost(queryCurrentCastingInfo)
 	local cost = 0;
 
 	if queryCurrentCastingInfo then
-		local spellID = select(9, UnitCastingInfo("player"));
-
-		if spellID then
-			local costTable = C_Spell.GetSpellPowerCost(spellID) or {};
-			for _, costInfo in pairs(costTable) do
-				if costInfo.type == self.powerType then
-					cost = costInfo.cost;
-					break;
-				end
-			end
-		end
+		cost = UnitPredictedPowerCost("player", self.powerType);
 	end
 
 	self.predictedPowerCost = cost;

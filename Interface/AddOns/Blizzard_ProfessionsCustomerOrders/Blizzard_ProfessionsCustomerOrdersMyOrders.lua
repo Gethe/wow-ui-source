@@ -28,6 +28,7 @@ end
 
 function ProfessionsCustomerOrderListElementMixin:OnClick(button)
 	if button == "LeftButton" then
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 		EventRegistry:TriggerEvent("ProfessionsCustomerOrders.OrderSelected", self.option);
 	elseif button == "RightButton" then
 		MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
@@ -198,6 +199,7 @@ function ProfessionsCustomerOrdersMyOrdersMixin:OnEvent(event, ...)
 		local result = ...;
 		local success = (result == Enum.CraftingOrderResult.Ok);
 		if success then
+			PlaySound(SOUNDKIT.UI_PROFESSION_CUSTOMER_ORDER_CANCEL);
 			self:RefreshOrders();
 		else
 			UIErrorsFrame:AddExternalErrorMessage(PROFESSIONS_ORDER_CANCEL_FAILED);

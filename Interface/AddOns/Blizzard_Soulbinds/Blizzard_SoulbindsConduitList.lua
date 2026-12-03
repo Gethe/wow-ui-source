@@ -285,30 +285,22 @@ function ConduitListConduitButtonMixin:OnEnter(conduitData)
 		return;
 	end
 
-	local onConduitLoad = function()
-		if self.conduitOnSpellLoadCb then
-			self.conduitOnSpellLoadCb = nil;
-		end
+	GameTooltip:SetOwner(self.Icon, "ANCHOR_RIGHT", 178, 0);
 
-		GameTooltip:SetOwner(self.Icon, "ANCHOR_RIGHT", 178, 0);
+	local tooltipConduitID = self.conduit:GetConduitID();
+	GameTooltip:SetConduit(tooltipConduitID, self.conduit:GetConduitRank());
 
-		local conduitID = self.conduit:GetConduitID();
-		GameTooltip:SetConduit(conduitID, self.conduit:GetConduitRank());
-
-		local soulbindID = Soulbinds.GetOpenSoulbindID();
-		if C_Soulbinds.FindNodeIDPendingInstall(soulbindID, conduitID) > 0 then
-			GameTooltip_AddColoredLine(GameTooltip, CONDUIT_COLLECTION_ITEM_PENDING, CONDUIT_PENDING_INSTALL_FONT_COLOR);
-		else
-			if C_Soulbinds.FindNodeIDPendingUninstall(soulbindID, conduitID) == 0 then
-				if C_Soulbinds.IsConduitInstalledInSoulbind(soulbindID, conduitID) then
-					GameTooltip_AddErrorLine(GameTooltip, CONDUIT_COLLECTION_ITEM_SOCKETED);
-				end
+	local soulbindID = Soulbinds.GetOpenSoulbindID();
+	if C_Soulbinds.FindNodeIDPendingInstall(soulbindID, tooltipConduitID) > 0 then
+		GameTooltip_AddColoredLine(GameTooltip, CONDUIT_COLLECTION_ITEM_PENDING, CONDUIT_PENDING_INSTALL_FONT_COLOR);
+	else
+		if C_Soulbinds.FindNodeIDPendingUninstall(soulbindID, tooltipConduitID) == 0 then
+			if C_Soulbinds.IsConduitInstalledInSoulbind(soulbindID, tooltipConduitID) then
+				GameTooltip_AddErrorLine(GameTooltip, CONDUIT_COLLECTION_ITEM_SOCKETED);
 			end
 		end
-		GameTooltip:Show();
-	end;
-
-	self.conduitOnSpellLoadCb = self.conduit:ContinueWithCancelOnSpellLoad(onConduitLoad);
+	end
+	GameTooltip:Show();
 
 	for index, texture in ipairs(self.Hovers) do
 		texture:Show();
@@ -321,11 +313,6 @@ function ConduitListConduitButtonMixin:OnEnter(conduitData)
 end
 
 function ConduitListConduitButtonMixin:OnLeave(collectionData)
-	if self.conduitOnSpellLoadCb then
-		self.conduitOnSpellLoadCb();
-		self.conduitOnSpellLoadCb = nil;
-	end
-
 	GameTooltip_Hide();
 
 	for index, texture in ipairs(self.Hovers) do

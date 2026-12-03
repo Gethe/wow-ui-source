@@ -37,6 +37,7 @@ function ProfessionsCustomerOrdersMixin:OnLoad()
     end
 
 	local function OnBackButtonClicked(button, buttonName, down)
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 		self:ShowCurrentPage();
 	end
 

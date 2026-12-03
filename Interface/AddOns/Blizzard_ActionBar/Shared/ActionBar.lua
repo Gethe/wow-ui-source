@@ -146,6 +146,10 @@ function ActionBarMixin:SetShowGrid(showGrid, reason)
 		return; -- Don't hide grid if we are in QuickKeybindMode
 	end
 
+	if showGrid and InputUtil.IsGamepadUIEnabled() then
+		return; -- The standard action bars should never be shown with gamepad UI.
+	end
+
 	-- SetShowGrid overrides "Always Show Buttons" being false, showAllButtons overrides "Bar Visible" setting
 	-- When dragging spells or going through spell collection, we want to override both
 	if reason == ACTION_BUTTON_SHOW_GRID_REASON_EVENT or reason == ACTION_BUTTON_SHOW_GRID_REASON_SPELLCOLLECTION then
@@ -261,6 +265,9 @@ function EditModeActionBarMixin:EditModeActionBar_OnLoad()
 
 	self:RegisterEvent("PLAYER_REGEN_ENABLED");
 	self:RegisterEvent("PLAYER_REGEN_DISABLED");
+	EventRegistry:RegisterCallback("EditModeSystem.SystemSelected", self.OnSystemSelected, self);
+	EventRegistry:RegisterCallback("EditModeSystem.SystemDeselected", self.OnSystemDeselected, self);
+	InputUtil.RegisterInterfaceTransitionCallback(GenerateClosure(self.UpdateVisibility, self));
 end
 
 function EditModeActionBarMixin:SetupVisibilityFunctionOverrides()
@@ -332,7 +339,11 @@ function EditModeActionBarMixin:HideOverride()
 end
 
 function EditModeActionBarMixin:UpdateVisibility()
-	if not self.visibility then
+	if (self.customGamepadModeVisibilityHandling and InputUtil.IsGamepadUIEnabled()) then
+		if (self.GamepadModeVisibilityHandler) then
+			self:GamepadModeVisibilityHandler(self.isShownExternal);
+		end
+	elseif not self.visibility then
 		-- If we don't have visiblity settings, then just follow whatever we are told to do externally
 		self:SetShownBase(self.isShownExternal or self.editModeForceShow);
 	elseif not self.isShownExternal then
@@ -341,7 +352,7 @@ function EditModeActionBarMixin:UpdateVisibility()
 	elseif self:GetShowAllButtons() then
 		-- If we are showing all buttons likely due to an icon being dragged or viewing spell collection UI then show the bar
 		self:ShowBase();
-	elseif EditModeManagerFrame:IsEditModeActive() then
+	elseif self:IsEditing() then
 		-- If edit mode manager is showing then show
 		self:ShowBase();
 	elseif self.visibility == "InCombat" or self.visibility == "OutOfCombat" then
@@ -362,4 +373,68 @@ function EditModeActionBarMixin:UpdateVisibility()
 	end
 
 	EditModeManagerFrame:UpdateActionBarLayout(self);
+end
+
+function EditModeActionBarMixin:SetIsEditing(isEditing)
+	self.isEditing = isEditing;
+
+	-- Some action bars have special visibility rules so use their method for whether to turn them on/off on enter
+	self:UpdateVisibility();
+end
+
+function EditModeActionBarMixin:IsEditing()
+	return self.isEditing;
+end
+
+function EditModeActionBarMixin:OnSystemSelected(system)
+	if system:GetName() ~= self:GetName() or not self:GetSettingValueBool(Enum.EditModeActionBarSetting.CustomizeFlyouts) then
+		return;
+	end
+
+	-- Protects against the action bar button being hidden if Enum.EditModeActionBarSetting.AlwaysShowButtons is disabled.
+	local actionBarButton = self.actionButtons[1];
+	if not actionBarButton or not actionBarButton:IsShown() or not actionBarButton.action then
+		return;
+	end
+
+	if not SpellFlyout:IsAttachedToButton(actionBarButton) then
+		if actionBarButton:IsPopupOpen() then
+			actionBarButton:TogglePopup();
+		end
+
+		local actionType = GetActionInfo(actionBarButton.action);
+		if actionType ~= "flyout" then
+			actionBarButton:SetPopup(SpellFlyout);
+		end
+	end
+
+	-- Edit mode uses fake data on the flyout shown.
+	local flyoutID = 0;
+	local isActionBar = true;
+	local specID = nil;
+	local showFullTooltip = false;
+	local reason = nil;
+	SpellFlyout:Toggle(actionBarButton, flyoutID, isActionBar, specID, showFullTooltip, reason);
+end
+
+function EditModeActionBarMixin:OnSystemDeselected(system)
+	if system:GetName() ~= self:GetName() then
+		return;
+	end
+
+	local actionBarButton = self.actionButtons[1];
+	if not actionBarButton or not actionBarButton:IsShown() or not actionBarButton.action then
+		return;
+	end
+
+	if SpellFlyout:IsAttachedToButton(actionBarButton) then
+		if actionBarButton:IsPopupOpen() then
+			actionBarButton:TogglePopup();
+		end
+	end
+
+	local actionType = GetActionInfo(actionBarButton.action);
+	if actionType ~= "flyout" then
+		actionBarButton:SetPopup(nil);
+	end
 end

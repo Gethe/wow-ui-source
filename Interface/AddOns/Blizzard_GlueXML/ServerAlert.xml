@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="ServerAlertBoxTemplate" mixin="ServerAlertBoxMixin" virtual="true">
 		<Frames>
@@ -64,6 +63,18 @@
 		<Size x="287" y="400"/>
 		<Frames>
 			<Button parentKey="ExpandBar" mixin="NarrationForwardToParentMixin" inherits="ExpandBarTemplate">
+				<Frames>
+					<Frame parentKey="ToggleIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_FACE_TOP" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="20" y="20"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.ExpandButton" relativePoint="LEFT" x="-5" y="0" />
+						</Anchors>
+					</Frame>
+				</Frames>
 				<Size x="0" y="60"/>
 				<Anchors>
 					<Anchor point="TOPLEFT"/>

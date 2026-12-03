@@ -1,0 +1,12 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<FontString name="PlayerLevelTextTemplate" inherits="GameNormalNumberFont" justifyH="RIGHT" justifyV="MIDDLE" virtual="true">
+		<Anchors>
+			<Anchor point="TOPRIGHT" x="-24.5" y="-28"/>
+		</Anchors>
+	</FontString>
+
+	<!--Dummy templates - overriden in other flavors-->
+	<Texture name="PlayerPvpBackgroundIconTemplate" virtual="true"/>
+	<Texture name="PlayerLevelBackgroundCircleTemplate" virtual="true"/>
+</Ui>

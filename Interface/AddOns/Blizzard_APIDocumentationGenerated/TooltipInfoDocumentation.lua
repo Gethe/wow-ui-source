@@ -491,6 +491,8 @@ local TooltipInfo =
 				{ Name = "itemID", Type = "number", Nilable = false },
 				{ Name = "itemLevel", Type = "number", Nilable = false },
 				{ Name = "itemSuffix", Type = "number", Nilable = false },
+				{ Name = "craftedSecondaryStat1", Type = "number", Nilable = false },
+				{ Name = "craftedSecondaryStat2", Type = "number", Nilable = false },
 				{ Name = "requiredLevel", Type = "number", Nilable = true },
 			},
 
@@ -575,6 +577,23 @@ local TooltipInfo =
 			Arguments =
 			{
 				{ Name = "id", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "data", Type = "TooltipData", Nilable = false },
+			},
+		},
+		{
+			Name = "GetMawBuff",
+			Type = "Function",
+			MayReturnNothing = true,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns tooltip data for the player's MAW buff at the given index." },
+
+			Arguments =
+			{
+				{ Name = "index", Type = "luaIndex", Nilable = false },
 			},
 
 			Returns =

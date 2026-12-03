@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<StatusBar name="UIWidgetTemplateDoubleStatusBar_StatusBarTemplate" inherits="UIWidgetBaseStatusBarTemplate" virtual="true">
 		<Size x="92" y="22"/>
 		<Layers>

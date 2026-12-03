@@ -24,6 +24,17 @@ local Tutorial =
 			Name = "ReturnToTutorialArea",
 			Type = "Function",
 		},
+		{
+			Name = "SendTutorialStartButtonTelem",
+			Type = "Function",
+			HasRestrictions = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "skipTutorial", Type = "bool", Nilable = false },
+			},
+		},
 	},
 
 	Events =
@@ -82,9 +93,9 @@ local Tutorial =
 		{
 			Name = "FrameTutorialAccount",
 			Type = "Enumeration",
-			NumValues = 51,
+			NumValues = 54,
 			MinValue = 1,
-			MaxValue = 51,
+			MaxValue = 54,
 			Fields =
 			{
 				{ Name = "HudRevampBagChanges", Type = "FrameTutorialAccount", EnumValue = 1 },
@@ -138,6 +149,9 @@ local Tutorial =
 				{ Name = "RunesOfPower", Type = "FrameTutorialAccount", EnumValue = 49 },
 				{ Name = "HousingPetBeds", Type = "FrameTutorialAccount", EnumValue = 50 },
 				{ Name = "Reserved1", Type = "FrameTutorialAccount", EnumValue = 51 },
+				{ Name = "MythicPlusNextAchievement", Type = "FrameTutorialAccount", EnumValue = 52 },
+				{ Name = "MythicPlusEstimatedPercentile", Type = "FrameTutorialAccount", EnumValue = 53 },
+				{ Name = "HousingCopyPaste", Type = "FrameTutorialAccount", EnumValue = 54 },
 			},
 		},
 	},

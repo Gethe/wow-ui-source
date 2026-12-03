@@ -267,6 +267,24 @@ local FrameScript =
 			},
 		},
 		{
+			Name = "hassecrettag",
+			Type = "Function",
+			SecureHooksAllowed = false,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if a supplied value is a secret value that carries the supplied tag." },
+
+			Arguments =
+			{
+				{ Name = "value", Type = "LuaValueReference", Nilable = false },
+				{ Name = "secretTag", Type = "SecretTag", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hasSecretTag", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "issecrettable",
 			Type = "Function",
 			SecureHooksAllowed = false,
@@ -431,6 +449,24 @@ local FrameScript =
 
 			Arguments =
 			{
+				{ Name = "values", Type = "LuaValueReference", Nilable = false, StrideIndex = 1 },
+			},
+
+			Returns =
+			{
+				{ Name = "wrapped", Type = "LuaValueReference", Nilable = false, StrideIndex = 1 },
+			},
+		},
+		{
+			Name = "secretwrapwithtag",
+			Type = "Function",
+			SecureHooksAllowed = false,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Converts all supplied values to secret values that carry the supplied tag. Values that cannot carry the tag become regular secret values, and values that are already secret are returned unchanged." },
+
+			Arguments =
+			{
+				{ Name = "secretTag", Type = "SecretTag", Nilable = false },
 				{ Name = "values", Type = "LuaValueReference", Nilable = false, StrideIndex = 1 },
 			},
 

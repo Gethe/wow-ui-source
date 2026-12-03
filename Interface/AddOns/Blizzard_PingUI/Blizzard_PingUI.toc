@@ -1,7 +1,9 @@
 ## Title: Blizzard_PingUI
-## RequiredDep: Blizzard_SharedXML, Blizzard_FrameXMLUtil
+## Dep: Blizzard_SharedXML
+## Dep: Blizzard_FrameXMLUtil
 ## UseSecureEnvironment: 1
 ## AllowLoadGameType: mainline
+## BindingsFile: Bindings.xml
 
 Blizzard_PingManager.lua
 Blizzard_PingUI.lua

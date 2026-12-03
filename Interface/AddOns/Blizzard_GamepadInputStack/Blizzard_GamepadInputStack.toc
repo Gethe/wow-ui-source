@@ -1,0 +1,22 @@
+## Title: Blizzard_GamepadInputStack
+## AllowLoad: both
+## UseSecureEnvironment: 1
+## Dep: Blizzard_GlueParent [AllowLoad glue]
+## Dep: Blizzard_SharedXML
+
+Common.lua
+InputAxisBinding.lua
+InputButtonBinding.lua
+InputFunctionBinding.lua
+InputSignalBinding.lua
+InputBindingSet.lua
+InputBindingGroup.lua
+InputBindingManager.lua
+
+Secure.lua
+init.lua [LoadIntoEnvironment global]
+
+### To use this API for inputs, add this addon to your dependencies and use the `import` function.
+###
+### Global environment: import("Blizzard_GamepadInputStack")
+### Secure environment: import("Blizzard_GamepadInputStack.Secure")

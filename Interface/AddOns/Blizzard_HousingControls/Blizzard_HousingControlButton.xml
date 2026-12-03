@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- Base Control Button Visual Template -->
 	<Button name="BaseHousingControlButtonTemplate" mixin="BaseHousingControlButtonMixin" parentArray="Buttons" virtual="true">
 		<KeyValues>
@@ -88,6 +87,32 @@
 			<KeyValue key="iconActive" type="string" value="decor-controls-inspect-active"/>
 			<KeyValue key="iconPressed" type="string" value="decor-controls-inspect-pressed"/>
 			<KeyValue key="enabledTooltip" value="HOUSING_CONTROLS_INSPECT_TOOLTIP" type="global"/>
+			<KeyValue key="clickSoundKit" value="SOUNDKIT.HOUSING_MINOR_TOP_ACTION_BAR_INTERACT" type="global"/>
+		</KeyValues>
+		<Scripts>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</Button>
+
+	<Button name="HouseGuestbookButtonTemplate" inherits="HousingControlModeButtonTemplate" mixin="HouseGuestbookButtonMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="iconDefault" type="string" value="decor-controls-guestbook-default"/>
+			<KeyValue key="iconActive" type="string" value="decor-controls-guestbook-active"/>
+			<KeyValue key="iconPressed" type="string" value="decor-controls-guestbook-pressed"/>
+			<KeyValue key="enabledTooltip" value="HOUSING_CONTROLS_GUESTBOOK_TOOLTIP" type="global"/>
+			<KeyValue key="clickSoundKit" value="SOUNDKIT.HOUSING_MINOR_TOP_ACTION_BAR_INTERACT" type="global"/>
+		</KeyValues>
+		<Scripts>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</Button>
+
+	<Button name="HouseLeaveShowcaseButtonTemplate" inherits="HousingControlActionButtonTemplate" mixin="HouseLeaveShowcaseButtonMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="iconDefault" type="string" value="decor-controls-leave-default"/>
+			<KeyValue key="iconActive" type="string" value="decor-controls-leave-active"/>
+			<KeyValue key="iconPressed" type="string" value="decor-controls-leave-pressed"/>
+			<KeyValue key="enabledTooltip" value="HOUSING_CONTROLS_LEAVE_SHOWCASE_TOOLTIP" type="global"/>
 			<KeyValue key="clickSoundKit" value="SOUNDKIT.HOUSING_MINOR_TOP_ACTION_BAR_INTERACT" type="global"/>
 		</KeyValues>
 		<Scripts>

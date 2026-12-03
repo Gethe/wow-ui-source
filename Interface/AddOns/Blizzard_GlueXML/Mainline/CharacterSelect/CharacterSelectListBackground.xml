@@ -1,0 +1,11 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="CharacterSelectListBGTemplate" setAllPoints="true" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Backdrop" atlas="glues-characterselect-card-all-bg" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+	</Frame>
+
+
+</Ui>

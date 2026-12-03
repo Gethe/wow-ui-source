@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<EditBox name="InputBoxScriptTemplate" mixin="NarrationEditBoxMixin" enableMouse="true" virtual="true">
 		<Scripts>
@@ -72,6 +71,7 @@
 	<ScrollFrame name="InputScrollFrameTemplate" inherits="ScrollFrameTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="maxLetters" value="0" type="number"/>
+			<KeyValue key="disableAutoResize" value="false" type="boolean"/>
 			<!--
 		<KeyValue key="instructions" value="INSTRUCTION_TEXT" type="global"/>
 		<KeyValue key="hideCharCount" value="false" type="boolean"/>
@@ -144,6 +144,7 @@
 		</Layers>
 		<Scripts>
 			<OnLoad function="InputScrollFrame_OnLoad"/>
+			<OnSizeChanged function="InputScrollFrame_OnSizeChanged"/>
 			<OnMouseDown function="InputScrollFrame_OnMouseDown"/>
 		</Scripts>
 		<ScrollChild>
@@ -152,6 +153,9 @@
 				<Anchors>
 					<Anchor point="TOPLEFT"/>
 				</Anchors>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Layers>
 					<Layer level="BORDER">
 						<FontString parentKey="Instructions" inherits="GameFontNormalSmall" justifyH="LEFT" justifyV="TOP">
@@ -173,7 +177,7 @@
 			</EditBox>
 		</ScrollChild>
 	</ScrollFrame>
-	
+
 	<EditBox name="InputBoxInstructionsTemplate" inherits="InputBoxTemplate" virtual="true">
 		<!--KeyValues>
 			Optional
@@ -201,9 +205,9 @@
 		</Scripts>
 		<FontString inherits="GameFontHighlightSmall"/>
 	</EditBox>
-	
+
 	<!-- NarrationSearchBoxMixin overrides NarrationEditBoxMixin inherited from InputBoxScriptTemplate. -->
-	<EditBox name="SearchBoxTemplate" mixin="NarrationSearchBoxMixin" inherits="InputBoxInstructionsTemplate" autoFocus="false" virtual="true">
+	<EditBox name="SearchBoxTemplate" mixin="NarrationSearchBoxMixin, SearchBoxGamepadMixin" inherits="InputBoxInstructionsTemplate" autoFocus="false" virtual="true">
 		<KeyValues>
 			<KeyValue key="instructionText" value="SEARCH" type="global"/>
 		</KeyValues>
@@ -404,7 +408,7 @@
 			<OnHide method="OnHide"/>
 		</Scripts>
 	</Frame>
-	
+
 	<!-- Version of SearchBoxTemplate that better supports nine sliced art. -->
 	<EditBox name="InputBoxInstructionsNineSliceTemplate" inherits="InputBoxScriptTemplate" virtual="true">
 		<!--KeyValues>

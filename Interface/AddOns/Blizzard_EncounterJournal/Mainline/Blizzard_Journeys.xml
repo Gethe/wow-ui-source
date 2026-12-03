@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<!-- Renown Card Button -->
 	<Button name="RenownCardButtonTemplate" inherits="AlphaHighlightButtonTemplate" mixin="RenownCardButtonMixin" virtual="true">
@@ -265,7 +264,7 @@
 	</Frame>
 
 	<!-- Progress Reward Card -->
-	<Frame name="JourneyProgressRewardCardTemplate" virtual="true">
+	<Button name="JourneyProgressRewardCardTemplate" mixin="JourneyProgressRewardCardMixin" virtual="true">
 		<Size x="317" y="106"/>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -317,7 +316,12 @@
 				<Alpha childKey="FrameGlow" duration="1" order="2" endDelay="1" fromAlpha="1" toAlpha="0"/>
 			</AnimationGroup>
 		</Animations>
-	</Frame>
+		<Scripts>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</Button>
 
 	<!-- Journeys Frame -->
 	<Frame name="JourneysFrameTemplate" mixin="JourneysFrameMixin" virtual="true">

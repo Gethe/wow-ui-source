@@ -21,3 +21,8 @@ CommentatorUtil = {}
 function CommentatorUtil.GetOppositeTeamIndex(teamIndex)
 	return teamIndex == 1 and 2 or 1;
 end
+
+function CommentatorUtil.IsWinnerTied(winningTeam)
+	local PVP_TEAM_TIE = -1;
+	return winningTeam == PVP_TEAM_TIE;
+end

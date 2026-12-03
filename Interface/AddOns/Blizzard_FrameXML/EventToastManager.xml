@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<AnimationGroup name="ShowToastAnimGroupTemplate" setToFinalAlpha="true" virtual="true">
 		<Alpha parentKey="anim1" startDelay="1.8" fromAlpha="0" toAlpha="1" duration="0.5" order="1"/>
 		<Scripts>
@@ -24,7 +23,7 @@
 			<AnimationGroup parentKey="hideAnim" inherits="HideToastAnimGroupTemplate"/>
 		</Animations>
 		<Frames>
-			<Frame parentKey="TitleTextMouseOverFrame" enableMouse="true">
+			<Frame parentKey="TitleTextMouseOverFrame" enableMouse="true" passThroughButtons="LeftButton">
 				<KeyValues>
 					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
 				</KeyValues>
@@ -42,7 +41,7 @@
 					</OnLeave>
 				</Scripts>
 			</Frame>
-			<Frame parentKey="SubTitleMouseOverFrame" enableMouse="true">
+			<Frame parentKey="SubTitleMouseOverFrame" enableMouse="true" passThroughButtons="LeftButton">
 				<KeyValues>
 					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
 				</KeyValues>
@@ -280,7 +279,7 @@
 		</Layers>
 	</Button>
 
-	<Button name="EventToastScenarioToastTemplate" inherits="EventToastScenarioBaseToastTemplate" mixin="EventToastScenarioToastMixin" alpha="0" virtual="true">
+	<Button name="EventToastScenarioToastTemplate" inherits="EventToastScenarioBaseToastTemplate" mixin="EventToastScenarioToastMixin" passThroughButtons="LeftButton" alpha="0" virtual="true">
 		<KeyValues>
 			<KeyValue key="heightPadding" value="10" type="number"/>
 			<KeyValue key="useWhiteGlineAtlas" value="true" type="boolean"/>
@@ -308,7 +307,7 @@
 		</Frames>
 	</Button>
 
-	<Button name="EventToastScenarioExpandToastTemplate" inherits="EventToastScenarioBaseToastTemplate" mixin="EventToastScenarioExpandToastMixin" alpha="0" virtual="true">
+	<Button name="EventToastScenarioExpandToastTemplate" inherits="EventToastScenarioBaseToastTemplate" mixin="EventToastScenarioExpandToastMixin" propagateMouseInput="Clicks" alpha="0" virtual="true">
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Description" inherits="Game13Font" justifyH="CENTER">
@@ -338,7 +337,7 @@
 		</Scripts>
 	</Button>
 
-	<Frame name="EventToastChallengeModeToastTemplate" inherits="EventToastAnimationsTemplate" mixin="EventToastChallengeModeToastMixin" enableMouse="true" alpha="0" virtual="true">
+	<Frame name="EventToastChallengeModeToastTemplate" inherits="EventToastAnimationsTemplate" mixin="EventToastChallengeModeToastMixin" enableMouse="true" passThroughButtons="LeftButton" alpha="0" virtual="true">
 		<Size x="418" y="72"/>
 		<KeyValues>
 			<KeyValue key="animInStartDelay" value="0" type="number"/>
@@ -533,7 +532,7 @@
 		</Layers>
 	</Frame>
 
-	<Frame name="EventToastManagerFrame" inherits="ResizeLayoutFrame" mixin="EventToastManagerFrameMixin" enableMouse="true" toplevel="true" parent="UIParent" hidden="true" frameStrata="HIGH">
+	<Frame name="EventToastManagerFrame" inherits="ResizeLayoutFrame" mixin="EventToastManagerFrameMixin" enableMouse="true" passThroughButtons="LeftButton" toplevel="true" parent="UIParent" hidden="true" frameStrata="HIGH">
 		<KeyValues>
 			<KeyValue key="fixedWidth" value="418" type="number"/>
 			<KeyValue key="minimumHeight" value="72" type="number"/>
@@ -738,7 +737,7 @@
 			<KeyValue key="hideParentAnim" value="true" type="boolean"/>
 		</KeyValues>
 		<Frames>
-			<Frame parentKey="Contents" inherits="ResizeLayoutFrame" mixin="EventToastWeeklyContentsMixin" enableMouse="true">
+			<Frame parentKey="Contents" inherits="ResizeLayoutFrame" mixin="EventToastWeeklyContentsMixin" enableMouse="true" passThroughButtons="LeftButton">
 				<Anchors>
 					<Anchor point="BOTTOM"/>
 				</Anchors>
@@ -1055,7 +1054,7 @@
 			<KeyValue key="hideParentAnim" value="true" type="boolean"/>
 		</KeyValues>
 		<Frames>
-			<Frame parentKey="Contents" inherits="ResizeLayoutFrame" mixin="EventToastWeeklyContentsMixin" enableMouse="true">
+			<Frame parentKey="Contents" inherits="ResizeLayoutFrame" mixin="EventToastWeeklyContentsMixin" enableMouse="true" passThroughButtons="LeftButton">
 				<Anchors>
 					<Anchor point="BOTTOM"/>
 				</Anchors>

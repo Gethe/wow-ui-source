@@ -9,10 +9,12 @@ local BasicDecorModeShownEvents =
 	"HOUSING_DECOR_PLACE_SUCCESS",
 	"HOUSE_EXTERIOR_POSITION_SUCCESS",
 	"HOUSING_DECOR_FREE_PLACE_STATUS_CHANGED",
-	"HOUSING_DECOR_GRID_VISIBILITY_STATUS_CHANGED",
+	"HOUSING_DECOR_GRID_STATUS_CHANGED",
 	"HOUSING_DECOR_GRID_SNAP_STATUS_CHANGED",
 	"HOUSING_DECOR_REMOVED",
 	"HOUSING_DECOR_GRID_SNAP_OCCURRED",
+	"HOUSING_DECOR_GROUP_TOGGLED",
+	"HOUSING_DECOR_COPY_RESPONSE",
 };
 
 HouseEditorBasicDecorModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
@@ -30,8 +32,7 @@ function HouseEditorBasicDecorModeMixin:OnLoad()
 
 	self.commitNewDecorOnMouseUp = true;
 
-	local decorIsSelected = false;
-	self:UpdateInstructions(decorIsSelected);
+	self:UpdateShownInstructions();
 	
 	EventRegistry:RegisterCallback("HousingMarketEvents.SetCartFrameShown", self.OnCartFrameSetShown, self);
 end
@@ -59,6 +60,7 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 		else
 			GameTooltip:Hide();
 		end
+		self:UpdateShownInstructions();
 	elseif event == "HOUSING_BASIC_MODE_PLACEMENT_FLAGS_UPDATED" then
 		local targetType, placementFlags = ...;
 		self:OnPlacementFlagsUpdate(targetType, placementFlags);
@@ -104,7 +106,7 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 	elseif event == "HOUSE_EXTERIOR_POSITION_SUCCESS" then
 		self:PlayPlacementSoundForHouse();
 	elseif event == "UPDATE_BINDINGS" then
-		self.Instructions:UpdateAllControls();
+		self:UpdateKeybinds();
 	elseif event == "HOUSING_DECOR_FREE_PLACE_STATUS_CHANGED" then
 		self.SubButtonBar.FreePlaceButton:UpdateState();
 	elseif event == "HOUSING_DECOR_GRID_SNAP_STATUS_CHANGED" then
@@ -113,12 +115,20 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 		PlaySound(SOUNDKIT.HOUSING_ERASE_OBJECT);
 	elseif event == "HOUSING_DECOR_GRID_SNAP_OCCURRED" then
 		PlaySound(SOUNDKIT.HOUSING_DRAG_ITEM_OVER_GRID);
+	elseif event == "HOUSING_DECOR_GROUP_TOGGLED" then
+		local isGrouped = ...;
+		-- Can't use C_HousingDecor.IsSelectionGrouped because it won't return true until after the grouping processes on the server
+		-- So have to have the UI be predictive about it, like for every other kind of moving/placing
+		self.Instructions.GroupInstruction:SetActive(isGrouped);
+	elseif event == "HOUSING_DECOR_COPY_RESPONSE" then
+		self:UpdateShownInstructions();
 	end
 end
 
 function HouseEditorBasicDecorModeMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, BasicDecorModeShownEvents);
 
+	self:UpdateKeybinds();
 	self.Instructions:UpdateAllVisuals();
 
 	if C_HousingBasicMode.IsDecorSelected() or C_HousingBasicMode.IsHouseExteriorSelected() then
@@ -127,12 +137,17 @@ function HouseEditorBasicDecorModeMixin:OnShow()
 		self:OnTargetUnselected();
 	end
 
+	self:GetParent().MultiSelectFrame:Show();
+
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorBasicDecorMode);
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorBasicAndExpertDecorMode);
 end
 
 function HouseEditorBasicDecorModeMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, BasicDecorModeShownEvents);
+
+	self:GetParent().MultiSelectFrame:Hide();
+
 	C_KeyBindings.DeactivateBindingContext(Enum.BindingContext.HousingEditorBasicDecorMode);
 	C_KeyBindings.DeactivateBindingContext(Enum.BindingContext.HousingEditorBasicAndExpertDecorMode);
 end
@@ -142,42 +157,65 @@ function HouseEditorBasicDecorModeMixin:OnCartFrameSetShown(cartShown)
 end
 
 function HouseEditorBasicDecorModeMixin:OnTargetSelected()
-	local decorIsSelected = true;
-	self:UpdateInstructions(decorIsSelected);
+	self:UpdateShownInstructions();
 
 	self.DecorMoveOverlay:Show();
 	self:GetParent():HideHouseStorage();
 end
 
 function HouseEditorBasicDecorModeMixin:OnTargetUnselected()
-	local decorIsSelected = false;
-	self:UpdateInstructions(decorIsSelected);
-	self.Instructions:UpdateLayout();
+	self:UpdateShownInstructions();
 	self.DecorMoveOverlay:Hide();
 	self:GetParent():ShowHouseStorage();
 end
 
-function HouseEditorBasicDecorModeMixin:UpdateInstructions(decorIsSelected)
-	self:SetInstructionShown(self.Instructions.SelectedInstructions, decorIsSelected);
-	self:SetInstructionShown(self.Instructions.UnselectedInstructions, not decorIsSelected);
-
-	if decorIsSelected then
-		if self.Instructions.RemoveInstruction then
-			local shouldShowRemove = false;
-			if C_HousingBasicMode.IsDecorSelected() then
-				local info = C_HousingBasicMode.GetSelectedDecorInfo();
-				shouldShowRemove = not info or info.canBeRemoved;
-			end
-		
-			self.Instructions.RemoveInstruction:SetShown(shouldShowRemove);
-		end
-	end
-
-	self.Instructions:UpdateLayout();
-
+function HouseEditorBasicDecorModeMixin:UpdateKeybinds()
+	self:UpdateCombinedInstructions();
+	self.Instructions:UpdateAllControls();
 end
 
-function HouseEditorBasicDecorModeMixin:SetInstructionShown(instructionSet, shouldShow)
+function HouseEditorBasicDecorModeMixin:UpdateShownInstructions()
+	local anythingIsSelected = C_HousingBasicMode.IsAnythingSelected();
+	local isDecorSelected = anythingIsSelected and C_HousingBasicMode.IsDecorSelected();
+
+	self:SetInstructionsShown(self.Instructions.SelectedInstructions, anythingIsSelected);
+	self:SetInstructionsShown(self.Instructions.UnselectedInstructions, not anythingIsSelected);
+	
+	local shouldShowRemove = false;
+	if isDecorSelected then
+		local info = C_HousingBasicMode.GetSelectedDecorInfo();
+		shouldShowRemove = not info or info.canBeRemoved;
+	end
+	self.Instructions.RemoveInstruction:SetShown(shouldShowRemove);
+
+	local showGroupToggle = isDecorSelected and C_HousingDecor.CanSelectionBeGrouped();
+	self.Instructions.GroupInstruction:SetActive(showGroupToggle and C_HousingDecor.IsSelectionGrouped());
+	self.Instructions.GroupInstruction:SetShown(showGroupToggle);
+
+	-- Copying can be done when hovering OR selecting a valid decor
+	self.Instructions.CopyInstruction:SetShown(C_HousingDecor.CanCopyTargetDecor());
+	self.Instructions.PasteInstruction:SetShown((not anythingIsSelected) and C_HousingDecor.HasCopiedDecor());
+
+	self:UpdateCombinedInstructions();
+	
+	self.Instructions:UpdateLayout();
+end
+
+local MouseWheelOptions = {
+	["MOUSEWHEELUP"] = true,
+	["MOUSEWHEELDOWN"] = true,
+};
+function HouseEditorBasicDecorModeMixin:UpdateCombinedInstructions()
+	if C_HousingBasicMode.IsAnythingSelected() then
+		local rotateInstructions = {
+			self.Instructions.RotateLeftInstruction,
+			self.Instructions.RotateRightInstruction,
+		};
+		self.Instructions:UpdateCombinedInstructions(rotateInstructions, self.Instructions.RotateCombinedInstruction, MouseWheelOptions);
+	end
+end
+
+function HouseEditorBasicDecorModeMixin:SetInstructionsShown(instructionSet, shouldShow)
 	for _, instruction in ipairs(instructionSet) do
 		instruction:SetShown(shouldShow);
 	end
@@ -202,22 +240,19 @@ end
 
 function HouseEditorBasicDecorModeMixin:ShowDecorInstanceTooltip(decorInstanceInfo)
 	GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
-	GameTooltip_SetTitle(GameTooltip, decorInstanceInfo.name);
+	self:AddDecorInstanceTooltipTitle(GameTooltip, decorInstanceInfo);
 
-	if decorInstanceInfo.canAttachPet then
-		local petName = HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(DECOR_INSTANCE_TOOLTIP_PET_BED_UNASSIGNED);
-		local assignedPetName = C_HousingDecor.GetDecorAssignedPetName(decorInstanceInfo.decorGUID);
-		if assignedPetName then
-			petName = assignedPetName;
-		end
-		GameTooltip_AddNormalLine(GameTooltip, string.format(DECOR_INSTANCE_TOOLTIP_PET_BED, petName));
-	end
+	local anyText = self:TryAddDecorInstanceTooltipPetBedLines(GameTooltip, decorInstanceInfo);
 
-	if decorInstanceInfo.isLocked then
-		GameTooltip_AddErrorLine(GameTooltip, ERR_HOUSING_DECOR_LOCKED);
- 	elseif not decorInstanceInfo.canBeRemoved then	
-		GameTooltip_AddErrorLine(GameTooltip, HOUSING_DECOR_CANNOT_REMOVE);
+	anyText = self:TryAddDecorInstanceTooltipAdvancedLines(GameTooltip, decorInstanceInfo) or anyText;
+
+	if decorInstanceInfo.groupID then
+		self:MaybeAddTooltipSpacer(GameTooltip, anyText);
+		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, LIGHTBLUE_FONT_COLOR);
+		anyText = true;
 	end
+	
+	self:TryAddDecorInstanceTooltipLockedLines(GameTooltip, decorInstanceInfo, anyText);
 
 	GameTooltip:Show();
 	return GameTooltip;
@@ -268,30 +303,29 @@ end
 HouseEditorSnapButtonMixin = {};
 
 function HouseEditorSnapButtonMixin:IsActive()
-	return C_HousingBasicMode.IsGridSnapEnabled();
+	return C_HousingDecor.IsGridSnapEnabled();
 end
-
 function HouseEditorSnapButtonMixin:EnterMode()
-	C_HousingBasicMode.SetGridSnapEnabled(true);
+	C_HousingDecor.SetGridSnapEnabled(true);
 end
 
 function HouseEditorSnapButtonMixin:LeaveMode()
-	C_HousingBasicMode.SetGridSnapEnabled(false);
+	C_HousingDecor.SetGridSnapEnabled(false);
 end
 
 -- Iherits HouseEditorSubmodeButtonMixin
 HouseEditorGridVisibilityButtonMixin = {};
 
 function HouseEditorGridVisibilityButtonMixin:IsActive()
-	return C_HousingBasicMode.IsGridVisible();
+	return C_HousingDecor.IsGridEnabled();
 end
 
 function HouseEditorGridVisibilityButtonMixin:EnterMode()
-	C_HousingBasicMode.SetGridVisible(true);
+	C_HousingDecor.SetGridEnabled(true);
 end
 
 function HouseEditorGridVisibilityButtonMixin:LeaveMode()
-	C_HousingBasicMode.SetGridVisible(false);
+	C_HousingDecor.SetGridEnabled(false);
 end
 
 -- Iherits HouseEditorSubmodeButtonMixin

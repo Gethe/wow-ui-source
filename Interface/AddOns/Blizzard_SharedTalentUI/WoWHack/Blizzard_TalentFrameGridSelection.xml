@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="TalentFrameGridSelectionTemplate" mixin="TalentFrameGridSelectionMixin" inherits="TalentFrameGridTemplate" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonsMethod" value="TalentFrameGridSelectionMixin.GetButtonsInDefaultOrder" type="global"/>
+		</KeyValues>
+	</Frame>
+</Ui>

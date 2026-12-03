@@ -1,0 +1,510 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Button name="HousingShowcaseEntryTemplate" mixin="HousingShowcaseEntryMixin" registerForClicks="LeftButtonUp, RightButtonUp" virtual="true">
+		<Size x="513" y="70"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="housing-showcase-list-item-default-elwynn" setAllPoints="true"/>
+			</Layer>
+			<Layer level="BORDER">
+				<Texture parentKey="HoverHighlight" atlas="housing-showcase-list-item-highlight-elwynn" setAllPoints="true" hidden="true"/>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Name" inherits="GameFontHighlightMedium" justifyH="LEFT" wordwrap="false">
+					<Size x="350"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="66" y="-20"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Divider" atlas="house-upgrade-header-divider-horz" useAtlasSize="true" alphaMode="ADD">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="BOTTOMLEFT" x="-10" y="-1"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Tags" inherits="GameFontNormalSmall" justifyH="LEFT" wordwrap="false">
+					<Size x="300"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="BOTTOMLEFT" x="10" y="-6"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="LikesFrame">
+				<Size x="37" y="30"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="14" y="-16"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Icon" atlas="housing-showcase-list-upvote-default" setAllPoints="true"/>
+						<Texture parentKey="HoverIcon" atlas="housing-showcase-list-upvote-hover" setAllPoints="true" hidden="true"/>
+						<FontString parentKey="Count" inherits="GameFontHighlightSmall" justifyH="CENTER">
+							<Anchors>
+								<Anchor point="TOP" relativePoint="BOTTOM" x="0" y="-1"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Button parentKey="TeleportButton" hidden="true">
+				<Size x="42" y="42"/>
+				<Anchors>
+					<Anchor point="RIGHT" x="-22" y="0"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Shadow" atlas="housing-showcase-list-teleport-shadow" setAllPoints="true"/>
+					</Layer>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Icon" atlas="dashboard-panel-homestone-teleport-button" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+				<HighlightTexture parentKey="Highlight" atlas="dashboard-panel-homestone-teleport-button" alphaMode="ADD" alpha="0.4"/>
+			</Button>
+			<Frame parentKey="CheckFlag" hidden="true">
+				<Size x="32" y="32"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-12" y="-2"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="Icon" atlas="housing-showcase-list-flag-check" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame parentKey="HeartFlag" hidden="true">
+				<Size x="32" y="32"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-12" y="-2"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="Icon" atlas="housing-showcase-list-flag-heart" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</Button>
+
+	<Frame name="HousingShowcaseFrameTemplate" mixin="HousingShowcaseFrameMixin" virtual="true">
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+			<OnUpdate method="OnUpdate"/>
+		</Scripts>
+		<Frames>
+			<Frame parentKey="OverviewFrame">
+				<Size x="263" y="481"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="2" y="-60"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" atlas="housing-showcase-left-bg" setAllPoints="true"/>
+					</Layer>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Title" inherits="GameFontHighlightLarge2" justifyH="LEFT" justifyV="BOTTOM" text="">
+							<Size x="243"/>
+							<Anchors>
+								<Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="13" y="-83"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="Description" inherits="GameFontNormalMed1" justifyH="LEFT" text="">
+							<Size x="243"/>
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="0" y="-65"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+					<Layer level="BACKGROUND" textureSubLevel="1">
+						<Texture parentKey="ButtonBackground" atlas="housefinder_button-bg-gradient" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="BOTTOM" x="0" y="34"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="TimeRemainingFrame">
+						<Size x="209" y="30"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="10" y="-95"/>
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<Texture parentKey="TimerIcon" atlas="housing-dashboard-timertag-clock-icon" useAtlasSize="true">
+									<Anchors>
+										<Anchor point="LEFT" x="0" y="-5"/>
+									</Anchors>
+								</Texture>
+
+								<FontString parentKey="TimeRemaining" inherits="GameFontHighlightSmall2" justifyH="LEFT">
+									<Size x="150" y="20"/>
+									<Anchors>
+										<Anchor point="LEFT" relativeKey="$parent.TimerIcon" relativePoint="RIGHT" x="6"/>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Button parentKey="SubmitButton" inherits="UIPanelButtonTemplate" text="HOUSING_SHOWCASE_SUBMIT_TO_SHOWCASE" motionScriptsWhileDisabled="true">
+						<Size x="155" y="24"/>
+						<Anchors>
+							<Anchor point="BOTTOM" x="0" y="100"/>
+						</Anchors>
+						<NormalFont style="GameFontNormalMed2"/>
+						<HighlightFont style="GameFontNormalMed2"/>
+						<DisabledFont style="GameFontDisableMed2"/>
+						<HighlightTexture inherits="UIPanelButtonHighlightTexture"/>
+					</Button>
+				</Frames>
+			</Frame>
+			<Frame parentKey="ShowcaseListFrame">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.OverviewFrame" relativePoint="TOPRIGHT" x="0" y="0"/>
+					<Anchor point="BOTTOMRIGHT" x="-4" y="3"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" setAllPoints="true">
+							<Color color="COLOR_BLACK"/>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button parentKey="SearchButton" inherits="UIPanelButtonTemplate" text="SEARCH">
+						<Size x="110" y="22"/>
+						<Anchors>
+							<Anchor point="TOPRIGHT" x="-32" y="-14"/>
+						</Anchors>
+					</Button>
+					<DropdownButton parentKey="FilterDropdown" inherits="WowStyle1FilterDropdownTemplate">
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.SearchButton" relativePoint="LEFT" x="-8"/>
+						</Anchors>
+					</DropdownButton>
+					<EditBox parentKey="SearchBox" inherits="SearchBoxTemplate" autoFocus="false" letters="40">
+						<Size x="150" y="20"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.FilterDropdown" relativePoint="LEFT" x="-6" y="0"/>
+						</Anchors>
+					</EditBox>
+					<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="8" y="-44"/>
+							<Anchor point="BOTTOMRIGHT" x="-22" y="4"/>
+						</Anchors>
+					</Frame>
+					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="6" y="0"/>
+							<Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="6" y="0"/>
+						</Anchors>
+					</EventFrame>
+					<Frame parentKey="LoadingSpinner" inherits="SpinnerTemplate" frameLevel="2000" hidden="true">
+						<Size x="60" y="60"/>
+						<Anchors>
+							<Anchor point="CENTER" relativeKey="$parent.ScrollBox"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+			<Frame parentKey="OverlayFrame" frameLevel="100">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.OverviewFrame" relativePoint="TOPLEFT"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ShowcaseListFrame" relativePoint="BOTTOMRIGHT"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="BottomFade" atlas="QuestLog-Frame-Gradient-bottom">
+							<Size y="40"/>
+							<Anchors>
+								<Anchor point="BOTTOMLEFT" relativeKey="$parent.$parent.ShowcaseListFrame" relativePoint="BOTTOMLEFT"/>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.$parent.ShowcaseListFrame" relativePoint="BOTTOMRIGHT"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+					<Layer level="BORDER">
+						<Texture parentKey="FiligreeTR" atlas="housing-dashboard-filigree-corner-TR" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOPRIGHT" relativeKey="$parent.$parent" x="-1" y="-57"/>
+							</Anchors>
+						</Texture>
+						<Texture parentKey="FiligreeTL" atlas="housing-dashboard-filigree-corner-TL" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.$parent" x="263" y="-57"/>
+							</Anchors>
+						</Texture>
+						<Texture parentKey="Divider" atlas="catalog-main-divider" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.$parent.OverviewFrame" relativePoint="TOPRIGHT" x="-25"/>
+							</Anchors>
+						</Texture>
+						<Texture parentKey="DividerBL" atlas="housing-dashboard-filigree-wood-small-BL" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Divider"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+	</Frame>
+
+	<Frame name="HousingViewShowcaseSubmissionFrame" mixin="HousingViewShowcaseSubmissionFrameMixin" enableMouse="true" toplevel="true" parent="UIParent" hidden="true">
+		<Size x="400" y="280"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" atlas="housing-basic-container" texelSnappingBias="0.0" snapToPixelGrid="false">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="-10" y="10"/>
+						<Anchor point="BOTTOMRIGHT" x="10" y="-10"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="BORDER">
+				<Texture parentKey="Header" atlas="housing-basic-container-woodheader">
+					<Size y="30"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Background" x="5" y="-5"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.Background" x="-5" y="-5"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="HeaderText" inherits="GameFontNormalLarge" text="HOUSING_SHOWCASE_MY_SUBMISSION">
+					<Anchors>
+						<Anchor point="CENTER" relativeKey="$parent.Header"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="HouseName" inherits="GameFontHighlightLarge" justifyH="LEFT">
+					<Size x="310"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="20" y="-55"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="CharacterName" inherits="GameFontHighlightLarge" justifyH="LEFT">
+					<Size x="310"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.HouseName" relativePoint="BOTTOMLEFT" y="-16"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="LikesIcon" atlas="housing-showcase-list-upvote-default">
+					<Size x="28" y="24"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.CharacterName" relativePoint="BOTTOMLEFT" y="-18"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="LikesCount" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.LikesIcon" relativePoint="RIGHT" x="8"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="PendingText" inherits="GameFontHighlight" text="HOUSING_SHOWCASE_PENDING_DESCRIPTION">
+					<Size x="380"/>
+					<Anchors>
+						<Anchor point="TOP" x="0" y="-150"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="ErrorText" inherits="GameFontNormalMed3" justifyH="CENTER" text="HOUSING_SHOWCASE_ERROR_GENERIC" hidden="true">
+					<Anchors>
+						<Anchor point="TOP" x="0" y="-35"/>
+					</Anchors>
+					<Color color="PURE_RED_COLOR"/>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
+			<Button parentKey="DeleteButton" motionScriptsWhileDisabled="true">
+				<Size x="24" y="24"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-14" y="-49"/>
+				</Anchors>
+				<NormalTexture atlas="common-icon-delete"/>
+			</Button>
+			<ScrollFrame parentKey="VisitCodeBox" inherits="InputScrollFrameTemplate">
+				<Size y="15" x="270"/>
+				<Anchors>
+					<Anchor point="BOTTOM" y="50"/>
+				</Anchors>
+				<KeyValues>
+					<KeyValue key="hideCharCount" value="true" type="boolean"/>
+				</KeyValues>
+			</ScrollFrame>
+			<Button parentKey="ClipboardButton">
+				<Size x="32" y="32"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.VisitCodeBox" relativePoint="RIGHT" x="8"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK" textureSubLevel="5">
+						<Texture parentKey="Icon" atlas="common-icon-copy">
+							<Size x="16" y="16"/>
+							<Anchors>
+								<Anchor point="CENTER" x="-1" y="0"/>
+							</Anchors>
+							<Color color="NORMAL_FONT_COLOR"/>
+						</Texture>
+					</Layer>
+				</Layers>
+				<NormalTexture file="Interface\Buttons\UI-SquareButton-Up"/>
+				<PushedTexture file="Interface\Buttons\UI-SquareButton-Down"/>
+				<DisabledTexture file="Interface\Buttons\UI-SquareButton-Disabled"/>
+				<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+			</Button>
+			<Button parentKey="VisitButton" inherits="UIPanelButtonTemplate" text="HOUSING_SHOWCASE_VISIT">
+				<Size x="180" y="26"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.VisitCodeBox" relativePoint="BOTTOM" y="-10"/>
+				</Anchors>
+			</Button>
+			<Frame parentKey="LoadingCover" frameLevel="100" enableMouse="true" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Background"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Background"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.5"/>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="LoadingSpinner" inherits="SpinnerTemplate">
+						<Size x="60" y="60"/>
+						<Anchors>
+							<Anchor point="CENTER"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="HousingSubmitShowcaseFrame" mixin="HousingSubmitShowcaseFrameMixin" enableMouse="true" toplevel="true" parent="UIParent" hidden="true">
+		<Size x="300" y="250"/>
+		<Layers>
+			<Layer level="BACKGROUND" textureSubLevel="0">
+				<Texture parentKey="Background" atlas="housing-basic-container" texelSnappingBias="0.0" snapToPixelGrid="false">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="-10" y="10"/>
+						<Anchor point="BOTTOMRIGHT" x="10" y="-10"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="BACKGROUND" textureSubLevel="1">
+				<Texture parentKey="Header" atlas="housing-basic-container-woodheader" texelSnappingBias="0.0" snapToPixelGrid="false">
+					<Size y="30"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Background" x="5" y="-5"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.Background" x="-5" y="-5"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="HeaderText" inherits="GameFontHighlight" justifyH="CENTER" justifyV="MIDDLE" text="HOUSING_SHOWCASE_SUBMIT_TO_SHOWCASE">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Header" x="30" y="0"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Header" x="-30" y="0"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="ShowcaseName" inherits="GameFontNormalLarge2" justifyH="CENTER" text="">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="5" y="-43"/>
+						<Anchor point="TOPRIGHT" x="-5" y="-43"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="HouseName" inherits="GameFontHighlightLarge" justifyH="CENTER" text="">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.ShowcaseName" relativePoint="BOTTOMLEFT" x="0" y="-36"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.ShowcaseName" relativePoint="BOTTOMRIGHT" x="0" y="-36"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="CharacterName" inherits="GameFontNormalMed3" justifyH="CENTER" text="">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.HouseName" relativePoint="BOTTOMLEFT" x="0" y="-7"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.HouseName" relativePoint="BOTTOMRIGHT" x="0" y="-7"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="ErrorText" inherits="GameFontNormalMed3" justifyH="CENTER" text="HOUSING_SHOWCASE_ERROR_GENERIC" hidden="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.CharacterName" relativePoint="BOTTOMLEFT" x="0" y="-50"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.CharacterName" relativePoint="BOTTOMRIGHT" x="0" y="-50"/>
+					</Anchors>
+					<Color color="PURE_RED_COLOR"/>
+				</FontString>
+				<Texture parentKey="DecorativeFoliage" atlas="housing-decorative-foliage-left" useAtlasSize="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="-6" y="6"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButton">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="8" y="10"/>
+				</Anchors>
+			</Button>
+			<DropdownButton parentKey="TagDropdown" inherits="WowStyle1DropdownTemplate">
+				<Size x="280" y="26"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.CharacterName" relativePoint="BOTTOM" x="0" y="-15"/>
+				</Anchors>
+			</DropdownButton>
+			<Button parentKey="SubmitButton" inherits="UIPanelDynamicResizeButtonTemplate" text="SUBMIT" motionScriptsWhileDisabled="true">
+				<Size x="152" y="28"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.TagDropdown" relativePoint="BOTTOM" x="0" y="-35"/>
+				</Anchors>
+				<NormalFont style="GameFontNormalLarge"/>
+				<HighlightFont style="GameFontHighlightLarge"/>
+				<DisabledFont style="GameFontDisableLarge"/>
+			</Button>
+			<Frame parentKey="LoadingCover" frameLevel="100" enableMouse="true" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Background"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Background"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.5"/>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="LoadingSpinner" inherits="SpinnerTemplate">
+						<Size x="60" y="60"/>
+						<Anchors>
+							<Anchor point="CENTER"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+		</Scripts>
+	</Frame>
+</Ui>

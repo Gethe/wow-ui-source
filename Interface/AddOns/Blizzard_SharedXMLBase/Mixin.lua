@@ -5,6 +5,9 @@ local pairs = pairs;
 local PrivateMixin = Mixin;
 local PrivateCreateFromMixins = CreateFromMixins;
 
+---@generic T: table
+---@param mixin T
+---@return T
 function CreateAndInitFromMixin(mixin, ...)
 	local object = PrivateCreateFromMixins(mixin);
 	object:Init(...);

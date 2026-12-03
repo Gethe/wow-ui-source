@@ -13,6 +13,7 @@ function HousingCatalogCategoriesMixin:OnLoad()
 	self.subcategoryPool = CreateFramePool("BUTTON", self, "HousingCatalogSubcategoryTemplate");
 	self.categorySearchParams = { withStoredEntriesOnly = false };
 	self.AllSubcategoriesStandIn:SetSize(self.subcategoryButtonSize, self.subcategoryButtonSize);
+	self:ClearCategoryFrames();
 end
 
 function HousingCatalogCategoriesMixin:OnEvent(event, ...)
@@ -241,9 +242,11 @@ function HousingCatalogCategoriesMixin:IsAllCategoryFocused()
 end
 
 function HousingCatalogCategoriesMixin:SetCategoryNotification(categoryID, shown)
-	local categoryFrame = self.categoryFramesByID[categoryID];
-	if categoryFrame then
-		categoryFrame:SetNotificationShown(shown);
+	if self.categoryFramesByID then 
+		local categoryFrame = self.categoryFramesByID[categoryID];
+		if categoryFrame then
+			categoryFrame:SetNotificationShown(shown);
+		end
 	end
 end
 

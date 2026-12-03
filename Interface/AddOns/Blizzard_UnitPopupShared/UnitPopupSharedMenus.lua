@@ -60,6 +60,7 @@ function UnitPopupMenuFriendlyPlayerInteract:GetEntries()
 		UnitPopupTradeButtonMixin, 
 		UnitPopupFollowButtonMixin,
 		UnitPopupDuelButtonMixin,
+		UnitPopupDuelToTheDeathButtonMixin,
 		UnitPopupPetBattleDuelButtonMixin,
 	}
 end 
@@ -324,11 +325,13 @@ UnitPopupMenuTarget = CreateFromMixins(UnitPopupTopLevelMenuMixin);
 UnitPopupManager:RegisterMenu("TARGET", UnitPopupMenuTarget);
 function UnitPopupMenuTarget:GetEntries()
 	return {
-		UnitPopupRaidTargetButtonMixin, 
-		UnitPopupSetFocusButtonMixin, 
-		UnitPopupAddFriendButtonMixin, 
+		UnitPopupGamepadInteractButtonMixin,
+		UnitPopupRaidTargetButtonMixin,
+		UnitPopupSetFocusButtonMixin,
+		UnitPopupClearFocusButtonMixin,
+		UnitPopupAddFriendButtonMixin,
 		UnitPopupAddFriendMenuButtonMixin,
-		UnitPopupOtherSubsectionTitle, 
+		UnitPopupOtherSubsectionTitle,
 		UnitPopupVoiceChatButtonMixin,
 		UnitPopupEnterEditModeMixin,
 	}

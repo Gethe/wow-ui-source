@@ -40,6 +40,10 @@ local function GetJourneysForNavBar()
 		tinsert(journeysList, {text = encounter.name, id = encounter.factionID, func = function() SelectJourneyFromNavBar(encounter) end});
 	end
 
+	for _, pvpJourney in ipairs(EncounterJournal.JourneysFrame.pvpJourneyData) do
+		tinsert(journeysList, {text = pvpJourney.name, id = pvpJourney.factionID, func = function() SelectJourneyFromNavBar(pvpJourney) end});
+	end
+
 	return journeysList;
 end
 
@@ -88,20 +92,24 @@ function JourneysFrameMixin:Refresh()
 	self.dataProvider = dataProvider;
 	self.renownJourneyData = {};
 	self.encountersJourneyData = {};
+	self.pvpJourneyData = {};
 
 	-- Collect Renown/Major Factions
 	for _, id in ipairs(renownIDs) do
 		if not C_MajorFactions.IsMajorFactionHiddenFromExpansionPage(id) then
+			local majorFactionData = C_MajorFactions.GetMajorFactionData(id);
 			if C_MajorFactions.ShouldDisplayMajorFactionAsJourney(id) then
-				tinsert(self.encountersJourneyData, C_MajorFactions.GetMajorFactionData(id));
+				local bestCategoryForFaction = C_PvP.IsFactionForAnyPVPSeasonJourney(id) and self.pvpJourneyData or self.encountersJourneyData;
+				tinsert(bestCategoryForFaction, majorFactionData);
 			else
-				tinsert(self.renownJourneyData, C_MajorFactions.GetMajorFactionData(id));
+				tinsert(self.renownJourneyData, majorFactionData);
 			end
 		end
 	end
 
 	table.sort(self.renownJourneyData, JourneysMajorFactionSort);
 	table.sort(self.encountersJourneyData, JourneysMajorFactionSort);
+	table.sort(self.pvpJourneyData, JourneysMajorFactionSort);
 
 	if #self.renownJourneyData >= 1 then
 		self:AddCategoryHeader(JOURNEYS_RENOWN_LABEL);
@@ -122,6 +130,18 @@ function JourneysFrameMixin:Refresh()
 
 		for _, encounter in ipairs(self.encountersJourneyData) do
 			dataProvider:Insert(encounter);
+		end
+	end
+
+	if #self.pvpJourneyData >= 1 then
+		if #self.renownJourneyData >= 1 or #self.encountersJourneyData >= 1 then
+			self:AddDivider();
+		end
+
+		self:AddCategoryHeader(JOURNEYS_PVP_LABEL);
+
+		for _, pvpJourney in ipairs(self.pvpJourneyData) do
+			dataProvider:Insert(pvpJourney);
 		end
 	end
 
@@ -233,7 +253,7 @@ function JourneysFrameMixin:SetupJourneysList()
 
 		button.JourneyCardProgressBar:SetShown(not isLocked);
 		if isLocked then
-			button.JourneyCardLevel:SetText(MAJOR_FACTION_BUTTON_FACTION_LOCKED);
+			button.JourneyCardLevel:SetText(JOURNEYS_JOURNEY_LOCKED_LABEL);
 		elseif button.majorFactionData.paragonInfo and button.majorFactionData.maxLevel == button.majorFactionData.renownLevel then
 			local paragonInfo = button.majorFactionData.paragonInfo;
 
@@ -314,6 +334,17 @@ function JourneysFrameMixin:ResetView(majorFactionData, majorfactionID)
 	end
 end
 
+function JourneysFrameMixin:GetDisplayedMajorFactionID()
+	local displayedMajorFactionData = nil;
+	if self.JourneyProgress:IsShown() then
+		displayedMajorFactionData = self.JourneyProgress.majorFactionData;
+	elseif self.JourneyOverview:IsShown() then
+		displayedMajorFactionData = self.JourneyOverview.majorFactionData;
+	end
+
+	return displayedMajorFactionData and displayedMajorFactionData.factionID or nil;
+end
+
 -------------------------------------[[ Renown Card Button ]]-------------------------------------------------------
 RenownCardButtonMixin = {};
 
@@ -361,12 +392,11 @@ JourneyProgressFrameMixin = {};
 
 function JourneyProgressFrameMixin:OnLoad()
 	local function RewardResetter(framePool, frame)
-		frame.RewardCardName:SetText("");
-		frame.RewardCardIcon:SetTexture(nil);
+		frame:Reset();
 		Pool_HideAndClearAnchors(framePool, frame);
 	end
 
-	self.rewardPool = CreateFramePool("FRAME", self, "JourneyProgressRewardCardTemplate", RewardResetter);
+	self.rewardPool = CreateFramePool("BUTTON", self, "JourneyProgressRewardCardTemplate", RewardResetter);
 end
 
 function JourneyProgressFrameMixin:OnShow()
@@ -634,49 +664,8 @@ function JourneyProgressFrameMixin:SetRewards(level)
 	for idx, reward in ipairs(rewardInfo) do
 		if idx <= MAX_REWARD_CARDS_TO_DISPLAY then
 			local rewardFrame = self.rewardPool:Acquire();
-			rewardFrame.RewardCardName:SetText(reward.name);
-			rewardFrame.RewardCardIcon:SetTexture(reward.icon);
-
 			local readyToClaim = self.actualLevel >= level and reward.isCollected == false;
-
-			if readyToClaim then
-				rewardFrame.PulseAnim:Play();
-				rewardFrame.RewardCardBGGlow:Show();
-			else
-				rewardFrame.PulseAnim:Stop();
-				rewardFrame.RewardCardBGGlow:Hide();
-			end
-
-			rewardFrame:SetScript("OnEnter", function(frame)
-				GameTooltip:SetOwner(frame, "ANCHOR_RIGHT");
-				GameTooltip_SetTitle(GameTooltip, reward.name);
-
-				local wrapText = false;
-				if reward.isAccountUnlock then
-					GameTooltip_AddColoredLine(GameTooltip, RENOWN_REWARD_ACCOUNT_UNLOCK_LABEL, ACCOUNT_WIDE_FONT_COLOR, wrapText);
-				end
-
-				GameTooltip_AddBlankLineToTooltip(GameTooltip);
-				GameTooltip_AddNormalLine(GameTooltip, reward.description);
-
-				if reward.isCollected then
-					GameTooltip_AddBlankLineToTooltip(GameTooltip);
-					GameTooltip_AddColoredLine(GameTooltip, JOURNEYS_KNOWN_ITEM, ERROR_COLOR, wrapText);
-				elseif readyToClaim then
-					GameTooltip_AddBlankLineToTooltip(GameTooltip);
-					GameTooltip_AddColoredLine(GameTooltip, JOURNEYS_UNCLAIMED_ITEM, LIGHTBLUE_FONT_COLOR, wrapText);
-				end
-
-				GameTooltip:Show();
-
-				EventRegistry:TriggerEvent("JourneyProgressFrame.RewardFrame.OnEnter", self, GameTooltip, reward.name, reward.description);
-			end);
-
-			rewardFrame:SetScript("OnLeave", function(frame)
-				if GameTooltip:GetOwner() == frame then
-					GameTooltip_Hide();
-				end
-			end);
+			rewardFrame:Init(reward, readyToClaim);
 
 			if #rewardInfo == 1 then
 				rewardFrame:SetPoint("TOP", self.DividerTexture, "BOTTOM", 0, -50);
@@ -706,6 +695,90 @@ function JourneyProgressFrameMixin:SetRewards(level)
 			rewardFrame:Show();
 		end
 	end
+end
+
+-------------------------------------[[ Journey "Progress" Reward Card ]]-------------------------------------------------------
+JourneyProgressRewardCardMixin = {};
+
+function JourneyProgressRewardCardMixin:OnEnter()
+	local reward = self.reward;
+
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	GameTooltip_SetTitle(GameTooltip, reward.name);
+
+	local wrapText = false;
+	if reward.isAccountUnlock then
+		GameTooltip_AddColoredLine(GameTooltip, RENOWN_REWARD_ACCOUNT_UNLOCK_LABEL, ACCOUNT_WIDE_FONT_COLOR, wrapText);
+	end
+
+	GameTooltip_AddBlankLineToTooltip(GameTooltip);
+	GameTooltip_AddNormalLine(GameTooltip, reward.description);
+
+	if reward.isCollected then
+		GameTooltip_AddBlankLineToTooltip(GameTooltip);
+		GameTooltip_AddColoredLine(GameTooltip, JOURNEYS_KNOWN_ITEM, ERROR_COLOR, wrapText);
+	elseif self.readyToClaim then
+		GameTooltip_AddBlankLineToTooltip(GameTooltip);
+		GameTooltip_AddColoredLine(GameTooltip, JOURNEYS_UNCLAIMED_ITEM, LIGHTBLUE_FONT_COLOR, wrapText);
+	end
+
+	GameTooltip:Show();
+
+	if self:CanPreviewInDressingRoom() then
+		self:SetScript("OnUpdate", RenownRewardUtil.UpdateDressingRoomPreviewCursor);
+	end
+
+	EventRegistry:TriggerEvent("JourneyProgressFrame.RewardFrame.OnEnter", self:GetParent(), GameTooltip, reward.name, reward.description);
+end
+
+function JourneyProgressRewardCardMixin:OnLeave()
+	self:SetScript("OnUpdate", nil);
+	ResetCursor();
+
+	if GameTooltip:GetOwner() == self then
+		GameTooltip_Hide();
+	end
+end
+
+function JourneyProgressRewardCardMixin:OnClick()
+	if not IsModifiedClick("DRESSUP") then
+		return;
+	end
+
+	RenownRewardUtil.PreviewRenownRewardInDressingRoom(self.reward);
+end
+
+function JourneyProgressRewardCardMixin:CanPreviewInDressingRoom()
+	return RenownRewardUtil.CanPreviewRenownRewardInDressingRoom(self.reward);
+end
+
+function JourneyProgressRewardCardMixin:Init(reward, readyToClaim)
+	self.reward = reward;
+	self.readyToClaim = readyToClaim;
+
+	self.RewardCardName:SetText(reward.name);
+	self.RewardCardIcon:SetTexture(reward.icon);
+
+	if readyToClaim then
+		self.PulseAnim:Play();
+		self.RewardCardBGGlow:Show();
+	else
+		self.PulseAnim:Stop();
+		self.RewardCardBGGlow:Hide();
+	end
+end
+
+function JourneyProgressRewardCardMixin:Reset()
+	if self:IsMouseMotionFocus() then
+		-- You can scroll the track while hovering over a card, so let's clean up just to be safe
+		self:OnLeave();
+	end
+
+	self.reward = nil;
+	self.readyToClaim = nil;
+
+	self.RewardCardName:SetText("");
+	self.RewardCardIcon:SetTexture(nil);
 end
 
 -------------------------------------[[ Journey "Progress" Locked State Frame ]]-------------------------------------------------------

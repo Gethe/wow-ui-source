@@ -198,15 +198,19 @@ local function GetDistanceString(distance)
 end
 
 function SuperTrackedFrameMixin:UpdateDistanceText()
+	local distance;
 	if not self.isClamped then
-		local distance = Round(C_Navigation.GetDistance());
-		if self.distance ~= distance then
-			self.DistanceText:SetText(IN_GAME_NAVIGATION_RANGE:format(GetDistanceString(distance)));
-			self.distance = distance;
+		distance = C_Navigation.GetDistance();
+		if distance then
+			distance = Round(distance);
+			if self.distance ~= distance then
+				self.DistanceText:SetText(IN_GAME_NAVIGATION_RANGE:format(GetDistanceString(distance)));
+			end
 		end
+		self.distance = distance;
 	end
 
-	self.DistanceText:SetShown(not self.isClamped);
+	self.DistanceText:SetShown(distance and not self.isClamped);
 end
 
 function SuperTrackedFrameMixin:UpdateIconSize()

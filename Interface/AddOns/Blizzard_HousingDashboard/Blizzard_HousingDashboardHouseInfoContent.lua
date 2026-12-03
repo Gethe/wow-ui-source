@@ -7,79 +7,21 @@ local HouseInfoLifetimeEvents =
 function HousingDashboardHouseInfoMixin:OnLoad()
 	FrameUtil.RegisterFrameForEvents(self, HouseInfoLifetimeEvents);
 
-	self:UpdateNoHousesDashboard();
-
 	self.HouseFinderButton:SetTextToFit(HOUSING_DASHBOARD_HOUSEFINDERBUTTON);
 	self.HouseFinderButton:SetScript("OnClick", self.OnHouseFinderButtonClicked);
+
+	self.VisitCodeButton:SetTextToFit(HOUSING_DASHBOARD_VISITCODE_BUTTON);
+	self.VisitCodeButton:SetScript("OnClick", GenerateClosure(self.OnVisitCodeButtonClicked, self));
 
 	EventRegistry:RegisterCallback("HouseDropdown.HouseListLoading", self.OnHouseListLoading, self);
 	EventRegistry:RegisterCallback("HouseDropdown.HouseListUpdated", self.OnHouseListUpdated, self);
 	EventRegistry:RegisterCallback("HouseDropdown.HouseSelected", self.OnHouseSelected, self);
+	EventRegistry:RegisterCallback("HouseInfoContent.TabChanged", self.OnTabSelected, self);
 end
 
-function HousingDashboardHouseInfoMixin:UpdateNoHousesDashboard()
-	local backgroundAtlas = "housing-dashboard-bg-empty";
-
-	local noHouseButtonText = HOUSING_DASHBOARD_HOUSEFINDERBUTTON;
-	local noHouseButtonScript = self.OnHouseFinderButtonClicked;
-	local noHouseButtonAnchor = {point = "TOP", parent = self.DashboardNoHousesFrame.TitleText, relativePoint = "BOTTOM", xOffset = 0, yOffset = -24};
-	local noHouseButtonShown = true;
-
-	local titleText = HOUSING_DASHBOARD_NO_HOUSE_TEXT;
-	local titleMaxLines = 0;
-	local titleFont = "Game15Font_Shadow";
-	local titleAnchor = { point = "CENTER", parent = self, relativePoint = "CENTER", xOffset = 0, yOffset = 34 };
-	local titleJustifyH = "CENTER";
-
-	local subtitleShown = false;
-	local subtitleAnchor = { point = "LEFT", parent = self, relativePoint = "LEFT", xOffset = 53, yOffset = 0 };
-	local subtitleText = HOUSING_DASHBOARD_START_TUTORIAL_DESCRIPTION_TEXT;
-
-	local textMaxWidth = 540;
-
-	if (C_Housing.HasHousingExpansionAccess() == false) then
-		noHouseButtonShown = false;
-		titleText = HOUSING_DASHBOARD_NO_EXPANSION_TEXT;
-		titleAnchor = { point = "CENTER", parent = self, relativePoint = "CENTER", xOffset = 0, yOffset = 0 };
-	-- Using quest bits here since account cvars don't scope BNet account
-	elseif not HousingTutorialUtil.BoughtHouseQuestComplete() then
-		backgroundAtlas = "housing-dashboard-bg-welcome";
-		noHouseButtonText = HOUSING_DASHBOARD_START_TUTORIAL_BUTTON_TEXT;
-		noHouseButtonScript = self.OnTutorialButtonClicked;
-		noHouseButtonAnchor = { point = "TOPLEFT", parent = self.DashboardNoHousesFrame.SubtitleText, relativePoint = "BOTTOMLEFT", xOffset = 0, yOffset = -24 };
-		titleText = HOUSING_DASHBOARD_START_TUTORIAL_TEXT;
-		titleMaxLines = 2;
-		titleFont = "GameFontHighlightHuge2";
-		titleAnchor = { point = "BOTTOMLEFT", parent = self.DashboardNoHousesFrame.SubtitleText, relativePoint = "TOPLEFT", xOffset = 0, yOffset = 16 };
-		titleJustifyH = "LEFT";
-		subtitleShown = true;
-		subtitleText = HOUSING_DASHBOARD_START_TUTORIAL_DESCRIPTION_TEXT;
-		textMaxWidth = 320;
-	end
-
-	local noHousesFrame = self.DashboardNoHousesFrame;
-	noHousesFrame.TitleText:ClearAllPoints();
-	noHousesFrame.SubtitleText:ClearAllPoints();
-
-	noHousesFrame.Background:SetAtlas(backgroundAtlas, TextureKitConstants.UseAtlasSize);
-
-	noHousesFrame.NoHouseButton:SetText(noHouseButtonText);
-	noHousesFrame.NoHouseButton:SetScript("OnClick", function() noHouseButtonScript(self) end);
-	noHousesFrame.NoHouseButton:ClearAllPoints();
-	noHousesFrame.NoHouseButton:SetPoint(noHouseButtonAnchor.point, noHouseButtonAnchor.parent, noHouseButtonAnchor.relativePoint, noHouseButtonAnchor.xOffset, noHouseButtonAnchor.yOffset);
-	noHousesFrame.NoHouseButton:SetShown(noHouseButtonShown);
-
-	noHousesFrame.TitleText:SetText(titleText);
-	noHousesFrame.TitleText:SetMaxLines(titleMaxLines);
-	noHousesFrame.TitleText:SetFontObject(titleFont);
-	noHousesFrame.TitleText:SetPoint(titleAnchor.point, titleAnchor.parent, titleAnchor.relativePoint, titleAnchor.xOffset, titleAnchor.yOffset);
-	noHousesFrame.TitleText:SetJustifyH(titleJustifyH);
-	noHousesFrame.TitleText:SetWidth(textMaxWidth);
-
-	noHousesFrame.SubtitleText:SetShown(subtitleShown);
-	noHousesFrame.SubtitleText:SetPoint(subtitleAnchor.point, subtitleAnchor.parent, subtitleAnchor.relativePoint, subtitleAnchor.xOffset, subtitleAnchor.yOffset);
-	noHousesFrame.SubtitleText:SetText(subtitleText);
-	noHousesFrame.SubtitleText:SetWidth(textMaxWidth);
+function HousingDashboardHouseInfoMixin:OnTabSelected(tabInfo)
+	self.VisitCodeButton:SetShown(tabInfo.showVisitCode);
+	self.HouseFinderButton:SetShown(tabInfo.showHouseFinder);
 end
 
 function HousingDashboardHouseInfoMixin:OnEvent(event, ...)
@@ -90,6 +32,16 @@ function HousingDashboardHouseInfoMixin:OnEvent(event, ...)
 	end
 end
 
+function HousingDashboardHouseInfoMixin:OnShow()
+	if self.ContentFrame.tabsInitialized then
+		self.ContentFrame:SetTab(self.ContentFrame:GetTab());
+	end
+end
+
+function HousingDashboardHouseInfoMixin:OnHide()
+	HideUIPanel(HousingVisitCodeFrame);
+end
+
 function HousingDashboardHouseInfoMixin:OnHouseListLoading(isLoading)
 	self.LoadingSpinner:SetShown(isLoading);
 end
@@ -97,19 +49,10 @@ end
 function HousingDashboardHouseInfoMixin:OnHouseListUpdated(houseInfoList)
 	self.ContentFrame.InitiativesFrame:OnHouseListUpdated(houseInfoList)
 	self.ContentFrame.HouseUpgradeFrame:OnHouseListUpdated(houseInfoList);
+	self.ContentFrame:OnHouseListUpdated(houseInfoList);
 
-	if #houseInfoList > 0 then
-		self.DashboardNoHousesFrame:Hide();
-		self.HouseFinderButton:Show();
-		self.ContentFrame:Initialize();
-		self.ContentFrame:Show();
-	else
-		self.DashboardNoHousesFrame:Show();
-		self.HouseFinderButton:Hide();
-		self.ContentFrame:Hide();
-	end
-
-	self:GetParent():UpdateSizeToContent(self);
+	self.ContentFrame:Initialize();
+	self.ContentFrame:Show();
 end
 
 function HousingDashboardHouseInfoMixin:OnHouseSelected(houseInfoID)
@@ -127,10 +70,9 @@ function HousingDashboardHouseInfoMixin:OnHouseFinderButtonClicked()
 	PlaySound(SOUNDKIT.HOUSING_DASHBOARD_HOUSEFINDER_CLICK);
 end
 
-function HousingDashboardHouseInfoMixin:OnTutorialButtonClicked()
-	C_Housing.StartTutorial();
-
-	PlaySound(SOUNDKIT.HOUSING_DASHBOARD_BUTTON_CLICK);
+function HousingDashboardHouseInfoMixin:OnVisitCodeButtonClicked()
+	ShowUIPanel(HousingVisitCodeFrame);
+	PlaySound(SOUNDKIT.HOUSING_DASHBOARD_HOUSEFINDER_CLICK);
 end
 
 HousingDashboardHouseInfoContentFrameMixin = {};
@@ -139,21 +81,35 @@ function HousingDashboardHouseInfoContentFrameMixin:Initialize()
 	if not self.tabsInitialized then
 		TabSystemOwnerMixin.OnLoad(self);
 		self:SetTabSystem(self.TabSystem);
+		self.houseOverviewTabID = self:AddNamedTab(HOUSING_DASHBOARD_DASHBOARD, self.OverviewFrame);
 		self.houseUpgradeTabID = self:AddNamedTab(HOUSING_DASHBOARD_HOUSEUPGRADE, self.HouseUpgradeFrame);
 		self.endeavorTabID = self:AddNamedTab(HOUSING_DASHBOARD_ENDEAVOR, self.InitiativesFrame);
+
+		self.tabInfos = {};
+		self.tabInfos[self.houseOverviewTabID] = {showHouseDropdown = false, showVisitCode = true, showHouseFinder = false};
+		self.tabInfos[self.houseUpgradeTabID] = {showHouseDropdown = true, showVisitCode = false, showHouseFinder = true};
+		self.tabInfos[self.endeavorTabID] = {showHouseDropdown = true, showVisitCode = false, showHouseFinder = true};
+
 		self.tabsInitialized = true;
 	end
 
 	self:UpdateTabs();
 end
 
+function HousingDashboardHouseInfoContentFrameMixin:OnHouseListUpdated(houseInfoList)
+	self.houseInfoList = houseInfoList;
+end
+
 function HousingDashboardHouseInfoContentFrameMixin:UpdateTabs()
+	local overviewTabAvailable = self:IsTabAvailable(self.houseOverviewTabID);
 	local houseUpgradeAvailable = self:IsTabAvailable(self.houseUpgradeTabID);
 	local endeavorTabAvailable = self:IsTabAvailable(self.endeavorTabID);
 
+	self.TabSystem:SetTabShown(self.houseOverviewTabID, overviewTabAvailable);
 	self.TabSystem:SetTabShown(self.houseUpgradeTabID, houseUpgradeAvailable);
 	self.TabSystem:SetTabShown(self.endeavorTabID, endeavorTabAvailable);
 	self.TabSystem:SetTabEnabled(self.endeavorTabID, C_NeighborhoodInitiative.IsInitiativeEnabled(), HOUSING_ENDEAVORS_DISABLED);
+	self.TabSystem:SetTabEnabled(self.houseUpgradeTabID, true);
 
 	local playerMeetsReqLevel = C_NeighborhoodInitiative.PlayerMeetsRequiredLevel();
 	local playerHasInitiativeAccess = C_NeighborhoodInitiative.PlayerHasInitiativeAccess();
@@ -164,6 +120,11 @@ function HousingDashboardHouseInfoContentFrameMixin:UpdateTabs()
 		self.TabSystem:SetTabEnabled(self.endeavorTabID, playerHasInitiativeAccess, HOUSING_ENDEAVORS_DISABLED);
 	end
 
+	if #self.houseInfoList == 0 then
+		self.TabSystem:SetTabEnabled(self.houseUpgradeTabID, false);
+		self.TabSystem:SetTabEnabled(self.endeavorTabID, false);
+	end
+
 	local currentTab = self:GetTab();
 	if not currentTab or not self:IsTabAvailable(currentTab) then
 		self:SetToDefaultAvailableTab();
@@ -171,13 +132,14 @@ function HousingDashboardHouseInfoContentFrameMixin:UpdateTabs()
 end
 
 function HousingDashboardHouseInfoContentFrameMixin:SetToDefaultAvailableTab()
-	if self:IsTabAvailable(self.houseUpgradeTabID) then
-		self:SetTab(self.houseUpgradeTabID);
+	if self:IsTabAvailable(self.houseOverviewTabID) then
+		self:SetTab(self.houseOverviewTabID);
 	end
 end
 
 function HousingDashboardHouseInfoContentFrameMixin:SetTab(tabID)
 	TabSystemOwnerMixin.SetTab(self, tabID);
+	EventRegistry:TriggerEvent("HouseInfoContent.TabChanged", self.tabInfos[tabID]);
 end
 
 function HousingDashboardHouseInfoContentFrameMixin:IsTabAvailable(tabID)
@@ -195,4 +157,117 @@ function HouseFinderButtonMixin:OnClick()
 	HideUIPanel(HousingDashboardFrame);
 	
 	PlaySound(SOUNDKIT.HOUSING_DASHBOARD_HOUSEFINDER_CLICK);
+end
+
+local VisitCodeFrameShownEvents =
+{
+	"VISIT_CODE_INFO_RECEIVED",
+};
+
+HousingVisitCodeFrameMixin = {};
+
+function HousingVisitCodeFrameMixin:OnLoad()
+	self.VisitButton:SetScript("OnClick", GenerateClosure(self.OnVisitButtonClicked, self));
+
+	self.VisitCodeBox.EditBox:SetAutoFocus(false);
+	self.VisitCodeBox.EditBox:SetScript("OnTextChanged", function(editBox, isUserChange)
+		InputScrollFrame_OnTextChanged(editBox, isUserChange);
+		self:CheckIsValid();
+	end);
+end
+
+function HousingVisitCodeFrameMixin:OnEvent(event, ...)
+	if event == "VISIT_CODE_INFO_RECEIVED" then
+		self:OnVisitCodeInfoReceived(...);
+	end
+end
+
+function HousingVisitCodeFrameMixin:OnShow()
+	FrameUtil.RegisterFrameForEvents(self, VisitCodeFrameShownEvents);
+end
+
+function HousingVisitCodeFrameMixin:OnHide()
+	FrameUtil.UnregisterFrameForEvents(self, VisitCodeFrameShownEvents);
+	self:ClearData();
+end
+
+function HousingVisitCodeFrameMixin:GetInputText()
+	local inputText = self.VisitCodeBox.EditBox:GetText();
+	if inputText and inputText ~= "" then
+		inputText = strtrim(inputText);
+	end
+	return inputText;
+end
+
+function HousingVisitCodeFrameMixin:CheckIsValid()
+	local notEmpty = UserEditBoxNonEmpty(self.VisitCodeBox.EditBox);
+	local locallyValid = false;
+
+	if notEmpty then
+		locallyValid = C_Housing.IsVisitCodeValid(self:GetInputText());
+	end
+
+	self.VisitButton:Disable();
+	self:ClearInfoDisplay();
+	self.VisitCodeInvalid:SetShown(not locallyValid and notEmpty);
+
+	if locallyValid then
+		self.pendingCode = self:GetInputText();
+		C_Housing.RequestVisitCodeInfo(self.pendingCode);
+	else
+		self.pendingCode = nil;
+	end
+end
+
+function HousingVisitCodeFrameMixin:OnVisitCodeInfoReceived(ownerGUID, expireTime, showcaseType, neighborhoodName, plotID)
+	if not self.pendingCode or self.pendingCode ~= self:GetInputText() then
+		return;
+	end
+
+	local notExpired = (expireTime == 0) or (expireTime > GetServerTime());
+	if not notExpired then
+		self:ClearInfoDisplay();
+		self.VisitButton:Disable();
+		self.VisitCodeInvalid:Show();
+		return;
+	end
+
+	local ownerName = ownerGUID and ownerGUID ~= "" and select(6, GetPlayerInfoByGUID(ownerGUID)) or nil;
+	self.OwnerName:SetText(ownerName or UNKNOWN);
+	self.OwnerName:Show();
+
+	if expireTime == 0 then
+		self.Expiration:Hide();
+	else
+		local timeLeftStr = SecondsToTime(expireTime - GetServerTime(), false, true, 1); -- noSeconds, notAbbreviated, maxCount -> Show seconds, don't abbreviate units, only show one (largest) unit
+		self.Expiration:SetText(timeLeftStr);
+		self.Expiration:Show();
+	end
+
+	self.ShowcaseType:SetText(HousingShowcaseTypeStrings[showcaseType]);
+	self.ShowcaseType:Show();
+
+	self.Location:SetText(HOUSING_DASHBOARD_ADDRESS:format(plotID, neighborhoodName));
+	self.Location:Show();
+
+	self.VisitButton:Enable();
+end
+
+function HousingVisitCodeFrameMixin:OnVisitButtonClicked()
+	 C_Housing.VisitVisitCode(self:GetInputText());
+end
+
+function HousingVisitCodeFrameMixin:ClearInfoDisplay()
+	self.OwnerName:Hide();
+	self.Expiration:Hide();
+	self.ShowcaseType:Hide();
+	self.Location:Hide();
+end
+
+function HousingVisitCodeFrameMixin:ClearData()
+	self.VisitCodeBox.EditBox:SetText("");
+	self.VisitButton:Disable();
+	self.VisitCodeInvalid:Hide();
+	self.pendingCode = nil;
+	self:ClearInfoDisplay();
 end

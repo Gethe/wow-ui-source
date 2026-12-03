@@ -374,6 +374,17 @@ local HousingCatalogUI =
 			},
 		},
 		{
+			Name = "PurchaseDecor",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Prepare a purchase of one decor item using the current vendor inventory; The purchase request is not sent to the server yet" },
+
+			Arguments =
+			{
+				{ Name = "decorID", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "RequestHousingMarketInfoRefresh",
 			Type = "Function",
 		},
@@ -521,6 +532,38 @@ local HousingCatalogUI =
 			},
 		},
 		{
+			Name = "HousingBuyFromUICurrencyCost",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "currencyID", Type = "number", Nilable = false },
+				{ Name = "amount", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "HousingBuyFromUIInfo",
+			Type = "Structure",
+			Documentation = { "Describes what it costs to purchase an entry directly from the UI, rather than from a vendor; Uses server-provided vendor prices" },
+			Fields =
+			{
+				{ Name = "isEligible", Type = "bool", Nilable = false, Default = false, Documentation = { "True if the entry has been collected and has no known vendor inventory restrictions; Enables UI purchase controls but does not check affordability" } },
+				{ Name = "priceAvailable", Type = "bool", Nilable = false, Default = true, Documentation = { "False if extended price data is unavailable; Do not display a partial price" } },
+				{ Name = "copperCost", Type = "WOWMONEY", Nilable = false, Default = 0, Documentation = { "Gold cost in copper for the entire stack; May be zero" } },
+				{ Name = "stackCount", Type = "number", Nilable = false, Default = 1, Documentation = { "Number of items sold for the displayed price" } },
+				{ Name = "currencies", Type = "table", InnerType = "HousingBuyFromUICurrencyCost", Nilable = false, Documentation = { "Additional currencies spent, in display units; Excludes tracked currency requirements" } },
+				{ Name = "items", Type = "table", InnerType = "HousingBuyFromUIItemCost", Nilable = false },
+			},
+		},
+		{
+			Name = "HousingBuyFromUIItemCost",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "itemID", Type = "number", Nilable = false },
+				{ Name = "amount", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "HousingCatalogCategoryInfo",
 			Type = "Structure",
 			Fields =
@@ -564,6 +607,7 @@ local HousingCatalogUI =
 				{ Name = "quality", Type = "ItemQuality", Nilable = true },
 				{ Name = "firstAcquisitionBonus", Type = "number", Nilable = false, Documentation = { "House XP that can be gained upon acquiring this entry for the first time" } },
 				{ Name = "sourceText", Type = "cstring", Nilable = false, Documentation = { "Describes specific sources this entry may be gained from; Faction-specific sources may or may not be included based on the current player's faction" } },
+				{ Name = "buyFromUIInfo", Type = "HousingBuyFromUIInfo", Nilable = true, Documentation = { "Present only for entries available directly from the UI rather than the catalog shop, when included in the current decor vendor inventory" } },
 			},
 		},
 		{

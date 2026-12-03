@@ -56,6 +56,7 @@ local HousingUIShared =
 				{ Name = "plotReserved", Type = "bool", Nilable = true },
 				{ Name = "neighborhoodGUID", Type = "WOWGUID", Nilable = true },
 				{ Name = "houseGUID", Type = "WOWGUID", Nilable = true },
+				{ Name = "privateVisitCode", Type = "string", Nilable = true },
 			},
 		},
 		{

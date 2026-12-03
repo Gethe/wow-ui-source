@@ -318,9 +318,23 @@ function AuctionHouseUtil.GetItemDisplayText(itemName, itemLevel)
 	return itemName;
 end
 
+function AuctionHouseUtil.GetItemKeyDisplayLevel(itemKey)
+	if AuctionHouse_ShouldUseRequiredLevel() then
+		local requiredLevel = C_AuctionHouse.GetItemKeyRequiredLevel(itemKey);
+		if requiredLevel == 0 then
+			return nil;
+		end
+		return requiredLevel;
+	end
+
+	return itemKey.itemLevel;
+end
+
 function AuctionHouseUtil.GetItemDisplayTextFromItemKey(itemKey, itemKeyInfo, hideItemLevel)
-	local shouldDisplayItemLevel = itemKeyInfo.isEquipment and itemKey.itemLevel and not hideItemLevel;
-	local itemDisplayText = AuctionHouseUtil.GetItemDisplayText(itemKeyInfo.itemName, shouldDisplayItemLevel and itemKey.itemLevel or nil);
+	local displayLevel = AuctionHouseUtil.GetItemKeyDisplayLevel(itemKey);
+
+	local shouldDisplayItemLevel = itemKeyInfo.isEquipment and displayLevel and not hideItemLevel;
+	local itemDisplayText = AuctionHouseUtil.GetItemDisplayText(itemKeyInfo.itemName, shouldDisplayItemLevel and displayLevel or nil);
 	local itemQuality = itemKeyInfo.quality;
 
 	local colorData = ColorManager.GetColorDataForItemQuality(itemQuality);
@@ -366,8 +380,9 @@ end
 
 function AuctionHouseUtil.GetDisplayTextFromOwnedAuctionData(ownedAuctionData, itemKeyInfo, hideItemLevel)
 	local itemKey = ownedAuctionData.itemKey;
-	local shouldDisplayItemLevel = itemKeyInfo.isEquipment and itemKey.itemLevel and not hideItemLevel;
-	local itemDisplayText = AuctionHouseUtil.GetItemDisplayText(itemKeyInfo.itemName, shouldDisplayItemLevel and itemKey.itemLevel or nil);
+	local displayLevel = AuctionHouseUtil.GetItemKeyDisplayLevel(itemKey);
+	local shouldDisplayItemLevel = itemKeyInfo.isEquipment and displayLevel and not hideItemLevel;
+	local itemDisplayText = AuctionHouseUtil.GetItemDisplayText(itemKeyInfo.itemName, shouldDisplayItemLevel and displayLevel or nil);
 
 	local itemQualityColor = AuctionHouseUtil.GetItemQualityColorFromOwnedAuctionData(ownedAuctionData, itemKeyInfo);
 	return itemQualityColor:WrapTextInColorCode(itemDisplayText);
@@ -642,6 +657,7 @@ local AuctionHouseErrorToErrorText = {
 	[Enum.AuctionHouseError.LootItem] = ERR_AUCTION_LOOT_ITEM,
 	[Enum.AuctionHouseError.DoubleBid] = ERR_AUCTION_DOUBLE_BID,
 	[Enum.AuctionHouseError.ItemBoundToAccountUntilEquip] = ERR_NOT_SAME_ACCOUNT,
+	[Enum.AuctionHouseError.SelfFound] = ERR_PLAYER_IS_SELF_FOUND_CANNOT_USE_AUCTION_HOUSE,
 };
 
 function AuctionHouseUtil.GetErrorText(auctionHouseError)

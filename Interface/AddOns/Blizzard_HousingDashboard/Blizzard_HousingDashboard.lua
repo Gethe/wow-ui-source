@@ -35,6 +35,13 @@ function HousingDashboardFrameMixin:OnLoad()
 		showHouseDropdown = true,
 	};
 	table.insert(self.tabs, self.collectionTab);
+	self.showcaseTab = {
+		tabButton = self.ShowcaseTabButton,
+		contentFrame = self.ShowcaseContent,
+		titleText = HOUSING_DASHBOARD_SHOWCASE_FRAMETITLE,
+		showHouseDropdown = false,
+	};
+	table.insert(self.tabs, self.showcaseTab);
 
 	self.activeTab = self.houseInfoTab;
 	self.baseWidth = self:GetWidth();
@@ -42,6 +49,12 @@ function HousingDashboardFrameMixin:OnLoad()
 
 	EventRegistry:RegisterCallback("HousingDashboard.OpenToCatalogFrame", function() self:OpenToTab(self.catalogTab); end, self);
 	EventRegistry:RegisterCallback("HousingDashboard.OpenToCollectionFrame", function() self:OpenToTab(self.collectionTab); end, self);
+	EventRegistry:RegisterCallback("HousingDashboard.OpenToShowcaseFrame", function() self:OpenToTab(self.showcaseTab); end, self);
+	EventRegistry:RegisterCallback("HouseInfoContent.TabChanged", self.OnInfoTabSelected, self);
+end
+
+function HousingDashboardFrameMixin:OnInfoTabSelected(tabInfo)
+	self.HouseDropdown:SetShown(tabInfo.showHouseDropdown);
 end
 
 function HousingDashboardFrameMixin:OnShow()
@@ -79,11 +92,13 @@ function HousingDashboardFrameMixin:SetTab(activeTab)
 		tab.contentFrame:SetShown(isActive);
 		if isActive then
 			activeTabInfo = tab;
-			self:UpdateSizeToContent(tab.contentFrame);
 		end
 	end
 
-	self.HouseDropdown:SetShown(activeTabInfo and activeTabInfo.showHouseDropdown);
+	--The house info tab manages house dropdown itself through events when it's own tabs change
+	if self.activeTab ~= self.houseInfoTab then
+		self.HouseDropdown:SetShown(activeTabInfo and activeTabInfo.showHouseDropdown);
+	end
 	self:SetTitle(activeTabInfo and activeTabInfo.titleText or HOUSING_DASHBOARD_HOUSEINFO_FRAMETITLE);
 end
 
@@ -98,14 +113,4 @@ function HousingDashboardFrameMixin:OpenInitiativesFrameToTaskID(taskID)
 	end
 	self.HouseInfoContent.ContentFrame:SetTab(self.HouseInfoContent.ContentFrame.endeavorTabID)
 	self.HouseInfoContent.ContentFrame.InitiativesFrame:ScrollToInitiativeTaskID(taskID);
-end
-
-function HousingDashboardFrameMixin:UpdateSizeToContent(contentFrame)
-	if contentFrame.DashboardNoHousesFrame and contentFrame.DashboardNoHousesFrame:IsShown() then
-		local noHousesDashWidth = 800;
-		local noHousesDashHeight = 498;
-		self:SetSize(noHousesDashWidth, noHousesDashHeight);
-	else
-		self:SetSize(self.baseWidth, self.baseHeight);
-	end
 end

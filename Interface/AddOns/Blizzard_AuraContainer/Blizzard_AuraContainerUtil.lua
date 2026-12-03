@@ -502,6 +502,10 @@ function AuraContainerUtil.SetTooltipTextureSlice(options)
 		tooltip.TextureSliceBackground:SetTextureSliceMode(options.sliceMode);
 	end
 
+	if options.shrinkMode then
+		tooltip.TextureSliceBackground:SetTextureSliceShrinkMode(options.shrinkMode);
+	end
+
 	if options.color then
 		tooltip.TextureSliceBackground:SetVertexColor(options.color:GetRGBA());
 	end

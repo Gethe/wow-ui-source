@@ -18,6 +18,13 @@ local metaKeys =
 	META = 12,
 };
 
+local rootMetaKeys = {
+	ALT = { ALT = true, LALT = true, RALT = true },
+	CTRL = { CTRL = true, LCTRL = true, RCTRL = true },
+	SHIFT = { SHIFT = true, LSHIFT = true, RSHIFT = true },
+	META = { META = true, LMETA = true, RMETA = true },
+};
+
 local ignoredKeys =
 {
 	UNKNOWN = true,
@@ -85,6 +92,22 @@ end
 
 function IsMetaKey(key)
 	return metaKeys[key] ~= nil;
+end
+
+-- Returns the "base" meta key for the passed in meta (or "modifier") variant.
+-- Ex: GetBaseMetaKey("LSHIFT") -> "SHIFT", GetBaseMetaKey("RCTRL") -> "CTRL", GetBaseMetaKey("ALT") -> "ALT"
+-- Useful for contexts where you may need to compare a key in an OnKeyUp/Down call with a GetModifiedClick value, for example
+function GetBaseMetaKey(key)
+	if not IsMetaKey(key) then
+		return nil;
+	end
+
+	for baseKey, altKeys in pairs(rootMetaKeys) do
+		if altKeys[key] then
+			return baseKey;
+		end
+	end
+	return nil;
 end
 
 function IsKeyPressIgnoredForBinding(key)

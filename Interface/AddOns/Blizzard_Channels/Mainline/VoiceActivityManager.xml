@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="VoiceActivityManager.lua"/>
+
+	<Frame name="VoiceActivityManager" parent="UIParent" mixin="VoiceActivityManagerMixin">
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>

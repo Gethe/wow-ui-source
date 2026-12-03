@@ -30,6 +30,10 @@ end
 
 function HousingDashboardHouseDropdownMixin:OnHouseListUpdated(houseInfoList)
 	EventRegistry:TriggerEvent("HouseDropdown.HouseListLoading", false);
+
+	--Even if the list is the same, we must inform other UIs that might have registered for this event after the first house list update
+	EventRegistry:TriggerEvent("HouseDropdown.HouseListUpdated", houseInfoList);
+
 	-- Don't bother thrashing everything if nothing in the list has changed
 	-- Which is likely since we re-request this list on every OnShow
 	if self.playerHouseList and tCompare(self.playerHouseList, houseInfoList, 2) then
@@ -37,7 +41,6 @@ function HousingDashboardHouseDropdownMixin:OnHouseListUpdated(houseInfoList)
 	end
 
 	self.playerHouseList = houseInfoList;
-	EventRegistry:TriggerEvent("HouseDropdown.HouseListUpdated", self.playerHouseList);
 
 	if #houseInfoList <= 0 then
 		self.Dropdown:Hide();

@@ -294,6 +294,8 @@ function HousingCornerstoneVisitorFrameSharedMixin:OnLoad()
 	self.GearDropdown:SetupMenu(function(_dropdown, rootDescription)
 		rootDescription:CreateButton(HOUSING_CORNERSTONE_REPORT, GenerateClosure(self.OnReportClicked, self));
 	end);
+
+	self.ViewGuestbookButton:SetScript("OnClick", GenerateClosure(self.OnViewGuestbookClicked, self));
 end
 
 function HousingCornerstoneVisitorFrameSharedMixin:OnReportClicked()
@@ -302,6 +304,15 @@ function HousingCornerstoneVisitorFrameSharedMixin:OnReportClicked()
 		ReportFrame:InitiateReport(reportInfo, self.houseInfo.ownerName, nil, --[[isBnetReport]] false, --[[sendReportWithoutDialog]] false);
 		HideUIPanel(HousingCornerstoneVisitorFrame);
 	end
+end
+
+function HousingCornerstoneVisitorFrameSharedMixin:OnViewGuestbookClicked()
+	if not HousingGuestbookFrame then
+		C_AddOns.LoadAddOn("Blizzard_HousingGuestbook");
+	end
+	HousingGuestbookFrame:SetHouseInfo(self.houseInfo);
+	HideUIPanel(HousingCornerstoneVisitorFrame);
+	ShowUIPanel(HousingGuestbookFrame);
 end
 
 --//////////////////////////////Visitor Frame//////////////////////////////////////////

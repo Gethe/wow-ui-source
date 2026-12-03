@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Graphics.lua"/>
 
 	<Frame name="SettingsAdvancedDropdownTemplate" mixin="SettingsAdvancedDropdownMixin" virtual="true">
@@ -151,9 +150,15 @@
 				</Anchors>
 			</Frame>
 
-			<Frame parentKey="ParticleDensity" parentArray="Controls" inherits="SettingsAdvancedDropdownTemplate">
+			<Frame parentKey="PBRLiquidDetail" parentArray="Controls" inherits="SettingsAdvancedDropdownTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.LiquidDetail" relativePoint="BOTTOMLEFT" y="-10"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="ParticleDensity" parentArray="Controls" inherits="SettingsAdvancedDropdownTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.PBRLiquidDetail" relativePoint="BOTTOMLEFT" y="-10"/>
 				</Anchors>
 			</Frame>
 
@@ -199,9 +204,15 @@
 				</Anchors>
 			</Frame>
 
-			<Frame parentKey="ViewDistance" parentArray="Controls" inherits="SettingsAdvancedSliderTemplate">
+			<Frame parentKey="LightMode" parentArray="Controls" inherits="SettingsAdvancedDropdownTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.ProjectedTextures" relativePoint="BOTTOMLEFT" y="-10"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="ViewDistance" parentArray="Controls" inherits="SettingsAdvancedSliderTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.LightMode" relativePoint="BOTTOMLEFT" y="-10"/>
 				</Anchors>
 			</Frame>
 

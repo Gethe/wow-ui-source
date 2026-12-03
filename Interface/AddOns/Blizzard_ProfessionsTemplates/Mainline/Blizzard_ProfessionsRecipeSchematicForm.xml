@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Frame name="SchematicFormCraftingTemplate" inherits="ProfessionsRecipeSchematicFormTemplate" useParentLevel="true" virtual="true">
+		<Size x="793" y="553"/>
+	</Frame>
+	
+</Ui>

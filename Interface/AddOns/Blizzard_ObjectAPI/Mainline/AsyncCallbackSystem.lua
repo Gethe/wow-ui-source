@@ -9,6 +9,7 @@
 AsyncCallbackAPIType = {
 	ASYNC_QUEST = 1,
 	ASYNC_ITEM = 2,
+	-- SpellSparseRemoval - Spell data is always loaded; ASYNC_SPELL and SpellEventListener resolve synchronously and are kept for addon compatibility.
 	ASYNC_SPELL = 3,
 }
 
@@ -31,8 +32,8 @@ function AsyncCallbackSystemMixin:Init(apiType)
 		function(self, event, ...)
 			if event == self.api.event then
 				local id, success = ...;
-				if success then
-					self:FireCallbacks(id);
+				if success or apiType == AsyncCallbackAPIType.ASYNC_ITEM then
+					self:FireCallbacks(id, success);
 				else
 					self:ClearCallbacks(id);
 				end
@@ -67,13 +68,13 @@ function AsyncCallbackSystemMixin:AddCancelableCallback(id, callbackFunction)
 	end;
 end
 
-function AsyncCallbackSystemMixin:FireCallbacks(id)
+function AsyncCallbackSystemMixin:FireCallbacks(id, success)
 	local callbacks = self:GetCallbacks(id);
 	if callbacks then
 		self:ClearCallbacks(id);
 		for i, callback in ipairs(callbacks) do
 			if callback ~= CANCELED_SENTINEL then
-				xpcall(callback, CallErrorHandler);
+				xpcall(callback, CallErrorHandler, id, success);
 			end
 		end
 
@@ -108,5 +109,6 @@ local function CreateListener(apiType)
 end
 
 ItemEventListener = CreateListener(AsyncCallbackAPIType.ASYNC_ITEM);
+-- SpellSparseRemoval - Resolves synchronously through C_Spell.RequestLoadSpellData; kept for addon compatibility.
 SpellEventListener = CreateListener(AsyncCallbackAPIType.ASYNC_SPELL);
 QuestEventListener = CreateListener(AsyncCallbackAPIType.ASYNC_QUEST);

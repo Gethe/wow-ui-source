@@ -1,9 +1,13 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="HousingDashboardBlueprintDetailsTemplate" mixin="HousingDashboardBlueprintDetailsMixin" virtual="true">
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="1">
-				<Texture parentKey="PreviewBackground" atlas="blueprints-list-preview-bg" texelSnappingBias="0.0" snapToPixelGrid="false" useAtlasSize="false" setAllPoints="true"/>
+				<Texture parentKey="PreviewBackground" atlas="blueprints-list-preview-bg" texelSnappingBias="0.0" snapToPixelGrid="false" useAtlasSize="false">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="0" y="0"/>
+						<Anchor point="BOTTOMRIGHT" x="-2" y="2"/>
+					</Anchors>
+				</Texture>
 			</Layer>
 			<Layer level="ARTWORK">
 				<FontString parentKey="NameText" inherits="GameFontHighlightLarge" justifyH="LEFT">
@@ -64,7 +68,7 @@
 				<Texture parentKey="Background" atlas="housing-basic-panel-background" texelSnappingBias="0.0" snapToPixelGrid="false" useAtlasSize="false">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="0" y="-55"/>
-						<Anchor point="BOTTOMRIGHT" x="0" y="0"/>
+						<Anchor point="BOTTOMRIGHT" x="-2" y="2"/>
 					</Anchors>
 				</Texture>
 			</Layer>

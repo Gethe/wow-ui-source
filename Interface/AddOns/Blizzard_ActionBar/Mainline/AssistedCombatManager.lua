@@ -62,21 +62,7 @@ function AssistedCombatManager:SetActionSpell(actionSpellID)
 		return;
 	end
 
-	self.spellDescription = nil;
-
-	if self.spellDataLoadedCancelCallback then
-		self.spellDataLoadedCancelCallback();
-		self.spellDataLoadedCancelCallback = nil;
-	end
-
-	if actionSpellID then
-		-- store the spell description now so there are no sparse headaches later
-		local spell = Spell:CreateFromSpellID(actionSpellID);
-		self.spellDataLoadedCancelCallback = spell:ContinueWithCancelOnSpellLoad(function()
-			self.spellDescription = spell:GetSpellDescription(actionSpellID);
-			self.spellDataLoadedCancelCallback = nil;
-		end);
-	end
+	self.spellDescription = actionSpellID and C_Spell.GetSpellDescription(actionSpellID) or nil;
 
 	self.actionSpellID = actionSpellID;
 	EventRegistry:TriggerEvent("AssistedCombatManager.OnSetActionSpell", actionSpellID);
@@ -112,6 +98,10 @@ function AssistedCombatManager:ShouldHighlightSpellbookSpell(spellID)
 end
 
 function AssistedCombatManager:IsHighlightableSpellbookSpell(spellID)
+	if not spellID then
+		return;
+	end
+
 	if not self:IsRotationSpell(spellID) then
 		return false;
 	end

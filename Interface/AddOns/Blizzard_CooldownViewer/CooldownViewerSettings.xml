@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<!-- Ignore children for bounds to prevent secret icon from setting entire CDM settings UI as secret -->
 	<Frame name="CooldownViewerSettingsItemTemplate" mixin="CooldownViewerSettingsItemMixin" registerForDrag="LeftButton" ignoreChildrenForBounds="true" virtual="true">
@@ -175,7 +174,7 @@
 					<KeyValue key="newTagID" value="ADVANCED_COOLDOWN_SETTINGS1" type="string"/>
 				</KeyValues>
 				<Anchors>
-					<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="0" y="-28"/>
+					<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" y="-28"/>
 				</Anchors>
 			</Frame>
 			<Frame parentKey="AurasTab" inherits="CooldownViewerSettingsTabWithNewOptionTemplate">

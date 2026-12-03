@@ -492,6 +492,7 @@ function EditModeSystemSettingsDialogMixin:OnLoad()
 	self.pools:CreatePool("FRAME", self.Settings, "EditModeSettingDropdownTemplate");
 	self.pools:CreatePool("FRAME", self.Settings, "EditModeSettingSliderTemplate");
 	self.pools:CreatePool("FRAME", self.Settings, "EditModeSettingCheckboxTemplate");
+	self.pools:CreatePool("FRAME", self.Settings, "EditModeSettingDividerTemplate");
 
 	local function resetExtraButton(pool, button)
 		Pool_HideAndClearAnchors(pool, button);
@@ -567,12 +568,15 @@ function EditModeSystemSettingsDialogMixin:GetSettingPool(settingType)
 		return self.pools:GetPool("EditModeSettingSliderTemplate");
 	elseif settingType == Enum.ChrCustomizationOptionType.Checkbox then
 		return self.pools:GetPool("EditModeSettingCheckboxTemplate");
+	elseif settingType == Enum.EditModeSettingDisplayType.Divider then
+		return self.pools:GetPool("EditModeSettingDividerTemplate");
 	end
 end
 
 function EditModeSystemSettingsDialogMixin:ReleaseAllNonSliders()
 	self.pools:ReleaseAllByTemplate("EditModeSettingDropdownTemplate");
 	self.pools:ReleaseAllByTemplate("EditModeSettingCheckboxTemplate");
+	self.pools:ReleaseAllByTemplate("EditModeSettingDividerTemplate");
 end
 
 function EditModeSystemSettingsDialogMixin:ReleaseNonDraggingSliders()
@@ -604,7 +608,17 @@ function EditModeSystemSettingsDialogMixin:UpdateSettings(systemFrame)
 
 		local systemSettingDisplayInfo = EditModeSettingDisplayInfoManager:GetSystemSettingDisplayInfo(self.attachedToSystem.system);
 		for index, displayInfo in ipairs(systemSettingDisplayInfo) do
-			if self.attachedToSystem:ShouldShowSetting(displayInfo.setting) then
+			-- Dividers do not specify a setting, and should always show, as they're more of a layout organization piece than an actual setting.
+			local validDisplayInfo = false;
+			if displayInfo.type == Enum.EditModeSettingDisplayType.Divider then
+				if not displayInfo.dividerVisibilitySetting or self.attachedToSystem:GetSettingValueBool(displayInfo.dividerVisibilitySetting) then
+					validDisplayInfo = true;
+				end
+			else
+				validDisplayInfo = self.attachedToSystem:ShouldShowSetting(displayInfo.setting);
+			end
+
+			if validDisplayInfo then
 				local settingPool = self:GetSettingPool(displayInfo.type);
 				if settingPool then
 					local settingFrame;

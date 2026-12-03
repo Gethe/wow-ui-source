@@ -1,29 +1,173 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
-	<Frame name="SeasonRewardFrameTemplate" mixin="PVPAchievementRewardMixin" virtual="true">
-		<KeyValues>
-			<KeyValue key="useAchievementDescription" value="false" type="boolean"/>
-		</KeyValues>
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<StatusBar name="PVPSeasonJourneyProgressBarTemplate" drawLayer="BACKGROUND" minValue="0" maxValue="100" defaultValue="0" enableMouse="true" mixin="PVPSeasonJourneyProgressBarMixin" virtual="true">
+		<Size x="140" y="15"/>
+		<BarTexture parentKey="BarTexture" atlas="widgetstatusbar-fill-blue"/>
+		<Layers>
+			<Layer level="BACKGROUND" textureSubLevel="-2">
+				<Texture parentKey="BGLeft" useAtlasSize="true" atlas="widgetstatusbar-bgleft">
+					<Anchors>
+						<Anchor point="LEFT" x="-2"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="BGRight" useAtlasSize="true" atlas="widgetstatusbar-bgright">
+					<Anchors>
+						<Anchor point="RIGHT" x="2"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="BGCenter" atlas="widgetstatusbar-bgcenter">
+					<Size y="18"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.BGLeft" relativePoint="TOPRIGHT"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BGRight" relativePoint="BOTTOMLEFT"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<Texture parentKey="BorderLeft" useAtlasSize="true" atlas="widgetstatusbar-borderleft">
+					<Anchors>
+						<Anchor point="LEFT" x="-8"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="BorderRight" useAtlasSize="true" atlas="widgetstatusbar-borderright">
+					<Anchors>
+						<Anchor point="RIGHT" x="8"/>
+					</Anchors>
+				</Texture>
+				<Texture parentKey="BorderCenter" atlas="widgetstatusbar-bordercenter">
+					<Size y="31"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.BorderLeft" relativePoint="RIGHT"/>
+						<Anchor point="RIGHT" relativeKey="$parent.BorderRight" relativePoint="LEFT"/>
+					</Anchors>
+				</Texture>
+
+				<!-- The level ring covers the left end of the bar, so we center the progress in the blue you can still see to the right of the ring's spike -->
+				<FontString parentKey="Label" inherits="GameFontHighlightMedium" justifyH="CENTER" maxLines="1" wordwrap="false">
+					<Anchors>
+						<Anchor point="LEFT" x="25"/>
+						<Anchor point="RIGHT" x="-2"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="RenownLevelDisplay">
+				<Size x="42" y="37"/>
+				<Anchors>
+					<Anchor point="CENTER" relativePoint="LEFT" x="8"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Ring" atlas="ui-journeys-delve-level-ring" setAllPoints="true"/>
+					</Layer>
+					<Layer level="OVERLAY">
+						<!-- The ring art has a spike on its right side, so the middle of the circle is 2 left of the middle of the texture -->
+						<FontString parentKey="Level" inherits="GameFontNormalMed3" justifyH="CENTER" justifyV="MIDDLE">
+							<Anchors>
+								<Anchor point="CENTER" x="-2"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+		</Scripts>
+	</StatusBar>
+
+	<Button name="PVPSeasonJourneyRewardIconTemplate" enableMouseMotion="true" mixin="PVPSeasonJourneyRewardIconMixin" virtual="true">
+		<Size x="44" y="44"/>
 		<Layers>
 			<Layer level="OVERLAY">
-				<Texture parentKey="CheckMark" atlas="pvpqueue-conquestbar-checkmark" useAtlasSize="true" hidden="true">
+				<Texture parentKey="IconBorder" atlas="ui-journeys-delve-rewardicon-square-frame">
+					<Size x="56" y="56"/>
 					<Anchors>
-						<Anchor point="BOTTOMRIGHT" x="14" y="-4"/>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</Button>
+
+	<Frame name="PVPSeasonJourneyRewardDisplayTemplate" inherits="ResizeLayoutFrame" mixin="PVPSeasonJourneyRewardDisplayMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="fixedWidth" value="160" type="number"/>
+		</KeyValues>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Label" inherits="GameFontNormal">
+					<Anchors>
+						<Anchor point="TOP"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="PVPSeasonJourneyDisplayTemplate" hidden="true" mixin="PVPSeasonJourneyDisplayMixin" virtual="true">
+		<Size x="160" y="216"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<Texture parentKey="TopDivider" atlas="spec-dividerline" alpha="0.2">
+					<Size x="134" y="1"/>
+					<Anchors>
+						<Anchor point="TOP"/>
 					</Anchors>
 				</Texture>
 			</Layer>
 		</Layers>
+		<Frames>
+			<Button parentKey="ViewJourneyButton" inherits="UIPanelButtonTemplate" text="PVP_SEASON_JOURNEY_VIEW_JOURNEY_BUTTON_LABEL" mixin="PVPSeasonJourneyViewJourneyButtonMixin">
+				<Size x="147" y="23"/>
+				<Anchors>
+					<Anchor point="BOTTOM" y="8"/>
+				</Anchors>
+				<Scripts>
+					<OnClick method="OnClick"/>
+				</Scripts>
+			</Button>
+			<StatusBar parentKey="ProgressBar" inherits="PVPSeasonJourneyProgressBarTemplate">
+				<Anchors>
+					<Anchor point="BOTTOM" relativeKey="$parent.ViewJourneyButton" relativePoint="TOP" y="13"/>
+				</Anchors>
+			</StatusBar>
+			<Frame parentKey="RewardDisplayArea">
+				<Size x="160"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.TopDivider" relativePoint="BOTTOM"/>
+					<Anchor point="BOTTOM" relativeKey="$parent.ProgressBar" relativePoint="TOP" y="8"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="RewardDisplay" inherits="PVPSeasonJourneyRewardDisplayTemplate">
+				<Anchors>
+					<Anchor point="CENTER" relativeKey="$parent.RewardDisplayArea"/>
+				</Anchors>
+			</Frame>
+		</Frames>
 		<Scripts>
+			<OnLoad method="OnLoad"/>
 			<OnShow method="OnShow"/>
-			<OnEnter method="OnEnter"/>
-			<OnLeave method="OnLeave"/>
-			<OnMouseDown method="OnMouseDown"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
 		</Scripts>
 	</Frame>
 
 	<FontString name="PVPSeasonChangesDescriptionTemplate" parentArray="SeasonDescriptions" font="SystemFont_Med3" justifyH="CENTER" justifyV="MIDDLE" wordwrap="true" virtual="true">
 		<Size x="380" y="0"/>
-		<Color r="0.2824" g="0.0157" b="0.0157"/>
+		<Color color="PARCHMENT_MATERIAL_TEXT_COLOR"/>
 	</FontString>
 
 	<Frame name="PVPSeasonChangesNoticeTemplate" hidden="true" mixin="NewPvpSeasonMixin" enableMouse="true" virtual="true">
@@ -132,26 +276,26 @@
 				</Texture>
 			</Layer>
 			<Layer level="ARTWORK">
-				<FontString parentKey="NewSeason" font="Game40Font" text="NEW_SEASON_YAY">
+				<FontString parentKey="NewSeason" font="Game36Font" text="NEW_SEASON_YAY">
 					<Anchors>
-						<Anchor point="TOP" x="0" y="-67"/>
+						<Anchor point="TOP" y="-69"/>
 					</Anchors>
 					<Color r="0" g="0" b="0"/>
 				</FontString>
 				<FontString parentKey="SeasonDescriptionHeader" font="SystemFont_Med3" justifyH="CENTER" justifyV="MIDDLE" wordwrap="true">
 					<Size x="380" y="0"/>
 					<Anchors>
-						<Anchor point="TOP" relativeKey="$parent.NewSeason" relativePoint="BOTTOM" y="-14"/>
+						<Anchor point="TOP" relativeKey="$parent.NewSeason" relativePoint="BOTTOM" y="-11"/>
 					</Anchors>
-					<Color r="0.2824" g="0.0157" b="0.0157"/>
+					<Color color="PARCHMENT_MATERIAL_TEXT_COLOR"/>
 				</FontString>
 			</Layer>
 		</Layers>
 		<Frames>
 			<Button parentKey="Leave" inherits="UIPanelButtonNoTooltipTemplate" text="CLOSE">
-				<Size x="125" y="22"/>
+				<Size x="123" y="23"/>
 				<Anchors>
-					<Anchor point="BOTTOM" relativeKey="$parent.Background" y="21"/>
+					<Anchor point="BOTTOM" relativeKey="$parent.Background" y="20"/>
 				</Anchors>
 				<Scripts>
 					<OnClick>
@@ -448,16 +592,6 @@
 			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>
 			<OnEvent method="OnEvent"/>
-			<OnEnter method="OnEnter"/>
-			<OnLeave method="OnLeave"/>
-		</Scripts>
-	</Frame>
-
-	<Frame name="PVPAchievementRewardTemplate" mixin="PVPAchievementRewardMixin" inherits="PVPRewardTemplate" virtual="true">
-		<KeyValues>
-			<KeyValue key="useAchievementDescription" value="true" type="boolean"/>
-		</KeyValues>
-		<Scripts>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 		</Scripts>
@@ -1720,6 +1854,11 @@
 											<Anchor point="TOP" x="0" y="-25"/>
 										</Anchors>
 									</Cooldown>
+									<Frame parentKey="SeasonJourneyDisplay" inherits="PVPSeasonJourneyDisplayTemplate">
+										<Anchors>
+											<Anchor point="TOP" relativeKey="$parent.HonorLevelDisplay" relativePoint="BOTTOM" x="0" y="-7"/>
+										</Anchors>
+									</Frame>
 								</Frames>
 								<Scripts>
 									<OnShow method="OnShow"/>
@@ -1730,30 +1869,26 @@
 									<KeyValue key="panelType" value="PVPUIHonorInsetPanelType.Rated" type="global"/>
 								</KeyValues>
 								<Frames>
-									<Cooldown parentKey="HonorLevelDisplay" inherits="HonorLevelDisplayTemplate">
-										<Anchors>
-											<Anchor point="TOP" x="0" y="-25"/>
-										</Anchors>
-									</Cooldown>
 									<Frame parentKey="Tier" inherits="PVPRatedTierTemplate">
+										<Size x="64" y="64"/>
 										<Anchors>
-											<Anchor point="TOP" x="0" y="-70" relativeKey="$parent.HonorLevelDisplay" relativePoint="BOTTOM"/>
+											<Anchor point="TOP" y="-66"/>
 										</Anchors>
 										<Layers>
 											<Layer level="ARTWORK">
 												<FontString parentKey="Title" inherits="GameFontNormal" text="PVP_SEASON_HIGH">
 													<Size x="142" y="0"/>
 													<Anchors>
-														<Anchor point="BOTTOM" relativePoint="TOP" y="8"/>
+														<Anchor point="BOTTOM" relativePoint="TOP" y="17"/>
 													</Anchors>
 												</FontString>
 											</Layer>
 										</Layers>
 										<Frames>
 											<Frame parentKey="NextTier">
-												<Size x="26" y="26"/>
+												<Size x="32" y="32"/>
 												<Anchors>
-													<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="16" y="-17"/>
+													<Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT" x="16"/>
 												</Anchors>
 												<Layers>
 													<Layer level="ARTWORK">
@@ -1761,7 +1896,7 @@
 														<Texture atlas="pvpqueue-sidebar-nextarrow">
 															<Size x="16" y="25"/>
 															<Anchors>
-																<Anchor point="TOPLEFT" x="-13" y="-1"/>
+																<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMLEFT"/>
 															</Anchors>
 														</Texture>
 													</Layer>
@@ -1777,46 +1912,14 @@
 											<OnLeave function="GameTooltip_Hide"/>
 										</Scripts>
 									</Frame>
-									<Frame parentKey="SeasonRewardFrame" inherits="SeasonRewardFrameTemplate">
-										<Size x="44" y="44"/>
+									<Frame parentKey="SeasonJourneyDisplay" inherits="PVPSeasonJourneyDisplayTemplate">
 										<Anchors>
-											<Anchor point="BOTTOM" y="31"/>
+											<Anchor point="TOP" y="-160"/>
 										</Anchors>
-										<Layers>
-											<Layer level="ARTWORK">
-												<Texture parentKey="Ring" atlas="pvpqueue-rewardring-large" useAtlasSize="true">
-													<Anchors>
-														<Anchor point="CENTER"/>
-													</Anchors>
-												</Texture>
-												<FontString inherits="GameFontNormal" text="PVP_SEASON_REWARD">
-													<Size x="142" y="0"/>
-													<Anchors>
-														<Anchor point="BOTTOM" relativePoint="TOP" y="10"/>
-													</Anchors>
-												</FontString>
-											</Layer>
-											<Layer level="BACKGROUND">
-												<Texture parentKey="Icon">
-													<Size x="40" y="40"/>
-													<Anchors>
-														<Anchor point="CENTER"/>
-													</Anchors>
-												</Texture>
-												<MaskTexture parentKey="CircleMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
-													<Size x="40" y="40"/>
-													<Anchors>
-														<Anchor point="CENTER"/>
-													</Anchors>
-													<MaskedTextures>
-														<MaskedTexture childKey="Icon"/>
-													</MaskedTextures>
-												</MaskTexture>
-											</Layer>
-										</Layers>
 									</Frame>
 								</Frames>
 								<Scripts>
+									<OnLoad method="OnLoad"/>
 									<OnShow method="OnShow"/>
 									<OnHide method="OnHide"/>
 									<OnEvent method="OnEvent"/>
@@ -1883,6 +1986,11 @@
 											<Anchor point="TOP" y="-25"/>
 										</Anchors>
 									</Cooldown>
+									<Frame parentKey="SeasonJourneyDisplay" inherits="PVPSeasonJourneyDisplayTemplate">
+										<Anchors>
+											<Anchor point="TOP" relativeKey="$parent.HonorLevelDisplay" relativePoint="BOTTOM" y="-7"/>
+										</Anchors>
+									</Frame>
 								</Frames>
 								<Scripts>
 									<OnShow method="OnShow"/>
@@ -1892,57 +2000,56 @@
 					</Frame>
 
 					<Frame parentKey="NewSeasonPopup" frameStrata="HIGH" inherits="PVPSeasonChangesNoticeTemplate">
-						<Size x="570" y="390"/>
+						<Size x="569" y="391"/>
 						<Anchors>
-							<Anchor point="CENTER" x="108"/>
+							<Anchor point="TOPLEFT" x="216" y="-16"/>
 						</Anchors>
 						<Layers>
 							<Layer level="ARTWORK">
-								<FontString parentKey="SeasonRewardText" inherits="SystemFont_Med3" text="NEW_PVP_SEASON_REWARD_PREVIEW">
-									<Size x="380" y="0"/>
+								<FontString parentKey="SeasonJourneyDescription" inherits="SystemFont_Med3" spacing="3" text="PVP_SEASON_JOURNEY_NEW_SEASON_REWARD_PREVIEW">
+									<Size x="372"/>
 									<Anchors>
-										<Anchor point="TOP" relativeKey="$parent" relativePoint="BOTTOM" y="-14"/>
+										<Anchor point="TOP" relativeKey="$parent.SeasonDescriptionHeader" relativePoint="BOTTOM" y="-35"/>
 									</Anchors>
-									<Color r="0.2824" g="0.0157" b="0.0157"/>
+									<Color color="PARCHMENT_MATERIAL_TEXT_COLOR"/>
+								</FontString>
+								<FontString parentKey="SeasonJourneyRewardLabel" inherits="SystemFont_Med1" text="PVP_SEASON_JOURNEY_NEXT_REWARD">
+									<Anchors>
+										<Anchor point="TOP" relativeKey="$parent.SeasonJourneyDescription" relativePoint="BOTTOM" y="-12"/>
+									</Anchors>
+									<Color color="PARCHMENT_MATERIAL_TEXT_COLOR"/>
 								</FontString>
 							</Layer>
 						</Layers>
 						<Frames>
-							<Frame parentKey="SeasonRewardFrame" inherits="SeasonRewardFrameTemplate">
-								<Size x="80" y="80"/>
+							<Button parentKey="SeasonJourneyFirstReward" mixin="PVPSeasonJourneyFirstRewardMixin" hidden="true">
+								<Size x="63" y="63"/>
 								<Anchors>
-									<Anchor point="TOP" relativeKey="$parent.SeasonRewardText" relativePoint="BOTTOM" y="-14"/>
+									<Anchor point="TOP" relativeKey="$parent.SeasonJourneyRewardLabel" relativePoint="BOTTOM" y="-8"/>
 								</Anchors>
 								<Layers>
-									<Layer level="ARTWORK">
-										<Texture parentKey="Ring" atlas="pvpqueue-rewardring-popup" useAtlasSize="true">
+									<Layer level="OVERLAY">
+										<Texture parentKey="IconBorder" atlas="ui-journeys-delve-rewardicon-square-frame">
+											<Size x="80" y="80"/>
 											<Anchors>
 												<Anchor point="CENTER"/>
 											</Anchors>
 										</Texture>
 									</Layer>
-									<Layer level="BACKGROUND">
-										<Texture parentKey="Icon">
-											<Size x="70" y="70"/>
-											<Anchors>
-												<Anchor point="CENTER"/>
-											</Anchors>
-										</Texture>
-										<MaskTexture parentKey="CircleMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
-											<Size x="70" y="70"/>
-											<Anchors>
-												<Anchor point="CENTER"/>
-											</Anchors>
-											<MaskedTextures>
-												<MaskedTexture childKey="Icon"/>
-											</MaskedTextures>
-										</MaskTexture>
+									<Layer level="ARTWORK">
+										<Texture parentKey="Icon" setAllPoints="true"/>
 									</Layer>
 								</Layers>
-							</Frame>
+								<Scripts>
+									<OnEnter method="OnEnter"/>
+									<OnLeave method="OnLeave"/>
+									<OnClick method="OnClick"/>
+								</Scripts>
+							</Button>
 						</Frames>
 						<Scripts>
 							<OnShow method="OnShow"/>
+							<OnHide method="OnHide"/>
 						</Scripts>
 					</Frame>
 				</Frames>
@@ -2042,108 +2149,5 @@
 				</FontString>
 			</Layer>
 		</Layers>
-	</Frame>
-	<Frame name="PvPObjectiveBannerFrame" parent="UIParent" hidden="true">
-		<Size x="128" y="128"/>
-		<Anchors>
-			<Anchor point="TOP" x="0" y="-180"/>
-		</Anchors>
-		<Layers>
-			<Layer level="BACKGROUND">
-				<Texture parentKey="Icon" hidden="false" alpha="0" alphaMode="BLEND" atlas="bonusobjectives-title-icon" useAtlasSize="true">
-					<Anchors>
-						<Anchor point="CENTER" x="0" y="4"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="BACKGROUND" textureSubLevel="1">
-				<Texture parentKey="Icon2" hidden="false" alpha="0" alphaMode="ADD" atlas="bonusobjectives-title-icon" useAtlasSize="true">
-					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.Icon"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="BACKGROUND" textureSubLevel="2">
-				<Texture parentKey="Icon3" hidden="false" alpha="0" alphaMode="ADD" atlas="bonusobjectives-title-icon" useAtlasSize="true">
-					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.Icon"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="BORDER">
-				<Texture parentKey="BG1" hidden="false" alpha="0" alphaMode="BLEND" atlas="bonusobjectives-title-bg" useAtlasSize="true">
-					<Anchors>
-						<Anchor point="CENTER"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="BORDER" textureSubLevel="1">
-				<Texture parentKey="BG2" hidden="false" alpha="0" alphaMode="ADD" atlas="bonusobjectives-title-bg" useAtlasSize="true">
-					<Anchors>
-						<Anchor point="CENTER"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-			<Layer level="ARTWORK">
-				<FontString parentKey="Title" inherits="QuestFont_Super_Huge" alpha="0">
-					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.BG1" x="0" y="16"/>
-					</Anchors>
-				</FontString>
-				<FontString parentKey="TitleFlash" inherits="QuestFont_Super_Huge" alpha="0">
-					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.BG1" x="0" y="16"/>
-					</Anchors>
-					<Color r="1" g="1" b="1"/>
-				</FontString>
-				<FontString parentKey="BonusLabel" inherits="GameFontHighlightLarge" alpha="0">
-					<Anchors>
-						<Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" x="0" y="-7"/>
-					</Anchors>
-				</FontString>
-			</Layer>
-		</Layers>
-		<Animations>
-			<AnimationGroup parentKey="Anim" setToFinalAlpha="true">
-				<Scale childKey="BG1" duration="0.33" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-				<Alpha childKey="BG1" duration="0" order="1" fromAlpha="0" toAlpha="1"/>
-				<Scale childKey="BG2" duration="0.33" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-				<Alpha childKey="BG2" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Alpha childKey="BG2" startDelay="0.33" smoothing="IN" duration="0.33" order="1" fromAlpha="1" toAlpha="0"/>
-				<Alpha childKey="Title" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Alpha childKey="BonusLabel" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Alpha childKey="TitleFlash" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Alpha childKey="TitleFlash" startDelay="0.33" smoothing="IN" duration="0.33" order="1" fromAlpha="1" toAlpha="0"/>
-				<Alpha childKey="Icon" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Scale childKey="Icon" smoothing="IN" duration="0.33" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-				<Alpha childKey="Icon2" duration="0.33" order="1" fromAlpha="0" toAlpha="1"/>
-				<Alpha childKey="Icon2" startDelay="0.33" smoothing="IN" duration="0.33" order="1" fromAlpha="1" toAlpha="0"/>
-				<Scale childKey="Icon2" smoothing="IN" duration="0.33" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-				<Alpha childKey="Icon3" duration="0.33" order="1" fromAlpha="0" toAlpha="0.35"/>
-				<Alpha childKey="Icon3" startDelay="0.33" smoothing="IN" duration="0.33" order="1" fromAlpha="0.35" toAlpha="0"/>
-				<Scale childKey="Icon3" smoothing="IN" duration="0.33" order="1" fromScaleX="1.8" fromScaleY="1.8" toScaleX="1" toScaleY="1"/>
-				<Alpha childKey="BG1" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromAlpha="1" toAlpha="0"/>
-				<Alpha childKey="Title" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromAlpha="1" toAlpha="0"/>
-				<Alpha childKey="BonusLabel" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromAlpha="1" toAlpha="0"/>
-				<Alpha childKey="Icon" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromAlpha="1" toAlpha="0"/>
-				<Scale childKey="BG1" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-				<Scale childKey="Title" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-				<Scale childKey="BonusLabel" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-				<Scale childKey="Icon" startDelay="2.5" smoothing="IN" duration="0.46" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-				<Translation parentKey="BG1Translation" childKey="BG1" startDelay="2.5" smoothing="IN" duration="0.46" order="1" offsetX="269.1" offsetY="-84.7"/>
-				<Translation parentKey="TitleTranslation" childKey="Title" startDelay="2.5" smoothing="IN" duration="0.46" order="1" offsetX="269.1" offsetY="-84.7"/>
-				<Translation parentKey="BonusLabelTranslation" childKey="BonusLabel" startDelay="2.5" smoothing="IN" duration="0.46" order="1" offsetX="269.1" offsetY="-84.7"/>
-				<Translation parentKey="IconTranslation" childKey="Icon" startDelay="2.5" smoothing="IN" duration="0.46" order="1" offsetX="269.1" offsetY="-84.7"/>
-				<Scripts>
-					<OnFinished function="PvPObjectiveBannerFrame_OnAnimFinished"/>
-				</Scripts>
-			</AnimationGroup>
-		</Animations>
-		<Scripts>
-			<OnLoad>
-				self.PlayBanner = PvPObjectiveBannerFrame_PlayBanner;
-				self.StopBanner = PvPObjectiveBannerFrame_StopBanner;
-			</OnLoad>
-		</Scripts>
 	</Frame>
 </Ui>

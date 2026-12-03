@@ -83,6 +83,15 @@ local function DisableMicroButtons(disableMainMenu, disableShop, disabledTooltip
 	PlayerSpellsMicroButton.disabledTooltip = disabledTooltip;
 	PlayerSpellsMicroButton:Disable();
 
+	ScribeMicroButton.disableTooltip = disabledTooltip;
+	ScribeMicroButton:Disable();
+
+	SpellbookMicroButton.disabledTooltip = disabledTooltip;
+	SpellbookMicroButton:Disable();
+
+	TalentMicroButton.disabledTooltip = disabledTooltip;
+	TalentMicroButton:Disable();
+
 	QuestLogMicroButton.disabledTooltip = disabledTooltip;
 	QuestLogMicroButton:Disable();
 
@@ -97,6 +106,9 @@ local function DisableMicroButtons(disableMainMenu, disableShop, disabledTooltip
 
 	AchievementMicroButton.disabledTooltip = disabledTooltip;
 	AchievementMicroButton:Disable();
+
+	LegacyMicroButton.disabledTooltip = disabledTooltip;
+	LegacyMicroButton:Disable();
 
 	EJMicroButton.disabledTooltip = disabledTooltip;
 	EJMicroButton:Disable();
@@ -134,6 +146,15 @@ local function EnableMicroButtons()
 	PlayerSpellsMicroButton:Enable();
 	PlayerSpellsMicroButton:UpdateMicroButton();
 
+	ScribeMicroButton:Enable();
+	ScribeMicroButton:UpdateMicroButton();
+
+	SpellbookMicroButton:Enable();
+	SpellbookMicroButton:UpdateMicroButton();
+
+	TalentMicroButton:Enable();
+	TalentMicroButton:UpdateMicroButton();
+
 	QuestLogMicroButton:Enable();
 	QuestLogMicroButton:UpdateMicroButton();
 
@@ -148,6 +169,9 @@ local function EnableMicroButtons()
 
 	AchievementMicroButton:Enable();
 	AchievementMicroButton:UpdateMicroButton();
+
+	LegacyMicroButton:Enable();
+	LegacyMicroButton:UpdateMicroButton();
 
 	EJMicroButton:Enable();
 	EJMicroButton:UpdateMicroButton();
@@ -190,13 +214,27 @@ function UpdateMicroButtons()
 	CharacterMicroButton:UpdateMicroButton();
 	ProfessionMicroButton:UpdateMicroButton();
 	PlayerSpellsMicroButton:UpdateMicroButton();
+	ScribeMicroButton:UpdateMicroButton();
+	SpellbookMicroButton:UpdateMicroButton();
+	TalentMicroButton:UpdateMicroButton();
 	QuestLogMicroButton:UpdateMicroButton();
 	HousingMicroButton:UpdateMicroButton();
 	GuildMicroButton:UpdateMicroButton();
 	LFDMicroButton:UpdateMicroButton();
 	AchievementMicroButton:UpdateMicroButton();
+	LegacyMicroButton:UpdateMicroButton();
 	EJMicroButton:UpdateMicroButton();
 	CollectionsMicroButton:UpdateMicroButton();
+
+	local pushedButton;
+	for _, button in ipairs(MicroMenu.addedButtons) do
+		if button:IsVisible() and button:GetButtonState() == "PUSHED" then
+			pushedButton = button;
+			break;
+		end
+	end
+
+	EventRegistry:TriggerEvent("MicroMenu.Updated", pushedButton);
 end
 
 function MicroButtonPulse(self, duration)
@@ -204,13 +242,10 @@ function MicroButtonPulse(self, duration)
 		return;
 	end
 
-	if (Kiosk.IsEnabled()) then
-		return;
-	end
-
 	g_flashingMicroButtons[self] = true;
 	UIFrameFlash(self.FlashBorder, 1.0, 1.0, duration or -1, false, 0, 0, "microbutton");
 	UIFrameFlash(self.FlashContent, 1.0, 1.0, duration or -1, false, 0, 0, "microbutton");
+	self:TriggerEvent("OnBeginPulse", self, duration);
 end
 
 function MicroButtonPulseStop(self)
@@ -219,11 +254,19 @@ function MicroButtonPulseStop(self)
 		UIFrameFlashStop(self.FlashContent);
 	end
 	g_flashingMicroButtons[self] = nil;
+	self:TriggerEvent("OnEndPulse", self);
 end
 
 --Alerts
+-- Override in game types that split talents and spellbook into separate micro buttons.
+function MainMenuMicroButton_GetPlayerSpellsAlertButtons()
+	return { PlayerSpellsMicroButton };
+end
+
 function MainMenuMicroButton_Init()
-	g_microButtonAlertPriority = { CollectionsMicroButton, ProfessionMicroButton, PlayerSpellsMicroButton, EJMicroButton, GuildMicroButton };
+	g_microButtonAlertPriority = { CollectionsMicroButton, ProfessionMicroButton };
+	tAppendAll(g_microButtonAlertPriority, MainMenuMicroButton_GetPlayerSpellsAlertButtons());
+	tAppendAll(g_microButtonAlertPriority, { EJMicroButton, GuildMicroButton });
 end
 
 function MainMenuMicroButton_SetAlertsEnabled(enabled, reason)
@@ -347,7 +390,25 @@ function MainMenuMicroButton_HideAlert(microButton)
 end
 
 --Mixins (In order of placement)
-MainMenuBarMicroButtonMixin = {};
+MainMenuBarMicroButtonMixin = CreateFromMixins(CallbackRegistryMixin);
+
+function MainMenuBarMicroButtonMixin:MainMenuBarMicroButton_OnLoad()
+	-- may get called multiple times.
+	if self.isLoaded then
+		return;
+	end
+	self.isLoaded = true;
+	CallbackRegistryMixin.OnLoad(self);
+
+	self:GenerateCallbackEvents({
+		"OnBeginPulse",
+		"OnEndPulse",
+		"OnEnable",
+		"OnDisable",
+		"OnNewNotification",
+		"OnDismissedNotification",
+	});
+end
 
 function MainMenuBarMicroButtonMixin:PostAddButtonCallback()
 end
@@ -477,13 +538,34 @@ function MainMenuBarMicroButtonMixin:OnMouseUp()
 end
 
 function MainMenuBarMicroButtonMixin:OnEnable()
+	-- its possible to call OnEnable before OnLoad so we need to make sure OnLoad is called first.
+	self:MainMenuBarMicroButton_OnLoad();
 	self:SetAlpha(1);
 	self:EvaluateTooltipVisibility();
+	self:TriggerEvent("OnEnable", self);
 end
 
 function MainMenuBarMicroButtonMixin:OnDisable()
+	-- its possible to call OnDisable before OnLoad so we need to make sure OnLoad is called first.
+	self:MainMenuBarMicroButton_OnLoad();
 	self:SetAlpha(0.5);
 	self:EvaluateTooltipVisibility();
+	self:TriggerEvent("OnDisable", self);
+end
+
+function MainMenuBarMicroButtonMixin:SetHasNotification(hasNotification)
+	self.NotificationOverlay:SetShown(hasNotification);
+
+	local event = hasNotification and "OnNewNotification" or "OnDismissedNotification";
+	self:TriggerEvent(event, self);
+end
+
+function MainMenuBarMicroButtonMixin:HasNotification()
+	return self.NotificationOverlay:IsShown();
+end
+
+function MainMenuBarMicroButtonMixin:IsPulsing()
+	return g_flashingMicroButtons[self] == true;
 end
 
 CharacterMicroButtonMixin = {};
@@ -494,16 +576,15 @@ function CharacterMicroButtonMixin:OnLoad()
 	self:RegisterEvent("PORTRAITS_UPDATED");
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
 	self:RegisterEvent("UPDATE_BINDINGS");
+
+	if GameRulesUtil.IsCharacterFrameEnabled() then
 	self:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
+	end
 
 	self.tooltipText = MicroButtonTooltipText(CHARACTER_BUTTON, "TOGGLECHARACTER0");
 end
 
 function CharacterMicroButtonMixin:OnClick()
-	if (Kiosk.IsEnabled()) then
-		return;
-	end
-
 	if ( KeybindFrames_InQuickKeybindMode() ) then
 		self:QuickKeybindButtonOnClick(button);
 	else
@@ -529,25 +610,27 @@ end
 function CharacterMicroButtonMixin:OnEnable()
 	self:SetAlpha(1);
 	self.Portrait:SetDesaturated(false);
+	self:TriggerEvent("OnEnable", self);
 end
 
 function CharacterMicroButtonMixin:OnDisable()
 	self:SetAlpha(0.5);
 	self.Portrait:SetDesaturated(true);
+	self:TriggerEvent("OnDisable", self);
 end
 
 function CharacterMicroButtonMixin:UpdateMicroButton()
-	if (Kiosk.IsEnabled()) then
-		self:Disable();
-		SetKioskTooltip(self);
-		return;
-	end
-
 	if ( (CharacterFrame and CharacterFrame:IsShown()) or (WoWHackCharacterUI and WoWHackCharacterUI:IsShown()) ) then
 		self:SetPushed();
 	else
 		self:SetNormal();
 	end
+end
+
+function CharacterMicroButtonMixin:ShouldShowTokenFrame()
+	local hasCurrencies = C_CurrencyInfo.GetCurrencyListSize() > 0;
+	local shouldShow = hasCurrencies or GetCVarBool("showTokenFrame");
+	return shouldShow, hasCurrencies;
 end
 
 function CharacterMicroButtonMixin:OnEvent(event, ...)
@@ -563,26 +646,47 @@ function CharacterMicroButtonMixin:OnEvent(event, ...)
 	elseif ( event == "UPDATE_BINDINGS" ) then
 		self.tooltipText = MicroButtonTooltipText(CHARACTER_BUTTON, "TOGGLECHARACTER0");
 	elseif ( event == "CURRENCY_DISPLAY_UPDATE" ) then
-		local showTokenFrame = GetCVarBool("showTokenFrame");
+		if not GameRulesUtil.IsCharacterFrameEnabled() then
+			return;
+		end
+
+		local tokenTab = CharacterFrame_GetTab(CHARACTER_FRAME_TAB.Currency);
+		local showTokenFrame, hasCurrencies = self:ShouldShowTokenFrame();
+		tokenTab:SetShown(hasCurrencies or showTokenFrame);
 		if ( not showTokenFrame ) then
-			if ( C_CurrencyInfo.GetCurrencyListSize() > 0 ) then
+			if hasCurrencies then
 				SetCVar("showTokenFrame", 1);
 				if ( not CharacterFrame:IsVisible() ) then
 					MicroButtonPulse(CharacterMicroButton, 60);
 				end
+
+				-- Note: TokenFrame and BackpackTokenFrame might not exist if we're in a game mode and never loaded them.
+				if TokenFrame then
 				if ( not TokenFrame:IsVisible() ) then
-					SetButtonPulse(CharacterFrameTab3, 60, 1);
+					SetButtonPulse(tokenTab, 60, 1);
 				end
 
 				TokenFrame:Update();
+				end
+
+				if BackpackTokenFrame then
 				BackpackTokenFrame:UpdateIfVisible();
-			else
-				CharacterFrameTab3:Hide();
 			end
 		else
+				if tokenTab then
+					tokenTab:Hide();
+				end
+			end
+		else
+			-- Note: TokenFrame and BackpackTokenFrame might not exist if we're in a game mode and never loaded them.
+			if TokenFrame then
 			TokenFrame:Update();
+			end
+
+			if BackpackTokenFrame then
 			BackpackTokenFrame:UpdateIfVisible();
 		end
+	end
 	end
 end
 
@@ -621,26 +725,27 @@ function ProfessionMicroButtonMixin:OnLoad()
 	self:RegisterEvent("UPDATE_BINDINGS");
 	LoadMicroButtonTextures(self, "Professions");
 	self.tooltipText = MicroButtonTooltipText(PROFESSIONS_BUTTON, "TOGGLEPROFESSIONBOOK");
+	self:RegisterToggledFrameEvents();
 end
 
 function ProfessionMicroButtonMixin:OnClick(button, down)
-	if (Kiosk.IsEnabled()) then
-		return;
-	end
-
 	if ( not KeybindFrames_InQuickKeybindMode() ) then
 		ToggleProfessionsBook();
 	end
 end
 
-function ProfessionMicroButtonMixin:UpdateMicroButton()
-	if (Kiosk.IsEnabled()) then
-		self:Disable();
-		SetKioskTooltip(self);
-		return;
-	end
+function ProfessionMicroButtonMixin:GetToggledFrame()
+	return ProfessionsBookFrame;
+end
 
-	if ( ProfessionsBookFrame and ProfessionsBookFrame:IsShown() ) then
+function ProfessionMicroButtonMixin:RegisterToggledFrameEvents()
+	-- ProfessionsBookFrame calls UpdateMicroButtons from its own OnShow/OnHide.
+	-- But other game modes use a different toggled frame and need to register for them.
+end
+
+function ProfessionMicroButtonMixin:UpdateMicroButton()
+	local toggledFrame = self:GetToggledFrame();
+	if toggledFrame and toggledFrame:IsShown() then
 		self:SetPushed();
 	else
 		self:SetNormal();
@@ -661,9 +766,7 @@ end
 PlayerSpellsMicroButtonMixin = CreateFromMixins(DirtiableMixin);
 
 function PlayerSpellsMicroButtonMixin:OnLoad()
-	LoadMicroButtonTextures(self, "SpecTalents");
-	self.tooltipText = MicroButtonTooltipText(PLAYERSPELLS_BUTTON, "TOGGLETALENTS");
-	self.newbieText = NEWBIE_TOOLTIP_TALENTS;
+	self:SetTextureAndTooltip();
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
 	self:RegisterForClicks("AnyUp");
@@ -681,6 +784,18 @@ function PlayerSpellsMicroButtonMixin:OnLoad()
 	self:SetDirtyMethod(self.EvaluateAlertVisibility);
 end
 
+function PlayerSpellsMicroButtonMixin:SetTextureAndTooltip()
+	if self.spellbookOnly then
+		LoadMicroButtonTextures(self, "SpellbookAbilities");
+		self.tooltipText = MicroButtonTooltipText(SPELLBOOK_ABILITIES_BUTTON, "TOGGLESPELLBOOK");
+		self.newbieText = NEWBIE_TOOLTIP_SPELLBOOK;
+	else
+		LoadMicroButtonTextures(self, "SpecTalents");
+		self.tooltipText = MicroButtonTooltipText(PLAYERSPELLS_BUTTON, "TOGGLETALENTS");
+		self.newbieText = NEWBIE_TOOLTIP_TALENTS;
+	end
+end
+
 function PlayerSpellsMicroButtonMixin:CanPlayerUseHeroTalentSpecUI()
 	local subTreeIDs, heroSpecUnlockLevel = C_ClassTalents.GetHeroTalentSpecsForClassSpec();
 	return subTreeIDs and #subTreeIDs > 0 and heroSpecUnlockLevel and UnitLevel("player") >= heroSpecUnlockLevel;
@@ -695,16 +810,21 @@ function PlayerSpellsMicroButtonMixin:HasPlayerDisabledTutorials()
 	return showTutorials == false;
 end
 
+-- Override in game types that have custom logic for unlocking talents.
+function PlayerSpellsMicroButtonMixin:GetTalentUnlockLevel()
+	return Constants.LevelConstsExposed.MIN_TALENT_LEVEL;
+end
+
 function PlayerSpellsMicroButtonMixin:ShouldShowTalentAlerts()
+	if self.spellbookOnly then
+		return false;
+	end
+
 	if not IsPlayerInWorld() then
 		return false;
 	end
 
 	if not C_SpecializationInfo.CanPlayerUseTalentUI() then
-		return false;
-	end
-
-	if (Kiosk.IsEnabled()) then
 		return false;
 	end
 
@@ -755,8 +875,20 @@ function PlayerSpellsMicroButtonMixin:GetAnyPvpTalentAlert()
 	return {text = _G[alert], priority = PLAYERSPELLS_FRAME_PRIORITIES[alert] or LOWEST_TALENT_FRAME_PRIORITY, suggestedTab = PlayerSpellsUtil.FrameTabs.ClassTalents};
 end
 
-function PlayerSpellsMicroButtonMixin:GetAnySpellBookAlert()
+function PlayerSpellsMicroButtonMixin:ShouldShowSpellBookAlert()
+	if self.talentsOnly then
+		return false;
+	end
+
 	if not IsPlayerInWorld() or IsPlayerInitialSpec() then
+		return false;
+	end
+
+	return true;
+end
+
+function PlayerSpellsMicroButtonMixin:GetAnySpellBookAlert()
+	if not self:ShouldShowSpellBookAlert() then
 		return nil;
 	end
 
@@ -779,12 +911,14 @@ function PlayerSpellsMicroButtonMixin:GetAnySpellBookAlert()
 
 	local firstUndraggedSpecSpell = nil;
 	local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(Enum.SpellBookSkillLineIndex.MainSpec);
+	if skillLineInfo then
 	for i = 1, skillLineInfo.numSpellBookItems do
 		local itemType, _, spellID = C_SpellBook.GetSpellBookItemType(i + skillLineInfo.itemIndexOffset, Enum.SpellBookSpellBank.Player);
 		if spellID and itemType ~= Enum.SpellBookItemType.FutureSpell and not C_Spell.IsSpellPassive(spellID) and not C_ActionBar.IsOnBarOrSpecialBar(spellID) then
 			firstUndraggedSpecSpell = spellID;
 			break;
 		end
+	end
 	end
 
 	if not firstUndraggedSpecSpell then
@@ -843,42 +977,103 @@ function PlayerSpellsMicroButtonMixin:OnEvent(event, ...)
 		UpdateMicroButtons();
 		self:MarkDirty();
 	elseif event == "UPDATE_BINDINGS" then
-		self.tooltipText =  MicroButtonTooltipText(PLAYERSPELLS_BUTTON, "TOGGLETALENTS");
+		if self.spellbookOnly then
+			self.tooltipText =  MicroButtonTooltipText(SPELLBOOK_BUTTON, "TOGGLESPELLBOOK");
+		else
+			self.tooltipText =  MicroButtonTooltipText(PLAYERSPELLS_BUTTON, "TOGGLETALENTS");
+		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		self.oldSpecID = C_SpecializationInfo.GetSpecialization();
 	end
 end
 
 function PlayerSpellsMicroButtonMixin:OnClick(button, down)
-	if (Kiosk.IsEnabled()) then
-		return;
-	end
-
 	if not KeybindFrames_InQuickKeybindMode() then
 		if self.jumpToSpellID and (not self.suggestedTab or self.suggestedTab == PlayerSpellsUtil.FrameTabs.SpellBook) then
 			local knownSpellsOnly, toggleFlyout, flyoutReason = true, false, nil;
 			PlayerSpellsUtil.OpenToSpellBookTabAtSpell(self.jumpToSpellID, knownSpellsOnly, toggleFlyout, flyoutReason)
 			self.jumpToSpellID = nil;
 		else
-			PlayerSpellsUtil.TogglePlayerSpellsFrame(self.suggestedTab);
+			if self.spellbookOnly then
+				PlayerSpellsUtil.TogglePlayerSpellsFrame(PlayerSpellsUtil.FrameTabs.SpellBook);
+			elseif self.talentsOnly then
+				PlayerSpellsUtil.TogglePlayerSpellsFrame(PlayerSpellsUtil.FrameTabs.ClassTalents);
+			else
+				PlayerSpellsUtil.TogglePlayerSpellsFrame(self.suggestedTab);
+			end
 		end
 	end
 end
 
 function PlayerSpellsMicroButtonMixin:UpdateMicroButton()
-	if (Kiosk.IsEnabled()) then
-		self:Disable();
-		SetKioskTooltip(self);
-		return;
+	local frameShown = PlayerSpellsFrame and PlayerSpellsFrame:IsShown();
+	if self.spellbookOnly then
+		frameShown = frameShown and PlayerSpellsFrame.SpellBookFrame:IsShown();
+	elseif self.talentsOnly then
+		frameShown = frameShown and PlayerSpellsFrame.TalentsFrame:IsShown();
 	end
 
-	if (PlayerSpellsFrame and PlayerSpellsFrame:IsShown()) then
+	if (frameShown) then
+		self:SetPushed();
+	else
+		self:SetNormal();
+	end
+
+	if self.talentsOnly then
+		if not C_SpecializationInfo.HasPlayerEarnedATalentPoint() then
+			self.minLevel = self:GetTalentUnlockLevel();
+			self:Disable();
+		else
+			self:Enable();
+			self.minLevel = nil;
+		end
+	end
+end
+
+
+ScribeMicroButtonMixin = {};
+
+local SCRIBE_MICRO_BUTTON_EVENTS = {
+	"PLAYER_ENTERING_WORLD",
+	"UPDATE_BINDINGS",
+};
+
+function ScribeMicroButtonMixin:OnLoad()
+	self:SetTextureAndTooltip();
+
+	FrameUtil.RegisterFrameForEvents(self, SCRIBE_MICRO_BUTTON_EVENTS);
+
+	self:RegisterForClicks("AnyUp");
+end
+
+function ScribeMicroButtonMixin:SetTextureAndTooltip()
+	LoadMicroButtonTextures(self, "SpecTalents");
+	self.tooltipText = MicroButtonTooltipText(SCRIBE_BUTTON, "TOGGLESCRIBE");
+end
+
+function ScribeMicroButtonMixin:OnEvent(event, ...)
+	if event == "UPDATE_BINDINGS" then
+		self.tooltipText = MicroButtonTooltipText(SCRIBE_BUTTON, "TOGGLESCRIBE");
+	elseif event == "PLAYER_ENTERING_WORLD" then
+		self.oldSpecID = C_SpecializationInfo.GetSpecialization();
+	end
+end
+
+function ScribeMicroButtonMixin:OnClick(button, down)
+	if not KeybindFrames_InQuickKeybindMode() then
+		local displayOnly = not IsScribeFromMicroButtonEditable();
+		ToggleScribeUI(displayOnly);
+	end
+end
+
+function ScribeMicroButtonMixin:UpdateMicroButton()
+	local frameShown = ScribeFrame and ScribeFrame:IsShown();
+	if (frameShown) then
 		self:SetPushed();
 	else
 		self:SetNormal();
 	end
 end
-
 
 AchievementMicroButtonMixin = {};
 
@@ -945,6 +1140,75 @@ function AchievementMicroButtonMixin:OnEvent(event, ...)
 	end
 end
 
+LegacyMicroButtonMixin = {};
+
+function LegacyMicroButtonMixin:OnLoad()
+	LoadMicroButtonTextures(self, "Legacy");
+
+	self:RegisterForClicks("AnyUp");
+	self:RegisterEvent("UPDATE_BINDINGS");
+	self:RegisterEvent("ACHIEVEMENT_EARNED");
+	self:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED");
+	self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
+
+	EventRegistry:RegisterCallback("Legacy.UnviewedChallengesUpdated", self.UpdateNotificationIcon, self);
+
+	self.tooltipText = MicroButtonTooltipText(LEGACY_BUTTON, "TOGGLELEGACYSYSTEM");
+end
+
+function LegacyMicroButtonMixin:IsLegacySystemUnlocked()
+	local currentLegacyPoints = C_LegacySystem.GetCurrentLegacyPoints();
+	return currentLegacyPoints > 0;
+end
+
+function LegacyMicroButtonMixin:OnClick(button, down)
+	if ( not KeybindFrames_InQuickKeybindMode() ) then
+		ToggleLegacySystemUI();
+	end
+end
+
+function LegacyMicroButtonMixin:OnEvent(event, ...)
+	if ( event == "UPDATE_BINDINGS" ) then
+		self.tooltipText = MicroButtonTooltipText(LEGACY_BUTTON, "TOGGLELEGACYSYSTEM");
+	elseif ( event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" ) then
+		local treeID = ...;
+		-- Test whether the treeID passed in a TRAIT_TREE_CURRENCY_INFO_UPDATED event is for the
+		-- Legacy System's TraitCurrency. Just check for one of the Trees that depend on the
+		-- LEGACY_POINTS_TRAIT_CURRENCY_ID TraitCurrency.
+		if treeID and (treeID == Constants.LegacyConsts.LEGACY_TREE_PROFESSIONS_ID) then
+			UpdateMicroButtons();
+		end
+	else
+		UpdateMicroButtons();
+	end
+end
+
+function LegacyMicroButtonMixin:UpdateNotificationIcon()
+	if LegacyChallengeViewedUtil then
+		self:SetHasNotification(self:IsLegacySystemUnlocked() and LegacyChallengeViewedUtil.HasAnyUnviewedChallenges());
+	end
+end
+
+function LegacyMicroButtonMixin:UpdateMicroButton()
+	if not self:IsLegacySystemUnlocked() then
+		self:Disable();
+		self.disabledTooltip = LEGACY_MICRO_BUTTON_LOCKED_TOOLTIP;
+		self:UpdateNotificationIcon();
+		return;
+	end
+
+	self:Enable();
+	self.disabledTooltip = nil;
+
+	if ( LegacySystemFrame and LegacySystemFrame:IsShown() ) then
+		self:SetPushed();
+	else
+		self:SetNormal();
+	end
+
+	self:UpdateNotificationIcon();
+end
+
 QuestLogMicroButtonMixin = {};
 
 function QuestLogMicroButtonMixin:OnLoad()
@@ -968,22 +1232,12 @@ function QuestLogMicroButtonMixin:UpdateTooltipText()
 end
 
 function QuestLogMicroButtonMixin:OnClick(button)
-	if (Kiosk.IsEnabled()) then
-		return;
-	end
-
 	if ( not KeybindFrames_InQuickKeybindMode() ) then
 		ToggleQuestLog();
 	end
 end
 
 function QuestLogMicroButtonMixin:UpdateMicroButton()
-	if (Kiosk.IsEnabled()) then
-		self:Disable();
-		SetKioskTooltip(self);
-		return;
-	end
-
 	if (  WorldMapFrame and WorldMapFrame:IsShown() ) then
 		self:SetPushed();
 	else
@@ -1239,9 +1493,9 @@ end
 
 function GuildMicroButtonMixin:UpdateNotificationIcon()
 	if C_Club.IsEnabled() and self:IsEnabled() then
-		self.NotificationOverlay:SetShown(C_SocialRestrictions.CanReceiveChat() and (self:HasUnseenInvitations() or CommunitiesUtil.DoesAnyCommunityHaveUnreadMessages()));
+		self:SetHasNotification(C_SocialRestrictions.CanReceiveChat() and (self:HasUnseenInvitations() or CommunitiesUtil.DoesAnyCommunityHaveUnreadMessages()));
 	else
-		self.NotificationOverlay:SetShown(false);
+		self:SetHasNotification(false);
 	end
 end
 
@@ -1293,16 +1547,36 @@ function LFDMicroButtonMixin:OnLoad()
 	self:GetDisabledTexture():SetDesaturated(true);
 	self.tooltipText = MicroButtonTooltipText(DUNGEONS_BUTTON, "TOGGLEGROUPFINDER");
 
-	self.disabledTooltip =	function()
-		local canUse, failureReason = C_LFGInfo.CanPlayerUseGroupFinder();
-		return canUse and FEATURE_UNAVAILBLE_PLAYER_IS_NEUTRAL or failureReason;
+	self.groupFinderDisabledTooltip = GenerateClosure(self.GetGroupFinderDisabledTooltip, self);
+	self.disabledTooltip = self.groupFinderDisabledTooltip;
+end
+
+function LFDMicroButtonMixin:IsVanillaStyleGroupFinder()
+	return C_LFGList.GetPremadeGroupFinderStyle() == Enum.PremadeGroupFinderStyle.Vanilla;
+end
+
+function LFDMicroButtonMixin:CanPlayerUseGroupFinder()
+	-- The Vanilla-style group finder only exposes premade groups, so it is gated on premade access instead.
+	if self:IsVanillaStyleGroupFinder() then
+		return C_LFGInfo.CanPlayerUsePremadeGroup();
 	end
 
-	self.IsActive =	function()
-		local factionGroup = UnitFactionGroup("player");
-		local canUse, failureReason = C_LFGInfo.CanPlayerUseGroupFinder();
-		return canUse and factionGroup ~= "Neutral" and not Kiosk.IsEnabled();
-	end
+	return C_LFGInfo.CanPlayerUseGroupFinder();
+end
+
+function LFDMicroButtonMixin:GetGroupFinderDisabledTooltip()
+	local canUse, failureReason = self:CanPlayerUseGroupFinder();
+	return canUse and FEATURE_UNAVAILBLE_PLAYER_IS_NEUTRAL or failureReason;
+end
+
+function LFDMicroButtonMixin:GetToggledFrame()
+	return PVEFrame;
+end
+
+function LFDMicroButtonMixin:IsActive()
+	local factionGroup = UnitFactionGroup("player");
+	local canUse = self:CanPlayerUseGroupFinder();
+	return canUse and factionGroup ~= "Neutral" and not Kiosk.IsEnabled();
 end
 
 function LFDMicroButtonMixin:OnEvent(event, ...)
@@ -1321,7 +1595,7 @@ function LFDMicroButtonMixin:OnClick(button, down)
 	end
 
 	if ( not KeybindFrames_InQuickKeybindMode() ) then
-		PVEFrame_ToggleFrame();
+		ToggleGroupFinderFrame();
 	end
 end
 
@@ -1340,14 +1614,12 @@ function LFDMicroButtonMixin:UpdateMicroButton()
 		self.factionGroup = nil;
 	end
 
-	if ( PVEFrame and PVEFrame:IsShown() ) then
+	local toggledFrame = self:GetToggledFrame();
+	if toggledFrame and toggledFrame:IsShown() then
 		self:SetPushed();
 	else
 		if not self:IsActive() then
-			self.disabledTooltip =	function()
-				local canUse, failureReason = C_LFGInfo.CanPlayerUseGroupFinder();
-				return canUse and FEATURE_UNAVAILBLE_PLAYER_IS_NEUTRAL or failureReason;
-			end
+			self.disabledTooltip = self.groupFinderDisabledTooltip;
 			self:Disable();
 		else
 			self:Enable();
@@ -1400,6 +1672,7 @@ function CollectionMicroButtonMixin:OnLoad()
 	self:RegisterEvent("COMPANION_LEARNED");
 	self:RegisterEvent("PET_JOURNAL_LIST_UPDATE");
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
+	self:RegisterEvent("TRANSMOG_COLLECTION_UPDATED");
 
 	self.tooltipText = MicroButtonTooltipText(COLLECTIONS, "TOGGLECOLLECTIONS");
 end
@@ -1407,6 +1680,10 @@ end
 function CollectionMicroButtonMixin:OnEvent(event, ...)
 	if CollectionsJournal and CollectionsJournal:IsShown() then
 		return;
+	end
+
+	if not self:IsEnabled() then
+		self:UpdateMicroButton();
 	end
 
 	if ( event == "HEIRLOOMS_UPDATED" ) then
@@ -1442,8 +1719,13 @@ function CollectionsMicroButton_SetAlert(tabIndex)
 	SafeSetCollectionJournalTab(tabIndex);
 end
 
+function CollectionsMicroButton_CanAlertBeShown()
+	-- Overridden
+	return true;
+end;
+
 function CollectionsMicroButton_SetAlertShown(shown)
-	if shown then
+	if shown and CollectionsMicroButton_CanAlertBeShown() then
 		MicroButtonPulse(CollectionsMicroButton);
 	else
 		MicroButtonPulseStop(CollectionsMicroButton);
@@ -1470,6 +1752,12 @@ function CollectionMicroButtonMixin:UpdateMicroButton()
 	if ( CollectionsJournal and CollectionsJournal:IsShown() ) then
 		self:SetPushed();
 	else
+		if CollectionsUtil.IsJournalDisabled() then
+			self.disabledTooltip = COLLECTIONS_JOUNRAL_DISABLED_TOOLTIP;
+			self:Disable();
+			return;
+		end
+
 		self:Enable();
 		self:SetNormal();
 	end
@@ -1652,9 +1940,9 @@ function EJMicroButtonMixin:ShouldShowPowerTab(button, down)
 end
 
 function EJMicroButtonMixin:UpdateNotificationIcon()
-	local show = not GetCVarBitfield("closedInfoFramesAccountWide", Enum.FrameTutorialAccount.EnconterJournalTutorialsTabSeen);
-	local journeyTutorial = not GetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_JOURNEYS_TAB);
-	self.NotificationOverlay:SetShown(show or journeyTutorial);
+	local show = GameRulesUtil.EJShouldShowTutorials() and not GetCVarBitfield("closedInfoFramesAccountWide", Enum.FrameTutorialAccount.EnconterJournalTutorialsTabSeen);
+	local journeyTutorial = GameRulesUtil.EJShouldShowJourneys() and not GetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_JOURNEYS_TAB);
+	self:SetHasNotification(show or journeyTutorial);
 end
 
 StoreMicroButtonMixin = {};
@@ -1765,7 +2053,7 @@ function StoreMicroButtonMixin:UpdateMicroButton()
 		self:Enable();
 	end
 
-	self.NotificationOverlay:SetShown(C_CatalogShop.HasNewProducts());
+	self:SetHasNotification(C_CatalogShop.HasNewProducts());
 end
 
 HelpMicroButtonMixin = {};
@@ -1897,5 +2185,5 @@ end
 
 function MainMenuMicroButtonMixin:UpdateNotificationIcon()
 	local needEditModeNotification = EditModeManagerFrame:CanEnterEditMode() and EditModeManagerFrame.Tutorial:HasHelptipsToShow();
-	self.NotificationOverlay:SetShown(needEditModeNotification or CurrentVersionHasNewUnseenSettings());
+	self:SetHasNotification(needEditModeNotification or CurrentVersionHasNewUnseenSettings());
 end

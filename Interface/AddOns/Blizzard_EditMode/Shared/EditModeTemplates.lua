@@ -166,6 +166,12 @@ function EditModeSettingCheckboxMixin:OnCheckButtonClick()
 	EditModeSystemSettingsDialog:OnSettingValueChanged(self.setting, self.checked and 1 or 0);
 end
 
+EditModeSettingDividerMixin = {};
+
+function EditModeSettingDividerMixin:SetupSetting(settingData)
+	self.Label:SetText(settingData.settingName);
+end
+
 EditModeGridLineMixin = {};
 
 local editModeGridLinePixelWidth = 1.2;

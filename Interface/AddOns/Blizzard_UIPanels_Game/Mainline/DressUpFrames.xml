@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="DressUpCustomSetSlotFrameTemplate" virtual="true" mixin="DressUpCustomSetDetailsSlotMixin">
 		<Size x="272" y="24"/>
 		<Layers>
@@ -288,10 +287,23 @@
 					<KeyValue key="minMenuStringWidth" value="127" type="number"/>
 					<KeyValue key="maxMenuStringWidth" value="190" type="number"/>
 					<KeyValue key="replaceInvalidSources" value="true" type="boolean"/>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 				</KeyValues>
 				<Anchors>
 					<Anchor point="TOP" x="-23" y="-28"/>
 				</Anchors>
+				<Frames>
+					<Frame parentKey="GamepadFocusIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="28" y="28"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativePoint="LEFT" x="-2" y="0"/>
+						</Anchors>
+					</Frame>
+				</Frames>
 			</DropdownButton>
 			<Frame parentKey="MaximizeMinimizeFrame" mixin="DressUpModelFrameMaximizeMinimizeMixin" inherits="MaximizeMinimizeButtonFrameTemplate">
 				<Anchors>
@@ -310,7 +322,10 @@
 					<OnClick method="OnClick"/>
 				</Scripts>
 			</Button>
-			<ModelScene parentKey="ModelScene" inherits="PanningModelSceneMixinTemplate">
+			<ModelScene parentKey="ModelScene" inherits="PanningModelSceneMixinTemplate" mixin="DressUpModelFrameModelSceneMixin">
+				<KeyValues>
+					<KeyValue key="buttonContext" value="ButtonContext_DressUpModelScene" type="string"/>
+				</KeyValues>
 				<KeyValues>
 					<KeyValue key="normalIntensity" value="0.75" type="number"/>
 					<KeyValue key="highlightIntensity" value="1.2" type="number"/>
@@ -319,8 +334,42 @@
 					<Anchor point="TOPLEFT" x="7" y="-63"/>
 					<Anchor point="BOTTOMRIGHT" x="-9" y="28"/>
 				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="BGBottomLeft" hidden="true">
+							<Size y="90"/>
+							<Anchors>
+								<Anchor point="BOTTOMLEFT" relativeKey="$parent" relativePoint="BOTTOMLEFT"/>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-85"/>
+							</Anchors>
+							<TexCoords left="0" right="1" top="0" bottom="0.588"/>
+						</Texture>
+						<Texture parentKey="BGBottomRight" hidden="true">
+							<Size x="85" y="90"/>
+							<Anchors>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT"/>
+							</Anchors>
+							<TexCoords left="0" right="1" top="0" bottom="0.588"/>
+						</Texture>
+						<Texture parentKey="BGTopLeft" hidden="true">
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT"/>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BGBottomLeft" relativePoint="TOPRIGHT"/>
+							</Anchors>
+						</Texture>
+						<Texture parentKey="BGTopRight" hidden="true">
+							<Anchors>
+								<Anchor point="TOPRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT"/>
+								<Anchor point="BOTTOMLEFT" relativeKey="$parent.BGBottomRight" relativePoint="TOPLEFT"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
 				<Frames>
 					<Frame parentKey="ControlFrame" inherits="ModelSceneControlFrameTemplate" >
+						<KeyValues>
+							<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+						</KeyValues>
 						<Anchors>
 							<Anchor point="TOP" x="0" y="-10"/>
 						</Anchors>

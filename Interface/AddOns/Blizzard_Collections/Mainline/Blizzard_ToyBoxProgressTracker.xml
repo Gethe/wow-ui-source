@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<StatusBar name="ToyProgressTracker" inherits="CollectionsProgressBarTemplate" virtual="true">
+	<KeyValues>
+			<KeyValue key="isBar" value="true" type="boolean"/>
+		</KeyValues>
+	</StatusBar>
+</Ui>

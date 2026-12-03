@@ -8,9 +8,12 @@ function BaseHouseEditorModeMixin:BaseOnShow()
 	elseif C_HousingCustomizeMode.IsHoveringRoomComponent() then
 		self:OnRoomComponentHovered();
 	end
+
+	EventRegistry:RegisterCallback("Housing.AdvancedTooltipsToggled", function() self:OnAdvancedTooltipsToggled(); end, self);
 end
 
 function BaseHouseEditorModeMixin:BaseOnHide()
+	EventRegistry:UnregisterCallback("Housing.AdvancedTooltipsToggled", self);
 	if GameTooltip:GetOwner() == self then
 		GameTooltip:Hide();
 	end
@@ -44,6 +47,127 @@ function BaseHouseEditorModeMixin:OnRoomComponentHovered()
 	local tooltip = self:ShowRoomComponentTooltip(roomComponentInfo);
 
 	EventRegistry:TriggerEvent("HousingRoomComponentInstance.MouseOver", self, tooltip);
+end
+
+function BaseHouseEditorModeMixin:BaseOnKeyDown(key)
+	-- If advanced tooltip key is held down, refresh tooltip info
+	if C_HousingDecor.IsHoveringDecor() and GetBaseMetaKey(key) == GetModifiedClick("HOUSINGADVANCEDTOOLTIP") then
+		self:OnDecorHovered();
+		-- Must return false here so that we get the KeyUp for it, thankfully doesn't block any keybinds that use the modifier + another key
+		return false;
+	end
+	return true;
+end
+
+function BaseHouseEditorModeMixin:BaseOnKeyUp(key)
+	-- If advanced tooltip key is released, refresh tooltip info
+	if C_HousingDecor.IsHoveringDecor() and GetBaseMetaKey(key) == GetModifiedClick("HOUSINGADVANCEDTOOLTIP") then
+		self:OnDecorHovered();
+	end
+	return true;
+end
+
+function BaseHouseEditorModeMixin:OnAdvancedTooltipsToggled()
+	if C_HousingDecor.IsHoveringDecor() then
+		self:OnDecorHovered();
+	end
+end
+
+function BaseHouseEditorModeMixin:MaybeAddTooltipSpacer(tooltip, addBlankLine)
+	-- Super simple helper just so we don't need these 3 lines all over (or one long collapsed line)
+	if addBlankLine then
+		GameTooltip_AddBlankLineToTooltip(tooltip);
+	end
+end
+
+function BaseHouseEditorModeMixin:TryAddDecorInstanceTooltipLockedLines(tooltip, decorInstanceInfo, addSpacer)
+	if decorInstanceInfo.isLocked then
+		self:MaybeAddTooltipSpacer(tooltip, addSpacer);
+		GameTooltip_AddErrorLine(tooltip, ERR_HOUSING_DECOR_LOCKED);
+		return true;
+	elseif not decorInstanceInfo.canBeRemoved then
+		self:MaybeAddTooltipSpacer(tooltip, addSpacer);
+		GameTooltip_AddErrorLine(tooltip, HOUSING_DECOR_CANNOT_REMOVE);
+		return true;
+	end
+
+	return false;
+end
+
+function BaseHouseEditorModeMixin:TryAddDecorInstanceTooltipPetBedLines(tooltip, decorInstanceInfo)
+	if not decorInstanceInfo.canAttachPet then
+		return false;
+	end
+
+	local petName = HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(DECOR_INSTANCE_TOOLTIP_PET_BED_UNASSIGNED);
+	local assignedPetName = C_HousingDecor.GetDecorAssignedPetName(decorInstanceInfo.decorGUID);
+	if assignedPetName then
+		petName = assignedPetName;
+	end
+	GameTooltip_AddNormalLine(tooltip, string.format(DECOR_INSTANCE_TOOLTIP_PET_BED, petName));
+
+	return true;
+end
+
+function BaseHouseEditorModeMixin:AddDecorInstanceTooltipTitle(tooltip, decorInstanceInfo)
+	if HousingFramesUtil.ShouldShowAdvancedTooltips() then
+		local catalogInfo = C_HousingCatalog.GetCatalogEntryInfoByRecordID(Enum.HousingCatalogEntryType.Decor, decorInstanceInfo.decorID);
+		if catalogInfo then
+			local placementCost = HOUSING_DECOR_PLACEMENT_COST_FORMAT:format(catalogInfo.placementCost);
+			GameTooltip_AddColoredDoubleLine(tooltip, decorInstanceInfo.name, placementCost, HIGHLIGHT_FONT_COLOR, HIGHLIGHT_FONT_COLOR, --[[wrap=]]false);
+			return;
+		end
+	end
+
+	GameTooltip_SetTitle(tooltip, decorInstanceInfo.name, nil, --[[wrap=]]false);
+end
+
+function BaseHouseEditorModeMixin:TryAddDecorInstanceTooltipAdvancedLines(tooltip, decorInstanceInfo)
+	if not HousingFramesUtil.ShouldShowAdvancedTooltips() then
+		return false;
+	end
+
+	local anythingAdded = false;
+
+	-- Storage count
+	local catalogInfo = C_HousingCatalog.GetCatalogEntryInfoByRecordID(Enum.HousingCatalogEntryType.Decor, decorInstanceInfo.decorID);
+	if catalogInfo then
+		local totalStored = Blizzard_HousingCatalogUtil.GetEntryNumStored(catalogInfo);
+		GameTooltip_AddNormalLine(tooltip, string.format(HOUSING_DECOR_TOOLTIP_STORAGE_COUNT, totalStored));
+		anythingAdded = true;
+	end
+
+	-- List of applied dyes
+	if decorInstanceInfo.dyeSlots and #decorInstanceInfo.dyeSlots > 0 then
+		local dyeStrings = {};
+		for dyeSlotIndex, dyeSlotInfo in ipairs(decorInstanceInfo.dyeSlots) do
+			local dyeColorID = dyeSlotInfo.dyeColorID;
+			local dyeColorInfo = (dyeColorID and dyeColorID ~= 0) and C_DyeColor.GetDyeColorInfo(dyeColorID) or nil;
+			if dyeColorInfo then
+				local dyeStr = string.format(HOUSING_DECOR_TOOLTIP_DYES_ENTRY, dyeSlotInfo.dyeColorName, dyeColorInfo.numOwned);
+
+				if dyeColorInfo.numOwned <= 0 then
+					dyeStr = RED_FONT_COLOR:WrapTextInColorCode(dyeStr);
+				end
+
+				tinsert(dyeStrings, dyeStr);
+			end
+		end
+		if #dyeStrings > 0 then
+			GameTooltip_AddBlankLineToTooltip(tooltip);
+			anythingAdded = true;
+		end
+
+		if #dyeStrings == 1 then
+			local dyeEntry = dyeStrings[1];
+			GameTooltip_AddNormalLine(tooltip, string.format(HOUSING_DECOR_TOOLTIP_DYES_FORMAT_SINGLE, dyeEntry));
+		elseif #dyeStrings > 1 then
+			local allDyes = table.concat(dyeStrings, ", ");
+			GameTooltip_AddNormalLine(tooltip, string.format(HOUSING_DECOR_TOOLTIP_DYES_FORMAT_MULTIPLE, allDyes));
+		end
+	end
+
+	return anythingAdded;
 end
 
 function BaseHouseEditorModeMixin:PlaySelectedSoundForDecorInfo(decorInfo, isPreview)
@@ -189,6 +313,10 @@ function HouseEditorInstructionsContainerMixin:CallOnChildrenThenUpdateLayout(fu
 end
 
 function HouseEditorInstructionsContainerMixin:UpdateLayout()
+	self:MarkDirty();
+end
+
+function HouseEditorInstructionsContainerMixin:Layout()
 	local widestControlWidth = 0;
 	local layoutChildren = self:GetLayoutChildren();
 	for _, child in ipairs(layoutChildren) do
@@ -202,8 +330,46 @@ function HouseEditorInstructionsContainerMixin:UpdateLayout()
 		child:SetControlWidth(widestControlWidth);
 	end
 
-	self:Layout();
+	LayoutMixin.Layout(self);
 end
+
+-- If all individual instructions are bound to the provided valid keys, the single combined instruction will be shown instead
+-- Otherwise the combined is hidden and the individual instructions are shown
+-- Useful for showing multiple instructions that can be displayed as one cleaner icon depending on their bindings (ex: arrow keys)
+function HouseEditorInstructionsContainerMixin:UpdateCombinedInstructions(individualInstructions, combinedInstruction, validKeys)
+	local allBoundToCombinableKeys = true;
+	for _, instruction in ipairs(individualInstructions) do
+		if not instruction.keybindName then
+			allBoundToCombinableKeys = false;
+			break;
+		end
+
+		local key = GetBindingKey(instruction.keybindName);
+		if not key or not validKeys[key] then
+			allBoundToCombinableKeys = false;
+			break;
+		end
+	end
+
+	for _, instruction in ipairs(individualInstructions) do
+		instruction:SetShown(not allBoundToCombinableKeys);
+	end
+
+	combinedInstruction:SetShown(allBoundToCombinableKeys);
+
+	self:MarkDirty();
+end
+
+
+-- Icons that should be used in place of the text for certain keybinds
+local AlternateKeybindIcons = {
+	["MOUSEWHEELUP"] = "housing-hotkey-icon-mousewheel-up",
+	["MOUSEWHEELDOWN"] = "housing-hotkey-icon-mousewheel-down",
+	["LEFT"] = "housing-hotkey-icon-arrow-left",
+	["RIGHT"] = "housing-hotkey-icon-arrow-right",
+	["UP"] = "housing-hotkey-icon-arrow-up",
+	["DOWN"] = "housing-hotkey-icon-arrow-down",
+};
 
 HouseEditorInstructionMixin = {};
 
@@ -230,7 +396,13 @@ end
 
 function HouseEditorInstructionMixin:UpdateControl()
 	local bindingText = nil;
+	local bindingIcon = nil;
 	if self.keybindName then
+		local keybindKey = GetBindingKey(self.keybindName);
+		if keybindKey and AlternateKeybindIcons[keybindKey] then
+			bindingIcon = AlternateKeybindIcons[keybindKey];
+		end
+
 		bindingText = GetBindingKeyForAction(self.keybindName);
 	elseif self.controlText then
 		bindingText = self.controlText;
@@ -239,8 +411,31 @@ function HouseEditorInstructionMixin:UpdateControl()
 	if not self.iconAtlas and (not bindingText or bindingText == "") then
 		bindingText = HOUSE_EDITOR_INSTRUCTION_UNBOUND;
 	end
-		
-	if bindingText and bindingText ~= "" then
+
+	self.Control.Connector:Hide();
+
+	if bindingIcon then
+		-- Icon standing in for an active keybind (ex: left arrow icon)
+		self.Control.Icon:SetAtlas(bindingIcon);
+		self.Control.Icon:Show();
+		self.Control.Text:Hide();
+		self.Control.Background:Hide();
+		self.Control:SetWidth(self.Control.Icon:GetWidth());
+	elseif self.iconAtlas and bindingText and bindingText ~= "" then
+		-- Both an explicit icon and keybind text (ex: modifier + mouse click)
+		self.Control.Text:SetText(bindingText);
+		self.Control.Text:Show();
+		self.Control.Background:Show();
+		self.Control.Connector:Show();
+		self.Control.Icon:SetAtlas(self.iconAtlas);
+		self.Control.Icon:Show();
+
+		local textWidth = self.Control.Text:GetStringWidth() + 26;
+		local controlWidth = textWidth + self.Control.Icon:GetWidth() + 8;
+		self.Control.Background:SetWidth(textWidth);
+		self.Control:SetWidth(controlWidth);
+	elseif bindingText and bindingText ~= "" then
+		-- Just keybind or "unbound" text
 		self.Control.Text:SetText(bindingText);
 		self.Control.Text:Show();
 		self.Control.Background:Show();
@@ -253,6 +448,7 @@ function HouseEditorInstructionMixin:UpdateControl()
 		if self.iconAtlas then
 			self.Control.Icon:SetAtlas(self.iconAtlas);
 			self.Control.Icon:Show();
+			self.Control:SetWidth(self.Control.Icon:GetWidth());
 		else
 			self.Control.Icon:Hide();
 		end
@@ -267,14 +463,41 @@ function HouseEditorInstructionMixin:UpdateInstruction()
 	if self.instructionText then
 		self.InstructionText:SetText(self.instructionText);
 		self.InstructionText:Show();
-	elseif self.IsActive and self.instructionTextActive and self.instructionTextInactive then
-		local isActive = self:IsActive();
-		self.InstructionText:SetText(isActive and self.instructionTextActive or self.instructionTextInactive);
-		self.InstructionText:Show();
 	else
 		self.InstructionText:Hide();
 	end
 	self:MarkDirty();
+end
+
+HouseEditorStatefulInstructionMixin = CreateFromMixins(HouseEditorInstructionMixin);
+
+function HouseEditorStatefulInstructionMixin:SetActive(active)
+	if active == self.isActive then
+		return;
+	end
+
+	self.isActive = active;
+	self:UpdateInstruction();
+end
+
+function HouseEditorStatefulInstructionMixin:IsActive()
+	return self.isActive;
+end
+
+function HouseEditorStatefulInstructionMixin:OnShow()
+	-- If we have an active/inactive state, check it every time we show
+	self:UpdateInstruction();
+end
+
+function HouseEditorStatefulInstructionMixin:UpdateInstruction()
+	if  self.instructionTextActive and self.instructionTextInactive then
+		local isActive = self:IsActive();
+		self.InstructionText:SetText(isActive and self.instructionTextActive or self.instructionTextInactive);
+		self.InstructionText:Show();
+		self:MarkDirty();
+	else
+		HouseEditorInstructionMixin.UpdateInstruction(self);
+	end
 end
 
 HouseEditorBudgetCountMixin = {};

@@ -8,6 +8,30 @@ local Spell =
 	Functions =
 	{
 		{
+			Name = "CancelAutoRepeatSpell",
+			Type = "Function",
+			HasRestrictions = true,
+			Documentation = { "Cancels the player's active auto repeat spell, if any" },
+
+			Returns =
+			{
+				{ Name = "wasCancelled", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "CancelItemTempEnchantment",
+			Type = "Function",
+			HasRestrictions = true,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Cancel a temporary enchantment on an item" },
+
+			Arguments =
+			{
+				{ Name = "weaponSlot", Type = "WeaponSlot", Nilable = false },
+				{ Name = "enchantmentType", Type = "ItemEnchantType", Nilable = false },
+			},
+		},
+		{
 			Name = "CancelSpellByID",
 			Type = "Function",
 			HasRestrictions = true,
@@ -60,6 +84,7 @@ local Spell =
 			{
 				{ Name = "healthChange", Type = "number", Nilable = false },
 				{ Name = "powerTypeChanges", Type = "table", InnerType = "PowerTypeChange", Nilable = false },
+				{ Name = "statAuraChanges", Type = "StatAuraChangeInfo", Nilable = true },
 			},
 		},
 		{
@@ -79,6 +104,22 @@ local Spell =
 			},
 		},
 		{
+			Name = "GetConfirmationPromptHideOnEscape",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if a confirmation prompt aura should be hidden when players press the escape key." },
+
+			Arguments =
+			{
+				{ Name = "spellID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hideOnEscape", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "GetDeadlyDebuffInfo",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -92,6 +133,23 @@ local Spell =
 			Returns =
 			{
 				{ Name = "deadlyDebuffInfo", Type = "DeadlyDebuffInfo", Nilable = false },
+			},
+		},
+		{
+			Name = "GetItemCooldown",
+			Type = "Function",
+			MayReturnNothing = true,
+			SecretArguments = "AllowedWhenTainted",
+			Documentation = { "Returns nil if the item is not found or on cooldown" },
+
+			Arguments =
+			{
+				{ Name = "itemID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "spellCooldownInfo", Type = "SpellCooldownInfo", Nilable = false },
 			},
 		},
 		{
@@ -314,7 +372,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if the spell has no description" } },
 			},
 		},
 		{
@@ -332,7 +390,40 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if the spell has no description" } },
+			},
+		},
+		{
+			Name = "GetSpellDispelType",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns the dispel type ID for a spell, or nil if it has no dispel type" },
+
+			Arguments =
+			{
+				{ Name = "spellIdentifier", Type = "SpellIdentifier", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "dispelTypeID", Type = "number", Nilable = true },
+			},
+		},
+		{
+			Name = "GetSpellDispelTypeInfo",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns information about a dispel type." },
+
+			Arguments =
+			{
+				{ Name = "dispelTypeID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "localizedName", Type = "cstring", Nilable = false },
+				{ Name = "invariantName", Type = "cstring", Nilable = false },
 			},
 		},
 		{
@@ -458,10 +549,27 @@ local Spell =
 			},
 		},
 		{
+			Name = "GetSpellMaxApplications",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns the static maximum number of applications defined in the spell's aura options, or 0 if no aura options are set" },
+
+			Arguments =
+			{
+				{ Name = "spellIdentifier", Type = "SpellIdentifier", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "maxApplications", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "GetSpellMaxCumulativeAuraApplications",
 			Type = "Function",
 			SecretWhenUnitAuraRestricted = true,
 			SecretArguments = "AllowedWhenTainted",
+			Documentation = { "Returns the maximum number of applications for the spell, adjusted for the player's spell modifiers" },
 
 			Arguments =
 			{
@@ -471,6 +579,22 @@ local Spell =
 			Returns =
 			{
 				{ Name = "cumulativeAura", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "GetSpellMechanic",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns the spell mechanic ID, or nil if no mechanic is set" },
+
+			Arguments =
+			{
+				{ Name = "spellIdentifier", Type = "SpellIdentifier", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "mechanicID", Type = "number", Nilable = true },
 			},
 		},
 		{
@@ -547,7 +671,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "subtext", Type = "string", Nilable = false, Documentation = { "May be empty if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "subtext", Type = "string", Nilable = false, Documentation = { "May be empty if the spell has no subtext" } },
 			},
 		},
 		{
@@ -587,6 +711,15 @@ local Spell =
 			},
 		},
 		{
+			Name = "GetTargetSpellID",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "spellID", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "GetVisibilityInfo",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -603,6 +736,25 @@ local Spell =
 				{ Name = "hasCustom", Type = "bool", Nilable = false },
 				{ Name = "alwaysShowMine", Type = "bool", Nilable = false },
 				{ Name = "showForMySpec", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsActiveSpell",
+			Type = "Function",
+			SecretWhenUnitAuraRestricted = true,
+			SecretWhenUnitIdentityRestricted = true,
+			SecretArguments = "AllowedWhenTainted",
+			Documentation = { "Returns true if the spell is a currently active toggled spell" },
+
+			Arguments =
+			{
+				{ Name = "spellIdentifier", Type = "SpellIdentifier", Nilable = false },
+				{ Name = "targetUnit", Type = "UnitToken", Nilable = true, Documentation = { "Optional specific target; If not supplied, the player will be used, or their pet if the spell is a pet spell" } },
+			},
+
+			Returns =
+			{
+				{ Name = "isActiveSpell", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -783,7 +935,7 @@ local Spell =
 		{
 			Name = "IsSpellCrowdControl",
 			Type = "Function",
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Returns true if the spell causes a crowd control effect when cast on a valid target." },
 
 			Arguments =
@@ -800,7 +952,7 @@ local Spell =
 			Name = "IsSpellDataCached",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
-			Documentation = { "Returns true if data for the spell has already been loaded and cached this session" },
+			Documentation = { "Spell data is always loaded; returns true if the spell exists and false otherwise. Kept for compatibility." },
 
 			Arguments =
 			{
@@ -935,10 +1087,15 @@ local Spell =
 			},
 		},
 		{
+			Name = "PlaceTargetingSpellAtCursor",
+			Type = "Function",
+			HasRestrictions = true,
+		},
+		{
 			Name = "RequestLoadSpellData",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
-			Documentation = { "Requests data for the spell be loaded; Listen for SPELL_DATA_LOAD_RESULT to be notified when load is finished" },
+			Documentation = { "Spell data is always loaded; signals SPELL_DATA_LOAD_RESULT synchronously before returning, with success true if the spell exists. Kept for compatibility." },
 
 			Arguments =
 			{
@@ -1045,6 +1202,7 @@ local Spell =
 			Type = "Event",
 			LiteralName = "SPELL_DATA_LOAD_RESULT",
 			SynchronousEvent = true,
+			Documentation = { "Signaled synchronously by RequestLoadSpellData before it returns. Spell data is always loaded, so success is true if the spell exists and false otherwise." },
 			Payload =
 			{
 				{ Name = "spellID", Type = "number", Nilable = false },
@@ -1069,6 +1227,7 @@ local Spell =
 			Type = "Event",
 			LiteralName = "SPELL_TEXT_UPDATE",
 			SynchronousEvent = true,
+			Documentation = { "No longer signaled; spell data is always loaded. Kept so addons that register it do not error." },
 			Payload =
 			{
 				{ Name = "spellID", Type = "number", Nilable = false },
@@ -1106,6 +1265,15 @@ local Spell =
 			},
 		},
 		{
+			Name = "SpellDispelTypeInfo",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "localizedName", Type = "cstring", Nilable = false },
+				{ Name = "invariantName", Type = "cstring", Nilable = false },
+			},
+		},
+		{
 			Name = "SpellInfo",
 			Type = "Structure",
 			Fields =
@@ -1117,6 +1285,16 @@ local Spell =
 				{ Name = "minRange", Type = "number", Nilable = false },
 				{ Name = "maxRange", Type = "number", Nilable = false },
 				{ Name = "spellID", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "StatAuraChangeInfo",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "maxStatChange", Type = "number", Nilable = false },
+				{ Name = "critPercentChange", Type = "number", Nilable = false },
+				{ Name = "meleeHitChanceTakenChange", Type = "number", Nilable = false },
 			},
 		},
 	},

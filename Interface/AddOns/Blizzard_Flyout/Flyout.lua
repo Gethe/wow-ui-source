@@ -46,7 +46,7 @@ function FlyoutButtonMixin:OnDragStart()
 end
 
 function FlyoutButtonMixin:SetPopup(popup)
-	assertsafe(popup.AttachToButton, "Popup should inherit from FlyoutPopupTemplate.");
+	assertsafe(not popup or popup.AttachToButton, "Popup should inherit from FlyoutPopupTemplate.");
 
 	if popup == self.popup then
 		return;
@@ -216,6 +216,11 @@ function FlyoutPopupMixin:AttachToButton(flyoutButton)
 	self.flyoutButton = flyoutButton;
 
 	self:SetParent(flyoutButton);
+	if EditModeManagerFrame:IsEditModeActive() then
+		-- When in edit mode, have flyout appear above any edit mode highlights.
+		flyoutButton.popup:SetFrameStrata("HIGH");
+	end
+
 	self:UpdatePosition();
 	self:UpdateBackground();
 	self:Show();
@@ -261,79 +266,22 @@ function FlyoutPopupMixin:UpdatePosition()
 	local offset = self.flyoutButton.popupOffset;
 
 	if (direction == "UP") then
-		self:SetPoint("BOTTOM", self.flyoutButton, "TOP", 0, offset);
+		self:SetPoint("BOTTOM", self.flyoutButton, "TOP", -1, offset);
 	elseif (direction == "DOWN") then
-		self:SetPoint("TOP", self.flyoutButton, "BOTTOM", 0, -offset);
+		self:SetPoint("TOP", self.flyoutButton, "BOTTOM", -1, -offset);
 	elseif (direction == "LEFT") then
-		self:SetPoint("RIGHT", self.flyoutButton, "LEFT", -offset, 0);
+		self:SetPoint("RIGHT", self.flyoutButton, "LEFT", -offset, 1);
 	elseif (direction == "RIGHT") then
-		self:SetPoint("LEFT", self.flyoutButton, "RIGHT", offset, 0);
+		self:SetPoint("LEFT", self.flyoutButton, "RIGHT", offset, 1);
 	end
 end
 
 function FlyoutPopupMixin:UpdateBackground()
-	self.Background.End:ClearAllPoints();
-	self.Background.Start:ClearAllPoints();
-	self.Background.VerticalMiddle:ClearAllPoints();
-	self.Background.HorizontalMiddle:ClearAllPoints();
-
-	local direction = self:GetDirection();
-	local isHorizontal = self:IsHorizontal();
-	local crossAxisSize = self:GetCrossAxisSize();
-
-	self.Background.HorizontalMiddle:SetShown(isHorizontal);
-	self.Background.VerticalMiddle:SetShown(not isHorizontal);
-
-	if (direction == "UP") then
-		self.Background.Start:SetPoint("BOTTOM");
-		self.Background.VerticalMiddle:SetPoint("BOTTOM", self.Background.Start, "TOP");
-		self.Background.VerticalMiddle:SetPoint("TOP", self.Background.End, "BOTTOM");
-		self.Background.End:SetPoint("TOP");
-		SetClampedTextureRotation(self.Background.Start, 0);
-		SetClampedTextureRotation(self.Background.VerticalMiddle, 0);
-		SetClampedTextureRotation(self.Background.End, 0);
-	elseif (direction == "DOWN") then
-		self.Background.Start:SetPoint("TOP");
-		self.Background.VerticalMiddle:SetPoint("BOTTOM", self.Background.End, "TOP");
-		self.Background.VerticalMiddle:SetPoint("TOP", self.Background.Start, "BOTTOM");
-		self.Background.End:SetPoint("BOTTOM");
-		SetClampedTextureRotation(self.Background.Start, 180);
-		SetClampedTextureRotation(self.Background.VerticalMiddle, 180);
-		SetClampedTextureRotation(self.Background.End, 180);
-	elseif (direction == "LEFT") then
-		self.Background.Start:SetPoint("RIGHT");
-		self.Background.HorizontalMiddle:SetPoint("RIGHT", self.Background.Start, "LEFT");
-		self.Background.HorizontalMiddle:SetPoint("LEFT", self.Background.End, "RIGHT");
-		self.Background.End:SetPoint("LEFT");
-		SetClampedTextureRotation(self.Background.Start, 270);
-		SetClampedTextureRotation(self.Background.HorizontalMiddle, 180);
-		SetClampedTextureRotation(self.Background.End, 270);
-	elseif (direction == "RIGHT") then
-		self.Background.Start:SetPoint("LEFT");
-		self.Background.HorizontalMiddle:SetPoint("RIGHT", self.Background.End, "LEFT");
-		self.Background.HorizontalMiddle:SetPoint("LEFT", self.Background.Start, "RIGHT");
-		self.Background.End:SetPoint("RIGHT");
-		SetClampedTextureRotation(self.Background.Start, 90);
-		SetClampedTextureRotation(self.Background.HorizontalMiddle, 0);
-		SetClampedTextureRotation(self.Background.End, 90);
-	end
-
-	if not isHorizontal then
-		self.Background.Start:SetWidth(crossAxisSize);
-		self.Background.VerticalMiddle:SetWidth(crossAxisSize);
-		self.Background.End:SetWidth(crossAxisSize);
-	else
-		self.Background.Start:SetHeight(crossAxisSize);
-		self.Background.HorizontalMiddle:SetHeight(crossAxisSize);
-		self.Background.End:SetHeight(crossAxisSize);
-	end
+	-- Override as needed.
 end
 
 function FlyoutPopupMixin:SetBorderColor(r, g, b)
-	self.Background.Start:SetVertexColor(r, g, b);
-	self.Background.HorizontalMiddle:SetVertexColor(r, g, b);
-	self.Background.VerticalMiddle:SetVertexColor(r, g, b);
-	self.Background.End:SetVertexColor(r, g, b);
+	self.Background.BorderArt:SetVertexColor(r, g, b);
 end
 
 function FlyoutPopupMixin:OnHide()

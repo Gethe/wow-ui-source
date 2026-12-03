@@ -1,0 +1,12 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="HonorStatusBarTemplate" useParentLevel="true" inherits="StatusTrackingBarTemplate" hidden="true" mixin="HonorBarMixin" virtual="true">
+		<Size x="804" y="11"/>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+			<OnShow method="OnShow"/>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+		</Scripts>
+	</Frame>
+</Ui>

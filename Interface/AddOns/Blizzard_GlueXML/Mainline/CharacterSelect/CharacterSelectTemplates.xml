@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="CharacterSelectToolTrayTemplate" mixin="CharacterSelectToolTrayMixin" virtual="true">
 		<Size x="220" y="44"/>
 		<Frames>
@@ -41,6 +40,7 @@
 		<!--
 		<KeyValues>
 			<KeyValue key="hideOnClick" type="boolean" value="false"/>
+			<KeyValue key="transparentBackgroundTexture" type="boolean" value="false"/>
 		</KeyValues>
 		-->
 		<Layers>
@@ -51,6 +51,7 @@
 			</Layer>
 		</Layers>
 		<Scripts>
+			<OnLoad method="OnLoad"/>
 			<OnKeyDown method="OnKeyDown"/>
 			<OnMouseUp method="OnMouseUp"/>
 		</Scripts>

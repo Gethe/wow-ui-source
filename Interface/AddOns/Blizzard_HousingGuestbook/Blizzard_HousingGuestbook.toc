@@ -1,0 +1,9 @@
+## Title: Blizzard Housing Guestbook
+## Author: Blizzard Entertainment
+## LoadOnDemand: 1
+## Dependencies: Blizzard_HousingTemplates
+## AllowLoadGameType: standard
+
+Blizzard_HousingGuestbook.lua
+Blizzard_HousingGuestbook.xml
+Blizzard_HousingGuestbookRegistration.lua

@@ -11,8 +11,8 @@ function ColorMixin:OnLoad(r, g, b, a)
 end
 
 function ColorMixin:IsRGBEqualTo(otherColor)
-	return self.r == otherColor.r 
-		and self.g == otherColor.g 
+	return self.r == otherColor.r
+		and self.g == otherColor.g
 		and self.b == otherColor.b;
 end
 
@@ -51,6 +51,14 @@ end
 
 function ColorMixin:SetRGB(r, g, b)
 	self:SetRGBA(r, g, b, nil);
+end
+
+function ColorMixin:SetA(a)
+	self.a = a or 1;
+end
+
+function ColorMixin:GetA()
+	return self.a or 1;
 end
 
 function ColorMixin:GenerateHexColor()

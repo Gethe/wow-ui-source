@@ -33,7 +33,22 @@ function DressUpModelFrameLinkButtonMixin:OnShow()
 		HelpTip:Show(self, helpTipInfo);
 	end
 
-	self:SetupMenu(function(dropdown, rootDescription)
+	self:SetupMenu(self:GetContextMenuGenerator());
+
+	ChatFrameUtil.RegisterForStickyFocus(self);
+end
+
+function DressUpModelFrameLinkButtonMixin:OnHide()
+	ChatFrameUtil.UnregisterForStickyFocus(self);
+end
+
+function DressUpModelFrameLinkButtonMixin:OnClick()
+	SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_LINK_TRANSMOG_CUSTOM_SET, true);
+	HelpTip:Hide(self, LINK_TRANSMOG_CUSTOM_SET_HELPTIP);
+end
+
+function DressUpModelFrameLinkButtonMixin:GetContextMenuGenerator()
+	local menuGenerator = function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_DRESS_UP_MODEL");
 
 		local playerActor = DressUpFrame.ModelScene:GetPlayerActor();
@@ -54,18 +69,8 @@ function DressUpModelFrameLinkButtonMixin:OnShow()
 			CopyToClipboard(slashCommand);
 			ChatFrameUtil.DisplaySystemMessageInPrimary(TRANSMOG_CUSTOM_SET_COPY_TO_CLIPBOARD_NOTICE);
 		end);
-	end);
-
-	ChatFrameUtil.RegisterForStickyFocus(self);
-end
-
-function DressUpModelFrameLinkButtonMixin:OnHide()
-	ChatFrameUtil.UnregisterForStickyFocus(self);
-end
-
-function DressUpModelFrameLinkButtonMixin:OnClick()
-	SetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_LINK_TRANSMOG_CUSTOM_SET, true);
-	HelpTip:Hide(self, LINK_TRANSMOG_CUSTOM_SET_HELPTIP);
+	end;
+	return menuGenerator;
 end
 
 --------------------------------------------------
@@ -130,9 +135,9 @@ function DressUpModelFrameBaseMixin:SetMode(mode)
 	self.mode = mode;
 	if self.hasCustomSetControls then
 		local inPlayerMode = mode == "player";
-		self.ResetButton:SetShown(inPlayerMode);
-		self.LinkButton:SetShown(inPlayerMode);
-		self.ToggleCustomSetDetailsButton:SetShown(inPlayerMode);
+		self.ResetButton:SetShown(inPlayerMode and InputUtil.IsMKBUIEnabled());
+		self.LinkButton:SetShown(inPlayerMode and InputUtil.IsMKBUIEnabled());
+		self.ToggleCustomSetDetailsButton:SetShown(inPlayerMode and InputUtil.IsMKBUIEnabled());
 		self.CustomSetDropdown:SetShown(inPlayerMode);
 		if not inPlayerMode then
 			self:SetShownCustomSetDetailsPanel(false);
@@ -158,6 +163,8 @@ function DressUpModelFrameMixin:OnLoad()
 	self:SetTitle(DRESSUP_FRAME);
 
 	self.ModelScene.ControlFrame:SetModelScene(self.ModelScene);
+
+	self:RegisterForTransitions();
 end
 
 function DressUpModelFrameMixin:OnShow()
@@ -185,7 +192,7 @@ function DressUpModelFrameMixin:OnDressModel(itemModifiedAppearanceID, invSlot, 
 	if self.CustomSetDropdown then
 		if not self.gotDressed then
 			self.gotDressed = true;
-			C_Timer.After(0, function()
+			RunNextFrame(function()
 				self.gotDressed = nil;
 				self.CustomSetDropdown:UpdateSaveButton();
 				self.CustomSetDetailsPanel:OnAppearanceChange();
@@ -208,8 +215,14 @@ end
 function DressUpModelFrameMixin:ToggleCustomSetDetails()
 	local show = not self.CustomSetDetailsPanel:IsShown();
 	self:SetShownCustomSetDetailsPanel(show);
-	SetCVar("showCustomSetDetails", show);
+
+	if InputUtil.IsMKBUIEnabled() then
+		SetCVar("showCustomSetDetails", show);
+	end
 end
+
+local FULL_MODEL_SCENE_HEIGHT = 454;
+local FULL_BACKGROUND_BOTTOM_HEIGHT = 90;
 
 function DressUpModelFrameMixin:ConfigureSize(isMinimized)
 	if isMinimized then
@@ -218,7 +231,11 @@ function DressUpModelFrameMixin:ConfigureSize(isMinimized)
 
 		self.SetSelectionPanel:SetPoint("TOPLEFT", self, "TOPRIGHT", -7, -1);
 
-		self.CustomSetDropdown:SetPoint("TOP", -37, -31);
+		if InputUtil.IsGamepadUIEnabled() then
+			self.CustomSetDropdown:SetPoint("TOP", self, "TOP", 95, -31);
+		else
+			self.CustomSetDropdown:SetPoint("TOP", -37, -31);
+		end
 		self.CustomSetDropdown:SetWidth(130);
 	else
 		self:SetSize(450, 545);
@@ -226,13 +243,24 @@ function DressUpModelFrameMixin:ConfigureSize(isMinimized)
 
 		self.SetSelectionPanel:SetPoint("TOPLEFT", self, "TOPRIGHT", -7, -30);
 
-		self.CustomSetDropdown:SetPoint("TOP", -39, -31);
+		if InputUtil.IsGamepadUIEnabled() then
+			self.CustomSetDropdown:SetPoint("TOP", self, "TOP", 115, -31);
+		else
+			self.CustomSetDropdown:SetPoint("TOP", -39, -31);
+		end
 		self.CustomSetDropdown:SetWidth(203);
 	end
+	local backgroundBottomHeight = FULL_BACKGROUND_BOTTOM_HEIGHT * self.ModelScene:GetHeight() / FULL_MODEL_SCENE_HEIGHT;
+	self.ModelScene.BGBottomLeft:SetHeight(backgroundBottomHeight);
+	self.ModelScene.BGBottomRight:SetHeight(backgroundBottomHeight);
 	UpdateUIPanelPositions(self);
 end
 
 function DressUpModelFrameMixin:SetShownCustomSetDetailsPanel(show)
+	if InputUtil.IsGamepadUIEnabled() then
+		show = true;
+	end
+
 	if self.SetSelectionPanel:IsShown() then
 		self.CustomSetDetailsPanel:Hide();
 		return;
@@ -256,6 +284,179 @@ function DressUpModelFrameMixin:ShowCustomSet(customSetID)
 	-- We do not want this cleared from the dropdown when the frame shows.
 	local persistSelectedCustomSet = true;
 	self.CustomSetDropdown:SelectCustomSet(customSetID, persistSelectedCustomSet);
+end
+
+function DressUpModelFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+end
+
+function DressUpModelFrameMixin:SetupGamepadFooter()
+	local playerZoomBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_VERTICAL, "DressingRoom_Zoom_PromptedBinding");
+	playerZoomBinding:AddFooterBinding({
+		label = FRAME_ACTION_ZOOM,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		buttonContexts = "ButtonContext_DressUpModelScene",
+	})
+
+	local playerRotateBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_HORIZONTAL, "DressingRoom_Rot_PromptedBinding");
+	playerRotateBinding:AddFooterBinding({
+		label = ACTION_LABEL_ROTATE,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		buttonContexts = "ButtonContext_DressUpModelScene",
+	})
+
+	local function ResetPlayerView()
+		self.ModelScene.ControlFrame.resetButton:Click();
+	end
+	local playerResetViewBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, "DressingRoom_ResetView_PromptedBinding");
+	playerResetViewBinding:AddFooterBinding({
+		label = ACTION_LABEL_RESET_VIEW,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		buttonContexts = "ButtonContext_DressUpModelScene",
+	})
+	playerResetViewBinding:AddFooterFunction({
+		bindingFunctions = ResetPlayerView,
+	})
+
+	local function ResetEnabled()
+		return self.ResetButton:IsEnabled();
+	end
+	local function Reset()
+		self.ResetButton:Click();
+	end
+	local playerResetBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_TOP, "DressingRoom_Reset_PromptedBinding");
+	playerResetBinding:AddFooterBinding({
+		label = RESET,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		conditions = { ResetEnabled, },
+	})
+	playerResetBinding:AddFooterHoldFunction({
+		holdTime = 0.5,
+		onHeld = Reset,
+	})
+
+	local function SaveEnabled()
+		return self.CustomSetDropdown.SaveButton:IsEnabled();
+	end
+	local function Save()
+		self.CustomSetDropdown.SaveButton:Click();
+	end
+	local saveBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, "DressingRoom_Save_PromptedBinding");
+	saveBinding:AddFooterBinding({
+		label = SAVE,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		conditions = { SaveEnabled, },
+	})
+	saveBinding:AddFooterHoldFunction({
+		holdTime = 0.5,
+		onHeld = Save,
+	})
+
+	local function LinkTransmogEnabled()
+		return self.LinkButton:IsEnabled();
+	end
+	local function LinkTransmogCtxMenu()
+		MenuUtil.CreateContextMenu(self, self.LinkButton:GetContextMenuGenerator());
+	end
+	local linkBinding = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, "DressingRoom_Link_PromptedBinding");
+	linkBinding:AddFooterBinding({
+		label = LINK_TRANSMOG_CUSTOM_SET,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		buttonContexts = "ButtonContext_DressUpModelScene",
+		conditions = { LinkTransmogEnabled, },
+	})
+	linkBinding:AddFooterFunction({
+		bindingFunctions = LinkTransmogCtxMenu,
+	})
+
+	local function OpenCustomSetDropdown()
+		local dropdown = self.CustomSetDropdown;
+		dropdown:MouseDown();
+		dropdown:MouseUp();
+	end
+	local customsetDropdown = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, OpenCustomSetDropdown, nil);
+	customsetDropdown:SetCustomPromptFrame(self.CustomSetDropdown.GamepadFocusIcon);
+
+	local dressupFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "DressingRoom");
+	dressupFooter:AddPromptedBinding(linkBinding);
+	dressupFooter:AddStandardSelectPrompt();
+	dressupFooter:AddPromptedBinding(playerZoomBinding);
+	dressupFooter:AddPromptedBinding(playerRotateBinding);
+	dressupFooter:AddPromptedBinding(playerResetViewBinding);
+	dressupFooter:AddPromptedBinding(playerResetBinding);
+	dressupFooter:AddPromptedBinding(saveBinding);
+	dressupFooter:AddPromptedBinding(customsetDropdown);
+	dressupFooter:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	dressupFooter:Finalize();
+
+	return dressupFooter;
+end
+
+function DressUpModelFrameMixin:SetupGamepad()
+	self.footer = self:SetupGamepadFooter();
+
+	self.cameraBindings = GamepadMode.CreateBindingGroup("DressUpModelSceneBindings");
+	self.cameraBindings:AddAxisBinding(GAMEPAD_STICK_RIGHT, GenerateClosure(self.RotateAndZoomPlayer, self));
+
+	SmartNavigation:SetSmartNavPanelInfoAddedCallback(self, function()
+		SmartNavigation:SetTargetButtonForFrame(self, self.ModelScene);
+	end)
+end
+
+function DressUpModelFrameMixin:InitializeGamepad()
+	self.ToggleCustomSetDetailsButton:Hide();
+	DressUpFrameCancelButton:Hide();
+	DressUpFrameCloseButton:Hide();
+	self.ResetButton:Hide();
+	self.LinkButton:Hide();
+	self.CustomSetDropdown.SaveButton:Hide();
+end
+
+function DressUpModelFrameMixin:FocusGamepad()
+	self.footer:ShowAndActivateBindings();
+end
+
+function DressUpModelFrameMixin:UnfocusGamepad()
+	self.footer:HideAndDeactivateBindings();
+
+	self.ModelScene:AdjustCameraGamepad(nil, nil);
+end
+
+function DressUpModelFrameMixin:RotateAndZoomPlayer(inX, inY)
+	local rotSpeed = (inX ~= 0 and inX) or nil;
+	local zoomSpeed = (inY ~= 0 and inY) or nil;
+
+	self.ModelScene:AdjustCameraGamepad(rotSpeed, zoomSpeed);
+end
+
+DressUpModelFrameModelSceneMixin = {}
+
+function DressUpModelFrameModelSceneMixin:OnSmartNavDeselect()
+	GamepadMode.DeactivateBindingGroup(DressUpFrame.cameraBindings);
+
+	DressUpFrame.ModelScene:AdjustCameraGamepad(nil, nil);
+end
+
+function DressUpModelFrameModelSceneMixin:OnSmartNavSelect()
+	GamepadMode.ActivateBindingGroup(DressUpFrame.cameraBindings);
+end
+
+function DressUpModelFrameModelSceneMixin:OnEnter(button)
+	ModelSceneMixin.OnEnter(self, button);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.ControlFrame:Hide();
+	end
+end
+
+function DressUpModelFrameModelSceneMixin:OnLeave(button)
+	ModelSceneMixin.OnLeave(self, button);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.ControlFrame:Hide();
+	end
 end
 
 --------------------------------------------------
@@ -440,7 +641,9 @@ function DressUpFrameTransmogSetMixin:OnHide()
 	local parent = self:GetParent();
 	if parent.mode == "player" then
 		parent.CustomSetDetailsPanel:Show();
-		parent.ToggleCustomSetDetailsButton:Show();
+		if InputUtil.IsMKBUIEnabled() then
+			parent.ToggleCustomSetDetailsButton:Show();
+		end
 	end
 
 	if self.continuableContainer then

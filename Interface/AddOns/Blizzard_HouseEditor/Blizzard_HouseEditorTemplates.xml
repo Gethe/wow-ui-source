@@ -1,10 +1,11 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="BaseHouseEditorModeTemplate" mixin="BaseHouseEditorModeMixin" virtual="true">
 		<Scripts>
 			<OnShow method="BaseOnShow"/>
 			<OnHide method="BaseOnHide"/>
+			<OnKeyDown method="BaseOnKeyDown"/>
+			<OnKeyUp method="BaseOnKeyUp"/>
 		</Scripts>
 	</Frame>
 	
@@ -53,20 +54,14 @@
 				<Size x="45" y="45"/>
 				<Layers>
 					<Layer level="BACKGROUND">
-						<Texture parentKey="Background" useAtlasSize="false" atlas="housing-hotkey-icon-key-9slice" texelSnappingBias="0.0" snapToPixelGrid="false">
+						<Texture parentKey="Background" useAtlasSize="false" atlas="housing-hotkey-icon-key-9slice" texelSnappingBias="0.0" snapToPixelGrid="false" collapsesLayout="true">
 							<Size x="54" y="40"/>
 							<Anchors>
-								<Anchor point="RIGHT" x="0" y="0"/>
+								<Anchor point="LEFT" x="0" y="0"/>
 							</Anchors>
 						</Texture>
 					</Layer>
 					<Layer level="ARTWORK">
-						<Texture parentKey="Icon" useAtlasSize="false">
-							<Size x="32" y="32"/>
-							<Anchors>
-								<Anchor point="RIGHT" x="0" y="0"/>
-							</Anchors>
-						</Texture>
 						<FontString parentKey="Text" inherits="Number16Font" hidden="true">
 							<Size x="0" y="0"/>
 							<Anchors>
@@ -74,12 +69,31 @@
 							</Anchors>
 							<Color color="HIGHLIGHT_FONT_COLOR"/>
 						</FontString>
+						<FontString parentKey="Connector" inherits="Number16Font" hidden="true" collapsesLayout="true" text="+">
+							<Size x="0" y="0"/>
+							<Anchors>
+								<Anchor point="LEFT" relativeKey="$parent.Background" relativePoint="RIGHT" x="3" y="0"/>
+							</Anchors>
+							<Color color="HIGHLIGHT_FONT_COLOR"/>
+						</FontString>
+						<Texture parentKey="Icon" useAtlasSize="false" texelSnappingBias="0.0" snapToPixelGrid="false" collapsesLayout="true">
+							<Size x="32" y="32"/>
+							<Anchors>
+								<Anchor point="LEFT" relativeKey="$parent.Connector" relativePoint="RIGHT" x="0" y="0"/>
+							</Anchors>
+						</Texture>
 					</Layer>
 				</Layers>
 			</Frame>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad" inherit="append"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="HouseEditorStatefulInstructionTemplate" mixin="HouseEditorStatefulInstructionMixin" inherits="HouseEditorInstructionTemplate" virtual="true">
+		<Scripts>
+			<OnShow method="OnShow" inherit="append"/>
 		</Scripts>
 	</Frame>
 

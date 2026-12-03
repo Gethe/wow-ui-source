@@ -16,6 +16,11 @@
 --										checks UnitExists for the token returned by GetUnitToken(index).
 --		OnUnitFrameCreated(frame)	- Called once per frame the first time it is acquired from the pool.
 --										Use for one-time setup like attaching a cast bar.
+--		OnUnitFrameSetUnit(frame, unitToken)
+--									- Called every refresh, after the frame is bound to its unit.
+--										Use to bind anything attached in OnUnitFrameCreated to the same unit.
+--		OnUnitFrameReleased(frame)	- Called when the frame is returned to the pool, before it is hidden.
+--										Use to unbind anything attached in OnUnitFrameCreated.
 -- 		Check below for other new methods.
 
 local DEFAULT_MAX_CONTAINER_MEMBERS = 5;
@@ -23,7 +28,12 @@ local DEFAULT_MAX_CONTAINER_MEMBERS = 5;
 CompactUnitFrameContainerMixin = {};
 
 function CompactUnitFrameContainerMixin:OnLoad()
-	self.unitFramePool = CreateFramePool("BUTTON", self, "ContainedCompactUnitFrameTemplate");
+	local function ResetUnitFrame(pool, unitFrame)
+		self:OnUnitFrameReleased(unitFrame);
+		Pool_HideAndClearAnchors(pool, unitFrame);
+	end
+
+	self.unitFramePool = CreateFramePool("BUTTON", self, "ContainedCompactUnitFrameTemplate", ResetUnitFrame);
 end
 
 function CompactUnitFrameContainerMixin:OnShow()
@@ -57,6 +67,7 @@ function CompactUnitFrameContainerMixin:RefreshMembers()
 
 			local unitToken = self:GetUnitToken(i);
 			CompactUnitFrame_SetUnit(unitFrame, unitToken);
+			self:OnUnitFrameSetUnit(unitFrame, unitToken);
 
 			local compactUnitFrameConfig = self:GetConfig();
 			CompactUnitFrame_SetUpFrame(unitFrame, CompactUnitFrameUtil.ApplyConfig, compactUnitFrameConfig);
@@ -81,6 +92,16 @@ function CompactUnitFrameContainerMixin:GetNumActive()
 	return self.unitFramePool:GetNumActive();
 end
 
+function CompactUnitFrameContainerMixin:GetUnitFrameForUnit(unitToken)
+	for unitFrame in self.unitFramePool:EnumerateActive() do
+		if unitFrame.unit == unitToken then
+			return unitFrame;
+		end
+	end
+
+	return nil;
+end
+
 function CompactUnitFrameContainerMixin:UpdateVisibility()
 	-- TODO:: Edit mode functionality.
 	self:SetShown(self:ShouldShow());
@@ -94,6 +115,14 @@ end
 
 function CompactUnitFrameContainerMixin:OnUnitFrameCreated(_unitFrame)
 	-- Override in your derived Mixin. This lets you do one-time set up like adding a cast bar.
+end
+
+function CompactUnitFrameContainerMixin:OnUnitFrameSetUnit(_unitFrame, _unitToken)
+	-- Override in your derived Mixin. This lets you bind anything added in OnUnitFrameCreated to the same unit.
+end
+
+function CompactUnitFrameContainerMixin:OnUnitFrameReleased(_unitFrame)
+	-- Override in your derived Mixin. This lets you unbind anything added in OnUnitFrameCreated.
 end
 
 function CompactUnitFrameContainerMixin:GetMaxMembers()

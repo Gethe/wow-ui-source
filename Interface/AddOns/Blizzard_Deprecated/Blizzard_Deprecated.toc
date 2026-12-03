@@ -8,3 +8,4 @@ Mainline/Deprecated_12_0_5.lua [AllowLoadGameType mainline]
 Mainline/Deprecated_12_0_7.lua [AllowLoadGameType mainline]
 Mainline/Deprecated_12_1_0.lua [AllowLoadGameType mainline]
 Shared/Deprecated_12_1_0.lua
+Mainline/Deprecated_12_2_0.lua [AllowLoadGameType mainline]

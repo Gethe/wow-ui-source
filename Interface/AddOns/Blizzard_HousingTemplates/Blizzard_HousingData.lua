@@ -125,6 +125,10 @@ HousingAccessTypeStrings = {
 	[Enum.HouseSettingFlags.BlueprintExportGuild] = HOUSING_HOUSE_SETTINGS_ACCESS_GUILD,
 	[Enum.HouseSettingFlags.BlueprintExportFriends] = HOUSING_HOUSE_SETTINGS_ACCESS_FRIENDS,
 	[Enum.HouseSettingFlags.BlueprintExportParty] = HOUSING_HOUSE_SETTINGS_ACCESS_PARTY,
+	[Enum.HouseSettingFlags.GuestbookAccessNeighbors] = HOUSING_HOUSE_SETTINGS_ACCESS_NEIGHBORS,
+	[Enum.HouseSettingFlags.GuestbookAccessGuild] = HOUSING_HOUSE_SETTINGS_ACCESS_GUILD,
+	[Enum.HouseSettingFlags.GuestbookAccessFriends] = HOUSING_HOUSE_SETTINGS_ACCESS_FRIENDS,
+	[Enum.HouseSettingFlags.GuestbookAccessParty] = HOUSING_HOUSE_SETTINGS_ACCESS_PARTY,
 
 };
 
@@ -208,4 +212,9 @@ HousingBlueprintContentTypeStrings = {
 	[Enum.HousingBlueprintContentType.Dye] = HOUSING_BLUEPRINT_CONTENT_TYPE_DYE,
 	[Enum.HousingBlueprintContentType.Fixture] = HOUSING_BLUEPRINT_CONTENT_TYPE_FIXTURE,
 	[Enum.HousingBlueprintContentType.Other] = HOUSING_BLUEPRINT_CONTENT_TYPE_OTHER,
+};
+
+HousingShowcaseTypeStrings = {
+	[Enum.HousingShowcaseType.PublicSubmission] = HOUSING_SHOWCASE_SUBMISSION_PUBLIC_TYPE,
+	[Enum.HousingShowcaseType.PrivateVisitCode] = HOUSING_SHOWCASE_SUBMISSION_PRIVATE_TYPE,
 };

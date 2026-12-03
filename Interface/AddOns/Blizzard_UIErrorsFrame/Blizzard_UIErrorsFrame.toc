@@ -1,4 +1,5 @@
 ## Title: Blizzard_UIErrorsFrame
 ## Dep: Blizzard_SharedXML
-[Family]\UIErrorsFrame.lua
-[Family]\UIErrorsFrame.xml
+UIErrorsFrame.lua
+UIErrorsFrame.xml
+UIErrorsFrameOverrides.lua [AllowLoadGameType classic, camelot]

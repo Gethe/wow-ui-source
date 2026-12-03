@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="HousingControlsFrame" mixin="HousingControlsMixin" toplevel="true" parent="UIParent">
 		<Size x="150" y="50"/>
 		<Anchors>
@@ -98,6 +97,68 @@
 							<Button parentKey="VisitorExitButton" inherits="HousingExitButtonTemplate">
 								<KeyValues>
 									<KeyValue key="layoutIndex" value="4" type="number"/>
+								</KeyValues>
+							</Button>
+						</Frames>
+					</Frame>
+				</Frames>
+			</Frame>
+
+			<Frame parentKey="ShowcaseVisitorControlFrame" mixin="HousingShowcaseVisitorControlsLayoutMixin" hidden="true">
+				<Size x="150" y="70"/>
+				<Anchors>
+					<Anchor point="TOP"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<FontString parentKey="OwnerNameText" inherits="GameFontNormalHuge">
+							<Size y="20"/>
+							<Anchors>
+								<Anchor point="TOP"/>
+							</Anchors>
+							<Color color="HOUSING_CONTROL_PANEL_TITLE"/>
+						</FontString>
+						<Texture parentKey="Divider" atlas="controls-frame-guest" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOP" relativeKey="$parent.OwnerNameText" relativePoint="BOTTOM" y="-8"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="ButtonContainer" inherits="HorizontalLayoutFrame">
+						<Anchors>
+							<Anchor point="TOP" relativeKey="$parent.Divider" relativePoint="BOTTOM" y="-5"/>
+						</Anchors>
+						<Frames>
+							<Button parentKey="VisitorInspectorButton" inherits="HouseInspectorButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="1" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="BlueprintsButton" inherits="HousingBlueprintActionButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="2" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="VisitorHouseInfoButton" inherits="HouseInfoButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="3" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="VisitorGuestbookButton" inherits="HouseGuestbookButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="4" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="VisitorExitButton" inherits="HousingExitButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="5" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="VisitorLeaveShowcaseButton" inherits="HouseLeaveShowcaseButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="6" type="number"/>
 								</KeyValues>
 							</Button>
 						</Frames>

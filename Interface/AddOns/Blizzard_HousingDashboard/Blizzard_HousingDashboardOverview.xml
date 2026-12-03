@@ -1,0 +1,434 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+<Button name="HousingOverviewShowcaseButtonTemplate" mixin="HousingOverviewShowcaseButtonMixin" virtual="true">
+	<Size x="273" y="85"/>
+	<Scripts>
+		<OnUpdate method="OnUpdate"/>
+	</Scripts>
+	<NormalTexture parentKey="Texture" atlas="housing-landing-showcase-item-default"/>
+	<Layers>
+		<Layer level="ARTWORK">
+			<FontString parentKey="Title" inherits="GameFontHighlightLarge" text="HOUSING_SHOWCASE_ACTIVE_SHOWCASE">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="25" y="-18"/>
+				</Anchors>
+			</FontString>
+			<Texture parentKey="Divider" atlas="house-upgrade-header-divider-horz" useAtlasSize="true" alphaMode="ADD">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="-10" y="-1"/>
+				</Anchors>
+			</Texture>
+			<FontString parentKey="Description" inherits="GameFontNormalSmall2" justifyH="LEFT" text="HOUSING_SHOWCASE_THEME">
+				<Size x="230" y="13"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+				</Anchors>
+			</FontString>
+		</Layer>
+	</Layers>
+	<Frames>
+		<Frame parentKey="TimeRemainingFrame">
+			<Size x="250" y="30"/>
+			<Anchors>
+				<Anchor point="BOTTOMLEFT" x="25" y="8"/>
+			</Anchors>
+			<Layers>
+				<Layer level="ARTWORK">
+					<Texture parentKey="TimerIcon" atlas="housing-dashboard-timertag-clock-icon">
+						<Size x="12" y="12"/>
+						<Anchors>
+							<Anchor point="LEFT"/>
+						</Anchors>
+					</Texture>
+					<FontString parentKey="TimeRemaining" inherits="GameFontHighlightSmall" justifyH="LEFT">
+						<Size y="20"/>
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.TimerIcon" relativePoint="RIGHT" x="6"/>
+						</Anchors>
+					</FontString>
+				</Layer>
+			</Layers>
+		</Frame>
+	</Frames>
+	<HighlightTexture parentKey="Highlight" atlas="housing-landing-showcase-item-hover" alphaMode="ADD"/>
+</Button>
+
+<Frame name="HousingOverviewShowcaseTemplate" mixin="HousingOverviewShowcaseMixin" virtual="true">
+	<Size x="299" y="481"/>
+	<Scripts>
+		<OnLoad method="OnLoad"/>
+		<OnEvent method="OnEvent"/>
+		<OnShow method="OnShow"/>
+		<OnHide method="OnHide"/>
+	</Scripts>
+	<Layers>
+		<Layer level="BACKGROUND">
+			<Texture parentKey="Background" atlas="housing-landing-endeavor-background" setAllPoints="true"/>
+		</Layer>
+		<Layer level="ARTWORK">
+			<FontString parentKey="Title" inherits="GameFontHighlightLarge2" text="HOUSING_DASHBOARD_SHOWCASE_TITLE">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="10" y="-25"/>
+				</Anchors>
+			</FontString>
+			<FontString parentKey="Description" inherits="GameFontNormalMed1" justifyH="LEFT" text="HOUSING_DASHBOARD_SHOWCASE_DESCRIPTION">
+				<Size x="270"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="0" y="-25"/>
+				</Anchors>
+			</FontString>
+		</Layer>
+	</Layers>
+	<Frames>
+		<Button parentKey="ClaimRewardsButton" inherits="UIPanelButtonTemplate" text="HOUSING_SHOWCASE_CLAIM_REWARDS" frameLevel="1000" hidden="true">
+			<Size x="164" y="22"/>
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeKey="$parent.Description" relativePoint="BOTTOMLEFT" x="0" y="-10"/>
+			</Anchors>
+		</Button>
+		<Frame parentKey="ShowcaseArea">
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeKey="$parent.Description" relativePoint="BOTTOMLEFT" x="0" y="-45"/>
+				<Anchor point="BOTTOMRIGHT" x="-16" y="16"/>
+			</Anchors>
+			<Frames>
+				<Frame parentKey="ButtonLayout" inherits="VerticalLayoutFrame">
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+					<KeyValues>
+						<KeyValue key="spacing" value="8" type="number"/>
+					</KeyValues>
+				</Frame>
+				<Frame parentKey="LoadingSpinner" inherits="SpinnerTemplate" hidden="true">
+					<Size x="60" y="60"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Frame>
+			</Frames>
+		</Frame>
+	</Frames>
+</Frame>
+
+<Frame name="HousingOverviewHouseEmptyTemplate" mixin="HousingOverviewHouseEmptyMixin" virtual="true">
+	<Size x="488" y="212"/>
+	<Layers>
+		<Layer level="BACKGROUND">
+			<Texture parentKey="Background" atlas="housing-landing-house-tile-none" setAllPoints="true"/>
+		</Layer>
+		<Layer level="BACKGROUND" textureSubLevel="1">
+			<Texture parentKey="ButtonBackground" atlas="housefinder_button-bg-gradient">
+				<Size x="203" y="109"/>
+			</Texture>
+		</Layer>
+		<Layer level="ARTWORK">
+			<FontString parentKey="TitleText" inherits="Game15Font_Shadow" text="HOUSING_DASHBOARD_NO_HOUSE_TEXT">
+				<Size x="320"/>
+				<Anchors>
+					<Anchor point="CENTER"/>
+				</Anchors>
+			</FontString>
+			<FontString parentKey="SubtitleText" inherits="GameFontNormal" text="" hidden="true" justifyH="CENTER">
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.TitleText" relativePoint="BOTTOM" y="-16"/>
+				</Anchors>
+			</FontString>
+		</Layer>
+	</Layers>
+	<Frames>
+		<Button parentKey="NoHouseButton" inherits="UIPanelButtonTemplate" text="HOUSING_HOUSEFINDER_TITLE">
+			<Size x="116" y="22"/>
+			<Anchors>
+				<Anchor point="BOTTOM" x="0" y="-50" relativeKey="$parent.SubtitleText" relativePoint="BOTTOM"/>
+			</Anchors>
+			<NormalFont style="GameFontNormalSmall"/>
+			<HighlightFont style="GameFontNormalSmall"/>
+			<DisabledFont style="GameFontDisableSmall"/>
+			<HighlightTexture inherits="UIPanelButtonHighlightTexture"/>
+		</Button>
+	</Frames>
+</Frame>
+
+<Frame name="HousingOverviewHouseInfoTemplate" mixin="HousingOverviewHouseInfoMixin" virtual="true">
+	<Size x="488" y="212"/>
+	<Scripts>
+		<OnEvent method="OnEvent"/>
+		<OnShow method="OnShow"/>
+		<OnHide method="OnHide"/>
+	</Scripts>
+	<Layers>
+		<Layer level="BACKGROUND">
+			<Texture parentKey="Background" atlas="housing-landing-house-tile-durotar" setAllPoints="true"/>
+		</Layer>
+		<Layer level="ARTWORK">
+			<FontString parentKey="OwnerName" inherits="GameFontHighlightLarge2">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="20" y="-20"/>
+				</Anchors>
+			</FontString>
+			<FontString parentKey="HouseName" inherits="GameFontNormalLarge" justifyH="LEFT">
+				<Size x="370" y="16"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.OwnerName" relativePoint="BOTTOMLEFT" x="0" y="-7"/>
+				</Anchors>
+			</FontString>
+			<FontString parentKey="NoEndeavorText" inherits="GameFontNormalMed1"  text="HOUSING_DASHBOARD_ENDEAVOR_NOT_SELECTED" hidden="true">
+				<Anchors>
+					<Anchor point="CENTER" x="0" y="-30"/>
+				</Anchors>
+				<Color color="LIGHTGRAY_FONT_COLOR"/>
+			</FontString>
+		</Layer>
+	</Layers>
+	<Frames>
+		<Frame parentKey="InitiativeInfoFrame">
+			<Size x="488" y="148"/>
+			<Anchors>
+				<Anchor point="TOPLEFT" x="0" y="-66"/>
+			</Anchors>
+			<Layers>
+				<Layer level="ARTWORK">
+					<FontString parentKey="InitititiveName" inherits="GameFontHighlightMedium">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="60" y="-35"/>
+						</Anchors>
+					</FontString>
+					<FontString parentKey="ProgressText" inherits="GameFontNormalMed1" >
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.InitititiveName" relativePoint="BOTTOMLEFT" x="0" y="-7"/>
+						</Anchors>
+					</FontString>
+					<FontString parentKey="InactiveText" inherits="GameFontNormalMed1"  text="HOUSING_DASHBOARD_ENDEAVOR_INACTIVE">
+						<Anchors>
+							<Anchor point="BOTTOMLEFT" x="35" y="20"/>
+						</Anchors>
+						<Color color="LIGHTGRAY_FONT_COLOR"/>
+					</FontString>
+				</Layer>
+			</Layers>
+			<Frames>
+				<Frame parentKey="DisabledCover" frameLevel="100" enableMouse="true" hidden="true" setAllPoints="true">
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture parentKey="Background">
+								<Anchors>
+									<Anchor point="TOPLEFT" x="4" y="-4"/>
+									<Anchor point="BOTTOMRIGHT" x="-19" y="8"/>
+								</Anchors>
+								<Color r="0" g="0" b="0" a="0.5"/>
+							</Texture>
+						</Layer>
+						<Layer level="ARTWORK">
+							<FontString parentKey="DisabledText" inherits="GameFontNormalMed3"  text="HOUSING_ENDEAVORS_MIN_LEVEL">
+								<Anchors>
+									<Anchor point="CENTER" y="-28"/>
+								</Anchors>
+								<Color color="PURE_RED_COLOR"/>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Frame>
+				<Frame parentKey="RewardsChest" setAllPoints="true">
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture parentKey="Glow" atlas="housing-landing-endeavor-chest-elwynn-glow" useAtlasSize="true">
+								<Anchors>
+									<Anchor point="BOTTOMRIGHT" x="-20" y="9"/>
+								</Anchors>
+							</Texture>
+						</Layer>
+						<Layer level="ARTWORK" textureSubLevel="1">
+							<Texture parentKey="Chest" atlas="housing-landing-endeavor-chest-elwynn" useAtlasSize="true">
+								<Anchors>
+									<Anchor point="BOTTOMRIGHT" x="-27" y="17"/>
+								</Anchors>
+							</Texture>
+							<FontString parentKey="RewardsText" inherits="GameFontNormalSmall"  text="HOUSING_DASHBOARD_ENDEAVOR_REWARD_READY">
+								<Anchors>
+									<Anchor point="BOTTOMRIGHT" x="-86" y="20"/>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Frame>
+				<Frame parentKey="ActiveFlag" setAllPoints="true">
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture parentKey="Background" atlas="housing-landing-endeavor-activeflag" useAtlasSize="true">
+								<Anchors>
+									<Anchor point="BOTTOMRIGHT" x="-21" y="16"/>
+								</Anchors>
+							</Texture>
+						</Layer>
+						<Layer level="ARTWORK" textureSubLevel="1">
+							<FontString parentKey="ActiveText" inherits="GameFontNormalMed1"  text="HOUSING_DASHBOARD_ENDEAVOR_ACTIVE">
+								<Anchors>
+									<Anchor point="BOTTOMRIGHT" x="-30" y="20"/>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Frame>
+				<StatusBar parentKey="ProgressBar">
+					<Size x="382" y="9"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.ProgressText" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+					</Anchors>
+					<BarTexture parentKey="BarFill" atlas="housing-landing-endeavor-bar-fill-active"/>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture parentKey="Background" atlas="housing-landing-endeavor-bar-back" setAllPoints="true"/>
+						</Layer>
+						<Layer level="ARTWORK" textureSubLevel="1">
+							<Texture parentKey="Frame" atlas="housing-landing-endeavor-bar-frame" setAllPoints="true"/>
+						</Layer>
+					</Layers>
+				</StatusBar>
+			</Frames>
+		</Frame>
+		<Button parentKey="TeleportToHouseButton" mixin="HousingTeleportToHouseMixin">
+			<Size x="42" y="42"/>
+			<Anchors>
+				<Anchor point="TOPRIGHT" x="-20" y="-15"/>
+			</Anchors>
+			<Layers>
+				<Layer level="BACKGROUND">
+					<Texture parentKey="Shadow" atlas="housing-showcase-list-teleport-shadow" useAtlasSize="true">
+						<Anchors>
+							<Anchor point="CENTER"/>
+						</Anchors>
+					</Texture>
+				</Layer>
+				<Layer level="ARTWORK">
+					<Texture parentKey="Icon" atlas="dashboard-panel-homestone-teleport-button" useAtlasSize="true">
+						<Anchors>
+							<Anchor point="CENTER"/>
+						</Anchors>
+					</Texture>
+				</Layer>
+				<Layer level="OVERLAY">
+					<Texture parentKey="Highlight" atlas="UI-HUD-ActionBar-IconFrame-Mouseover" useAtlasSize="true" hidden="true">
+						<Anchors>
+							<Anchor point="CENTER"/>
+						</Anchors>
+					</Texture>
+				</Layer>
+			</Layers>
+			<Frames>
+				<Cooldown parentKey="Cooldown" inherits="CooldownFrameTemplate" drawEdge="false" hideCountdownNumbers="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Icon" x="2" y="-2"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Icon" x="-2" y="2"/>
+					</Anchors>		
+				</Cooldown>
+			</Frames>
+			<Scripts>
+				<OnLoad method="OnLoad"/>
+				<OnClick method="OnClick"/>
+				<OnEvent method="OnEvent"/>
+				<OnEnter method="OnEnter"/>
+				<OnLeave method="OnLeave"/>
+				<OnMouseDown method="OnMouseDown"/>
+				<OnMouseUp method="OnMouseUp"/>
+			</Scripts>
+		</Button>
+	</Frames>
+</Frame>
+
+<Frame name="HousingOverviewHousesTemplate" mixin="HousingOverviewHousesMixin" virtual="true">
+	<Size x="500" y="481"/>
+	<Scripts>
+		<OnLoad method="OnLoad"/>
+		<OnEvent method="OnEvent"/>
+		<OnShow method="OnShow"/>
+		<OnHide method="OnHide"/>
+	</Scripts>
+	<KeyValues>
+		<KeyValue key="spacing" value="3" type="number"/>
+		<KeyValue key="padding" value="0" type="number"/>
+	</KeyValues>
+	<Layers>
+		<Layer level="BACKGROUND">
+			<Texture parentKey="Background" atlas="housing-landing-houses-background" useAtlasSize="true">
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+				</Anchors>
+			</Texture>
+		</Layer>
+		<Layer level="ARTWORK">
+			<FontString parentKey="Title" inherits="GameFontHighlightLarge2" text="My Houses">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="13" y="-25"/>
+				</Anchors>
+			</FontString>
+		</Layer>
+	</Layers>
+	<Frames>
+		<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
+			<KeyValues>
+				<!-- How many rows are scrolled past at once via scroll wheel -->
+				<KeyValue key="wheelPanScalar" value="1" type="number"/>
+			</KeyValues>
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="-3" y="-10"/>
+				<Anchor point="BOTTOMRIGHT" x="-15"/>
+			</Anchors>
+		</Frame>
+		<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+			<KeyValues>
+				<KeyValue key="hideIfUnscrollable" value="true" type="boolean"/>
+			</KeyValues>
+			<Anchors>
+				<Anchor point="TOP" y="-40"/>
+				<Anchor point="LEFT" relativeKey="$parent.ScrollBox" relativePoint="RIGHT" x="5" y="0"/>
+				<Anchor point="BOTTOM" y="3"/>
+			</Anchors>
+		</EventFrame>
+	</Frames>
+</Frame>
+
+<Frame name="HousingOverviewFrameTemplate" virtual="true">
+	<Frames>
+		<Frame parentKey="ShowcaseOverview" inherits="HousingOverviewShowcaseTemplate">
+			<Anchors>
+				<Anchor point="TOPLEFT"/>
+			</Anchors>
+		</Frame>
+		<Frame parentKey="HousesOverview" inherits="HousingOverviewHousesTemplate">
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeKey="$parent.ShowcaseOverview" relativePoint="TOPRIGHT"/>
+			</Anchors>
+		</Frame>
+		<Frame parentKey="OverlayFrame" setAllPoints="true">
+			<Layers>
+				<Layer level="BORDER">
+					<Texture parentKey="Divider" atlas="catalog-main-divider" useAtlasSize="true">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.$parent.ShowcaseOverview" relativePoint="TOPRIGHT" x="-25"/>
+						</Anchors>
+					</Texture>
+					<Texture parentKey="DividerBL" atlas="housing-dashboard-filigree-wood-small-BL" useAtlasSize="true">
+						<Anchors>
+							<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Divider"/>
+						</Anchors>
+					</Texture>
+					<Texture parentKey="FiligreeBL" atlas="housing-dashboard-filigree-corner-BL">
+						<Size x="66" y="50"/>
+						<Anchors>
+							<Anchor point="BOTTOMLEFT" x="-6" y="-2"/>
+						</Anchors>
+					</Texture>
+					<Texture parentKey="FiligreeTR" atlas="housing-dashboard-filigree-corner-TR">
+						<Size x="54" y="42"/>
+						<Anchors>
+							<Anchor point="TOPRIGHT" x="4" y="2"/>
+						</Anchors>
+					</Texture>
+				</Layer>
+			</Layers>
+		</Frame>
+	</Frames>
+</Frame>
+
+</Ui>

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<AnimationGroup name="SocialToastAnimInTemplate" parentKey="animIn" virtual="true">
 		<Alpha fromAlpha="1" toAlpha="0" duration="0" order="1"/>
 		<Alpha fromAlpha="0" toAlpha="1" duration="0.2" order="2"/>
@@ -66,6 +65,43 @@
 		<Scripts>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
+		</Scripts>
+	</ContainedAlertFrame>
+
+	<ContainedAlertFrame name="ShardTransferImminentFrame" inherits="SocialToastTemplate" mixin="ShardTransferImminentMixin">
+		<Size x="250" y="50"/>
+		<Layers>
+			<Layer level="BORDER">
+				<FontString name="$parentText" parentKey="Text" inherits="FriendsFont_Normal" justifyH="LEFT">
+					<Size x="230" y="0"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="10" y="-10"/>
+						<Anchor point="RIGHT" x="-10" y="0"/>
+					</Anchors>
+					<Color r="0.510" g="0.773" b="1"/>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad inherit="prepend" method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+			<OnUpdate method="OnUpdate"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+	</ContainedAlertFrame>
+
+	<ContainedAlertFrame name="ShardTransferImminentMinimizeButton" inherits="SocialToastTemplate" mixin="ShardTransferImminentMinimizeMixin">
+		<Size x="24" y="24"/>
+		<NormalTexture atlas="RedButton-Condense"/>
+		<Layers>
+			<Layer level="BORDER">
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad inherit="prepend" method="OnLoad"/>
+			<OnEvent method="OnEvent"/>
+			<OnUpdate method="OnUpdate"/>
+			<OnClick method="OnClick"/>
 		</Scripts>
 	</ContainedAlertFrame>
 </Ui>

@@ -113,6 +113,8 @@ function ChallengesFrameMixin:OnLoad()
 
 	self.leadersAvailable = false;
 	self.maps = C_ChallengeMode.GetMapTable();
+
+	self.WeeklyInfo.Child.PercentileInfo:SetHelpTipParent(self);
 end
 
 function ChallengesFrameMixin:OnEvent(event)
@@ -229,7 +231,10 @@ function ChallengesFrameMixin:Update()
 		self.WeeklyInfo.Child.DungeonScoreInfo.Score:SetVertexColor(color.r, color.g, color.b);
 	end
 	self.WeeklyInfo.Child.DungeonScoreInfo.Score:SetText(dungeonScore);
-	self.WeeklyInfo.Child.DungeonScoreInfo:SetShown(chestFrame:IsShown());
+	local isChestShown = chestFrame:IsShown();
+	self.WeeklyInfo.Child.DungeonScoreInfo:SetShown(isChestShown);
+	self.WeeklyInfo.Child.PercentileInfo:SetShown(isChestShown);
+	self.SeasonalRewardsFrame:SetShown(isChestShown);
 
 	if chestState == CHEST_STATE_COLLECT then
 		self.WeeklyInfo.Child.ThisWeekLabel:Hide();
@@ -505,9 +510,9 @@ function ChallengesDungeonIconMixin:SetUp(mapInfo, isFirst)
 	end
 end
 
-local function AddAffixScoreToTooltip(affixInfo)
+local function AddAffixScoreToTooltip(affixInfo, headerText)
 	GameTooltip_AddBlankLineToTooltip(GameTooltip);
-	GameTooltip_AddNormalLine(GameTooltip, LFG_LIST_BEST_RUN);
+	GameTooltip_AddNormalLine(GameTooltip, headerText);
 	GameTooltip_AddColoredLine(GameTooltip, MYTHIC_PLUS_POWER_LEVEL:format(affixInfo.level), HIGHLIGHT_FONT_COLOR);
 
 	local displayZeroHours = affixInfo.durationSec >= SECONDS_PER_HOUR;
@@ -536,12 +541,19 @@ function ChallengesDungeonIconMixin:OnEnter()
 	end
 
 	if affixScores then
-		local fastestAffixScore = TableUtil.FindMin(affixScores, function(affixScore)
-			return affixScore.durationSec;
-		end);
+		if C_SeasonInfo.SeasonUsesPrimaryAffixScoring() then
+			for _, affixScore in ipairs(affixScores) do
+				local headerText = DUNGEON_SCORE_BEST_AFFIX:format(affixScore.name);
+				AddAffixScoreToTooltip(affixScore, headerText);
+			end
+		else
+			local fastestAffixScore = TableUtil.FindMin(affixScores, function(affixScore)
+				return affixScore.durationSec;
+			end);
 
-		if fastestAffixScore then
-			AddAffixScoreToTooltip(fastestAffixScore);
+			if fastestAffixScore then
+				AddAffixScoreToTooltip(fastestAffixScore, LFG_LIST_BEST_RUN);
+			end
 		end
 	end
 
@@ -1088,10 +1100,44 @@ end
 
 DungeonScoreInfoMixin = { };
 
+function DungeonScoreInfoMixin:GetSpecRatings()
+	local ratingsBySpecID = {};
+	local ratingSummary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player");
+	if ratingSummary then
+		for _, mapSummary in ipairs(ratingSummary.runs) do
+			ratingsBySpecID[mapSummary.specID] = (ratingsBySpecID[mapSummary.specID] or 0) + mapSummary.mapScore;
+		end
+	end
+
+	local specRatings = {};
+	local classID = PlayerUtil.GetClassID();
+	local sex = UnitSex("player");
+	for specIndex = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classID) do
+		local specID, specName = GetSpecializationInfoForClassID(classID, specIndex, sex);
+		table.insert(specRatings, { specID = specID, name = specName, rating = ratingsBySpecID[specID] or 0 });
+	end
+
+	table.sort(specRatings, function(a, b)
+		if a.rating ~= b.rating then
+			return a.rating > b.rating;
+		end
+		return strcmputf8i(a.name, b.name) < 0;
+	end);
+
+	return specRatings;
+end
+
 function DungeonScoreInfoMixin:OnEnter()
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 	GameTooltip_SetTitle(GameTooltip, DUNGEON_SCORE);
-	GameTooltip_AddNormalLine(GameTooltip, DUNGEON_SCORE_DESC);
+
+	local currentSpecID = PlayerUtil.GetCurrentSpecID();
+	for _, specRating in ipairs(self:GetSpecRatings()) do
+		local lineFormat = specRating.specID == currentSpecID and MYTHIC_PLUS_RATING_SPEC_CURRENT_FORMAT or MYTHIC_PLUS_RATING_SPEC_FORMAT;
+		local lineText = lineFormat:format(specRating.name, specRating.rating);
+		GameTooltip_AddNormalLine(GameTooltip, lineText);
+	end
+
 	GameTooltip:Show();
 end
 
@@ -1107,4 +1153,232 @@ function DungeonScoreInfoMixin:OnClick()
 			ChatFrameUtil.OpenChat(link);
 		end
 	end
+end
+
+local PERCENTILE_INFO_MODE_ACHIEVEMENT = 1;
+local PERCENTILE_INFO_MODE_PERCENTILE = 2;
+
+-- Takes a fraction (0.032 = 3.2%) and returns the percentage number to one decimal place.
+local function FormatPercentValue(fraction)
+	local roundedPercent = Round(fraction * 1000) / 10;
+	return ("%g"):format(roundedPercent);
+end
+
+local function FindNextAchievement(achievementProgress)
+	for _, achievement in ipairs(achievementProgress) do
+		if not achievement.earned then
+			return achievement;
+		end
+	end
+
+	return nil;
+end
+
+MythicPlusPercentileInfoMixin = { };
+
+function MythicPlusPercentileInfoMixin:SetHelpTipParent(helpTipParent)
+	self.helpTipParent = helpTipParent;
+end
+
+function MythicPlusPercentileInfoMixin:OnShow()
+	self:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED");
+	self:RegisterEvent("ACHIEVEMENT_EARNED");
+	self:RegisterEvent("CHALLENGE_MODE_COMPLETED");
+	self:RegisterEvent("CHALLENGE_MODE_MAPS_UPDATE");
+	self:RegisterEvent("MYTHIC_PLUS_RATING_REWARD_INFO_UPDATED");
+
+	self.achievementProgress = self:GetAchievementProgress();
+
+	self:Update();
+	self:ShowHelpTip();
+end
+
+function MythicPlusPercentileInfoMixin:OnHide()
+	self:UnregisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED");
+	self:UnregisterEvent("ACHIEVEMENT_EARNED");
+	self:UnregisterEvent("CHALLENGE_MODE_COMPLETED");
+	self:UnregisterEvent("CHALLENGE_MODE_MAPS_UPDATE");
+	self:UnregisterEvent("MYTHIC_PLUS_RATING_REWARD_INFO_UPDATED");
+end
+
+function MythicPlusPercentileInfoMixin:OnEvent(event)
+	if event == "ACHIEVEMENT_EARNED" or event == "CHALLENGE_MODE_COMPLETED" or event == "CHALLENGE_MODE_MAPS_UPDATE" then
+		self.achievementProgress = self:GetAchievementProgress();
+	end
+
+	self:Update();
+
+	-- ShowTooltip rebuilds the tooltip for the current display mode and spec.
+	if GameTooltip:IsOwned(self) then
+		self:ShowTooltip();
+	end
+end
+
+function MythicPlusPercentileInfoMixin:OnEnter()
+	self:ShowTooltip();
+end
+
+function MythicPlusPercentileInfoMixin:ShowTooltip()
+	if self:GetDisplayMode() == PERCENTILE_INFO_MODE_ACHIEVEMENT then
+		self:ShowAchievementsTooltip();
+	else
+		self:ShowThresholdsTooltip();
+	end
+end
+
+function MythicPlusPercentileInfoMixin:ShowAchievementsTooltip()
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
+	GameTooltip_SetTitle(GameTooltip, MYTHIC_PLUS_KEYSTONE_ACHIEVEMENTS);
+
+	for _, achievement in ipairs(self.achievementProgress) do
+		local color = achievement.earned and GREEN_FONT_COLOR or GRAY_FONT_COLOR;
+		local wrap = false;
+		local lineText = MYTHIC_PLUS_KEYSTONE_ACHIEVEMENT_FORMAT:format(achievement.name, achievement.requiredRating);
+		GameTooltip_AddColoredLine(GameTooltip, lineText, color, wrap);
+	end
+
+	GameTooltip:Show();
+end
+
+function MythicPlusPercentileInfoMixin:ShowThresholdsTooltip()
+	local thresholds = C_MythicPlus.GetEstimatedRatingThresholds();
+	if TableIsEmpty(thresholds) then
+		GameTooltip:Hide();
+		return;
+	end
+
+	local wrap = false;
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
+	GameTooltip_SetTitle(GameTooltip, MYTHIC_PLUS_ESTIMATED_RATING_THRESHOLDS, nil, wrap);
+
+	local percentCutoffs = {};
+	local specThresholdsByCutoff = {};
+	for _, threshold in ipairs(thresholds) do
+		local specThresholds = specThresholdsByCutoff[threshold.percentCutoff];
+		if not specThresholds then
+			specThresholds = {};
+			specThresholdsByCutoff[threshold.percentCutoff] = specThresholds;
+			table.insert(percentCutoffs, threshold.percentCutoff);
+		end
+
+		table.insert(specThresholds, { specID = threshold.specID, name = PlayerUtil.GetSpecNameBySpecID(threshold.specID), rating = threshold.rating });
+	end
+
+	table.sort(percentCutoffs);
+
+	local currentSpecID = PlayerUtil.GetCurrentSpecID();
+	for _, percentCutoff in ipairs(percentCutoffs) do
+		local percentValue = FormatPercentValue(percentCutoff);
+		local headingText = MYTHIC_PLUS_TOP_PERCENT:format(percentValue);
+		GameTooltip_AddHighlightLine(GameTooltip, headingText, wrap);
+
+		local specThresholds = specThresholdsByCutoff[percentCutoff];
+		table.sort(specThresholds, function(a, b)
+			return strcmputf8i(a.name, b.name) < 0;
+		end);
+
+		for _, specThreshold in ipairs(specThresholds) do
+			local lineFormat = specThreshold.specID == currentSpecID and MYTHIC_PLUS_ESTIMATED_RATING_THRESHOLD_CURRENT_FORMAT or MYTHIC_PLUS_ESTIMATED_RATING_THRESHOLD_FORMAT;
+			local lineText = lineFormat:format(specThreshold.name, specThreshold.rating);
+			GameTooltip_AddNormalLine(GameTooltip, lineText, wrap);
+		end
+	end
+
+	GameTooltip:Show();
+end
+
+function MythicPlusPercentileInfoMixin:OnLeave()
+	GameTooltip:Hide();
+end
+
+-- Ordered by required rating.
+function MythicPlusPercentileInfoMixin:GetAchievementProgress()
+	local achievementProgress = {};
+	local ratingAchievements = C_MythicPlus.GetSeasonRatingAchievements();
+	for _, ratingAchievement in ipairs(ratingAchievements) do
+		local _id, name, _points, earned = GetAchievementInfo(ratingAchievement.achievementID);
+		if name then
+			table.insert(achievementProgress, { name = name, requiredRating = ratingAchievement.requiredRating, earned = earned });
+		end
+	end
+
+	return achievementProgress;
+end
+
+function MythicPlusPercentileInfoMixin:GetDisplayMode()
+	if #self.achievementProgress > 0 and not FindNextAchievement(self.achievementProgress) then
+		return PERCENTILE_INFO_MODE_PERCENTILE;
+	end
+
+	return PERCENTILE_INFO_MODE_ACHIEVEMENT;
+end
+
+function MythicPlusPercentileInfoMixin:Update()
+	if self:GetDisplayMode() == PERCENTILE_INFO_MODE_ACHIEVEMENT then
+		local nextAchievement = FindNextAchievement(self.achievementProgress);
+		self.Title:SetText(MYTHIC_PLUS_NEXT_ACHIEVEMENT);
+		self.Value:SetText(nextAchievement and nextAchievement.requiredRating or NOT_APPLICABLE);
+	else
+		local specID = PlayerUtil.GetCurrentSpecID();
+		local specName = specID and PlayerUtil.GetSpecNameBySpecID(specID) or "";
+		self.Title:SetText(MYTHIC_PLUS_ESTIMATED_PERCENTILE:format(specName));
+
+		local percentileText = NOT_APPLICABLE;
+		if specID then
+			local percentile = C_MythicPlus.GetEstimatedPercentile(specID);
+			if percentile then
+				local percentValue = FormatPercentValue(percentile);
+				percentileText = MYTHIC_PLUS_TOP_PERCENT:format(percentValue);
+			end
+		end
+
+		self.Value:SetText(percentileText);
+	end
+end
+
+function MythicPlusPercentileInfoMixin:ShowHelpTip()
+	local helpTipInfo = {
+		buttonStyle = HelpTip.ButtonStyle.Close,
+		cvarBitfield = "closedInfoFramesAccountWide",
+		checkCVars = true,
+		targetPoint = HelpTip.Point.RightEdgeCenter,
+		alignment = HelpTip.Alignment.Center,
+		autoHideWhenTargetHides = true,
+	};
+
+	if self:GetDisplayMode() == PERCENTILE_INFO_MODE_ACHIEVEMENT then
+		helpTipInfo.text = MYTHIC_PLUS_NEXT_ACHIEVEMENT_HELPTIP;
+		helpTipInfo.bitfieldFlag = Enum.FrameTutorialAccount.MythicPlusNextAchievement;
+	else
+		helpTipInfo.text = MYTHIC_PLUS_ESTIMATED_PERCENTILE_HELPTIP;
+		helpTipInfo.bitfieldFlag = Enum.FrameTutorialAccount.MythicPlusEstimatedPercentile;
+	end
+
+	-- The parent must sit outside the WeeklyInfo scroll frame, which would otherwise clip the helptip.
+	HelpTip:Show(self.helpTipParent, helpTipInfo, self);
+end
+
+MythicPlusSeasonalRewardsFrameMixin = { };
+
+function MythicPlusSeasonalRewardsFrameMixin:OnEnter()
+	local wrap = false;
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	GameTooltip_SetTitle(GameTooltip, MYTHIC_PLUS_SEASONAL_LEADERBOARD_REWARDS, nil, wrap);
+
+	local rewards = C_MythicPlus.GetSeasonRatingRewards();
+	for _, reward in ipairs(rewards) do
+		GameTooltip_AddBlankLineToTooltip(GameTooltip);
+
+		local headingFormat = reward.isSpecializationScoped and MYTHIC_PLUS_LEADERBOARD_REWARD_SPEC_HEADING or MYTHIC_PLUS_LEADERBOARD_REWARD_OVERALL_HEADING;
+		local percentText = FormatPercentValue(reward.percentCutoff);
+		local headingText = headingFormat:format(percentText);
+		GameTooltip_AddHighlightLine(GameTooltip, headingText, wrap);
+		GameTooltip_AddNormalLine(GameTooltip, reward.rewardName, wrap);
+	end
+
+	GameTooltip:Show();
+end
+
+function MythicPlusSeasonalRewardsFrameMixin:OnLeave()
+	GameTooltip:Hide();
 end

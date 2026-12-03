@@ -47,6 +47,16 @@ local HousingBasicModeUI =
 			},
 		},
 		{
+			Name = "IsAnythingSelected",
+			Type = "Function",
+			Documentation = { "Returns true if either a decor instance or the house exterior is currently selected" },
+
+			Returns =
+			{
+				{ Name = "hasSelection", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsDecorSelected",
 			Type = "Function",
 			Documentation = { "Returns true if a decor instance is currently selected and being dragged" },
@@ -64,24 +74,6 @@ local HousingBasicModeUI =
 			Returns =
 			{
 				{ Name = "freePlaceEnabled", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "IsGridSnapEnabled",
-			Type = "Function",
-
-			Returns =
-			{
-				{ Name = "isGridSnapEnabled", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "IsGridVisible",
-			Type = "Function",
-
-			Returns =
-			{
-				{ Name = "gridVisible", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -162,26 +154,6 @@ local HousingBasicModeUI =
 			},
 		},
 		{
-			Name = "SetGridSnapEnabled",
-			Type = "Function",
-			SecretArguments = "AllowedWhenUntainted",
-
-			Arguments =
-			{
-				{ Name = "isGridSnapEnabled", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "SetGridVisible",
-			Type = "Function",
-			SecretArguments = "AllowedWhenUntainted",
-
-			Arguments =
-			{
-				{ Name = "gridVisible", Type = "bool", Nilable = false },
-			},
-		},
-		{
 			Name = "StartPlacingNewDecor",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -248,22 +220,6 @@ local HousingBasicModeUI =
 			Payload =
 			{
 				{ Name = "isFreePlaceEnabled", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "HousingDecorGridSnapOccurred",
-			Type = "Event",
-			LiteralName = "HOUSING_DECOR_GRID_SNAP_OCCURRED",
-			SynchronousEvent = true,
-		},
-		{
-			Name = "HousingDecorGridSnapStatusChanged",
-			Type = "Event",
-			LiteralName = "HOUSING_DECOR_GRID_SNAP_STATUS_CHANGED",
-			SynchronousEvent = true,
-			Payload =
-			{
-				{ Name = "isGridSnapEnabled", Type = "bool", Nilable = false },
 			},
 		},
 	},

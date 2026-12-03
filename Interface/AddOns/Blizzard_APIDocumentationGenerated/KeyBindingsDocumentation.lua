@@ -130,6 +130,21 @@ local KeyBindings =
 			},
 		},
 		{
+			Name = "SetOverrideBindingSignal",
+			Type = "Function",
+			HasRestrictions = true,
+			SecretArguments = "NotAllowed",
+
+			Arguments =
+			{
+				{ Name = "owner", Type = "ScriptRegion", Nilable = false },
+				{ Name = "isPriority", Type = "bool", Nilable = false },
+				{ Name = "key", Type = "cstring", Nilable = false },
+				{ Name = "frameName", Type = "cstring", Nilable = false },
+				{ Name = "argument", Type = "cstring", Nilable = true },
+			},
+		},
+		{
 			Name = "SetTurnStrafeStyle",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -198,7 +213,7 @@ local KeyBindings =
 				{ Name = "HousingEditorLayoutMode", Type = "BindingContext", EnumValue = 6 },
 				{ Name = "HousingEditorBasicAndExpertDecorMode", Type = "BindingContext", EnumValue = 7 },
 				{ Name = "HousingEditorExteriorCustomizationMode", Type = "BindingContext", EnumValue = 8 },
-				{ Name = "ReservedFutureFeatureBinding01", Type = "BindingContext", EnumValue = 9 },
+				{ Name = "GamepadModeInGameCore", Type = "BindingContext", EnumValue = 9 },
 			},
 		},
 		{

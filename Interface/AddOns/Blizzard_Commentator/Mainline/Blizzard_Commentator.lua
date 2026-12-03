@@ -9,14 +9,6 @@ TOURNAMENT_OBSERVE_PLAYER_PRIMARY = 1;
 TOURNAMENT_OBSERVE_PLAYER_SECONDARY = 2;
 TOURNAMENT_OBSERVE_PLAYER_PRIMARY_SNAP = 3;
 
-local TOURNAMENTARENA_ZONESTATE_SCANNING = "scanning"; -- Waiting to join a match
-local TOURNAMENTARENA_ZONESTATE_TRANSFERRING_IN = "transferring_in"; -- Joining a match
-local TOURNAMENTARENA_ZONESTATE_TRANSFERRING_OUT = "transferring_out"; -- Leaving a match
-local TOURNAMENTARENA_ZONESTATE_PREMATCH = "prematch"; -- In a match that hasn't started
-local TOURNAMENTARENA_ZONESTATE_OBSERVING = "observing"; -- In a match that has started
-local TOURNAMENTARENA_ZONESTATE_SCOREBOARD = "scoreboard"; -- Match is over, at the scoreboard
-local TOURNAMENTARENA_ZONESTATE_RESETTING = "resetting"; -- A reset was requested, determining the appropriate state to be in
-
 local COMMENTATOR_NAMEPLATE_WIDTH = 190 * COMMENTATOR_INVERSE_SCALE;
 local COMMENTATOR_NAMEPLATE_HEIGHT = 55;
 
@@ -39,8 +31,6 @@ function CycleFollowCameraTransitionPreset(index)
 	end
 	C_Commentator.SetFollowCameraSpeeds(unpack(FOLLOW_CAM_TRANSITION_SPEEDS[CurrentCamTransitionIndex]));
 end
-
-CommentatorMixin = {}
 
 function CommentatorMixin:OnLoad()
 	self.cameraMoveSpeed = 7;
@@ -475,27 +465,6 @@ function CommentatorMixin:OnObserverStateChanged(oldState, newState)
 
 		self:SetCommentatorMode(false);
 	end
-end
-
-function CommentatorMixin:CheckScoreboard()
-	local winningTeam = GetBattlefieldWinner();
-	if winningTeam then
-		self:SetObserverState(TOURNAMENTARENA_ZONESTATE_SCOREBOARD);
-		
-		local winningTeamIndex = winningTeam + 1;
-		if C_Commentator.AreTeamsSwapped() then
-			winningTeamIndex = winningTeamIndex == 1 and 2 or 1;
-		end
-				
-		local teamName = self.Scoreboard:GetTeamName(winningTeamIndex);
-		if teamName then
-			CommentatorFadeToBlackFrame:Start(0.1);
-			C_Timer.After(0.3, function()
-				CommentatorVictoryFanfareFrame:Show();
-				CommentatorVictoryFanfareFrame:PlayVictoryFanfare(COMMENTATOR_VICTORY_FANFARE_TEXT, teamName);
-			end);
-		end
-	end 
 end
 
 function CommentatorMixin:GetNameplateTemplate()

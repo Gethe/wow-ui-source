@@ -4,6 +4,162 @@ WARDROBE_TABS_MAX_WIDTH = 185;
 
 WardrobeCollectionFrameMixin = { };
 
+function WardrobeCollectionFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+end
+
+function WardrobeCollectionFrameMixin:SetupGamepadFooter()
+	local function WardrobeCreateCtxMenu()
+		local button = SmartNavigation:GetCurrentButton();
+		button:MouseDown("RightButton");
+		button:MouseUp("RightButton");
+	end
+
+	local ctxMenuBinding = GamepadSharedUtility.CreatePromptedBinding({ GAMEPAD_FACE_BOTTOM, GAMEPAD_FACE_TOP }, "Wardrobe_CtxMenu_PromptedBinding");
+	ctxMenuBinding:AddFooterBinding({
+		label = CONTEXT_ACTION_LABEL_MORE_ACTIONS,
+		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		buttonContexts = "ButtonContext_WardrobeModelButton",
+	});
+	ctxMenuBinding:AddFooterFunction({
+		bindingFunctions = { WardrobeCreateCtxMenu, WardrobeCreateCtxMenu },
+	})
+
+	local function FocusSearchBox()
+		local searchBox = self.SearchBox;
+		if searchBox.GamepadFocusIcon:IsShown() then
+			SmartNavigation:SelectButton(searchBox);
+			searchBox:SetFocus();
+		end
+	end
+	local function ShouldShowFocusSearchBox()
+		local button = SmartNavigation:GetCurrentButton();
+		return button ~= self.SearchBox;
+	end
+
+	local function OpenFilter()
+		local filter = self.FilterButton;
+		filter:MouseDown();
+		filter:MouseUp();
+	end
+
+	local filterDropdown = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, OpenFilter, nil);
+	filterDropdown:SetCustomPromptFrame(self.FilterButton.GamepadFocusIcon);
+
+	local focusSearchBox = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, FocusSearchBox, nil);
+	focusSearchBox:SetCustomPromptFrame(self.SearchBox.GamepadFocusIcon);
+	focusSearchBox:AddCondition(ShouldShowFocusSearchBox);
+	focusSearchBox:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
+
+	local wardrobeFooter = GamepadSharedUtility.CreatePromptedBindingFooter(CollectionsJournal, "Collections_Wardrobe");
+	wardrobeFooter:AddPromptedBinding(ctxMenuBinding);
+	wardrobeFooter:AddPromptedBinding(filterDropdown);
+	wardrobeFooter:AddPromptedBinding(focusSearchBox);
+	wardrobeFooter:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	wardrobeFooter:Finalize();
+
+	return wardrobeFooter;
+end
+
+function WardrobeCollectionFrameMixin:SetupGamepad()
+	self.footer = self:SetupGamepadFooter();
+
+	SmartNavigation_AddJumpNavigationOverride(self.ItemsTab, SMART_NAV_INPUT_DIRECTION.DOWN, self.ClassDropdown);
+	SmartNavigation_AddJumpNavigationOverride(self.SetsTab, SMART_NAV_INPUT_DIRECTION.DOWN, self.ClassDropdown);
+
+	SmartNavigation_AddJumpNavigationOverride(self.ClassDropdown, SMART_NAV_INPUT_DIRECTION.RIGHT, self.ItemsCollectionFrame.SlotsFrame.Buttons[1]);
+
+	for _, model in ipairs(self.ItemsCollectionFrame.Models) do
+		model.buttonContext = "ButtonContext_WardrobeModelButton";
+	end
+
+	do
+		local function SlotsFrameToWeaponDropdown()
+			if self.ItemsCollectionFrame.WeaponDropdown:IsShown() then
+				return self.ItemsCollectionFrame.WeaponDropdown;
+			end
+			return nil;
+		end
+
+		local slotNameToDropDown = {
+			["LEGSSLOT"] = true,
+			["FEETSLOT"] = true,
+			["MAINHANDSLOT"] = true,
+			["SECONDARYHANDSLOT"] = true,
+			["RANGEDSLOT"] = true,
+		};
+
+		for i, button in ipairs(self.ItemsCollectionFrame.SlotsFrame.Buttons) do
+			if not button.isSmallButton then
+				local slotName = button.transmogLocation:GetSlotName();
+				if slotNameToDropDown[slotName] then
+					SmartNavigation_AddJumpNavigationOverride(button, SMART_NAV_INPUT_DIRECTION.DOWN, SlotsFrameToWeaponDropdown);
+				end
+			end
+		end
+	end
+end
+
+function WardrobeCollectionFrameMixin:InitializeGamepad()
+	self.FilterButton:ClearAllPoints();
+	self.FilterButton:SetPoint("LEFT", self.SearchBox, "RIGHT", 30, 0);
+
+	self.searchBox:HookScript("OnEditFocusGained", function()
+		local button = SmartNavigation:GetCurrentButton();
+		if not button or (button ~= self.SearchBox) then
+			SmartNavigation:SelectButton(self.SearchBox);
+		end
+	end);
+
+end
+
+local function IsWardrobeModelButtonForPagination()
+	local button = SmartNavigation:GetCurrentButton();
+	if not button then
+		return false;
+	end
+	if not button.buttonContext then
+		return false;
+	end
+	return button.buttonContext == "ButtonContext_WardrobeModelButton";
+end
+
+function WardrobeCollectionFrameMixin:TurnPageRight()
+	if not IsWardrobeModelButtonForPagination() then
+		return;
+	end
+	self.ItemsCollectionFrame.PagingFrame.NextPageButton:Click();
+end
+
+function WardrobeCollectionFrameMixin:TurnPageLeft()
+	if not IsWardrobeModelButtonForPagination() then
+		return;
+	end
+	self.ItemsCollectionFrame.PagingFrame.PrevPageButton:Click();
+end
+
+function WardrobeCollectionFrameMixin:SmartNavTabFocus()
+	SmartNavigation:SelectFirstButton(true);
+
+	SmartNavigation:RegisterCallback("HitRightEdge", self.TurnPageRight, self);
+	SmartNavigation:RegisterCallback("HitLeftEdge", self.TurnPageLeft, self);
+end
+
+function WardrobeCollectionFrameMixin:SmartNavTabUnfocus()
+	SmartNavigation:UnregisterCallback("HitRightEdge", self);
+	SmartNavigation:UnregisterCallback("HitLeftEdge", self);
+end
+
+function WardrobeCollectionFrameMixin:SmartNavUpdateTabFocus(show)
+	if show then
+		self:SmartNavTabFocus();
+	else
+		self:SmartNavTabUnfocus();
+	end
+end
+
 function WardrobeCollectionFrameMixin:ClickTab(tab)
 	self:SetTab(tab:GetID());
 	PanelTemplates_ResizeTabsToFit(WardrobeCollectionFrame, WARDROBE_TABS_MAX_WIDTH);
@@ -18,7 +174,11 @@ function WardrobeCollectionFrameMixin:SetTab(tabID)
 		self.ItemsCollectionFrame:Show();
 		self.SetsCollectionFrame:Hide();
 		self.SearchBox:ClearAllPoints();
-		self.SearchBox:SetPoint("TOPRIGHT", -107, -35);
+		if InputUtil.IsGamepadUIEnabled() then
+			self.SearchBox:SetPoint("TOPRIGHT", self, "TOPRIGHT", -132, -35);
+		else
+			self.SearchBox:SetPoint("TOPRIGHT", -107, -35);
+		end
 		self.SearchBox:SetWidth(115);
 		local enableSearchAndFilter = self.ItemsCollectionFrame.transmogLocation and self.ItemsCollectionFrame.transmogLocation:IsAppearance()
 		self.SearchBox:SetEnabled(enableSearchAndFilter);
@@ -80,27 +240,12 @@ function WardrobeCollectionFrameMixin:InitItemsFilterButton()
 	end);
 
 	self.FilterButton:SetupMenu(function(dropdown, rootDescription)
-		rootDescription:SetTag("MENU_WARDROBE_FILTER");
-
-		rootDescription:CreateCheckbox(COLLECTED, C_TransmogCollection.GetCollectedShown, function()
-			C_TransmogCollection.SetCollectedShown(not C_TransmogCollection.GetCollectedShown());
-		end);
-
-		rootDescription:CreateCheckbox(NOT_COLLECTED, C_TransmogCollection.GetUncollectedShown, function()
-			C_TransmogCollection.SetUncollectedShown(not C_TransmogCollection.GetUncollectedShown());
-		end);
-
-		rootDescription:CreateCheckbox(TRANSMOG_SHOW_ALL_FACTIONS, C_TransmogCollection.GetAllFactionsShown, function()
-			C_TransmogCollection.SetAllFactionsShown(not C_TransmogCollection.GetAllFactionsShown());
-		end);
-
-		rootDescription:CreateCheckbox(TRANSMOG_SHOW_ALL_RACES, C_TransmogCollection.GetAllRacesShown, function()
-			C_TransmogCollection.SetAllRacesShown(not C_TransmogCollection.GetAllRacesShown());
-		end);
-
-		local submenu = rootDescription:CreateButton(SOURCES);
-		CreateSourceFilters(submenu);
+		self:InitItemsFilterButtonSetupMenu(dropdown, rootDescription, CreateSourceFilters);
 	end);
+end
+
+function WardrobeCollectionFrameMixin:InitItemsFilterButtonSetupMenu(dropdown, rootDescription, CreateSourceFilters)
+	-- Overridden
 end
 
 function WardrobeCollectionFrameMixin:InitBaseSetsFilterButton()
@@ -145,6 +290,8 @@ function WardrobeCollectionFrameMixin:OnLoad()
 
 	-- TODO: Remove this at the next deprecation reset
 	self.searchBox = self.SearchBox;
+
+	self:RegisterForTransitions();
 end
 
 function WardrobeCollectionFrameMixin:OnEvent(event, ...)
@@ -302,8 +449,14 @@ function WardrobeCollectionFrameMixin:GoToSet(setID)
 end
 
 function WardrobeCollectionFrameMixin:UpdateTabButtons()
-	-- sets tab
-	self.SetsTab.FlashFrame:SetShown(C_TransmogSets.GetLatestSource() ~= Constants.Transmog.NoTransmogID);
+	if(C_TransmogSets:HasAnyValidSets()) then
+		self.SetsTab:Show();
+		self.SetsTab.FlashFrame:SetShown(C_TransmogSets.GetLatestSource() ~= Constants.Transmog.NoTransmogID);
+	else
+		-- if we have no sets to show, hide the tab and go back to items
+		self.SetsTab:Hide();
+		self:SetTab(WARDROBE_TAB_ITEMS);
+	end
 end
 
 local function IsAnySourceCollected(sources)
@@ -348,7 +501,7 @@ end
 function WardrobeCollectionFrameMixin:UpdateUsableAppearances()
 	if not self.updateUsableAppearances then
 		self.updateUsableAppearances = true;
-		C_Timer.After(0, function() self.updateUsableAppearances = nil; C_TransmogCollection.UpdateUsableAppearances(); end);
+		RunNextFrame(function() self.updateUsableAppearances = nil; C_TransmogCollection.UpdateUsableAppearances(); end);
 	end
 end
 
@@ -458,25 +611,25 @@ function WardrobeItemsCollectionSlotButtonMixin:OnEnter()
 	end
 end
 
-WardrobeItemsCollectionMixin = { };
-
-local spacingNoSmallButton = 2;
-local spacingWithSmallButton = 12;
-local defaultSectionSpacing = 24;
-local shorterSectionSpacing = 19;
+WardrobeItemsCollectionMixin = {
+	spacingNoSmallButton = 2;
+	spacingWithSmallButton = 12;
+	defaultSectionSpacing = 24;
+	shorterSectionSpacing = 19;
+	slots = { }; -- overridden in OverrideDefaults()
+};
 
 function WardrobeItemsCollectionMixin:CreateSlotButtons()
-	local slots = { "head", "shoulder", "back", "chest", "shirt", "tabard", "wrist", defaultSectionSpacing, "hands", "waist", "legs", "feet", defaultSectionSpacing, "mainhand", spacingWithSmallButton, "secondaryhand" };
 	local parentFrame = self.SlotsFrame;
 	local lastButton;
-	local xOffset = spacingNoSmallButton;
-	for i = 1, #slots do
-		local value = tonumber(slots[i]);
+	local xOffset = self.spacingNoSmallButton;
+	for i = 1, #self.slots do
+		local value = tonumber(self.slots[i]);
 		if ( value ) then
 			-- this is a spacer
 			xOffset = value;
 		else
-			local slotString = slots[i];
+			local slotString = self.slots[i];
 			local button = CreateFrame("BUTTON", nil, parentFrame, "WardrobeSlotButtonTemplate");
 			button.NormalTexture:SetAtlas("transmog-nav-slot-"..slotString, true);
 			if ( lastButton ) then
@@ -485,22 +638,24 @@ function WardrobeItemsCollectionMixin:CreateSlotButtons()
 				button:SetPoint("TOPLEFT");
 			end
 			button.slot = string.upper(slotString).."SLOT";
-			xOffset = spacingNoSmallButton;
+			xOffset = self.spacingNoSmallButton;
 			lastButton = button;
 			-- small buttons
-			if ( slotString == "mainhand" or slotString == "secondaryhand" or slotString == "shoulder" ) then
-				local smallButton = CreateFrame("BUTTON", nil, parentFrame, "WardrobeSmallSlotButtonTemplate");
-				smallButton:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT", 16, -15);
-				smallButton.slot = button.slot;
-				if ( slotString == "shoulder" ) then
-					local isSecondary = true;
-					smallButton.transmogLocation = TransmogUtil.GetTransmogLocation(smallButton.slot, Enum.TransmogType.Appearance, isSecondary);
+			local isShoulderSlot = slotString == "shoulder";
+			if ( isShoulderSlot or slotString == "mainhand" or slotString == "secondaryhand" ) then
+				local isSecondary = isShoulderSlot;
+				local mogType = isShoulderSlot and Enum.TransmogType.Appearance or Enum.TransmogType.Illusion;
+				local loc = TransmogUtil.GetTransmogLocation(button.slot, mogType, isSecondary);
+				if ( loc ) then
+					local smallButton = CreateFrame("BUTTON", nil, parentFrame, "WardrobeSmallSlotButtonTemplate");
+					smallButton:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT", 16, -15);
+					smallButton.slot = button.slot;
+					smallButton.transmogLocation = loc;
 
-					smallButton.NormalTexture:SetAtlas("transmog-nav-slot-shoulder", false);
-					smallButton:Hide();
-				else
-					local isSecondary = false;
-					smallButton.transmogLocation = TransmogUtil.GetTransmogLocation(smallButton.slot, Enum.TransmogType.Illusion, isSecondary);
+					if ( isShoulderSlot ) then
+						smallButton.NormalTexture:SetAtlas("transmog-nav-slot-shoulder", false);
+						smallButton:Hide();
+					end
 				end
 			end
 
@@ -556,7 +711,12 @@ function WardrobeItemsCollectionMixin:CheckLatestAppearance(changeTab)
 	end
 end
 
+function WardrobeItemsCollectionMixin:OverrideDefaults()
+	-- overridden
+end
+
 function WardrobeItemsCollectionMixin:OnLoad()
+	self:OverrideDefaults();
 	self:CreateSlotButtons();
 	self.BGCornerTopLeft:Hide();
 	self.BGCornerTopRight:Hide();
@@ -575,10 +735,12 @@ function WardrobeItemsCollectionMixin:OnLoad()
 end
 
 function WardrobeItemsCollectionMixin:CheckHelpTip()
+	if(not C_TransmogSets:HasAnyValidSets()) then  
+		return;
+	end
 	if (GetCVarBitfield("closedInfoFramesAccountWide", Enum.FrameTutorialAccount.TransmogSetsTab)) then
 		return;
 	end
-
 	local helpTipInfo = {
 		text = TRANSMOG_SETS_TAB_TUTORIAL,
 		buttonStyle = HelpTip.ButtonStyle.Close,
@@ -625,7 +787,7 @@ function WardrobeItemsCollectionMixin:OnShow()
 		self:SetActiveSlot(transmogLocation);
 	end
 
-	WardrobeCollectionFrame.progressBar:SetShown(not TransmogUtil.IsCategoryLegionArtifact(self:GetActiveCategory()));
+	self:SetProgressBarVisibility(self:GetActiveCategory());
 
 	if ( needsUpdate ) then
 		WardrobeCollectionFrame:UpdateUsableAppearances();
@@ -638,6 +800,10 @@ function WardrobeItemsCollectionMixin:OnShow()
 
 	-- tab tutorial
 	self:CheckHelpTip();
+end
+
+function WardrobeItemsCollectionMixin:SetProgressBarVisibility(category)
+	-- Overridden
 end
 
 function WardrobeItemsCollectionMixin:OnHide()
@@ -780,9 +946,12 @@ function WardrobeItemsCollectionMixin:GetActiveCategory()
 end
 
 function WardrobeItemsCollectionMixin:IsValidWeaponCategoryForSlot(categoryID)
-	local name, isWeapon, canEnchant, canMainHand, canOffHand = C_TransmogCollection.GetCategoryInfo(categoryID);
+	local name, isWeapon, canEnchant, canMainHand, canOffHand, canRanged = C_TransmogCollection.GetCategoryInfo(categoryID);
 	if ( name and isWeapon ) then
-		if ( (self.transmogLocation:IsMainHand() and canMainHand) or (self.transmogLocation:IsOffHand() and canOffHand) ) then
+		local isForMainHand = self.transmogLocation:IsMainHand();
+		local isForOffHand = self.transmogLocation:IsOffHand();
+		local isForRanged = self.transmogLocation:IsRangedSlot();
+		if ( (isForMainHand and canMainHand) or (isForOffHand and canOffHand) or (isForRanged and canRanged) ) then
 			return true;
 		end
 	end
@@ -803,7 +972,7 @@ function WardrobeItemsCollectionMixin:SetActiveSlot(transmogLocation, category, 
 		if ( self.transmogLocation:IsIllusion() ) then
 			category = nil;
 		elseif ( self.transmogLocation:IsAppearance() ) then
-			local useLastWeaponCategory = self.transmogLocation:IsEitherHand() and
+			local useLastWeaponCategory = (self.transmogLocation:IsEitherHand() or self.transmogLocation:IsRangedSlot()) and
 											self.lastWeaponCategory and
 											self:IsValidWeaponCategoryForSlot(self.lastWeaponCategory);
 			if ( useLastWeaponCategory ) then
@@ -819,7 +988,7 @@ function WardrobeItemsCollectionMixin:SetActiveSlot(transmogLocation, category, 
 				end
 			end
 			if ( not category ) then
-				if ( self.transmogLocation:IsEitherHand() ) then
+				if ( self.transmogLocation:IsEitherHand() or self.transmogLocation:IsRangedSlot()) then
 					-- find the first valid weapon category
 					for categoryID = FIRST_TRANSMOG_COLLECTION_WEAPON_TYPE, LAST_TRANSMOG_COLLECTION_WEAPON_TYPE do
 						if ( self:IsValidWeaponCategoryForSlot(categoryID) ) then
@@ -845,8 +1014,9 @@ end
 
 function WardrobeItemsCollectionMixin:UpdateWeaponDropdown()
 	local _name, isActiveCategoryWeapon;
-	if self.transmogLocation:IsAppearance() then
-		_name, isActiveCategoryWeapon = C_TransmogCollection.GetCategoryInfo(self:GetActiveCategory());
+	local activeCategory = self:GetActiveCategory();
+	if self.transmogLocation:IsAppearance() and activeCategory then
+		_name, isActiveCategoryWeapon = C_TransmogCollection.GetCategoryInfo(activeCategory);
 	end
 
 	self.WeaponDropdown:SetShown(isActiveCategoryWeapon);
@@ -871,10 +1041,11 @@ function WardrobeItemsCollectionMixin:UpdateWeaponDropdown()
 
 		local isForMainHand = transmogLocation:IsMainHand();
 		local isForOffHand = transmogLocation:IsOffHand();
+		local isForRanged = transmogLocation:IsRangedSlot();
 
 		for categoryID = FIRST_TRANSMOG_COLLECTION_WEAPON_TYPE, LAST_TRANSMOG_COLLECTION_WEAPON_TYPE do
-			local name, isWeapon, _canEnchant, canMainHand, canOffHand = C_TransmogCollection.GetCategoryInfo(categoryID);
-			if name and isWeapon and ((isForMainHand and canMainHand) or (isForOffHand and canOffHand)) then
+			local name, isWeapon, _canEnchant, canMainHand, canOffHand, canRanged = C_TransmogCollection.GetCategoryInfo(categoryID);
+			if name and isWeapon and ((isForMainHand and canMainHand) or (isForOffHand and canOffHand) or (isForRanged and canRanged)) then
 				rootDescription:CreateRadio(name, IsSelected, SetSelected, categoryID);
 			end
 		end
@@ -886,7 +1057,7 @@ end
 function WardrobeItemsCollectionMixin:SetActiveCategory(category)
 	local previousCategory = self.activeCategory;
 	self.activeCategory = category;
-	if previousCategory ~= category and self.transmogLocation:IsAppearance() then
+	if previousCategory ~= category and self.transmogLocation:IsAppearance() and category ~= nil then
 		C_TransmogCollection.SetSearchAndFilterCategory(category);
 		local name, isWeapon = C_TransmogCollection.GetCategoryInfo(category);
 		if ( isWeapon ) then
@@ -899,7 +1070,7 @@ function WardrobeItemsCollectionMixin:SetActiveCategory(category)
 	end
 	self:UpdateWeaponDropdown();
 
-	self:GetParent().progressBar:SetShown(not TransmogUtil.IsCategoryLegionArtifact(category));
+	self:SetProgressBarVisibility(category);
 
 	local slotButtons = self.SlotsFrame.Buttons;
 	for i = 1, #slotButtons do
@@ -962,32 +1133,7 @@ function WardrobeItemsCollectionMixin:FilterVisuals()
 end
 
 function WardrobeItemsCollectionMixin:SortVisuals()
-	local comparison = function(source1, source2)
-		if ( source1.isCollected ~= source2.isCollected ) then
-			return source1.isCollected;
-		end
-		if ( source1.isUsable ~= source2.isUsable ) then
-			return source1.isUsable;
-		end
-		if ( source1.isFavorite ~= source2.isFavorite ) then
-			return source1.isFavorite;
-		end
-		if ( source1.canDisplayOnPlayer ~= source2.canDisplayOnPlayer ) then
-			return source1.canDisplayOnPlayer;
-		end
-		if ( source1.isHideVisual ~= source2.isHideVisual ) then
-			return source1.isHideVisual;
-		end
-		if ( source1.hasActiveRequiredHoliday ~= source2.hasActiveRequiredHoliday ) then
-			return source1.hasActiveRequiredHoliday;
-		end
-		if ( source1.uiOrder and source2.uiOrder ) then
-			return source1.uiOrder > source2.uiOrder;
-		end
-		return source1.sourceID > source2.sourceID;
-	end
-
-	table.sort(self.filteredVisualsList, comparison);
+	table.sort(self.filteredVisualsList, CollectionWardrobeUtil.CompareAppearance);
 end
 
 function WardrobeItemsCollectionMixin:GetActiveSlotInfo()
@@ -1062,7 +1208,7 @@ function WardrobeItemsCollectionMixin:UpdateItems()
 			self.illusionWeaponAppearanceID = appearanceSourceID;
 			changeModel = true;
 		end
-	else
+	elseif self.activeCategory then
 		local _, isWeapon = C_TransmogCollection.GetCategoryInfo(self.activeCategory);
 		isArmor = not isWeapon;
 	end
@@ -1157,6 +1303,10 @@ function WardrobeItemsCollectionMixin:UpdateItems()
 		end
 	end
 
+	if not self.activeCategory then
+		return;
+	end
+
 	-- progress bar
 	self:UpdateProgressBar();
 	-- tutorial
@@ -1207,6 +1357,8 @@ end
 function WardrobeItemsCollectionMixin:RefreshVisualsList()
 	if self.transmogLocation:IsIllusion() then
 		self.visualsList = C_TransmogCollection.GetIllusions();
+	elseif self.activeCategory == nil then
+		self.visualsList = {};
 	else
 		self.visualsList = C_TransmogCollection.GetCategoryAppearances(self.activeCategory, self.transmogLocation:GetData());
 	end
@@ -1306,10 +1458,10 @@ function WardrobeItemsCollectionMixin:UpdateSlotButtons()
 		if not button.isSmallButton then
 			local slotName =  button.transmogLocation:GetSlotName();
 			if slotName == "BACKSLOT" then
-				local xOffset = showSecondaryShoulder and spacingWithSmallButton or spacingNoSmallButton;
+				local xOffset = showSecondaryShoulder and self.spacingWithSmallButton or self.spacingNoSmallButton;
 				button:SetPoint("LEFT", lastButton, "RIGHT", xOffset, 0);
 			elseif slotName == "HANDSSLOT" or slotName == "MAINHANDSLOT" then
-				local xOffset = showSecondaryShoulder and shorterSectionSpacing or defaultSectionSpacing;
+				local xOffset = showSecondaryShoulder and self.shorterSectionSpacing or self.defaultSectionSpacing;
 				button:SetPoint("LEFT", lastButton, "RIGHT", xOffset, 0);
 			end
 			lastButton = button;
@@ -1610,10 +1762,19 @@ function WardrobeCollectionClassDropdownMixin:SetClassFilter(classID)
 	if searchType == Enum.TransmogSearchType.Items then
 		-- Let's reset to the helmet category if the class filter changes while a weapon category is active
 		-- Not all classes can use the same weapons so the current category might not be valid
-		local _name, isWeapon = C_TransmogCollection.GetCategoryInfo(WardrobeCollectionFrame.ItemsCollectionFrame:GetActiveCategory());
-		if isWeapon then
+		local function SetDefaultActiveSlot()
 			local isSecondary = false;
 			WardrobeCollectionFrame.ItemsCollectionFrame:SetActiveSlot(TransmogUtil.GetTransmogLocation("HEADSLOT", Enum.TransmogType.Appearance, isSecondary));
+		end
+
+		local activeCategory = WardrobeCollectionFrame.ItemsCollectionFrame:GetActiveCategory();
+		if (not activeCategory) then
+			SetDefaultActiveSlot();
+		else
+			local _name, isWeapon = C_TransmogCollection.GetCategoryInfo(activeCategory);
+			if isWeapon then
+				SetDefaultActiveSlot();
+			end
 		end
 
 		C_TransmogCollection.SetClassFilter(classID);
@@ -1646,7 +1807,7 @@ function WardrobeCollectionClassDropdownMixin:Refresh()
 			self:SetClassFilter(classInfo.classID);
 		end;
 
-		for classID = 1, GetNumClasses() do
+		for _, classID in ipairs(C_SpecializationInfo.GetAllClassIDs()) do
 			local classInfo = C_CreatureInfo.GetClassInfo(classID);
 			rootDescription:CreateRadio(classInfo.className, IsClassFilterSet, SetClassFilter, classInfo);
 		end

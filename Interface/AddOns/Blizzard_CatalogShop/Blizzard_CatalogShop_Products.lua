@@ -4,6 +4,10 @@ local function IsElementDataItemInfo(elementData)
 	return (elementData and (elementData.elementType ~= CatalogShopConstants.ScrollViewElementType.Header)) or false;
 end
 
+local function ProductTypeUsesCarousel(productType)
+	return productType == CatalogShopConstants.ProductType.Room or productType == CatalogShopConstants.ProductType.HousingExteriorType;
+end
+
 -----------------------------------------------------------------------------------
 --- CatalogShopProductContainerFrameMixin
 -----------------------------------------------------------------------------------
@@ -264,6 +268,7 @@ function CatalogShopProductContainerFrameMixin:OnProductSelected(productInfo)
 		CatalogShopFrame.ModelSceneContainerFrame.MainModelScene:SetScript("OnMouseUp", nil);
 	end
 
+	CatalogShopFrame.canRotateModelScene = canRotateModelScene;
 	CatalogShopFrame.PMTImageContainerFrame:Hide();-- by default we hide it
 	if productInfo.isMystery then
 		CatalogShopFrame.ServicesContainerFrame:Show();
@@ -343,10 +348,7 @@ function CatalogShopProductContainerFrameMixin:OnProductSelected(productInfo)
 		if productInfo.previewIconTexture then
 			iconFrame.Icon:SetAtlas(productInfo.previewIconTexture);
 		end
-	elseif productType == CatalogShopConstants.ProductType.Room then
-		CatalogShopFrame.PMTImageContainerFrame:Show();
-		CatalogShopFrame.PMTImageContainerFrame:SetupCarouselImagesAndHide(displayInfo);
-	elseif productType == CatalogShopConstants.ProductType.HousingExteriorType then
+	elseif ProductTypeUsesCarousel(productType) then
 		--SetupCarouselImages
 		local showWatermarkLogo = displayInfo.hasUnknownLicense;
 		CatalogShopFrame.PMTImageContainerFrame:Show();
@@ -539,6 +541,7 @@ function ProductContainerFrameMixin:InitProductContainer()
 		frame:Init();
 		frame:SetProductInfo(productInfo);
 		frame:SetSelected(isSelected);
+		frame.selectionBehavior = scrollContainer.selectionBehavior;
 		frame:SetScript("OnClick", function(button, buttonName)
 			scrollContainer.selectionBehavior:ToggleSelect(button);
 		end);

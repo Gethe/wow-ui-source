@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- edited with XMLSpy v2005 sp2 U (http://www.altova.com) by Sam Lantinga (Blizzard Entertainment) -->
+<!--
+	UI documents declare xmlns="http://www.blizzard.com/wow/ui/" without a schemaLocation.
+	Visual Studio discovers this schema from the generated Interface project by targetNamespace.
+	Generated VS Code workspaces associate Interface XML with this file using Red Hat's XML extension.
+	For standalone addons, configure your editor to use a local copy of this schema.
+	CI uses .github/scripts/xml_validator.py, which loads this schema directly.
+-->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.blizzard.com/wow/ui/" xmlns:ui="http://www.blizzard.com/wow/ui/" targetNamespace="http://www.blizzard.com/wow/ui/" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xs:simpleType name="FRAMEPOINT">
 		<xs:restriction base="xs:NMTOKEN">
@@ -142,6 +149,14 @@
 		</xs:restriction>
 	</xs:simpleType>
 
+	<xs:simpleType name="ACCESSRESTRICTION">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="DenyTaintedAccessWhenAurasAreSecret"/>
+			<xs:enumeration value="DenyTaintedAccessWhenCooldownsAreSecret"/>
+			<xs:enumeration value="DenyTaintedAccessInCombatLockdown"/>
+		</xs:restriction>
+	</xs:simpleType>
+
 	<xs:simpleType name="SCRIPTOBJECTPARTITION">
 		<xs:restriction base="xs:NMTOKEN">
 			<xs:enumeration value="public"/>
@@ -190,6 +205,13 @@
 		<xs:restriction base="xs:NMTOKEN">
 			<xs:enumeration value="Stretched"/>
 			<xs:enumeration value="Tiled"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="UITextureSliceShrinkMode">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Scale"/>
+			<xs:enumeration value="Slice"/>
 		</xs:restriction>
 	</xs:simpleType>
 
@@ -377,6 +399,18 @@
 		</xs:sequence>
 	</xs:complexType>
 
+	<xs:complexType name="AccessRestrictionType">
+		<xs:attribute name="restriction" type="ACCESSRESTRICTION" use="required"/>
+	</xs:complexType>
+
+	<xs:complexType name="AccessRestrictionsType">
+		<xs:sequence minOccurs="0">
+			<xs:choice maxOccurs="unbounded">
+				<xs:element name="AccessRestriction" type="AccessRestrictionType"/>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+
 	<xs:complexType name="AttributeType">
 		<xs:attribute name="name" type="xs:string" use="required"/>
 		<xs:attribute name="type" type="ATTRIBUTETYPE" use="optional" default="string"/>
@@ -415,6 +449,7 @@
 				<xs:element name="OnReceiveDrag" type="ScriptType"/>
 				<xs:element name="PreClick" type="ScriptType"/>
 				<xs:element name="OnClick" type="ScriptType"/>
+				<xs:element name="OnSignal" type="ScriptType"/>
 				<xs:element name="PostClick" type="ScriptType"/>
 				<xs:element name="OnDoubleClick" type="ScriptType"/>
 				<xs:element name="OnValueChanged" type="ScriptType"/>
@@ -605,6 +640,7 @@
 	<xs:element name="KeyValues" type="KeyValuesType" substitutionGroup="LayoutField"/>
 	<xs:element name="Mixins" type="MixinsType" substitutionGroup="LayoutField"/>
 	<xs:element name="ForbiddenAspects" type="ForbiddenAspectsType" substitutionGroup="LayoutField"/>
+	<xs:element name="AccessRestrictions" type="AccessRestrictionsType" substitutionGroup="LayoutField"/>
 	<xs:element name="Animations" substitutionGroup="LayoutField">
 		<xs:complexType>
 			<xs:sequence>
@@ -687,6 +723,11 @@
 			<xs:attribute name="mode" type="UITextureSliceMode"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="TextureSliceShrinkMode" substitutionGroup="TextureField">
+		<xs:complexType>
+			<xs:attribute name="mode" type="UITextureSliceShrinkMode"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="RadialProgressBar" substitutionGroup="TextureField">
 		<xs:complexType>
 			<xs:attribute name="barFillPercent" type="xs:float"/>
@@ -705,6 +746,7 @@
 			<xs:extension base="LayoutFrameRefType">
 				<xs:choice minOccurs="0" maxOccurs="unbounded">
 					<xs:element ref="LayoutField"/>
+					<xs:element name="Color" type="ColorType"/>
 				</xs:choice>
 				<xs:attributeGroup ref="LayoutFrameAttributes"/>
 				<xs:attribute name="file" type="xs:string"/>
@@ -1060,6 +1102,7 @@
 				<xs:attribute name="alphabeticOnly" type="xs:boolean" default="false"/>
 				<xs:attribute name="password" type="xs:boolean" default="false"/>
 				<xs:attribute name="multiLine" type="xs:boolean" default="false"/>
+				<xs:attribute name="readonly" type="xs:boolean" default="false"/>
 				<xs:attribute name="historyLines" type="xs:int" default="0"/>
 				<xs:attribute name="autoFocus" type="xs:boolean" default="true"/>
 				<xs:attribute name="ignoreArrows" type="xs:boolean" default="false"/>
@@ -1565,6 +1608,7 @@
 				<xs:element name="KeyValues" type="KeyValuesType"/>
 				<xs:element name="Mixins" type="MixinsType"/>
 				<xs:element name="ForbiddenAspects" type="ForbiddenAspectsType"/>
+				<xs:element name="AccessRestrictions" type="AccessRestrictionsType"/>
 				<xs:element name="Origin" type="AnimOriginType"/>
 			</xs:choice>
 		</xs:sequence>
@@ -1645,6 +1689,16 @@
 	</xs:complexType>
 	<xs:element name="Alpha" type="AlphaType" substitutionGroup="AnimationRef"/>
 
+	<xs:complexType name="RadialProgressType">
+		<xs:complexContent>
+			<xs:extension base="AnimationType">
+				<xs:attribute name="fromPercent" type="xs:float" default="0.0"/>
+				<xs:attribute name="toPercent" type="xs:float" default="0.0"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="RadialProgress" type="RadialProgressType" substitutionGroup="AnimationRef"/>
+
 	<xs:complexType name="ControlPointsType">
 		<xs:sequence minOccurs="0">
 			<xs:choice maxOccurs="unbounded">
@@ -1653,6 +1707,7 @@
 						<xs:sequence minOccurs="0">
 							<xs:choice maxOccurs="unbounded">
 								<xs:element name="ForbiddenAspects" type="ForbiddenAspectsType"/>
+								<xs:element name="AccessRestrictions" type="AccessRestrictionsType"/>
 							</xs:choice>
 						</xs:sequence>
 						<xs:attribute name="name" type="xs:string"/>
@@ -1724,6 +1779,7 @@
 				<xs:element name="KeyValues" type="KeyValuesType"/>
 				<xs:element name="Mixins" type="MixinsType"/>
 				<xs:element name="ForbiddenAspects" type="ForbiddenAspectsType"/>
+				<xs:element name="AccessRestrictions" type="AccessRestrictionsType"/>
 			</xs:choice>
 		</xs:sequence>
 		<xs:attribute name="name" type="xs:string"/>
@@ -1733,6 +1789,8 @@
 		<xs:attribute name="parentKey" type="xs:string"/>
 		<xs:attribute name="parentArray" type="xs:string"/>
 		<xs:attribute name="looping" type="ANIMLOOPTYPE" default="NONE"/>
+		<xs:attribute name="paused" type="xs:boolean" default="false"/>
+		<xs:attribute name="autoplay" type="xs:boolean" default="false"/>
 		<xs:attribute name="setToFinalAlpha" type="xs:boolean" default="false"/>
 		<xs:attribute name="parentPartition" type="SCRIPTOBJECTPARTITION" use="optional"/>
 	</xs:complexType>

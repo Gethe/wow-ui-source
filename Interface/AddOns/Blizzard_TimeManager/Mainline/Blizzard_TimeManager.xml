@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="TimeManagerFrame" toplevel="true" parent="UIParent" enableMouse="true" frameStrata="DIALOG" hidden="true" inherits="ButtonFrameTemplate">
 		<Size x="220" y="240"/>
 		<Anchors>
@@ -178,7 +177,7 @@
 	<Button name="TimeManagerClockButton" parent="MinimapCluster">
 		<Size x="40" y="16"/>
 		<Anchors>
-			<Anchor point="TOPRIGHT" relativeKey="$parent.BorderTop" x="-4" y="0"/>
+			<Anchor point="TOPRIGHT" relativeKey="$parent.ZoneTextButton" x="-4" y="0"/>
 		</Anchors>
 		<HitRectInsets>
 			<AbsInset left="8" right="5" top="3" bottom="3"/>

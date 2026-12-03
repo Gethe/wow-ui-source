@@ -354,6 +354,15 @@ local PlayerInfo =
 				{ Name = "isAvailable", Type = "bool", Nilable = false },
 			},
 		},
+		{
+			Name = "ShouldDisplaySurname",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "display", Type = "bool", Nilable = false },
+			},
+		},
 	},
 
 	Events =
@@ -373,6 +382,7 @@ local PlayerInfo =
 				{ Name = "bestRunLevel", Type = "number", Nilable = false },
 				{ Name = "bestRunDurationMS", Type = "number", Nilable = false },
 				{ Name = "finishedSuccess", Type = "bool", Nilable = false },
+				{ Name = "specID", Type = "number", Nilable = false },
 			},
 		},
 		{

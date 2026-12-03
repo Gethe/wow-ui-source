@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Blizzard_MapCanvasDetailLayer.lua"/>
 	<Script file="MapCanvas_ScrollContainerMixin.lua"/>
 	<Script file="Blizzard_MapCanvas.lua"/>
@@ -25,6 +24,9 @@
 		</Anchors>
 		<ScrollChild>
 			<Frame parentKey="Child" >
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" type="boolean" value="true"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="TOPLEFT"/>
 				</Anchors>
@@ -41,6 +43,7 @@
 		</ScrollChild>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>
 			<OnMouseUp method="OnMouseUp"/>
 			<OnMouseDown method="OnMouseDown"/>
@@ -54,6 +57,8 @@
 		<KeyValues>
 			<KeyValue key="debugInspectionSystem" type="string" value="MapCanvas"/>
 		</KeyValues>
+		<Frames>
+		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnUpdate method="OnUpdate"/>

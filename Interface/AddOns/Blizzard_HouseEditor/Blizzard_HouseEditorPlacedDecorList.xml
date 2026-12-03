@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="HouseEditorPlacedDecorListButtonTemplate" mixin="HouseEditorPlacedDecorListButtonMixin" inherits="BaseHousingModeButtonTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="useStateColors" type="boolean" value="false"/>
@@ -25,6 +24,20 @@
 			</Layer>
 		</Layers>
 	</Button>
+
+	<Frame name="HouseEditorPlacedDecorGroupHeaderTemplate" mixin="HouseEditorPlacedDecorGroupHeaderMixin" virtual="true">
+		<Size y="26"/>
+		<KeyValues>
+			<KeyValue key="expand" value="true" type="boolean"/>
+		</KeyValues>
+		<Frames>
+			<Button parentKey="Header" inherits="ListHeaderThreeSliceTemplate" setAllPoints="true" registerForClicks="LeftButtonUp">
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
 
 	<Button name="HouseEditorPlacedDecorEntryTemplate" mixin="HouseEditorPlacedDecorEntryMixin" registerForClicks="LeftButtonUp,RightButtonUp" virtual="true">
 		<Size y="20" />
@@ -116,13 +129,32 @@
 					<Anchor point="TOPRIGHT" x="12" y="8"/>
 				</Anchors>
 			</Button>
+			<EditBox parentKey="SearchBox" mixin="HouseEditorPlacedDecorSearchMixin" inherits="SearchBoxTemplate" letters="40">
+				<Size y="30"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Header" relativePoint="BOTTOMLEFT" x="20" y="-5"/>
+					<Anchor point="TOPRIGHT" x="-160" y="-5"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+					<OnTextChanged method="OnTextChanged"/>
+				</Scripts>
+			</EditBox>
+			<DropdownButton parentKey="FilterDropdown" inherits="WowStyle1FilterDropdownTemplate">
+				<Size y="20"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.SearchBox" relativePoint="RIGHT" x="10" y="0"/>
+					<Anchor point="RIGHT" x="-25" y="0"/>
+				</Anchors>
+			</DropdownButton>
 			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
 				<KeyValues>
 					<!-- How many rows are scrolled past at once via scroll wheel -->
 					<KeyValue key="wheelPanScalar" value="1" type="number"/>
 				</KeyValues>
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent.Header" relativePoint="BOTTOMLEFT" y="-10"/>
+					<Anchor point="TOP" relativeKey="$parent.SearchBox" relativePoint="BOTTOM" y="-10"/>
+					<Anchor point="LEFT" x="5"/>
 					<Anchor point="BOTTOMRIGHT" x="-23" y="10"/>
 				</Anchors>
 			</Frame>

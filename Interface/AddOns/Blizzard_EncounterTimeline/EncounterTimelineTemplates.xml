@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- Textures used on event frames should inherit from this to disable texel snapping, as this makes the translations visually smoother. -->
 	<Texture name="EncounterTimelineTextureTemplate" texelSnappingBias="0.0" snapToPixelGrid="false" virtual="true"/>
 

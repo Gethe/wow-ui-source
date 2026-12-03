@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Frame name="AuraButtonArtTemplate" virtual="true">
 		<Size x="30" y="40"/>
@@ -45,9 +44,9 @@
 	</Frame>
 
 	<Button name="AuraButtonCodeTemplate" inherits="AuraButtonArtTemplate" mixin="AuraButtonMixin" virtual="true">
-		<!-- <KeyValues>
-			<KeyValue key="isExample" value="false" type="boolean"/>
-		</KeyValues> -->
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_AuraButton" type="string"/>
+		</KeyValues>
 	</Button>
 
 	<!-- If you make changes to this, consider making the same changes to PrivateAuraTemplate -->

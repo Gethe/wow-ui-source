@@ -1,7 +1,3 @@
-SocialOverrides = {}
-
-function SocialOverrides.AdjustSocialSettings(category)
-end
 
 function SocialOverrides.CreateCensorMessagesSetting(category)
 		local cvar = "excludedCensorSources";
@@ -57,4 +53,11 @@ function SocialOverrides.CreateBlockNeighborhoodInvitesSetting(category)
 	local setting = Settings.RegisterProxySetting(category, "PROXY_BLOCK_NEIGHBORHOOD_INVITES",
 		Settings.VarType.Boolean, BLOCK_NEIGHBORHOOD_INVITES, defaultValue, GetAutoDeclineNeighborhoodInvites, SetAutoDeclineNeighborhoodInvites);
 	Settings.CreateCheckbox(category, setting, OPTION_TOOLTIP_BLOCK_NEIGHBORHOOD_INVITES);
+end
+
+function SocialOverrides.SetupToastWindowSetting(category)
+	if (C_CVar.GetCVar("showToastWindow")) then
+		-- Toast window
+		Settings.SetupCVarCheckbox(category, "showToastWindow", SHOW_TOAST_WINDOW_TEXT, OPTION_TOOLTIP_SHOW_TOAST_WINDOW);
+	end
 end

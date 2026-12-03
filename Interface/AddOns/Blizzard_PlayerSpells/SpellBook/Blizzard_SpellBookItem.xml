@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Blizzard_SpellBookItem.lua"/>
 
 	<Frame name="SpellBookItemAutoCastTemplate" mixin="AutoCastOverlayMixin" virtual="true">
@@ -98,10 +97,11 @@
 			<Button parentKey="Button" mixin="SpellBookItemButtonMixin" inherits="FlyoutButtonTemplate">
 				<KeyValues>
 					<KeyValue key="popupDirection" value="RIGHT" type="string"/>
-					<KeyValue key="popupOffset" value="-4" type="number"/>
+					<KeyValue key="popupOffset" value="9" type="number"/>
 					<KeyValue key="popupCrossAxisSize" value="42" type="number"/>
 					<KeyValue key="openArrowOffset" value="2" type="number"/>
 					<KeyValue key="closedArrowOffset" value="4" type="number"/>
+					<KeyValue key="buttonContext" value="ButtonContext_SpellButton" type="string"/>
 				</KeyValues>
 				<Size x="40" y="40"/>
 				<Anchors>
@@ -305,4 +305,5 @@
 			<OnEvent method="OnEvent"/>
 		</Scripts>
 	</Frame>
+	<Frame name="SpellBookOutfitItemTemplate" inherits="SpellBookItemTemplate" mixin="SpellBookOutfitItemMixin" virtual="true"/>
 </Ui>

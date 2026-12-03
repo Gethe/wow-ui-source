@@ -88,6 +88,17 @@ local EDIT_MODE_SESSION =
 	maxAmount = 100;
 };
 
+local DAMAGE_METER_AUTO_RESET_CVAR = "damageMeterResetOnNewInstance";
+CVarCallbackRegistry:SetCVarCachable(DAMAGE_METER_AUTO_RESET_CVAR);
+
+local function IsAutoResetDamageMeterEnabled()
+	return CVarCallbackRegistry:GetCVarValueBool(DAMAGE_METER_AUTO_RESET_CVAR);
+end
+
+local function ToggleAutoResetDamageMeterEnabled()
+	SetCVar(DAMAGE_METER_AUTO_RESET_CVAR, not IsAutoResetDamageMeterEnabled());
+end
+
 DamageMeterSessionWindowMixin = {};
 
 local DamageMeterSessionWindowMixinEvents = {
@@ -507,6 +518,13 @@ function DamageMeterSessionWindowMixin:InitializeSettingsDropdown()
 			C_DamageMeter.ResetAllCombatSessions();
 		end);
 
+		local autoResetButton = rootDescription:CreateCheckbox(AUTO_RESET_DAMAGE_METER, IsAutoResetDamageMeterEnabled, ToggleAutoResetDamageMeterEnabled);
+		autoResetButton:SetTooltip(function(tooltip, elementDescription)
+			local elementText = MenuUtil.GetElementText(elementDescription);
+			GameTooltip_SetTitle(tooltip, elementText);
+			GameTooltip_AddNormalLine(tooltip, AUTO_RESET_DAMAGE_METER_TOOLTIP);
+		end);
+
 		local deleteSessionWindowButton = rootDescription:CreateButton(DAMAGE_METER_HIDE_WINDOW, function(...)
 			self:GetDamageMeterOwner():HideSessionWindow(self);
 		end);
@@ -744,8 +762,7 @@ function DamageMeterSessionWindowMixin:UpdateExistingDataProvider(dataProvider)
 		Mixin(currentProvider.collection[i], dataProvider.collection[i]);
 	end
 
-	self:GetScrollBox():ForEachFrame(function(frame)
-		local elementData = currentProvider:Find(frame:GetOrderIndex());
+	self:GetScrollBox():ForEachFrame(function(frame, elementData)
 		self:InitEntry(frame, elementData);
 	end);
 

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Texture name="HelpPlateArrowDown" file="Interface\TalentFrame\TalentFrame-Parts" virtual="true">
 		<Size x="53" y="21"/>
 		<TexCoords left="0.78515625" right="0.99218750" top="0.54687500" bottom="0.58789063"/>
@@ -237,6 +236,7 @@
 		<Size x="64" y="64"/>
 		<KeyValues>
 			<KeyValue key="mainHelpPlateButtonTooltipText" value="MAIN_HELP_BUTTON_TOOLTIP" type="global"/>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 		</KeyValues>
 		<HitRectInsets>
 			<AbsInset left="20" right="20" top="20" bottom="20"/>
@@ -279,6 +279,7 @@
 			<OnMouseDown method="OnMouseDown"/>
 			<OnMouseUp method="OnMouseUp"/>
 			<OnHide method="OnHide"/>
+			<OnShow method="OnShow"/>
 		</Scripts>
 		<HighlightTexture alphaMode="ADD" file="Interface\Minimap\UI-Minimap-ZoomButton-Highlight">
 			<Size x="46" y="46"/>

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 <Frame name="CustomizeDecorPetFrameTemplate" mixin="CustomizeDecorPetFrameMixin" frameStrata="HIGH" movable="false" resizable="true" clampedToScreen="true" virtual="true">
 		<Size x="350" y="651"/>
@@ -160,7 +159,7 @@
 						<FontString parentKey="PetApplyDescription" inherits="GameFontNormalSmall" text="HOUSING_DECOR_CUSTOMIZATION_PET_APPEAR" wordwrap="true">
 							<Size x="160"/>
 							<Anchors>
-								<Anchor point="TOP" relativeKey="$parent.AssignPetContainer" relativePoint="BOTTOM" x="0" y="-45" />
+								<Anchor point="TOP" relativePoint="BOTTOM" x="0" y="-45" />
 							</Anchors>
 							<Color r="0.8" g="0.8" b="0.8"/>
 						</FontString>

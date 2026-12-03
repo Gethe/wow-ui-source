@@ -119,12 +119,32 @@ function HousingFramesUtil.ToggleHousingDashboard()
 	ToggleFrame(HousingDashboardFrame);
 end
 
-function HousingFramesUtil.SetGridVisible(gridVisible)
+do
+	CVarCallbackRegistry:SetCVarCachable("housingAdvancedTooltips");
+	CVarCallbackRegistry:RegisterCallback("housingAdvancedTooltips", function(cvar, value)
+		EventRegistry:TriggerEvent("Housing.AdvancedTooltipsToggled");
+	end);
+end
+
+function HousingFramesUtil.ToggleAdvancedTooltips()
+	local currentlyEnabled = CVarCallbackRegistry:GetCVarValueBool("housingAdvancedTooltips");
+	SetCVar("housingAdvancedTooltips", not currentlyEnabled);
+end
+
+function HousingFramesUtil.ShouldShowAdvancedTooltips()
+	local isCVarEnabled = CVarCallbackRegistry:GetCVarValueBool("housingAdvancedTooltips");
+	local isKeyHeld = IsModifiedClick("HOUSINGADVANCEDTOOLTIP");
+	-- CVar keeps advanced tooltips toggled on
+	-- Holding the modifier key inverts the state of the CVar
+	return isCVarEnabled ~= isKeyHeld;
+end
+
+function HousingFramesUtil.SetGridEnabled(gridVisible)
 	if C_HousingDecor.IsDecorSelected() then
 		PlaySound(SOUNDKIT.HOUSING_DECOR_EDIT_OPTION_TOGGLE_GRID);
 	end
 
-	C_HousingDecor.SetGridVisible(gridVisible);
+	C_HousingDecor.SetGridEnabled(gridVisible);
 end
 
 function HousingFramesUtil.RemoveSelectedDecor()
@@ -134,9 +154,92 @@ function HousingFramesUtil.RemoveSelectedDecor()
 	end
 end
 
+function HousingFramesUtil.ToggleGroupSelectedDecor()
+	if C_HousingDecor.IsDecorSelected() then
+		--PlaySound(SOUNDKIT.HOUSING_DECOR_EDIT_OPTION_GROUP);  -- commenting this out so its obvious theres a missing sound
+	end
+
+	C_HousingDecor.ToggleGroupSelectedDecor();
+end
+
+StaticPopupDialogs["CONFIRM_COPY_DYED_DECOR"] = {
+	text = "%s",
+	button1 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CONFIRM,
+	button2 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CANCEL,
+	hideOnEscape = 1,
+	selectCallbackByIndex = true,
+	OnButton1 = function(self, data)
+		-- Confirm
+		if C_HousingDecor.CanCopyTargetDecor() then
+			C_HousingDecor.CopyTargetDecor();
+		end
+	end,
+	OnButton2 = function(self, data)
+		-- Cancel
+		self:Hide();
+	end,
+};
+
+function HousingFramesUtil.MakeDecorItemCountString(dyeItemCounts)
+	if not dyeItemCounts or TableIsEmpty(dyeItemCounts) then
+		return nil;
+	end
+
+	-- Sort by dye item id so the dyes are always presented in a consistent order
+	local dyeItemIDs = GetKeysArray(dyeItemCounts);
+	table.sort(dyeItemIDs, function(a, b) return a < b; end)
+	
+	local dyeStrings = {};
+	for _, dyeItemID in ipairs(dyeItemIDs) do
+		local consumedCount = dyeItemCounts[dyeItemID];
+
+		local dyeItemName = C_Item.GetItemNameByID(dyeItemID);
+		if dyeItemName then
+			if consumedCount > 1 then
+				dyeItemName = HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE_ENTRY:format(dyeItemName, consumedCount);
+			end
+			tinsert(dyeStrings, dyeItemName);
+		end
+	end
+	if #dyeStrings > 0 then
+		local allDyes = table.concat(dyeStrings, ", ");
+		return allDyes;
+	end
+	return nil;
+end
+
+function HousingFramesUtil.CopyTargetDecor()
+	if not C_HousingDecor.CanCopyTargetDecor() then
+		return;
+	end
+	local dyeConfirmationStr = nil;
+
+	local shouldShowDyeConfirmation = GetCVarBool("housingDecorDyeCopyConfirmationEnabled") and (not GetCVarBool("housingDecorDyeCopyConfirmationShown"));
+	if shouldShowDyeConfirmation then
+		local targetDyeItems = C_HousingDecor.GetCopyTargetDecorDyeItems();
+		local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(targetDyeItems);
+		if allDyesStr then
+			dyeConfirmationStr = HOUSING_DECOR_COPY_DYE_CONFIRMATION_TEXT:format(allDyesStr);
+		end
+	end
+
+	if dyeConfirmationStr then
+		SetCVar("housingDecorDyeCopyConfirmationShown", true);
+		StaticPopup_Show("CONFIRM_COPY_DYED_DECOR", dyeConfirmationStr, nil);
+	else
+		C_HousingDecor.CopyTargetDecor();
+	end
+end
+
+function HousingFramesUtil.PasteCopiedDecor()
+	if C_HousingDecor.HasCopiedDecor() then
+		C_HousingDecor.PasteCopiedDecor();
+	end
+end
+
 function HousingFramesUtil.SetGridSnapEnabled(gridSnapEnabled)
 	PlaySound(SOUNDKIT.HOUSING_PRIMARY_SUB_MENU_BUTTON_TOGGLE_SHORTCUT);
-	C_HousingBasicMode.SetGridSnapEnabled(gridSnapEnabled);
+	C_HousingDecor.SetGridSnapEnabled(gridSnapEnabled);
 end
 
 function HousingFramesUtil.SetFreePlaceEnabled(freeplaceEnabled)
@@ -524,6 +627,57 @@ function HousingEventHandlerMixin:OnResetHouseFailed(result)
 	UIErrorsFrame:AddExternalErrorMessage(errorMessage);
 end
 
+StaticPopupDialogs["HOUSING_SHOWCASE_CONFIRM_PENDING_VOTE"] = {
+	text = HOUSING_SHOWCASE_PENDING_VOTE_DIALOG,
+	button1 = HOUSING_SHOWCASE_PENDING_VOTE_DIALOG_CONFIRM,
+	button2 = HOUSING_SHOWCASE_PENDING_VOTE_DIALOG_CANCEL,
+	OnAccept = function(self)
+		C_HousingShowcase.ConfirmPendingVote();
+		self:Hide();
+	end,
+};
+
+function HousingEventHandlerMixin:ShowShowcasePendingVoteConfirmation()
+	StaticPopup_Show("HOUSING_SHOWCASE_CONFIRM_PENDING_VOTE");
+end
+
+function HousingEventHandlerMixin:OnDecorCopyResponse(result)
+	if result == Enum.HousingResult.Success then
+		UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_SUCCESS);
+	else
+		local errorMessage = ERR_HOUSING_DECOR_COPY_FAILED;
+		local resultText = HousingResultToErrorText[result];
+		if resultText and resultText ~= "" then
+			errorMessage = ERR_HOUSING_DECOR_COPY_FAILED_FMT:format(resultText);
+		end
+
+		UIErrorsFrame:AddExternalErrorMessage(errorMessage);
+	end
+end
+
+function HousingEventHandlerMixin:OnDecorPasteResponse(result, wasMultipleTargets, consumedDyeItemCounts, numSkippedDyes)
+	if result == Enum.HousingResult.Success then
+		local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(consumedDyeItemCounts);
+		if allDyesStr then
+			ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE:format(allDyesStr));
+		end
+		if numSkippedDyes and numSkippedDyes > 0 then
+			ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE);
+			UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COUNT:format(numSkippedDyes));
+		end
+	elseif result == Enum.HousingResult.DecorNotFoundInStorage then
+		UIErrorsFrame:AddExternalErrorMessage(wasMultipleTargets and ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE_MULTIPLE or ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE);
+	else
+		local errorMessage = ERR_HOUSING_DECOR_PASTE_FAILED;
+		local resultText = HousingResultToErrorText[result];
+		if resultText and resultText ~= "" then
+			errorMessage = ERR_HOUSING_DECOR_PASTE_FAILED_FMT:format(resultText);
+		end
+
+		UIErrorsFrame:AddExternalErrorMessage(errorMessage);
+	end
+end
+
 local HousingEventHandler = CreateAndInitFromMixin(HousingEventHandlerMixin);
 EventRegistry:RegisterFrameEventAndCallback("HOUSE_PLOT_ENTERED", HousingEventHandler.OnPlotEntered, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("HOUSE_EDITOR_MODE_CHANGED", HousingEventHandler.OnEditorModeChanged, HousingEventHandler);
@@ -539,3 +693,6 @@ EventRegistry:RegisterFrameEventAndCallback("SHOW_NEIGHBORHOOD_OWNERSHIP_TRANSFE
 EventRegistry:RegisterFrameEventAndCallback("SHOW_STAIR_DIRECTION_CONFIRMATION", HousingEventHandler.ShowStairDirectionConfirmation, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("NEW_HOUSING_ITEM_ACQUIRED", HousingEventHandler.ShowHousingItemAcquiredAlert, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("HOUSE_RESET_FAILED", HousingEventHandler.OnResetHouseFailed, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("SHOWCASE_SHOW_PENDING_VOTE_DIALOG", HousingEventHandler.ShowShowcasePendingVoteConfirmation, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_COPY_RESPONSE", HousingEventHandler.OnDecorCopyResponse, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_RESPONSE", HousingEventHandler.OnDecorPasteResponse, HousingEventHandler);

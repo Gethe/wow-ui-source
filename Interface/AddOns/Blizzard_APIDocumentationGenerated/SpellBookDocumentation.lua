@@ -8,6 +8,16 @@ local SpellBook =
 	Functions =
 	{
 		{
+			Name = "AbortSpellIntro",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "spellID", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "CastSpellBookItem",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -94,6 +104,16 @@ local SpellBook =
 			Returns =
 			{
 				{ Name = "overrideSpellID", Type = "number", Nilable = true },
+			},
+		},
+		{
+			Name = "GetClassSkillLineInfo",
+			Type = "Function",
+			MayReturnNothing = true,
+
+			Returns =
+			{
+				{ Name = "skillLineInfo", Type = "SpellBookSkillLineInfo", Nilable = false },
 			},
 		},
 		{
@@ -263,7 +283,7 @@ local SpellBook =
 
 			Returns =
 			{
-				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "description", Type = "string", Nilable = false, Documentation = { "May be empty if the spell has no description" } },
 			},
 		},
 		{
@@ -370,7 +390,7 @@ local SpellBook =
 			Returns =
 			{
 				{ Name = "name", Type = "string", Nilable = false },
-				{ Name = "subName", Type = "string", Nilable = false, Documentation = { "May be empty if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "subName", Type = "string", Nilable = false, Documentation = { "May be empty if the spell has no subtext" } },
 			},
 		},
 		{
@@ -611,6 +631,40 @@ local SpellBook =
 			},
 		},
 		{
+			Name = "IsSpellBookItemLooseFlyoutMember",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if the SpellBookItem is represented in a Flyout." },
+
+			Arguments =
+			{
+				{ Name = "spellBookItemSlotIndex", Type = "luaIndex", Nilable = false },
+				{ Name = "spellBookItemSpellBank", Type = "SpellBookSpellBank", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isFlyoutMember", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsSpellBookItemLowRank",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if the SpellBookItem is a lower rank of a known higher rank spell.  Returns false if there is only a single rank or it is the highest rank known." },
+
+			Arguments =
+			{
+				{ Name = "spellBookItemSlotIndex", Type = "luaIndex", Nilable = false },
+				{ Name = "spellBookItemSpellBank", Type = "SpellBookSpellBank", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isLowRank", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsSpellBookItemOffSpec",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -727,6 +781,17 @@ local SpellBook =
 			},
 		},
 		{
+			Name = "SetBarSlotFromIntro",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "spellID", Type = "number", Nilable = false },
+				{ Name = "slotIndex", Type = "luaIndex", Nilable = false },
+			},
+		},
+		{
 			Name = "SetSpellBookItemAutoCastEnabled",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -833,8 +898,8 @@ local SpellBook =
 			Payload =
 			{
 				{ Name = "spellID", Type = "number", Nilable = false },
-				{ Name = "slot", Type = "number", Nilable = false },
-				{ Name = "page", Type = "number", Nilable = false },
+				{ Name = "slot", Type = "luaIndex", Nilable = false },
+				{ Name = "page", Type = "luaIndex", Nilable = false },
 			},
 		},
 		{
@@ -952,7 +1017,7 @@ local SpellBook =
 				{ Name = "spellID", Type = "number", Nilable = true, Documentation = { "May be nil if item is not a spell; Will be the overriding spellID if spell is overriden, otherwise will match actionID" } },
 				{ Name = "itemType", Type = "SpellBookItemType", Nilable = false },
 				{ Name = "name", Type = "string", Nilable = false },
-				{ Name = "subName", Type = "string", Nilable = false, Documentation = { "May be empty if flyout, or if spell's data isn't loaded yet; Listen for SPELL_TEXT_UPDATE event, or use SpellMixin to load asynchronously" } },
+				{ Name = "subName", Type = "string", Nilable = false, Documentation = { "May be empty if flyout, or if the spell has no subtext" } },
 				{ Name = "iconID", Type = "fileID", Nilable = false },
 				{ Name = "isPassive", Type = "bool", Nilable = false, Documentation = { "True if the item is a passive spell; Will always be false if it is not a spell" } },
 				{ Name = "isOffSpec", Type = "bool", Nilable = false, Documentation = { "True if the item belongs to a non-active specialization" } },

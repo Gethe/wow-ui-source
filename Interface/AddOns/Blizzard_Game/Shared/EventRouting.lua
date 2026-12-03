@@ -61,6 +61,7 @@ local eventHandlers = {
 	["PLAYER_CONTROL_LOST"] = function(...) GameEvent.HandlePlayerControlLost(...) end,
 	["PLAYER_LOGIN"] = function(...) GameEvent.HandlePlayerLogin(...) end,
 	["PLAYER_ENTERING_WORLD"] = function(...) GameEvent.HandlePlayerEnteringWorld(...) end,
+	["PLAYER_LEAVING_WORLD"] = function() GameEvent.HandlePlayerLeavingWorld() end,
 	["PLAYER_SKINNED"] = function(...) GameEvent.HandlePlayerSkinned(...) end,
 	["PLAYER_QUITING"] = function(...) GameEvent.HandlePlayerQuiting(...) end,
 	["QUEST_LOG_UPDATE"] = function(...) GameEvent.HandleQuestLogUpdate(...) end,
@@ -98,6 +99,7 @@ local eventHandlers = {
 	["TRIAL_CAP_REACHED_MONEY"] = function(...) GameEvent.HandleTrialCapReached(...) end,
 	["TRIAL_CAP_REACHED_LEVEL"] = function(...) GameEvent.HandleTrialCapReached(...) end,
 	["BEHAVIORAL_NOTIFICATION"] = function(...) GameEvent.HandleBehavioralNotification(...) end,
+	["SHARD_TRANSFER"] = function(...) GameEvent.HandleShardTransferEvent(...) end,
 };
 
 function GameEvent.RegisterSharedEvents()

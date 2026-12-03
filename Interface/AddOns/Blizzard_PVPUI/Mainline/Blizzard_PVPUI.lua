@@ -593,6 +593,17 @@ function PVPQueueFrameButton_OnLeave(self)
 	end
 end
 
+function PVPQueueFrame_GetSeasonJourneyRewardDisplays()
+	local honorInset = PVPQueueFrame.HonorInset;
+	local seasonJourneyRewardDisplays =
+	{
+		honorInset.CasualPanel.SeasonJourneyDisplay.RewardDisplay,
+		honorInset.RatedPanel.SeasonJourneyDisplay.RewardDisplay,
+		honorInset.TrainingGroundsPanel.SeasonJourneyDisplay.RewardDisplay,
+	};
+	return seasonJourneyRewardDisplays;
+end
+
 ---------------------------------------------------------------
 -- HONOR FRAME
 ---------------------------------------------------------------
@@ -1215,6 +1226,7 @@ function ConquestFrame_OnLoad(self)
 	self:RegisterEvent("PVP_TYPES_ENABLED");
 
 	EventRegistry:RegisterCallback("LobbyMatchmaker.UpdateQueueState", ConquestFrame_UpdateJoinButton);
+	EventRegistry:RegisterCallback("PVPUI.NewSeasonPopupVisibilityChanged", ConquestFrame_UpdateJoinButtonVisibility);
 
 	ConquestFrame_EvaluateSeasonState(self);
 end
@@ -1283,6 +1295,8 @@ function ConquestFrame_OnShow(self)
 	if currentSeasonNumber >= SL_START_SEASON and lastSeasonNumber < currentSeasonNumber then
 		PVPQueueFrame.NewSeasonPopup:Show();
 	end
+
+	ConquestFrame_UpdateJoinButtonVisibility();
 end
 
 function ConquestFrame_OnHide(self)
@@ -1561,6 +1575,12 @@ function ConquestFrame_UpdateJoinButton()
 	button:Disable();
 end
 
+function ConquestFrame_UpdateJoinButtonVisibility()
+	-- You have to close the new season popup before you can queue, so the button stays hidden for as long as the popup is up.
+	local isNewSeasonPopupShown = PVPQueueFrame.NewSeasonPopup:IsShown();
+	ConquestFrame.JoinButton:SetShown(not isNewSeasonPopupShown);
+end
+
 function ConquestFrame_SelectButton(button)
 	if ( ConquestFrame.selectedButton ) then
 		ConquestFrame.selectedButton.SelectedTexture:Hide();
@@ -1775,40 +1795,6 @@ function PVPRewardEnlistmentBonus_OnEnter(self)
 	GameTooltip:Show();
 end
 
-function PvPObjectiveBannerFrame_PlayBanner(self, data)
-	local name = data.name or "";
-	local description = data.description or "";
-
-	self.Title:SetText(name);
-	self.TitleFlash:SetText(name);
-	self.BonusLabel:SetText(description);
-
-	-- offsets for anims
-	local xOffset = QueueStatusButton:GetLeft() - self:GetLeft();
-	local yOffset = QueueStatusButton:GetTop() - self:GetTop() + 64;
-
-	self.Anim.BG1Translation:SetOffset(xOffset, yOffset);
-	self.Anim.TitleTranslation:SetOffset(xOffset, yOffset);
-	self.Anim.BonusLabelTranslation:SetOffset(xOffset, yOffset);
-	self.Anim.IconTranslation:SetOffset(xOffset, yOffset);
-	-- hide zone text as it's very likely to be up
-	ZoneText_Clear();
-	-- show and play
-	self:Show();
-	self.Anim:Stop();
-	self.Anim:Play();
-end
-
-function PvPObjectiveBannerFrame_StopBanner(self)
-	self.Anim:Stop();
-	self:Hide();
-end
-
-function PvPObjectiveBannerFrame_OnAnimFinished()
-	TopBannerManager_BannerFinished();
-	PvPObjectiveBannerFrame:Hide();
-end
-
 local HONOR_INSET_WIDTH = 225;
 
 PVPUIHonorInsetMixin = { }
@@ -1852,27 +1838,6 @@ function PVPUIHonorInsetMixin:DisplayPanel(panelTypeToDisplay)
 	for index, panel in ipairs(self.InsetPanels) do
 		panel:SetShown(panel.panelType == panelTypeToDisplay);
 	end
-end
-
-local function GetPVPSeasonAchievementID()
-	local achievementID = C_PvP.GetPVPSeasonRewardAchievementID();
-	if achievementID then
-		while true do
-			local completed = select(4, GetAchievementInfo(achievementID));
-			if not completed then
-				break;
-			end
-
-			local supercedingAchievements = C_AchievementInfo.GetSupercedingAchievements(achievementID);
-			if not supercedingAchievements[1] then
-				break;
-			end
-
-			achievementID = supercedingAchievements[1];
-		end
-	end
-
-	return achievementID;
 end
 
 PVPUIHonorLevelDisplayMixin = { };
@@ -1985,120 +1950,6 @@ function PVPUIHonorLevelDisplayMixin:OnEnter()
 	GameTooltip:Show();
 end
 
-PVPAchievementRewardMixin = {};
-
-function PVPAchievementRewardMixin:Init(achievementID, headerString)
-	self.achievementID = achievementID;
-	self.headerString = headerString;
-	self:Update();
-end
-
-function PVPAchievementRewardMixin:GetAchievementID()
-	return self.achievementID;
-end
-
-function PVPAchievementRewardMixin:GetHeaderString()
-	return self.headerString;
-end
-
-function PVPAchievementRewardMixin:OnShow()
-	self:Update();
-end
-
-function PVPAchievementRewardMixin:OnMouseDown(mouseButton)
-	if self.rewardItemID and IsModifiedClick("DRESSUP") then
-		local itemID, _, _, _, texture = C_Item.GetItemInfoInstant(self.rewardItemID);
-		local _, itemLink = C_Item.GetItemInfo(itemID);
-		HandleModifiedItemClick(itemLink);
-	end
-end
-
-function PVPAchievementRewardMixin:Update()
-	local achievementID = self:GetAchievementID();
-	local hasAchievementID = achievementID ~= nil;
-	if hasAchievementID then
-		self.rewardItemID = C_AchievementInfo.GetRewardItemID(achievementID);
-		local texture = self.rewardItemID and select(5, C_Item.GetItemInfoInstant(self.rewardItemID)) or nil;
-		self.Icon:SetTexture(texture);
-		self.Icon:Show();
-		local completed = false;
-		if  GetAchievementNumCriteria(achievementID) > 0 then
-			completed = select(3, GetAchievementCriteriaInfo(achievementID, 1));
-		end
-		if completed then
-			self.Icon:SetDesaturated(false);
-			if self.CheckMark then
-				self.CheckMark:Show();
-			end
-		else
-			self.Icon:SetDesaturated(true);
-			if self.CheckMark then
-				self.CheckMark:Hide();
-			end
-		end
-	else
-		self.Icon:Hide();
-	end
-
-	self:SetShown(hasAchievementID);
-end
-
-function PVPAchievementRewardMixin:UpdateTooltip()
-	local achievementID = self:GetAchievementID();
-	if not achievementID or GetAchievementNumCriteria(achievementID) == 0 then
-		return;
-	end
-
-	EmbeddedItemTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	GameTooltip_SetTitle(EmbeddedItemTooltip, self:GetHeaderString());
-
-	local criteriaString, criteriaType, completed, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementID, 1);
-	if criteriaString then
-		if completed then
-			GameTooltip_AddColoredLine(EmbeddedItemTooltip, GOAL_COMPLETED, GREEN_FONT_COLOR);
-		else
-			local wordWrap = true;
-			if self.useAchievementDescription then
-				local description = select(8, GetAchievementInfo(achievementID));
-				GameTooltip_AddNormalLine(EmbeddedItemTooltip, description, wordWrap);
-			else
-				GameTooltip_AddNormalLine(EmbeddedItemTooltip, criteriaString, wordWrap);
-			end
-
-			GameTooltip_ShowProgressBar(EmbeddedItemTooltip, 0, reqQuantity, quantity, FormatPercentage(quantity / reqQuantity));
-			local rewardItemID = C_AchievementInfo.GetRewardItemID(achievementID);
-			if rewardItemID then
-				GameTooltip_AddBlankLinesToTooltip(EmbeddedItemTooltip, 1);
-				GameTooltip_AddNormalLine(EmbeddedItemTooltip, REWARD, wordWrap);
-				EmbeddedItemTooltip_SetItemByID(EmbeddedItemTooltip.ItemTooltip, rewardItemID);
-			end
-		end
-	end
-	EmbeddedItemTooltip:Show();
-end
-
-function PVPAchievementRewardMixin:UpdateCursor()
-	if self.rewardItemID and IsModifiedClick("DRESSUP") then
-		ShowInspectCursor();
-	else
-		ResetCursor();
-	end
-end
-
-function PVPAchievementRewardMixin:OnEnter()
-	self:SetScript("OnUpdate", self.UpdateCursor);
-
-	self:UpdateTooltip();
-	self:UpdateCursor();
-end
-
-function PVPAchievementRewardMixin:OnLeave()
-	self:SetScript("OnUpdate", nil);
-
-	EmbeddedItemTooltip:Hide();
-	ResetCursor();
-end
-
 PVPConquestBarMixin = { };
 
 function PVPConquestBarMixin:OnLoad()
@@ -2139,15 +1990,20 @@ function PVPConquestLockTooltipShow(self)
 end
 
 function PVPConquestBarMixin:Update()
+	local shouldShowConquestBar = false;
+	local maxProgress = 0;
+	local progress = 0;
+
 	local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(Constants.CurrencyConsts.CONQUEST_CURRENCY_ID);
-	local shouldShowConquestBar = currencyInfo and currencyInfo.maxQuantity > 0;
+	if currencyInfo then
+		shouldShowConquestBar = currencyInfo.maxQuantity > 0;
+		maxProgress = currencyInfo.maxQuantity;
+		progress = math.min(currencyInfo.totalEarned, maxProgress);
+	end
 	self:SetShown(shouldShowConquestBar);
 
 	self.locked = not GameRulesUtil.IsPlayerAtEffectiveMaxLevel();
 	self.Lock:SetShown(self.locked);
-
-	local maxProgress = currencyInfo.maxQuantity;
-	local progress = math.min(currencyInfo.totalEarned, maxProgress);
 
 	local weeklyProgress = C_WeeklyRewards.GetConquestWeeklyProgress();
 	local displayType = weeklyProgress.displayType;
@@ -2208,10 +2064,16 @@ function NewPvpSeasonMixin:OnShow()
 		self.SeasonDescriptions = {};
 	end
 
+	local seasonJourneyFirstReward = self.SeasonJourneyFirstReward;
+	seasonJourneyFirstReward:RefreshFirstReward();
+
+	local isSeasonJourneyFirstRewardShown = seasonJourneyFirstReward:IsShown();
+	self.SeasonJourneyDescription:SetShown(isSeasonJourneyFirstRewardShown);
+	self.SeasonJourneyRewardLabel:SetShown(isSeasonJourneyFirstRewardShown);
+
 	local currentSeason = GetCurrentArenaSeason();
 	if currentSeason == SL_START_SEASON then
 		self.SeasonDescriptionHeader:SetText(SL_PVP_FIRST_SEASON_DESCRIPTION);
-		self.SeasonRewardText:SetPoint("TOP", self.SeasonDescriptionHeader, "BOTTOM", 0, -14);
 
 		for i, seasonDescription in ipairs(self.SeasonDescriptions) do
 			seasonDescription:Hide();
@@ -2219,14 +2081,16 @@ function NewPvpSeasonMixin:OnShow()
 	else
 		self.SeasonDescriptionHeader:SetText(PLAYER_V_PLAYER_SEASON:format(PVPUtil.GetCurrentSeasonNumber()));
 
-		local rewardTextAnchor = self.SeasonDescriptionHeader;
+		-- A season with a journey has its own description, so we show that one instead of the usual ones
+		local isSeasonJourneyDescriptionShown = self.SeasonJourneyDescription:IsShown();
 		for i = 1, MAX_NUMBER_OF_PVP_SEASON_DESCRIPTIONS do
 			local seasonDescriptionText = _G[PVP_SEASON_DESCRIPTION_FORMAT:format(i)];
 			local hasText = (seasonDescriptionText ~= nil);
+			local shouldShowSeasonDescription = hasText and not isSeasonJourneyDescriptionShown;
 
 			local seasonDescription = self.SeasonDescriptions[i];
 			if seasonDescription == nil then
-				if not hasText then
+				if not shouldShowSeasonDescription then
 					break;
 				end
 
@@ -2237,23 +2101,18 @@ function NewPvpSeasonMixin:OnShow()
 				seasonDescription:SetPoint("TOP", relativeFontString, "BOTTOM", 0, -PVP_SEASON_DESCRIPTION_VERTICAL_SPACING);
 			end
 
-			seasonDescription:SetShown(hasText);
-			if hasText then
+			seasonDescription:SetShown(shouldShowSeasonDescription);
+			if shouldShowSeasonDescription then
 				seasonDescription:SetText(seasonDescriptionText);
-				rewardTextAnchor = seasonDescription;
 			end
 		end
-
-		self.SeasonRewardText:SetPoint("TOP", rewardTextAnchor, "BOTTOM", 0, -PVP_SEASON_DESCRIPTION_VERTICAL_SPACING);
 	end
 
-	local achievementID = GetPVPSeasonAchievementID();
-	local showSeasonReward = achievementID ~= nil;
-	if showSeasonReward then
-		self.SeasonRewardFrame:Init(achievementID, PVP_SEASON_REWARD);
-	end
-	self.SeasonRewardText:SetShown(showSeasonReward);
-	self.SeasonRewardFrame:SetShown(showSeasonReward);
+	EventRegistry:TriggerEvent("PVPUI.NewSeasonPopupVisibilityChanged");
+end
+
+function NewPvpSeasonMixin:OnHide()
+	EventRegistry:TriggerEvent("PVPUI.NewSeasonPopupVisibilityChanged");
 end
 
 function PVPNewSeasonPopupOnClick(self)
@@ -2264,10 +2123,21 @@ end
 PVPWeeklyCasualPanelMixin = { };
 function PVPWeeklyCasualPanelMixin:OnShow()
 	self.HKLabel:Hide();
+	self.HKValue:Hide();
+
+	self.SeasonJourneyDisplay:RefreshVisibility();
 end
 
 
 PVPWeeklyRatedPanelMixin = { };
+
+function PVPWeeklyRatedPanelMixin:OnLoad()
+	self:OverrideInheritedTierIconSize();
+end
+
+function PVPWeeklyRatedPanelMixin:OverrideInheritedTierIconSize()
+	self.Tier.Icon:SetSize(64, 64);
+end
 
 function PVPWeeklyRatedPanelMixin:OnShow()
 	self:RegisterEvent("PVP_RATED_STATS_UPDATE");
@@ -2285,17 +2155,9 @@ function PVPWeeklyRatedPanelMixin:OnEvent(event, ...)
 end
 
 function PVPWeeklyRatedPanelMixin:Update()
-	local showSeasonReward = false;
-	local seasonState = ConquestFrame.seasonState;
-	if seasonState ~= SEASON_STATE_PRESEASON then
-		local achievementID = GetPVPSeasonAchievementID();
-		if achievementID ~= nil then
-			showSeasonReward = true;
-			self.SeasonRewardFrame:Init(achievementID, PVP_SEASON_REWARD);
-		end
-	end
-	self.SeasonRewardFrame:SetShown(showSeasonReward);
+	self.SeasonJourneyDisplay:RefreshVisibility();
 
+	local seasonState = ConquestFrame.seasonState;
 	local Tier = self.Tier;
 	if seasonState == SEASON_STATE_PRESEASON then
 		Tier:Hide();
@@ -2632,8 +2494,6 @@ function PVPRewardRoleShortageBonusMixin:Init(rewardInfo)
 	if rewardInfo then
 		local iconTexture = C_Item.GetItemIconByID(rewardInfo.rewardItemID);
 		self.Icon:SetTexture(iconTexture or QUESTION_MARK_ICON);
-
-		self.rewardInfo.rewardSpell = Spell:CreateFromSpellID(rewardInfo.rewardSpellID);
 	end
 end
 
@@ -2643,14 +2503,17 @@ end
 
 function PVPRewardRoleShortageBonusMixin:OnEnter()
 	if self.rewardInfo then
-		self.spellLoadCancel = self.rewardInfo.rewardSpell:ContinueWithCancelOnSpellLoad(GenerateClosure(self.RefreshTooltip, self));
+		self:RefreshTooltip();
 	end
 end
 
 function PVPRewardRoleShortageBonusMixin:RefreshTooltip()
 	EmbeddedItemTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	GameTooltip_SetTitle(EmbeddedItemTooltip, BATTLEGROUND_HOLIDAY, NORMAL_FONT_COLOR);
-	GameTooltip_AddHighlightLine(EmbeddedItemTooltip, self.rewardInfo.rewardSpell:GetSpellDescription(), false);
+	local spellDescription = C_Spell.GetSpellDescription(self.rewardInfo.rewardSpellID);
+	if spellDescription then
+		GameTooltip_AddHighlightLine(EmbeddedItemTooltip, spellDescription, false);
+	end
 
 	GameTooltip_AddBlankLineToTooltip(EmbeddedItemTooltip);
 	EmbeddedItemTooltip_SetItemByID(EmbeddedItemTooltip.ItemTooltip, self.rewardInfo.rewardItemID);		
@@ -2659,10 +2522,6 @@ end
 
 function PVPRewardRoleShortageBonusMixin:OnLeave()
 	EmbeddedItemTooltip:Hide();
-	if self.spellLoadCancel then
-		self.spellLoadCancel();
-		self.spellLoadCancel = nil;
-	end
 end
 
 ---------------------------------------------------------------
@@ -3140,4 +2999,521 @@ function PVPSpecificTrainingGroundButtonMixin:SetSelected(selected)
 	self.SizeText:SetTextColor(fontColor:GetRGB());
 
 	self.SelectedTexture:SetShown(selected);
+end
+
+PVPSeasonJourneyDisplayMixin = {};
+
+local PVPSeasonJourneyDisplayStaticEvents =
+{
+	"MAJOR_FACTION_UNLOCKED",
+	"ARENA_SEASON_WORLD_STATE",
+};
+
+local PVPSeasonJourneyDisplayDynamicEvents =
+{
+	"MAJOR_FACTION_RENOWN_LEVEL_CHANGED",
+	"UPDATE_FACTION",
+	"QUEST_LOG_UPDATE",
+};
+
+function PVPSeasonJourneyDisplayMixin:OnLoad()
+	FrameUtil.RegisterFrameForEvents(self, PVPSeasonJourneyDisplayStaticEvents);
+end
+
+function PVPSeasonJourneyDisplayMixin:OnShow()
+	FrameUtil.RegisterFrameForEvents(self, PVPSeasonJourneyDisplayDynamicEvents);
+	self:Refresh();
+end
+
+function PVPSeasonJourneyDisplayMixin:Refresh()
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	if not factionID then
+		return;
+	end
+
+	self.RewardDisplay:RefreshNextRewards();
+
+	local hasMaximumRenown = C_MajorFactions.HasMaximumRenown(factionID);
+	local isFactionParagonForCurrentPlayer = C_Reputation.IsFactionParagonForCurrentPlayer(factionID);
+	local hasRewardsLeftToEarn = not hasMaximumRenown or isFactionParagonForCurrentPlayer;
+	self.ProgressBar:SetShown(hasRewardsLeftToEarn);
+	if not hasRewardsLeftToEarn then
+		return;
+	end
+
+	self.ProgressBar:RefreshProgress();
+end
+
+function PVPSeasonJourneyDisplayMixin:OnHide()
+	FrameUtil.UnregisterFrameForEvents(self, PVPSeasonJourneyDisplayDynamicEvents);
+end
+
+function PVPSeasonJourneyDisplayMixin:OnEvent(event, ...)
+	if event == "MAJOR_FACTION_UNLOCKED" then
+		local majorFactionID = ...;
+		if C_PvP.IsFactionForCurrentPVPSeasonJourney(majorFactionID) then
+			self:RefreshVisibility();
+		end
+	elseif event == "ARENA_SEASON_WORLD_STATE" then
+		local isVisible = self:IsVisible();
+		self:RefreshVisibility();
+
+		-- A new season might swap the journey faction so force a refresh if we still have this display visible
+		local isStillVisibleAfterSeasonChange = isVisible and self:IsVisible();
+		if isStillVisibleAfterSeasonChange then
+			self:Refresh();
+		end
+	elseif event == "MAJOR_FACTION_RENOWN_LEVEL_CHANGED" then
+		local majorFactionID = ...;
+		if C_PvP.IsFactionForCurrentPVPSeasonJourney(majorFactionID) then
+			self:Refresh();
+		end
+	elseif event == "UPDATE_FACTION" then
+		self.ProgressBar:RefreshProgress();
+	elseif event == "QUEST_LOG_UPDATE" then
+		self.ProgressBar:RefreshProgress();
+
+		if self.RewardDisplay:IsWaitingOnRewardData() then
+			self.RewardDisplay:RefreshNextRewards();
+		end
+	end
+end
+
+local function ShouldShowPVPSeasonJourneyDisplay()
+	if not CanShowEncounterJournal() then
+		return false;
+	end
+
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	if not factionID then
+		return false;
+	end
+
+	-- If this faction is hidden in the Journeys UI there's nothing for our button to open, so hide the whole display.
+	if C_MajorFactions.IsMajorFactionHiddenFromExpansionPage(factionID) then
+		return false;
+	end
+
+	local majorFactionData = C_MajorFactions.GetMajorFactionData(factionID);
+	return majorFactionData and majorFactionData.isUnlocked or false;
+end
+
+function PVPSeasonJourneyDisplayMixin:RefreshVisibility()
+	self:SetShown(ShouldShowPVPSeasonJourneyDisplay());
+end
+
+PVPSeasonJourneyRewardDisplayMixin = {};
+
+function PVPSeasonJourneyRewardDisplayMixin:OnLoad()
+	self:InitializeRewardIconPool();
+end
+
+local function ResetRewardIcon(rewardIconPool, rewardIcon)
+	Pool_HideAndClearAnchors(rewardIconPool, rewardIcon);
+	rewardIcon:Reset();
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:InitializeRewardIconPool()
+	self.rewardIconPool = CreateFramePool("Button", self, "PVPSeasonJourneyRewardIconTemplate", ResetRewardIcon);
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:RefreshNextRewards()
+	self:ClearRewards();
+
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	if not factionID then
+		return;
+	end
+
+	local hasMaximumRenown = C_MajorFactions.HasMaximumRenown(factionID);
+	self.Label:SetText(hasMaximumRenown and JOURNEYS_MAX_RENOWN_LABEL or PVP_SEASON_JOURNEY_NEXT_REWARD);
+
+	-- Once you max out the journey, its paragon reward is the next thing you can earn
+	if C_Reputation.IsFactionParagonForCurrentPlayer(factionID) then
+		self:RefreshParagonReward(factionID);
+	elseif not hasMaximumRenown then
+		self:RefreshNextRenownRewards(factionID);
+	end
+
+	-- We want to keep the reward display vertically centered in the RewardDisplayArea, so we need to resize whenever we change the reward icons
+	self:Layout();
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:ClearRewards()
+	self.rewardIconPool:ReleaseAll();
+	self.isWaitingOnRewardData = false;
+end
+
+local function GetParagonRewardInfo(factionID)
+	local _currentValue, _threshold, rewardQuestID = C_Reputation.GetFactionParagonInfo(factionID);
+	local hasRewardQuestData = HaveQuestData(rewardQuestID) and HaveQuestRewardData(rewardQuestID);
+	if not hasRewardQuestData then
+		return nil;
+	end
+
+	local _rewardName, _rewardTexture, _numItems, _quality, _isUsable, itemID = GetQuestLogRewardInfo(1, rewardQuestID);
+	local hasRewardItemData = itemID and C_Item.IsItemDataCachedByID(itemID);
+	if not hasRewardItemData then
+		return nil;
+	end
+
+	local itemName, _itemLink, _itemQuality, _itemLevel, _itemMinLevel, _itemType, _itemSubType, _itemStackCount, _itemEquipLoc, itemIcon, _sellPrice, _classID, _subclassID, _bindType, _expansionID, _setID, _isCraftingReagent, itemDescription = C_Item.GetItemInfo(itemID);
+	local paragonRewardInfo =
+	{
+		name = itemName,
+		icon = itemIcon,
+		description = itemDescription,
+		isWarbandItem = C_Item.IsItemBindToAccount(itemID),
+	};
+	return paragonRewardInfo;
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:RefreshParagonReward(factionID)
+	C_Reputation.RequestFactionParagonPreloadRewardData(factionID);
+
+	local paragonRewardInfo = GetParagonRewardInfo(factionID);
+	self.isWaitingOnRewardData = not paragonRewardInfo;
+	if self.isWaitingOnRewardData then
+		return;
+	end
+
+	local rewardIcon = self.rewardIconPool:Acquire();
+	rewardIcon:InitializeParagonReward(paragonRewardInfo);
+
+	-- For a renown level we can have multiple rewards, but for paragon rewards there is only one
+	local rewardIcons = { rewardIcon };
+	self:LayoutRewardIcons(rewardIcons);
+end
+
+local function GetNextRenownRewards(factionID)
+	local nextRenownLevel = C_MajorFactions.GetCurrentRenownLevel(factionID) + 1;
+	local nextRewards = C_MajorFactions.GetRenownRewardsForLevel(factionID, nextRenownLevel);
+	return nextRewards;
+end
+
+-- We only have room for 2 rows of reward icons, so we leave out any rewards past that
+local MAX_REWARD_ICONS_TO_DISPLAY = 4;
+
+function PVPSeasonJourneyRewardDisplayMixin:RefreshNextRenownRewards(factionID)
+	local nextRewards = GetNextRenownRewards(factionID);
+
+	local onRewardDataLoadedCallback = GenerateClosure(self.OnRewardItemLoadResult, self);
+
+	local rewardIcons = {};
+	for index, reward in ipairs(nextRewards) do
+		if index > MAX_REWARD_ICONS_TO_DISPLAY then
+			break;
+		end
+
+		local icon, _rewardName, _rewardDescription = RenownRewardUtil.GetRenownRewardInfo(reward, onRewardDataLoadedCallback);
+
+		local rewardIcon = self.rewardIconPool:Acquire();
+		rewardIcon:InitializeRenownReward(reward, icon);
+		table.insert(rewardIcons, rewardIcon);
+	end
+
+	self:LayoutRewardIcons(rewardIcons);
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:OnRewardItemLoadResult(_itemID, success)
+	if not success then
+		return;
+	end
+
+	self:RefreshNextRewards();
+end
+
+local REWARD_ICONS_PER_ROW = 2;
+local REWARD_ICON_SPACING = 8;
+local REWARD_LABEL_TO_ICONS_SPACING = 9;
+
+function PVPSeasonJourneyRewardDisplayMixin:LayoutRewardIcons(rewardIcons)
+	-- The whole grid is centered under the label, so 1 reward sits in the middle, 2 sit side by side and 4 make a 2x2 grid
+	-- If the last row isn't full (Ex. 3 rewards) it starts from the left, under the first reward
+	local columnCount = math.min(REWARD_ICONS_PER_ROW, #rewardIcons);
+	local middleColumnIndex = (columnCount - 1) / 2;
+
+	for index, rewardIcon in ipairs(rewardIcons) do
+		local rowIndex = math.floor((index - 1) / REWARD_ICONS_PER_ROW);
+		local columnIndex = (index - 1) % REWARD_ICONS_PER_ROW;
+
+		local distanceBetweenRewardIcons = rewardIcon:GetWidth() + REWARD_ICON_SPACING;
+		local offsetX = (columnIndex - middleColumnIndex) * distanceBetweenRewardIcons;
+		local offsetY = -(REWARD_LABEL_TO_ICONS_SPACING + (rowIndex * distanceBetweenRewardIcons));
+		rewardIcon:SetPoint("TOP", self.Label, "BOTTOM", offsetX, offsetY);
+		rewardIcon:Show();
+	end
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:IsWaitingOnRewardData()
+	return self.isWaitingOnRewardData;
+end
+
+function PVPSeasonJourneyRewardDisplayMixin:SetLabelWidth(labelWidth)
+	self.Label:SetWidth(labelWidth);
+end
+
+PVPSeasonJourneyRewardIconMixin = {};
+
+function PVPSeasonJourneyRewardIconMixin:InitializeRenownReward(reward, icon)
+	self.reward = reward;
+	self.Icon:SetTexture(icon);
+	self:ReenterIfMouseIsOver();
+end
+
+function PVPSeasonJourneyRewardIconMixin:InitializeParagonReward(paragonRewardInfo)
+	self.paragonRewardInfo = paragonRewardInfo;
+	self.Icon:SetTexture(paragonRewardInfo.icon);
+	self:ReenterIfMouseIsOver();
+end
+
+-- If you're still hovering over the icon after a refresh, show the tooltip and cursor for the new reward
+function PVPSeasonJourneyRewardIconMixin:ReenterIfMouseIsOver()
+	if self:IsMouseMotionFocus() then
+		self:OnEnter();
+	end
+end
+
+function PVPSeasonJourneyRewardIconMixin:Reset()
+	if self:IsMouseMotionFocus() then
+		self:OnLeave();
+	end
+
+	self.reward = nil;
+	self.paragonRewardInfo = nil;
+	self.Icon:SetTexture(nil);
+end
+
+function PVPSeasonJourneyRewardIconMixin:OnEnter()
+	if not self.reward and not self.paragonRewardInfo then
+		return;
+	end
+
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	if self.paragonRewardInfo then
+		self:ShowParagonRewardTooltip();
+	else
+		self:ShowRenownRewardTooltip();
+	end
+
+	self:StartUpdatingDressingRoomPreviewCursor();
+end
+
+function PVPSeasonJourneyRewardIconMixin:ShowParagonRewardTooltip()
+	local paragonRewardInfo = self.paragonRewardInfo;
+	GameTooltip_SetTitle(GameTooltip, paragonRewardInfo.name);
+
+	if paragonRewardInfo.isWarbandItem then
+		GameTooltip_AddColoredLine(GameTooltip, RENOWN_REWARD_ACCOUNT_UNLOCK_LABEL, ACCOUNT_WIDE_FONT_COLOR);
+	end
+
+	GameTooltip_AddBlankLineToTooltip(GameTooltip);
+	GameTooltip_AddNormalLine(GameTooltip, paragonRewardInfo.description);
+
+	GameTooltip:Show();
+end
+
+function PVPSeasonJourneyRewardIconMixin:ShowRenownRewardTooltip()
+	if not self.reward or (GameTooltip:GetOwner() ~= self) then
+		return;
+	end
+
+	local onRewardDataLoadedCallback = GenerateClosure(self.OnRewardItemLoadResult, self);
+	local _icon, rewardName, rewardDescription = RenownRewardUtil.GetRenownRewardInfo(self.reward, onRewardDataLoadedCallback);
+
+	GameTooltip_SetTitle(GameTooltip, rewardName or RETRIEVING_ITEM_INFO);
+	if rewardDescription then
+		GameTooltip_AddNormalLine(GameTooltip, rewardDescription);
+	end
+
+	GameTooltip:Show();
+end
+
+function PVPSeasonJourneyRewardIconMixin:OnRewardItemLoadResult(_itemID, success)
+	if not success then
+		return;
+	end
+
+	self:ShowRenownRewardTooltip();
+end
+
+function PVPSeasonJourneyRewardIconMixin:StartUpdatingDressingRoomPreviewCursor()
+	if not self:CanPreviewInDressingRoom() then
+		return;
+	end
+
+	self:SetScript("OnUpdate", RenownRewardUtil.UpdateDressingRoomPreviewCursor);
+end
+
+function PVPSeasonJourneyRewardIconMixin:CanPreviewInDressingRoom()
+	return RenownRewardUtil.CanPreviewRenownRewardInDressingRoom(self.reward);
+end
+
+function PVPSeasonJourneyRewardIconMixin:OnLeave()
+	self:HideTooltip();
+	self:StopUpdatingDressingRoomPreviewCursor();
+end
+
+function PVPSeasonJourneyRewardIconMixin:HideTooltip()
+	GameTooltip_Hide();
+end
+
+function PVPSeasonJourneyRewardIconMixin:StopUpdatingDressingRoomPreviewCursor()
+	self:SetScript("OnUpdate", nil);
+	ResetCursor();
+end
+
+function PVPSeasonJourneyRewardIconMixin:OnClick()
+	if not IsModifiedClick("DRESSUP") then
+		return;
+	end
+
+	RenownRewardUtil.PreviewRenownRewardInDressingRoom(self.reward);
+end
+
+PVPSeasonJourneyFirstRewardMixin = CreateFromMixins(PVPSeasonJourneyRewardIconMixin);
+
+local function GetFirstPVPSeasonJourneyReward()
+	if not ShouldShowPVPSeasonJourneyDisplay() then
+		return nil;
+	end
+
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	local firstLevelRewards = C_MajorFactions.GetRenownRewardsForLevel(factionID, 1);
+
+	-- A level can have multiple rewards. They come sorted by priority so the first one is the main reward
+	local highestPriorityReward = firstLevelRewards[1];
+	return highestPriorityReward;
+end
+
+function PVPSeasonJourneyFirstRewardMixin:RefreshFirstReward()
+	local firstReward = GetFirstPVPSeasonJourneyReward();
+	local hasFirstReward = firstReward ~= nil;
+	self:SetShown(hasFirstReward);
+	if not hasFirstReward then
+		return;
+	end
+
+	local onRewardDataLoadedCallback = GenerateClosure(self.OnFirstRewardItemLoadResult, self);
+	local icon, _rewardName, _rewardDescription = RenownRewardUtil.GetRenownRewardInfo(firstReward, onRewardDataLoadedCallback);
+	self:InitializeRenownReward(firstReward, icon);
+end
+
+function PVPSeasonJourneyFirstRewardMixin:OnFirstRewardItemLoadResult(_itemID, success)
+	if not success then
+		return;
+	end
+
+	self:RefreshFirstReward();
+end
+
+PVPSeasonJourneyProgressBarMixin = {};
+
+local function GetPVPSeasonJourneyLevelProgress(majorFactionData)
+	if not majorFactionData then
+		return nil;
+	end
+
+	local factionID = majorFactionData.factionID;
+
+	-- Once you max out the journey, your rep goes toward its paragon reward instead
+	if C_Reputation.IsFactionParagonForCurrentPlayer(factionID) then
+		local currentValue, threshold, _rewardQuestID, hasRewardPending, tooLowLevelForParagon, _paragonStorageLevel = C_Reputation.GetFactionParagonInfo(factionID);
+
+		-- If you have a paragon reward waiting, show a full bar to remind you to go claim it (even if you've kept earning rep since)
+		local canClaimParagonReward = hasRewardPending and not tooLowLevelForParagon;
+		if canClaimParagonReward then
+			return threshold, threshold;
+		end
+
+		-- currentValue keeps counting up rep across every paragon reward you've earned
+		-- We just care about how far you are into this next reward one (hence the mod)
+		return (currentValue % threshold), threshold;
+	end
+
+	return majorFactionData.renownReputationEarned, majorFactionData.renownLevelThreshold;
+end
+
+function PVPSeasonJourneyProgressBarMixin:RefreshProgress()
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	self.majorFactionData = factionID and C_MajorFactions.GetMajorFactionData(factionID);
+
+	local levelProgress, levelThreshold = GetPVPSeasonJourneyLevelProgress(self.majorFactionData);
+	if not levelProgress or not levelThreshold then
+		return;
+	end
+
+	self:SetMinMaxValues(0, levelThreshold);
+	self:SetValue(levelProgress);
+
+	self.Label:SetFormattedText(PVP_SEASON_JOURNEY_BAR_PROGRESS_FORMAT, levelProgress, levelThreshold);
+	self.RenownLevelDisplay.Level:SetText(self.majorFactionData.renownLevel);
+end
+
+function PVPSeasonJourneyProgressBarMixin:OnEnter()
+	self:ShowTooltip();
+end
+
+function PVPSeasonJourneyProgressBarMixin:ShowTooltip()
+	if not self.majorFactionData then
+		return;
+	end
+
+	if C_Reputation.IsFactionParagonForCurrentPlayer(self.majorFactionData.factionID) then
+		self:ShowParagonRewardsTooltip();
+	else
+		self:ShowRenownProgressTooltip();
+	end
+end
+
+function PVPSeasonJourneyProgressBarMixin:ShowParagonRewardsTooltip()
+	-- The reward item might still be loading, so we keep rebuilding the whole tooltip until it shows up
+	self.UpdateTooltip = self.ShowParagonRewardsTooltip;
+
+	EmbeddedItemTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	ReputationUtil.AddParagonRewardsToTooltip(EmbeddedItemTooltip, self.majorFactionData.factionID);
+	EmbeddedItemTooltip:Show();
+end
+
+function PVPSeasonJourneyProgressBarMixin:ShowRenownProgressTooltip()
+	local tooltip = GetAppropriateTooltip();
+	tooltip:SetOwner(self, "ANCHOR_RIGHT");
+
+	local overrideColor, wrapText = nil, false;
+	GameTooltip_SetTitle(tooltip, PVP_SEASON_JOURNEY_PROGRESS_TOOLTIP_TITLE_FORMAT:format(self.majorFactionData.name), overrideColor, wrapText);
+	if self.Label:IsTruncated() then
+		GameTooltip_AddHighlightLine(tooltip, self.Label:GetText());
+	end
+
+	tooltip:Show();
+end
+
+function PVPSeasonJourneyProgressBarMixin:OnLeave()
+	self:HideTooltip();
+end
+
+function PVPSeasonJourneyProgressBarMixin:HideTooltip()
+	self.UpdateTooltip = nil;
+
+	local renownProgressTooltip = GetAppropriateTooltip();
+	if renownProgressTooltip:GetOwner() == self then
+		renownProgressTooltip:Hide();
+	elseif EmbeddedItemTooltip:GetOwner() == self then
+		EmbeddedItemTooltip:Hide();
+	end
+end
+
+PVPSeasonJourneyViewJourneyButtonMixin = {};
+
+function PVPSeasonJourneyViewJourneyButtonMixin:OnClick()
+	self:TryTogglePVPSeasonJourney();
+end
+
+function PVPSeasonJourneyViewJourneyButtonMixin:TryTogglePVPSeasonJourney()
+	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
+	if not factionID then
+		return;
+	end
+
+	ToggleEncounterJournalToJourney(factionID);
 end

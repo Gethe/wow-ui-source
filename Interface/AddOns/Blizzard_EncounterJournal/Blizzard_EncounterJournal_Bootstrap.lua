@@ -22,6 +22,23 @@ function OpenEncounterJournalToJourney(factionID)
 	end
 end
 
+local function IsEncounterJournalShowingJourney(factionID)
+	if not EncounterJournal or not EncounterJournal:IsShown() then
+		return false;
+	end
+
+	return EncounterJournal_GetDisplayedJourneyFactionID() == factionID;
+end
+
+function ToggleEncounterJournalToJourney(factionID)
+	if IsEncounterJournalShowingJourney(factionID) then
+		HideUIPanel(EncounterJournal);
+		return;
+	end
+
+	OpenEncounterJournalToJourney(factionID);
+end
+
 function OpenEncounterJournalToTieredEntrance(instanceID, difficultyID)
 	if EncounterJournal_LoadUI() then
 		EncounterJournal_OpenToTieredEntrance(instanceID, difficultyID);

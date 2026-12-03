@@ -367,6 +367,21 @@ local HousingUI =
 			},
 		},
 		{
+			Name = "IsVisitCodeValid",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "visitCode", Type = "cstring", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isValid", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "LeaveHouse",
 			Type = "Function",
 		},
@@ -436,8 +451,23 @@ local HousingUI =
 			},
 		},
 		{
+			Name = "RequestNewVisitCode",
+			Type = "Function",
+			Documentation = { "Requests a new visit code for a copy of the house the player is currently at. Only useable on a housing plot owned by the player" },
+		},
+		{
 			Name = "RequestPlayerCharacterList",
 			Type = "Function",
+		},
+		{
+			Name = "RequestVisitCodeInfo",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "visitCode", Type = "cstring", Nilable = false },
+			},
 		},
 		{
 			Name = "ResetHouse",
@@ -559,6 +589,16 @@ local HousingUI =
 				{ Name = "neighborhoodGUID", Type = "WOWGUID", Nilable = false },
 				{ Name = "houseGUID", Type = "WOWGUID", Nilable = false },
 				{ Name = "plotID", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "VisitVisitCode",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "visitCode", Type = "cstring", Nilable = false },
 			},
 		},
 	},
@@ -921,6 +961,30 @@ local HousingUI =
 			Payload =
 			{
 				{ Name = "houseInfos", Type = "table", InnerType = "HouseInfo", Nilable = false },
+			},
+		},
+		{
+			Name = "VisitCodeGenerated",
+			Type = "Event",
+			LiteralName = "VISIT_CODE_GENERATED",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "visitCode", Type = "cstring", Nilable = false },
+			},
+		},
+		{
+			Name = "VisitCodeInfoReceived",
+			Type = "Event",
+			LiteralName = "VISIT_CODE_INFO_RECEIVED",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "ownerGUID", Type = "WOWGUID", Nilable = false },
+				{ Name = "expireTime", Type = "time_t", Nilable = false },
+				{ Name = "showcaseType", Type = "HousingShowcaseType", Nilable = false },
+				{ Name = "neighborhoodName", Type = "cstring", Nilable = false },
+				{ Name = "plotID", Type = "number", Nilable = false },
 			},
 		},
 	},

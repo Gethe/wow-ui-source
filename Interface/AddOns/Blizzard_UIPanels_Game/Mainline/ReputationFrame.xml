@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="ReputationHeaderTemplate" mixin="ReputationHeaderMixin" virtual="true">
 		<Size y="26"/>
 		<Layers>
@@ -54,6 +53,9 @@
 			<OnMouseUp method="OnMouseUp"/>
 			<OnClick method="OnClick"/>
 		</Scripts>
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_SkillsHeader" type="string"/>
+		</KeyValues>
 	</Button>
 
 	<Button name="ReputationSubHeaderTemplate" inherits="ReputationEntryTemplate" mixin="ReputationSubHeaderMixin" virtual="true">

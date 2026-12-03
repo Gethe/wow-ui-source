@@ -1,0 +1,22 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="ChannelList.lua"/>
+
+	<ScrollFrame name="ChannelListTemplate" mixin="ChannelListMixin" inherits="ScrollFrameTemplate" virtual="true">
+		<KeyValues>
+			<KeyValue key="scrollBarX" value="3" type="number"/>
+			<KeyValue key="scrollBarTopY" value="-1" type="number"/>
+			<KeyValue key="scrollBarBottomY" value="3" type="number"/>
+		</KeyValues>
+		<ScrollChild>
+			<Frame parentKey="Child">
+				<Size x="175" y="0"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="0" y="0"/>
+				</Anchors>
+			</Frame>
+		</ScrollChild>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</ScrollFrame>
+</Ui>

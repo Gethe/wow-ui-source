@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Button name="GameTooltipWoWHackDressUpButtonTemplate" inherits="UIPanelButtonNoTooltipResizeToFitTemplate" text="TOOLTIP_VIEW_IN_DRESSUP_FRAME" hidden="true" virtual="true">
+		<Size x="0" y="22"/>
+	</Button>
+</Ui>

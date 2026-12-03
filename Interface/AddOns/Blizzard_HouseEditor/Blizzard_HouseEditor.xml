@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="HouseEditorFrame" mixin="HouseEditorFrameMixin" inherits="TopLevelParentScaleFrameTemplate" setAllPoints="true" ignoreParentScale="true" enableKeyboard="true" hidden="true">
 		<KeyValues>
 			<KeyValue key="matchAnchors" value="true" type="boolean"/>
@@ -63,6 +62,9 @@
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.ExteriorCustomization" type="global" />
 				</KeyValues>
+			</Frame>
+
+			<Frame parentKey="MultiSelectFrame" inherits="MultiSelectFrameTemplate" setAllPoints="true" hidden="true">
 			</Frame>
 		</Frames>
 		<Scripts>

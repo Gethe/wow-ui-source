@@ -35,6 +35,24 @@ function RegionUtil.IsAnyDescendantOfOrSame(potentialDescendants, potentialAnces
 	return false;
 end
 
+-- Returns the region's name, falling back to its debug name for unnamed regions.
+function RegionUtil.GetDisplayName(region)
+	if not region then
+		return "nil frame";
+	end
+
+	if region:IsForbidden() then
+		return "forbidden:" .. tostring(region);
+	end
+
+	local name = region:GetName();
+	if not name or name == "" then
+		name = region:GetDebugName();
+	end
+
+	return name;
+end
+
 function RegionUtil.CalculateDistanceSqBetween(region1, region2)
 	local x1, y1 = region1:GetCenter();
 	local x2, y2 = region2:GetCenter();

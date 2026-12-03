@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Font name="GlueFontNormalLeft" inherits="GlueFontNormal" justifyH="LEFT" virtual="true"/>
 	<Font name="GlueFontHighlightLeft" inherits="GlueFontHighlight" justifyH="LEFT" virtual="true"/>
 	<Font name="RealmDownNormal" inherits="GlueFontNormalLeft" virtual="true">

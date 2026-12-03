@@ -255,24 +255,22 @@ end
 
 function HouseEditorCustomizeModeMixin:ShowDecorInstanceTooltip(decorInstanceInfo)
 	GameTooltip:SetOwner(self, "ANCHOR_CURSOR_RIGHT");
-	GameTooltip_SetTitle(GameTooltip, decorInstanceInfo.name);
+	self:AddDecorInstanceTooltipTitle(GameTooltip, decorInstanceInfo);
 
-	if decorInstanceInfo.canAttachPet then
-		local petName = HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(DECOR_INSTANCE_TOOLTIP_PET_BED_UNASSIGNED);
-		local assignedPetName = C_HousingDecor.GetDecorAssignedPetName(decorInstanceInfo.decorGUID);
-		if assignedPetName then
-			petName = assignedPetName;
-		end
-		GameTooltip_AddNormalLine(GameTooltip, string.format(DECOR_INSTANCE_TOOLTIP_PET_BED, petName));
-	end
+	local anyText = self:TryAddDecorInstanceTooltipPetBedLines(GameTooltip, decorInstanceInfo);
 
+	anyText = self:TryAddDecorInstanceTooltipAdvancedLines(GameTooltip, decorInstanceInfo) or anyText;
+
+	self:MaybeAddTooltipSpacer(GameTooltip, anyText);
+	
 	if decorInstanceInfo.isLocked then
 		GameTooltip_AddErrorLine(GameTooltip, ERR_HOUSING_DECOR_LOCKED);
  	elseif decorInstanceInfo.canBeCustomized then	
-		GameTooltip_AddNormalLine(GameTooltip, HOUSING_CUSTOMIZE_DECOR_HOVER_TOOLTIP);
+		GameTooltip_AddInstructionLine(GameTooltip, HOUSING_CUSTOMIZE_DECOR_HOVER_TOOLTIP);
 	else
 		GameTooltip_AddErrorLine(GameTooltip, HOUSING_CUSTOMIZE_DECOR_UNAVAILABLE_HOVER_TOOLTIP);
 	end
+
 	GameTooltip:Show();
 	return GameTooltip;
 end
@@ -300,7 +298,7 @@ function HouseEditorCustomizeModeMixin:ShowRoomComponentTooltip(componentInfo)
 	then
 		GameTooltip_AddNormalLine(GameTooltip,  HOUSING_CUSTOMIZE_DECOR_SELECTED_TOOLTIP);
 	elseif componentInfo.canBeCustomized then
-		GameTooltip_AddNormalLine(GameTooltip, HOUSING_CUSTOMIZE_DECOR_HOVER_TOOLTIP);
+		GameTooltip_AddInstructionLine(GameTooltip, HOUSING_CUSTOMIZE_DECOR_HOVER_TOOLTIP);
 	else
 		GameTooltip_AddErrorLine(GameTooltip, HOUSING_CUSTOMIZE_UNAVAILABLE_HOVER_TOOLTIP);
 	end

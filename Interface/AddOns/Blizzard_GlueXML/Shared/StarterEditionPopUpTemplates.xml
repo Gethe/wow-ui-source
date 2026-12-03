@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Texture name="FreeTrialLogoTextureTemplate" parentKey="Logo" file="Interface/Glues/Common/Glues-WoW-FreeTrial" virtual="true">
+		<Size x="320" y="160"/>
+	</Texture>
+</Ui>

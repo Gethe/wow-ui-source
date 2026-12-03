@@ -45,22 +45,13 @@ end
 
 function HouseEditorCleanupModeMixin:ShowDecorInstanceTooltip(decorInstanceInfo)
 	GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
-	GameTooltip_SetTitle(GameTooltip, decorInstanceInfo.name);
+	self:AddDecorInstanceTooltipTitle(GameTooltip, decorInstanceInfo);
 
-	if decorInstanceInfo.canAttachPet then
-		local petName = HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(DECOR_INSTANCE_TOOLTIP_PET_BED_UNASSIGNED);
-		local assignedPetName = C_HousingDecor.GetDecorAssignedPetName(decorInstanceInfo.decorGUID);
-		if assignedPetName then
-			petName = assignedPetName;
-		end
-		GameTooltip_AddNormalLine(GameTooltip, string.format(DECOR_INSTANCE_TOOLTIP_PET_BED, petName));
-	end
+	local anyText = self:TryAddDecorInstanceTooltipPetBedLines(GameTooltip, decorInstanceInfo);
+
+	anyText = self:TryAddDecorInstanceTooltipAdvancedLines(GameTooltip, decorInstanceInfo) or anyText;
 	
-	if decorInstanceInfo.isLocked then
-		GameTooltip_AddErrorLine(GameTooltip, ERR_HOUSING_DECOR_LOCKED);
-	elseif not decorInstanceInfo.canBeRemoved then
-		GameTooltip_AddErrorLine(GameTooltip, HOUSING_DECOR_CANNOT_REMOVE);
-	end
+	self:TryAddDecorInstanceTooltipLockedLines(GameTooltip, decorInstanceInfo, anyText);
 
 	GameTooltip:Show();
 	return GameTooltip;

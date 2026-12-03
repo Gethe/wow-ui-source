@@ -1,0 +1,227 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<CheckButton name="TrainingRoomSettingsCheckboxTemplate" mixin="TrainingRoomSettingsCheckboxMixin" motionScriptsWhileDisabled="true" virtual="true">
+		<Size x="30" y="29"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Label" inherits="GameFontHighlightMedium" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" relativePoint="RIGHT" x="8" y="0"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+		<NormalTexture atlas="checkbox-minimal" useAtlasSize="true"/>
+		<PushedTexture atlas="checkbox-minimal" useAtlasSize="true"/>
+		<CheckedTexture atlas="checkmark-minimal" useAtlasSize="true"/>
+		<DisabledCheckedTexture atlas="checkmark-minimal-disabled" useAtlasSize="true"/>
+	</CheckButton>
+
+	<Frame name="TrainingRoomSettingsPanel" mixin="TrainingRoomSettingsPanelMixin" inherits="PortraitFrameBaseTemplate" parent="UIParent" frameStrata="HIGH" enableMouse="true" hidden="true">
+		<KeyValues>
+			<KeyValue key="layoutType" value="HeldBagLayout" type="string"/>
+		</KeyValues>
+		<Size x="545" y="702"/>
+		<Anchors>
+			<Anchor point="TOPLEFT" x="30" y="-20"/>
+		</Anchors>
+		<Frames>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
+
+			<Frame parentKey="EncounterSection">
+				<Size x="468" y="301"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="38" y="-33"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Header" inherits="GameFontNormalLarge" text="TRAINING_ROOM_ENCOUNTER_SETTINGS">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="0" y="-10"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="NumberOfDummiesLabel" inherits="GameFontHighlightMedium" text="TRAINING_ROOM_NUMBER_OF_DUMMIES">
+							<Anchors>
+								<Anchor point="LEFT" relativePoint="TOPLEFT" x="0" y="-47"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="DurationLabel" inherits="GameFontHighlightMedium" text="TRAINING_ROOM_DURATION">
+							<Anchors>
+								<Anchor point="LEFT" relativePoint="TOPLEFT" x="0" y="-75"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="FightStyleLabel" inherits="GameFontNormalMed3" text="TRAINING_ROOM_FIGHT_STYLE">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="0" y="-94"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="DummyCountSlider" inherits="MinimalSliderWithSteppersTemplate">
+						<Size x="210" y="40"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativePoint="TOPRIGHT" x="6" y="-47"/>
+						</Anchors>
+					</Frame>
+
+					<Frame parentKey="DurationSlider" inherits="MinimalSliderWithSteppersTemplate">
+						<Size x="210" y="40"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativePoint="TOPRIGHT" x="6" y="-75"/>
+						</Anchors>
+					</Frame>
+
+					<DropdownButton parentKey="FightStyleDropdown" inherits="WowStyle1DropdownTemplate">
+						<Size x="200" y="25"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="0" y="-115"/>
+						</Anchors>
+					</DropdownButton>
+
+					<CheckButton parentKey="AttackHighestThreatCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.FightStyleDropdown" relativePoint="BOTTOMLEFT" x="0" y="-9"/>
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton parentKey="EnableBossDummyCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.AttackHighestThreatCheckbox" relativePoint="BOTTOMLEFT" x="20" y="-9"/>
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton parentKey="PeriodicHighDamageStrikeCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.EnableBossDummyCheckbox" relativePoint="BOTTOMLEFT" x="20" y="-9"/>
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton parentKey="PeriodicRaidDamageCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.PeriodicHighDamageStrikeCheckbox" relativePoint="BOTTOMLEFT" x="-40" y="-9"/>
+						</Anchors>
+					</CheckButton>
+				</Frames>
+			</Frame>
+
+			<Frame parentKey="SectionDivider">
+				<Size x="468" y="1"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.EncounterSection" relativePoint="BOTTOMLEFT" x="0" y="-9"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture atlas="spec-dividerline" alpha="0.25" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+			</Frame>
+
+			<Frame parentKey="PlayerEffectsSection">
+				<Size x="468" y="208"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.SectionDivider" relativePoint="BOTTOMLEFT" x="0" y="-19"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Header" inherits="GameFontNormalLarge" text="TRAINING_ROOM_PLAYER_EFFECTS">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="0" y="0"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="BloodlustLabel" inherits="GameFontNormal" text="TRAINING_ROOM_BLOODLUST">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="0" y="-28"/>
+							</Anchors>
+						</FontString>
+						<FontString parentKey="ItemLevelLabel" inherits="GameFontHighlightMedium" text="TRAINING_ROOM_ITEM_LEVEL">
+							<Anchors>
+								<Anchor point="LEFT" relativePoint="TOPLEFT" x="20" y="-166"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<DropdownButton parentKey="BloodlustDropdown" inherits="WowStyle1DropdownTemplate">
+						<Size x="200" y="25"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="0" y="-47"/>
+						</Anchors>
+					</DropdownButton>
+
+					<CheckButton parentKey="RaidDebuffsCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.BloodlustDropdown" relativePoint="BOTTOMLEFT" x="0" y="-9"/>
+						</Anchors>
+					</CheckButton>
+
+					<CheckButton parentKey="EnableItemLevelCheckbox" inherits="TrainingRoomSettingsCheckboxTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.RaidDebuffsCheckbox" relativePoint="BOTTOMLEFT" x="0" y="-9"/>
+						</Anchors>
+					</CheckButton>
+
+					<Frame parentKey="ItemLevelSlider" inherits="MinimalSliderWithSteppersTemplate">
+						<Size x="210" y="40"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativePoint="TOPRIGHT" x="6" y="-166"/>
+						</Anchors>
+					</Frame>
+
+					<Button parentKey="GrantClassBuffsButton" inherits="UIPanelButtonTemplate" text="TRAINING_ROOM_GRANT_CLASS_BUFFS">
+						<Size x="195" y="23"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="0" y="-185"/>
+						</Anchors>
+					</Button>
+				</Frames>
+			</Frame>
+
+			<Frame parentKey="FooterDivider">
+				<Size x="468" y="1"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.PlayerEffectsSection" relativePoint="BOTTOMLEFT" x="0" y="-28"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture atlas="spec-dividerline" alpha="0.25" setAllPoints="true"/>
+					</Layer>
+				</Layers>
+			</Frame>
+
+			<Button parentKey="StartEncounterButton" inherits="SharedGoldRedButtonLargeTemplate" text="TRAINING_ROOM_START_ENCOUNTER">
+				<Size x="225" y="40"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.FooterDivider" relativePoint="BOTTOM" x="0" y="-29"/>
+				</Anchors>
+			</Button>
+		</Frames>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="TitanBackground" atlas="ui-frame-titan-dark-background">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="2" y="-20"/>
+						<Anchor point="BOTTOMRIGHT" x="-2" y="3"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="LeaderOnlyText" inherits="GameFontRed" text="TRAINING_ROOM_LEADER_ONLY_TOOLTIP" justifyH="CENTER" hidden="true">
+					<Size x="468" y="0"/>
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.StartEncounterButton" relativePoint="BOTTOM" x="0" y="-10"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>

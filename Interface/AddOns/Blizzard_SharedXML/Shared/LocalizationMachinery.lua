@@ -22,9 +22,7 @@ function LocalizeFrames()
 		-- If an error occurs (e.g. a frame in the original file was renamed) report the problem but don't stop execution so the loc teams aren't blocked.
 		local ok, message = pcall(callback);
 		if not ok then
-			if ScriptErrorsFrame then
-				ScriptErrorsFrame:Warn("Error in localization callback " .. message);
-			end
+			C_ScriptErrors.Add(Enum.ScriptErrorType.Lua, "Error in localization callback [" .. tostring(message) .. "]");
 		end
 	end
 

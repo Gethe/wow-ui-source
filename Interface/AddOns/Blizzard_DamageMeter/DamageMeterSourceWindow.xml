@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="DamageMeterSourceWindowTemplate" mixin="DamageMeterSourceWindowMixin" resizable="true" virtual="true" frameStrata="HIGH">
 		<Size x="400" y="200"/>
 		<ResizeBounds>
@@ -37,6 +36,9 @@
 				<Anchors>
 					<!-- Anchored dynamically in lua-->
 				</Anchors>
+				<HitRectInsets>
+					<AbsInset left="0" right="0" top="30" bottom="0"/>
+				</HitRectInsets>
 				<NormalTexture atlas="damagemeters-scalehandle"/>
 				<HighlightTexture atlas="damagemeters-scalehandle-hover"/>
 				<PushedTexture atlas="damagemeters-scalehandle-pressed"/>

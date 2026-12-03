@@ -321,25 +321,17 @@ function CovenantSoulbindButtonMixin:OnEnter()
 
 	GameTooltip:Hide(); 
 
-	local spell = Spell:CreateFromSpellID(self.spellID);
-	self.spellDataLoadedCancelCallback = spell:ContinueWithCancelOnSpellLoad(function()
-		EmbeddedItemTooltip:SetOwner(self, "ANCHOR_RIGHT", -12, -10);
-		GameTooltip_AddHighlightLine(EmbeddedItemTooltip, self.name);
-		GameTooltip_AddBlankLineToTooltip(EmbeddedItemTooltip); 
-		GameTooltip_AddNormalLine(EmbeddedItemTooltip, COVENANT_PREVIEW_SOULBIND_SPELL_INTRO);
-		GameTooltip_AddBlankLineToTooltip(EmbeddedItemTooltip); 
-		EmbeddedItemTooltip_SetSpellWithTextureByID(EmbeddedItemTooltip.ItemTooltip, self.spellID, spell:GetSpellTexture());
-		EmbeddedItemTooltip:Show();
-		self.spellDataLoadedCancelCallback = nil;
-	end);
+	EmbeddedItemTooltip:SetOwner(self, "ANCHOR_RIGHT", -12, -10);
+	GameTooltip_AddHighlightLine(EmbeddedItemTooltip, self.name);
+	GameTooltip_AddBlankLineToTooltip(EmbeddedItemTooltip); 
+	GameTooltip_AddNormalLine(EmbeddedItemTooltip, COVENANT_PREVIEW_SOULBIND_SPELL_INTRO);
+	GameTooltip_AddBlankLineToTooltip(EmbeddedItemTooltip); 
+	EmbeddedItemTooltip_SetSpellWithTextureByID(EmbeddedItemTooltip.ItemTooltip, self.spellID, C_Spell.GetSpellTexture(self.spellID));
+	EmbeddedItemTooltip:Show();
 end
 
 function CovenantSoulbindButtonMixin:OnLeave() 
 	EmbeddedItemTooltip:Hide();
-	if self.spellDataLoadedCancelCallback then
-		self.spellDataLoadedCancelCallback();
-		self.spellDataLoadedCancelCallback = nil;
-	end
 end
 
 CovenantPreviewModelSceneContainerMixin = { };

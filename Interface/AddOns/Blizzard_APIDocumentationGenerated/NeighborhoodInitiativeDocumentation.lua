@@ -100,6 +100,21 @@ local NeighborhoodInitiative =
 			},
 		},
 		{
+			Name = "GetNeighborhoodInitiativeInfoByGUID",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "neighborhoodGUID", Type = "WOWGUID", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "info", Type = "NeighborhoodInitiativeInfo", Nilable = true },
+			},
+		},
+		{
 			Name = "GetRequiredLevel",
 			Type = "Function",
 
@@ -115,6 +130,36 @@ local NeighborhoodInitiative =
 			Returns =
 			{
 				{ Name = "trackedInitiativeTasks", Type = "InitiativeTasksTracked", Nilable = false },
+			},
+		},
+		{
+			Name = "HouseHasRewards",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "houseGUID", Type = "WOWGUID", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hasRewards", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsActiveNeighborhood",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "neighborhoodGUID", Type = "WOWGUID", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isActive", Type = "bool", Nilable = false },
 			},
 		},
 		{

@@ -13,7 +13,7 @@ function ProfessionsRecipeLoaderMixin:Load(recipeSchematic, callback)
 	local recipeID = recipeSchematic.recipeID;
 	local recipeQualityItemIDs = C_TradeSkillUI.GetRecipeQualityItemIDs(recipeID);
 	local outputItemID = recipeSchematic.outputItemID;
-	local counter = 1;
+	local counter = 0;
 	if recipeQualityItemIDs then
 		counter = counter + #recipeQualityItemIDs;
 	end
@@ -23,17 +23,17 @@ function ProfessionsRecipeLoaderMixin:Load(recipeSchematic, callback)
 
 	self.qualityItemIDLoads = {};
 
+	if counter == 0 then
+		callback();
+		return;
+	end
+
 	local function Decrement()
 		counter = counter - 1;
 		if counter == 0 then
 			callback();
 		end
 	end
-
-	local spell = Spell:CreateFromSpellID(recipeID);
-	self.spellCancelFunc = spell:ContinueWithCancelOnSpellLoad(function()
-		Decrement();
-	end);
 
 	if recipeQualityItemIDs then
 		for _, itemID in ipairs(recipeQualityItemIDs) do
@@ -59,11 +59,6 @@ function ProfessionsRecipeLoaderMixin:Load(recipeSchematic, callback)
 end
 
 function ProfessionsRecipeLoaderMixin:Cancel()
-	if self.spellCancelFunc then
-		self.spellCancelFunc();
-		self.spellCancelFunc = nil;
-	end
-
 	if self.cc1 then
 		self.cc1:Cancel();
 		self.cc1 = nil;

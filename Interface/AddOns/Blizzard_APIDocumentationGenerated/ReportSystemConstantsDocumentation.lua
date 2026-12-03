@@ -90,9 +90,9 @@ local ReportSystemConstants =
 		{
 			Name = "ReportType",
 			Type = "Enumeration",
-			NumValues = 22,
+			NumValues = 24,
 			MinValue = 0,
-			MaxValue = 21,
+			MaxValue = 23,
 			Fields =
 			{
 				{ Name = "Chat", Type = "ReportType", EnumValue = 0 },
@@ -117,6 +117,8 @@ local ReportSystemConstants =
 				{ Name = "Neighborhood", Type = "ReportType", EnumValue = 19 },
 				{ Name = "NeighborhoodRoster", Type = "ReportType", EnumValue = 20 },
 				{ Name = "HousingBlueprint", Type = "ReportType", EnumValue = 21 },
+				{ Name = "HousingGuestbook", Type = "ReportType", EnumValue = 22 },
+				{ Name = "HousingShowcaseEntry", Type = "ReportType", EnumValue = 23 },
 			},
 		},
 		{

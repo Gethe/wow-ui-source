@@ -9,6 +9,7 @@ local FrameAPITooltip =
 		{
 			Name = "AddFontStrings",
 			Type = "Function",
+			IsProtectedFunction = true,
 			CheckAllowChangeParent = true,
 			SecretArguments = "AllowedWhenUntainted",
 			ChecksForbiddenAspects = { { Argument = "leftFontString", Aspect = Enum.ForbiddenAspect.RemoveSecretAspects }, { Argument = "rightFontString", Aspect = Enum.ForbiddenAspect.RemoveSecretAspects } },
@@ -22,6 +23,7 @@ local FrameAPITooltip =
 		{
 			Name = "ClearPadding",
 			Type = "Function",
+			IsProtectedFunction = true,
 			Documentation = { "Set all padding values to 0.0 and remove the Padding SecretAspect." },
 
 			Arguments =
@@ -93,6 +95,7 @@ local FrameAPITooltip =
 		{
 			Name = "SetMinimumWidth",
 			Type = "Function",
+			IsProtectedFunction = true,
 			SecretArgumentsAddAspect = { Enum.SecretAspect.MinimumWidth },
 			SecretArguments = "AllowedWhenUntainted",
 
@@ -105,6 +108,7 @@ local FrameAPITooltip =
 		{
 			Name = "SetPadding",
 			Type = "Function",
+			IsProtectedFunction = true,
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Padding },
 			SecretArguments = "AllowedWhenUntainted",
 
@@ -119,6 +123,7 @@ local FrameAPITooltip =
 		{
 			Name = "SetText",
 			Type = "Function",
+			IsProtectedFunction = true,
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Text },
 			SecretArguments = "AllowedWhenTainted",
 

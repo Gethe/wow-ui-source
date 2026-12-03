@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<EditBox name="MoneyFrameEditBoxTemplate" mixin="MoneyFrameEditBoxMixin" historyLines="0" numeric="true" autoFocus="false" virtual="true">
 		<!--
 		<KeyValues>
@@ -11,6 +10,7 @@
 		-->
 		<KeyValues>
 			<KeyValue key="baseHeight" value="20" type="number"/>
+			<KeyValue key="customSmartNavOffsetX" value="0" type="number"/>
 		</KeyValues>
 		<Layers>
 			<Layer level="BACKGROUND">

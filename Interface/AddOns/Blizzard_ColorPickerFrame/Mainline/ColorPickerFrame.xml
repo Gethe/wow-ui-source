@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="OpacityFrame" toplevel="true" parent="UIParent" movable="true" enableMouse="true" hidden="true" clampedToScreen="true">
 		<Size x="80" y="180"/>
 		<Anchors>
@@ -72,7 +71,11 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="ColorPickerFrame" mixin="ColorPickerFrameMixin" toplevel="true" parent="UIParent" movable="true" enableMouse="true" clampedToScreen="true" hidden="true" frameStrata="DIALOG">
+	<Frame name="ColorPickerFrame" mixin="ColorPickerFrameMixin, FocusFramesInterfaceMixin" toplevel="true" parent="UIParent" movable="true" enableMouse="true" clampedToScreen="true" hidden="true" frameStrata="DIALOG">
+		<KeyValues>
+			<KeyValue key="layoutType" value="DialogFrameWithHeaderTemplate" type="string"/>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+		</KeyValues>
 		<Size x="388" y="210"/>
 		<Anchors>
 			<Anchor point="CENTER"/>
@@ -198,6 +201,10 @@
 					</Button>
 				</Frames>
 			</Frame>
+			<Frame parentKey="FrameGlow" inherits="FrameGlowTemplate" hidden="true" frameLevel="505"/>
+			<Frame parentKey="LeftJumpHint" inherits="FrameLeftJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
+			<Frame parentKey="RightJumpHint" inherits="FrameRightJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
+			<Frame parentKey="FocusJumpHint" inherits="FrameFocusJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
@@ -205,6 +212,17 @@
 			<OnHide method="OnHide"/>
 			<OnEvent method="OnEvent"/>
 			<OnKeyDown method="OnKeyDown"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="ColorPickerSoftCursor" parent="UIParent" inherits="YellowSoftCursorPointerTemplate" mixin="SoftCursorMixin" toplevel="true" frameStrata="FULLSCREEN_DIALOG" hidden="true">
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnUpdate function="ColorPickerSoftCursor_OnUpdate"/>
+			<OnGamePadStick method="OnGamePadStick"/>
+			<OnEvent method="OnEvent"/>
 		</Scripts>
 	</Frame>
 </Ui>

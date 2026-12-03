@@ -7,6 +7,16 @@ local Input =
 	Functions =
 	{
 		{
+			Name = "GetCursorCenterPosition",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "posX", Type = "number", Nilable = false },
+				{ Name = "posY", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "GetCursorDelta",
 			Type = "Function",
 
@@ -90,6 +100,15 @@ local Input =
 			Returns =
 			{
 				{ Name = "down", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsCursorVisible",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "visible", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -318,6 +337,17 @@ local Input =
 
 	Events =
 	{
+		{
+			Name = "InputDeviceInterfaceTransition",
+			Type = "Event",
+			LiteralName = "INPUT_DEVICE_INTERFACE_TRANSITION",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "newMode", Type = "InputDeviceInterfaceType", Nilable = false },
+				{ Name = "oldMode", Type = "InputDeviceInterfaceType", Nilable = false },
+			},
+		},
 	},
 
 	Tables =

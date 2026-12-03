@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="HouseEditorExpertDecorModeTemplate" mixin="HouseEditorExpertDecorModeMixin" inherits="BaseHouseEditorModeTemplate" virtual="true">
 		<Frames>
 			<Frame parentKey="DecorCount" inherits="HouseEditorDecorCountTemplate"/>
@@ -14,6 +13,14 @@
 						</KeyValues>
 					</Frame>
 					<!-- Translate Submode -->
+					 <Frame parentKey="MoveCombinedInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedInstructions">
+						<KeyValues>
+							<KeyValue key="submode" type="global" value="Enum.HousingPrecisionSubmode.Translate"/>
+							<KeyValue key="instructionText" value="BINDING_NAME_HOUSING_EXPERTDECORINCREMENT_MOVE" type="global"/>
+							<KeyValue key="iconAtlas" type="string" value="housing-hotkey-icon-arrow-all"/>
+							<KeyValue key="layoutIndex" value="9" type="number"/>
+						</KeyValues>
+					</Frame>
 					<Frame parentKey="MoveForwardInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedInstructions">
 						<KeyValues>
 							<KeyValue key="submode" type="global" value="Enum.HousingPrecisionSubmode.Translate"/>
@@ -121,11 +128,33 @@
 						</KeyValues>
 					</Frame>
 					<!-- General (bottom) -->
+					 <Frame parentKey="MultiselectInstruction" inherits="HouseEditorInstructionTemplate">
+						<KeyValues>
+							<KeyValue key="iconAtlas" value="housing-hotkey-icon-leftclick" type="string"/>
+							<KeyValue key="controlText" value="SHIFT_KEY_TEXT" type="global"/>
+							<KeyValue key="instructionText" value="HOUSING_DECOR_MULTISELECT_INSTRUCTION" type="global"/>
+							<KeyValue key="layoutIndex" value="41" type="number"/>
+						</KeyValues>
+					</Frame>
+					<Frame parentKey="CopyInstruction" inherits="HouseEditorInstructionTemplate">
+						<KeyValues>
+							<KeyValue key="instructionText" value="HOUSING_DECOR_COPY_INSTRUCTION" type="global"/>
+							<KeyValue key="keybindName" type="string" value="HOUSING_COPYDECOR"/>
+							<KeyValue key="layoutIndex" value="42" type="number"/>
+						</KeyValues>
+					</Frame>
+					<Frame parentKey="PasteInstruction" inherits="HouseEditorInstructionTemplate">
+						<KeyValues>
+							<KeyValue key="instructionText" value="HOUSING_DECOR_PASTE_INSTRUCTION" type="global"/>
+							<KeyValue key="keybindName" type="string" value="HOUSING_PASTEDECOR"/>
+							<KeyValue key="layoutIndex" value="43" type="number"/>
+						</KeyValues>
+					</Frame>
 					<Frame parentKey="RemoveInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedOrManipulatingInstructions">
 						<KeyValues>
 							<KeyValue key="instructionText" value="HOUSING_DECOR_REMOVE_INSTRUCTION" type="global"/>
 							<KeyValue key="keybindName" type="string" value="HOUSING_REMOVEDECOR"/>
-							<KeyValue key="layoutIndex" value="41" type="number"/>
+							<KeyValue key="layoutIndex" value="44" type="number"/>
 						</KeyValues>
 					</Frame>
 					<!--<Frame parentKey="ResetInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedOrManipulatingInstructions">
@@ -145,14 +174,22 @@
 						<KeyValues>
 							<KeyValue key="instructionText" value="HOUSING_DECOR_TOGGLE_GRID_INSTRUCTION" type="global"/>
 							<KeyValue key="keybindName" type="string" value="HOUSING_TOGGLEDECORGRIDVISIBILITY"/>
-							<KeyValue key="layoutIndex" value="44" type="number"/>
+							<KeyValue key="layoutIndex" value="45" type="number"/>
+						</KeyValues>
+					</Frame>
+					<Frame parentKey="GroupInstruction" inherits="HouseEditorStatefulInstructionTemplate" parentArray="SelectedInstructions">
+						<KeyValues>
+							<KeyValue key="instructionTextActive" value="HOUSING_DECOR_GROUP_INSTRUCTION_UNGROUP" type="global"/>
+							<KeyValue key="instructionTextInactive" value="HOUSING_DECOR_GROUP_INSTRUCTION_GROUP" type="global"/>
+							<KeyValue key="keybindName" type="string" value="HOUSING_TOGGLEDECORGROUP"/>
+							<KeyValue key="layoutIndex" value="46" type="number"/>
 						</KeyValues>
 					</Frame>
 					<Frame parentKey="CancelInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedOrManipulatingInstructions">
 						<KeyValues>
 							<KeyValue key="instructionText" value="HOUSING_DECOR_CANCEL_INSTRUCTION" type="global"/>
 							<KeyValue key="controlText" value="KEY_ESCAPE" type="global"/>
-							<KeyValue key="layoutIndex" value="45" type="number"/>
+							<KeyValue key="layoutIndex" value="47" type="number"/>
 						</KeyValues>
 					</Frame>
 				</Frames>

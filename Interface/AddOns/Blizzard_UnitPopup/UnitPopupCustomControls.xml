@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Button name="UnitPopupVoiceToggleButtonTemplate" mixin="UnitPopupVoiceToggleButtonMixin" inherits="VoiceToggleButtonTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="fixedWidth" value="14" type="number"/>
@@ -55,6 +54,9 @@
 
 	<Frame name="UnitPopupVoiceSpeakerVolumeTemplate" inherits="UnitPopupVoiceLevelsTemplate" virtual="true">
 		<Size x="200" y="16"/>
+		<KeyValues>
+			<KeyValue key="smartNavigationIgnored" type="boolean" value="true"/>
+		</KeyValues>
 		<Frames>
 			<Frame parentKey="Text" inherits="UnitPopupVoiceTextTemplate"/>
 			<Button parentKey="Toggle" inherits="UnitPopupVoiceToggleButtonTemplate" mixin="UnitPopupToggleDeafenMixin"/>
@@ -64,6 +66,9 @@
 
 	<Frame name="UnitPopupVoiceMicrophoneVolumeTemplate" inherits="UnitPopupVoiceLevelsTemplate" virtual="true">
 		<Size x="200" y="16"/>
+		<KeyValues>
+			<KeyValue key="smartNavigationIgnored" type="boolean" value="true"/>
+		</KeyValues>
 		<Frames>
 			<Frame parentKey="Text" inherits="UnitPopupVoiceTextTemplate"/>
 			<Button parentKey="Toggle" inherits="UnitPopupVoiceToggleButtonTemplate" mixin="UnitPopupToggleMuteMixin"/>
@@ -73,6 +78,9 @@
 
 	<Frame name="UnitPopupVoiceUserVolumeTemplate" inherits="UnitPopupVoiceLevelsTemplate" virtual="true">
 		<Size x="200" y="16"/>
+		<KeyValues>
+			<KeyValue key="smartNavigationIgnored" type="boolean" value="true"/>
+		</KeyValues>
 		<Frames>
 			<Frame parentKey="Text" inherits="UnitPopupVoiceTextTemplate"/>
 			<Button parentKey="Toggle" inherits="UnitPopupVoiceToggleButtonTemplate" mixin="UnitPopupToggleUserMuteMixin"/>

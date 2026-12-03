@@ -33,12 +33,14 @@ local SimpleFrameScriptObjectConstants =
 		{
 			Name = "ScriptObjectAccessRestriction",
 			Type = "Enumeration",
-			NumValues = 1,
+			NumValues = 3,
 			MinValue = 1,
-			MaxValue = 1,
+			MaxValue = 4,
 			Fields =
 			{
 				{ Name = "DenyTaintedAccessWhenAurasAreSecret", Type = "ScriptObjectAccessRestriction", EnumValue = 1, Documentation = { "Denies access to this script object from tainted execution while aura information is secret." } },
+				{ Name = "DenyTaintedAccessWhenCooldownsAreSecret", Type = "ScriptObjectAccessRestriction", EnumValue = 2, Documentation = { "Denies access to this script object from tainted execution while cooldown information is secret." } },
+				{ Name = "DenyTaintedAccessInCombatLockdown", Type = "ScriptObjectAccessRestriction", EnumValue = 4, Documentation = { "Denies access to this script object from tainted execution while in combat lockdown." } },
 			},
 		},
 		{

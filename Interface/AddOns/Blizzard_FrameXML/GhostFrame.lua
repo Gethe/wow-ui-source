@@ -1,11 +1,16 @@
 GhostFrameMixin = {}
 
 function SetGhostFrameShown(shown)
-	GhostFrame:SetShown(shown);
+	GhostFrame:SetShown(shown and CanPortGraveyard());
 end
 
 function GhostFrameMixin:OnLoad()
 	self:RegisterEvent("ADDON_LOADED");
+
+	if not CanPortGraveyard() then
+		self:Hide();
+	end
+
 end
 
 function GhostFrameMixin:OnEvent(event, ...)

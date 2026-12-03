@@ -1309,10 +1309,10 @@
 	</Binding>
 
 	<Binding name="TOGGLEGROUPFINDER" ignoreInKioskMode="true" header="BLANK13" category="BINDING_HEADER_INTERFACE">
-		PVEFrame_ToggleFrame();
+		ToggleGroupFinderFrame();
 	</Binding>
 	<Binding name="TOGGLEDUNGEONSANDRAIDS" ignoreInKioskMode="true" category="BINDING_HEADER_INTERFACE">
-		PVEFrame_ToggleFrame("GroupFinderFrame", nil);
+		ToggleGroupFinderFrame("GroupFinderFrame", nil);
 	</Binding>
 	<Binding name="TOGGLECHARACTER4" category="BINDING_HEADER_INTERFACE">
 		if not DISALLOW_FRAME_TOGGLING and not PlayerIsTimerunning() then
@@ -1652,18 +1652,30 @@
 <Binding name="HOUSING_TOGGLEEXTERIORCUSTOMIZEMODE" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditor" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING">
 	HousingFramesUtil.ActivateHouseEditorMode(Enum.HouseEditorMode.ExteriorCustomization);
 </Binding>
+<Binding name="HOUSING_TOGGLEADVANCEDTOOLTIPS" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditor" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
+	HousingFramesUtil.ToggleAdvancedTooltips();
+</Binding>
 
 <!-- Housing Basic AND Expert Decor Mode shared keybindings -->
 <Binding name="HOUSING_TOGGLEDECORGRIDVISIBILITY" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicAndExpertDecorMode" header="BLANK18" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
-	HousingFramesUtil.SetGridVisible(not C_HousingBasicMode.IsGridVisible());
+	HousingFramesUtil.SetGridEnabled(not C_HousingDecor.IsGridEnabled());
 </Binding>
 <Binding name="HOUSING_REMOVEDECOR" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicAndExpertDecorMode" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
 	HousingFramesUtil.RemoveSelectedDecor();
 </Binding>
+<Binding name="HOUSING_TOGGLEDECORGROUP" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicAndExpertDecorMode" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
+	HousingFramesUtil.ToggleGroupSelectedDecor();
+</Binding>
+<Binding name="HOUSING_COPYDECOR" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicAndExpertDecorMode" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
+	 HousingFramesUtil.CopyTargetDecor();
+</Binding>
+<Binding name="HOUSING_PASTEDECOR" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicAndExpertDecorMode" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
+	 HousingFramesUtil.PasteCopiedDecor();
+</Binding>
 
 <!-- Housing Basic Decor Edit Mode keybindings -->
 <Binding name="HOUSING_TOGGLEDECORSNAPMODE" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicDecorMode" header="BLANK19" preface="HOUSING_BASICDECOR_BINDINGS" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
-	HousingFramesUtil.SetGridSnapEnabled(not C_HousingBasicMode.IsGridSnapEnabled());
+	HousingFramesUtil.SetGridSnapEnabled(not C_HousingDecor.IsGridSnapEnabled());
 </Binding>
 <Binding name="HOUSING_TOGGLEDECORNUDGEMODE" category="BINDING_HEADER_HOUSING_SYSTEM" bindingContext="HousingEditorBasicDecorMode" searchTags="BINDING_TAG_HOUSE,BINDING_TAG_HOUSING,BINDING_TAG_DECOR,BINDING_TAG_DECORATE">
 	HousingFramesUtil.SetFreePlaceEnabled(not C_HousingBasicMode.IsFreePlaceEnabled());
@@ -1774,6 +1786,7 @@
 
 	<!-- Modified Click Actions -->
 	<ModifiedClick action="SELFCAST" default="ALT"/>
+	<ModifiedClick action="EXPANDTOOLTIP" default="SHIFT"/>
 	<ModifiedClick action="FOCUSCAST" default="NONE"/>
 	<ModifiedClick action="MOUSEOVERCAST" default="NONE"/>
 	<ModifiedClick action="AUTOLOOTTOGGLE" default="SHIFT"/>
@@ -1794,5 +1807,8 @@
 	<ModifiedClick action="SHOWMULTICASTFLYOUT" default="ALT"/>
 	<ModifiedClick action="HOUSINGINVERTINCLUDECHILDREN" default="SHIFT"/>
 	<ModifiedClick action="HOUSINGEXTRAINCREMENT" default="SHIFT"/>
+	<ModifiedClick action="HOUSINGADVANCEDTOOLTIP" default="CTRL"/>
+	<ModifiedClick action="HOUSINGMULTISELECTADD" default="SHIFT"/>
+	<ModifiedClick action="HOUSINGMULTISELECTREMOVE" default="ALT"/>
 	<ModifiedClick action="TRANSFORMMANIPULATORSNAP" default="SHIFT"/>
 </Bindings>

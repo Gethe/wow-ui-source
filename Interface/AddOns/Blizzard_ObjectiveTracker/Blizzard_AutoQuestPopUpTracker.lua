@@ -2,7 +2,8 @@ local questItems = { };
 
 AutoQuestPopupTrackerMixin = { };
 
-function AutoQuestPopupTrackerMixin:ShouldDisplayAutoQuest(questID)
+-- _popUpType is unused here but is included to match changes made in the WoWHack override.
+function AutoQuestPopupTrackerMixin:ShouldDisplayAutoQuest(questID, _popUpType)
 	return not C_QuestLog.IsQuestBounty(questID) and self:ShouldDisplayQuest(QuestCache:Get(questID));
 end
 
@@ -11,13 +12,13 @@ local function MakeBlockKey(questID, popUpType)
 end
 
 function AutoQuestPopupTrackerMixin:AddAutoQuestObjectives()
-	if SplashFrame:IsShown() then
+	if SplashFrame and SplashFrame:IsShown() then
 		return;
 	end
 
 	for i = 1, GetNumAutoQuestPopUps() do
 		local questID, popUpType = GetAutoQuestPopUp(i);
-		if self:ShouldDisplayAutoQuest(questID) then
+		if self:ShouldDisplayAutoQuest(questID, popUpType) then
 			local questTitle = C_QuestLog.GetTitleForQuestID(questID);
 			if questTitle and questTitle ~= "" then
 				local block = self:GetBlock(MakeBlockKey(questID, popUpType), "AutoQuestPopUpBlockTemplate");

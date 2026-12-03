@@ -150,7 +150,14 @@ function UnitFrame_Update (self, isParty)
 			name = self.unit;
 		end
 
-		local nameText = GetUnitName(name, isParty);
+		local nameText = "";
+		local isMyPlayer = UnitIsUnit(self.unit, "player");
+		if (RegionalUniqueNamesEnabled() and isMyPlayer and (not C_PlayerInfo.ShouldDisplaySurname())) then
+			nameText = NameUtil.GetUnitFirstName(name);
+		else
+			nameText = GetUnitName(name, isParty);
+		end
+
 		if ( nameText ) then
 			if ( UnitInPartyIsAI(self.unit) and (C_LFGInfo.IsInLFGFollowerDungeon() or C_PartyInfo.IsPartyWalkIn()) ) then
 				nameText = LFG_FOLLOWER_NAME_PREFIX:format(nameText);
@@ -195,7 +202,7 @@ function UnitFrame_OnEvent(self, event, ...)
 	local unit = self.unit;
 	if ( eventUnit == unit ) then
 		if ( event == "UNIT_NAME_UPDATE" ) then
-			self.name:SetText(GetUnitName(unit));
+			UnitFrame_Update(self);
 		elseif ( event == "UNIT_PORTRAIT_UPDATE" ) then
 			UnitFramePortrait_Update(self);
 		elseif ( event == "UNIT_DISPLAYPOWER" ) then
@@ -211,8 +218,8 @@ function UnitFrame_OnEvent(self, event, ...)
 		elseif ( event == "UNIT_HEAL_ABSORB_AMOUNT_CHANGED" ) then
 			UnitFrameHealPredictionBars_Update(self);
 		elseif ( event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_SUCCEEDED" ) then
-			local name, text, texture, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unit);
-			UnitFrameManaCostPredictionBars_Update(self, event == "UNIT_SPELLCAST_START", startTime, endTime, spellID);
+			local _name, _text, _texture, startTime, endTime = UnitCastingInfo(unit);
+			UnitFrameManaCostPredictionBars_Update(self, event == "UNIT_SPELLCAST_START", startTime, endTime);
 		elseif ( event == "UNIT_MAX_HEALTH_MODIFIERS_CHANGED" ) then
 			self.tempMaxHealthLossBar:OnMaxHealthModifiersChanged(arg2);
 			UnitFrameHealthBar_OnUpdate(self.healthbar);
@@ -350,26 +357,20 @@ function UnitFrameHealPredictionBars_Update(frame)
 	end
 end
 
-function UnitFrameManaCostPredictionBars_Update(frame, isStarting, startTime, endTime, spellID)
+function UnitFrameManaCostPredictionBars_Update(frame, isStarting, startTime, endTime)
 	if (not frame.manabar or not frame.myManaCostPredictionBar) then
 		return;
 	end
 	local cost = 0;
 	if (not isStarting or startTime == endTime) then
-        local currentSpellID = select(9, UnitCastingInfo(frame.unit));
-        if(currentSpellID and frame.predictedPowerCost) then --if we're currently casting something with a power cost, then whatever cast
-		    cost = frame.predictedPowerCost;                 --just finished was allowed while casting, don't reset the original cast
-        else
-            frame.predictedPowerCost = nil;
-        end
-	else
-		local costTable = C_Spell.GetSpellPowerCost(spellID) or {};
-		for _, costInfo in pairs(costTable) do
-			if (costInfo.type == frame.manabar.powerType) then
-				cost = costInfo.cost;
-				break;
-			end
+		local currentSpellID = select(9, UnitCastingInfo(frame.unit));
+		if(currentSpellID and frame.predictedPowerCost) then --if we're currently casting something with a power cost, then whatever cast
+			cost = frame.predictedPowerCost;                 --just finished was allowed while casting, don't reset the original cast
+		else
+			frame.predictedPowerCost = nil;
 		end
+	else
+		cost = UnitPredictedPowerCost(frame.unit, frame.manabar.powerType);
 		frame.predictedPowerCost = cost;
 	end
 	local manaBarTexture = frame.manabar:GetStatusBarTexture();
@@ -589,7 +590,7 @@ function UnitFrameManaBar_UpdateType(manaBar)
 				-- No prediction color set, default to mana prediction color
 				predictionColor = POWERBAR_PREDICTION_COLOR_MANA;
 			end
-	
+
 			manaBar.unitFrame.myManaCostPredictionBar:SetFillColor(predictionColor);
 		end
 
@@ -820,8 +821,9 @@ function UnitFrameHealthBar_Update(statusbar, unit)
 			if ( not statusbar.lockColor ) then
 				statusbar:SetStatusBarColor(0.5, 0.5, 0.5);
 			end
-			statusbar:SetValue(maxValue);
-			statusbar.currValue = maxValue;
+			local disconnectedValue = UnitIsDead(unit) and 0 or maxValue;
+			statusbar:SetValue(disconnectedValue);
+			statusbar.currValue = disconnectedValue;
 		else
 			local currValue = UnitHealth(unit);
 			if ( not statusbar.lockColor ) then
@@ -943,8 +945,9 @@ function UnitFrameManaBar_Update(statusbar, unit)
 
 		statusbar.disconnected = not UnitIsConnected(unit);
 		if ( statusbar.disconnected ) then
-			statusbar:SetValue(maxValue);
-			statusbar.currValue = maxValue;
+			local disconnectedValue = UnitIsDead(unit) and 0 or maxValue;
+			statusbar:SetValue(disconnectedValue);
+			statusbar.currValue = disconnectedValue;
 			if ( not statusbar.lockColor ) then
 				statusbar:SetStatusBarColor(0.5, 0.5, 0.5);
 			end
@@ -1082,22 +1085,8 @@ function UnitFrame_UpdateReplacePortraitSettingRegistration(self)
 	end
 end
 
-function GetUnitName(unit, showServerName)
-	local name, server = UnitName(unit);
-	local relationship = UnitRealmRelationship(unit);
-	if ( server and server ~= "" ) then
-		if ( showServerName ) then
-			return name.."-"..server;
-		else
-			if (relationship == LE_REALM_RELATION_VIRTUAL) then
-				return name;
-			else
-				return name..FOREIGN_SERVER_LABEL;
-			end
-		end
-	else
-		return name;
-	end
+function GetUnitName(unit, showSurname)
+	return NameUtil.FormatUnitNameForDisplay(unit, showSurname);
 end
 
 function ShowNumericThreat()

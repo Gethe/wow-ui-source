@@ -1,0 +1,31 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Frame name="CharacterStatListTemplate" mixin="CharacterStatListMixin" inherits="CharacterSheetListTemplate" virtual="true">
+		<Scripts>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="CharacterStatSummaryTemplate" mixin="CharacterStatSummaryMixin" virtual="true">
+		<Size x="650" y="1"/>
+		<Frames>
+			<Frame parentKey="Header" inherits="CharacterListHeaderTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="TOPRIGHT"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="StatList" inherits="CharacterStatListTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Header" relativePoint="BOTTOMLEFT" y="-12"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+</Ui>

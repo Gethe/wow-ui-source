@@ -81,6 +81,19 @@ local SimpleRegionAPI =
 			},
 		},
 		{
+			Name = "GetWindow",
+			Type = "Function",
+
+			Arguments =
+			{
+			},
+
+			Returns =
+			{
+				{ Name = "window", Type = "SimpleWindow", Nilable = false },
+			},
+		},
+		{
 			Name = "IsIgnoringParentAlpha",
 			Type = "Function",
 

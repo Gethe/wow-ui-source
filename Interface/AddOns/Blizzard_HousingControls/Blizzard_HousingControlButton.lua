@@ -286,3 +286,52 @@ function HouseSettingsButtonMixin:CheckEnabled()
 	return false, HOUSING_CONTROLS_SETTINGS_UNAVAILABLE;
 end
 
+-- Inherits HousingControlModeButtonMixin
+HouseGuestbookButtonMixin = {};
+
+function HouseGuestbookButtonMixin:EnterMode()
+	if not HousingGuestbookFrame then
+		C_AddOns.LoadAddOn("Blizzard_HousingGuestbook");
+	end
+	HousingGuestbookFrame:SetHouseInfo(C_Housing.GetCurrentHouseInfo());
+	ShowUIPanel(HousingGuestbookFrame);
+end
+
+function HouseGuestbookButtonMixin:LeaveMode()
+	HideUIPanel(HousingGuestbookFrame);
+end
+
+function HouseGuestbookButtonMixin:IsActive()
+	return HousingGuestbookFrame and HousingGuestbookFrame:IsShown();
+end
+
+function HouseGuestbookButtonMixin:CheckEnabled()
+	if Kiosk.IsEnabled() then
+		return false, ERR_SYSTEM_DISABLED;
+	end
+
+	if C_HousingGuestbook.GetGuestbookAvailability() ~= Enum.HousingResult.Success then
+		return false, HOUSING_CONTROLS_GUESTBOOK_UNAVAILABLE_PERMISSION;
+	end
+
+	return false, HOUSING_CONTROLS_SETTINGS_UNAVAILABLE;
+end
+
+-- Inherits BaseHousingControlButtonMixin
+HouseLeaveShowcaseButtonMixin = {};
+
+function HouseLeaveShowcaseButtonMixin:OnClick()
+	if self:IsEnabled() and self.clickSoundKit then
+		PlaySound(self.clickSoundKit);
+	end
+
+	C_HousingShowcase.LeaveShowcase();
+end
+
+function HouseLeaveShowcaseButtonMixin:IsActive()
+	return false;
+end
+
+function HouseLeaveShowcaseButtonMixin:CheckEnabled()
+	return true;
+end

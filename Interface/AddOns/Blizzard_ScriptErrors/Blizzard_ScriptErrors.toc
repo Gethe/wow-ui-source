@@ -1,6 +1,5 @@
-## Title: Blizzard Script Error
-## Author: Blizzard Entertainment
-## DefaultState: enabled
+## Title: Blizzard_ScriptErrors
 ## AllowLoad: Both
 ## EscalateErrorDuringLoad: 1
 Blizzard_ScriptErrors.lua [AllowLoadEnvironment Global]
+Blizzard_ScriptErrorsDisplayQueue.lua [AllowLoadEnvironment Global]

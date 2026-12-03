@@ -222,54 +222,13 @@ function TalentButtonCapstoneWithTrackMixin:OnRelease()
 	TalentDisplayMixin.OnRelease(self);
 end
 
--- Overriding TalentDisplayMixin OnEnter/OnLeave to load all pip spells for the capstone track
 function TalentButtonCapstoneWithTrackMixin:OnEnter()
-	self:LoadPipSpellsAndShowTooltip();
+	self:SetTooltipInternal();
 	self:OnEnterVisuals();
-end
-
-function TalentButtonCapstoneWithTrackMixin:GetPipSpellIDs()
-	local spellIDs = {};
-	local nodeInfo = self:GetNodeInfo();
-	if not nodeInfo or not nodeInfo.entryIDs then
-		return spellIDs;
-	end
 
 	local talentFrame = self:GetTalentFrame();
-	for _index, entryID in ipairs(nodeInfo.entryIDs) do
-		local entryInfo = talentFrame:GetAndCacheEntryInfo(entryID);
-		local definitionInfo = entryInfo and talentFrame:GetAndCacheDefinitionInfo(entryInfo.definitionID);
-		if definitionInfo and definitionInfo.spellID then
-			table.insert(spellIDs, definitionInfo.spellID);
-		end
-	end
-
-	return spellIDs;
-end
-
-function TalentButtonCapstoneWithTrackMixin:LoadPipSpellsAndShowTooltip()
-	if self.spellContinuableContainer then
-		self.spellContinuableContainer:Cancel();
-	end
-
-	self.spellContinuableContainer = ContinuableContainer:Create();
-	for _index, spellID in ipairs(self:GetPipSpellIDs()) do
-		local spell = Spell:CreateFromSpellID(spellID);
-		if not spell:IsSpellEmpty() then
-			self.spellContinuableContainer:AddContinuable(spell);
-		end
-	end
-
-	self.spellContinuableContainer:ContinueOnLoad(function()
-		if self:IsMouseOver() then
-			self:SetTooltipInternal();
-		end
-	end);
-end
-
-function TalentButtonCapstoneWithTrackMixin:OnHide()
-	if self.spellContinuableContainer then
-		self.spellContinuableContainer:Cancel();
+	if talentFrame and talentFrame.OnEnterDisplayCallback then
+		talentFrame.OnEnterDisplayCallback(self);
 	end
 end
 

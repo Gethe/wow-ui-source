@@ -185,19 +185,7 @@ function ArchaeologyFrame_OnShow(self)
 	end
 end
 
-local function ArchaeologyFrame_CancelSpellLoadCallback(control)
-	if control.spellDataLoadedCancelFunc then
-		control.spellDataLoadedCancelFunc();
-		control.spellDataLoadedCancelFunc = nil;
-	end
-end
-
 function ArchaeologyFrame_OnHide(self)
-	ArchaeologyFrame_CancelSpellLoadCallback(self.artifactPage.historyScroll);
-	for i=1,ARCHAEOLOGY_MAX_COMPLETED_SHOWN do
-		local projectButton = self.completedPage["artifact"..i];
-		ArchaeologyFrame_CancelSpellLoadCallback(projectButton);
-	end
 	CloseResearch();
 	PlaySound(SOUNDKIT.IG_SPELLBOOK_CLOSE);
 end
@@ -371,7 +359,6 @@ function ArchaeologyFrame_CurrentArtifactUpdate(self)
 		end
 	end
 
-	ArchaeologyFrame_CancelSpellLoadCallback(self.historyScroll);
 	if rarity == 0 then --Common Item
 		self.historyTitle:SetPoint("RIGHT", -110, 126);
 		self.historyScroll:SetSize(190, 200);
@@ -396,11 +383,7 @@ function ArchaeologyFrame_CurrentArtifactUpdate(self)
 			self.historyScroll.child:SetSize(400, 118);
 			self.historyScroll.child.text:SetWidth(400);
 
-			self.historyScroll.child.text:SetText(spellDescription);
-			local spell = Spell:CreateFromSpellID(spellID);
-			self.historyScroll.spellDataLoadedCancelFunc = spell:ContinueWithCancelOnSpellLoad(function()
-				self.historyScroll.child.text:SetText(spell:GetSpellDescription());
-			end);
+			self.historyScroll.child.text:SetText(spellID and C_Spell.GetSpellDescription(spellID) or spellDescription);
 		end
 		self.raceBG:SetTexture("");
 		self.raceRarity:SetText(RaceName.." - "..ITEM_QUALITY3_DESC);
@@ -491,13 +474,8 @@ function ArchaeologyFrame_UpdateComplete(self)
 					projectButton.artifactName:SetText(name);
 					projectButton.raceIndex =  self.currData.raceIndex;
 					projectButton.projectIndex =  self.currData.projectIndex;
-					ArchaeologyFrame_CancelSpellLoadCallback(projectButton);
 					if rarity == 0 then
-						projectButton.spellDescription = spellDescription;
-						local spell = Spell:CreateFromSpellID(spellID);
-						projectButton.spellDataLoadedCancelFunc = spell:ContinueWithCancelOnSpellLoad(function()
-							projectButton.spellDescription = spell:GetSpellDescription();
-						end);
+						projectButton.spellDescription = spellID and C_Spell.GetSpellDescription(spellID) or spellDescription;
 					else
 						projectButton.spellDescription = description;
 					end

@@ -1,10 +1,9 @@
 local BN_TOAST_TYPE_ONLINE = 1;
 local BN_TOAST_TYPE_OFFLINE = 2;
-local BN_TOAST_TYPE_BROADCAST = 3;
-local BN_TOAST_TYPE_PENDING_INVITES = 4;
-local BN_TOAST_TYPE_NEW_INVITE = 5;
-local BN_TOAST_TYPE_CLUB_INVITATION = 6;
-local BN_TOAST_TYPE_CLUB_FINDER_INVITATION = 7;
+local BN_TOAST_TYPE_PENDING_INVITES = 3;
+local BN_TOAST_TYPE_NEW_INVITE = 4;
+local BN_TOAST_TYPE_CLUB_INVITATION = 5;
+local BN_TOAST_TYPE_CLUB_FINDER_INVITATION = 6;
 
 -- this might already be set in GameModeConstants.lua, depending on WoW Project
 WOW_PROJECT_ID = WOW_PROJECT_ID or WOW_PROJECT_MAINLINE;
@@ -18,7 +17,6 @@ function BNToastMixin:OnLoad()
 		showToastOnline = { "BN_FRIEND_ACCOUNT_ONLINE" },
 		showToastOffline = { "BN_FRIEND_ACCOUNT_OFFLINE" },
 		showToastClubInvitation = { "CLUB_INVITATION_ADDED_FOR_SELF" },
-		showToastBroadcast = { "BN_CUSTOM_MESSAGE_CHANGED" },
 		showToastFriendRequest = { "BN_FRIEND_INVITE_ADDED", "BN_FRIEND_INVITE_LIST_INITIALIZED" },
 	};
 
@@ -50,8 +48,6 @@ function BNToastMixin:OnEvent(event, ...)
 		if not isCompanionApp then
 			self:AddToast(BN_TOAST_TYPE_OFFLINE, friendId);
 		end
-	elseif ( event == "BN_CUSTOM_MESSAGE_CHANGED" ) then
-		self:OnCustomMessageChanged(...);
 	elseif ( event == "BN_FRIEND_INVITE_ADDED" ) then
 		self:AddToast(BN_TOAST_TYPE_NEW_INVITE);
 	elseif ( event == "CLUB_INVITATION_ADDED_FOR_SELF" ) then
@@ -80,11 +76,6 @@ end
 
 function BNToastMixin:OnEnter()
 	AlertFrame_PauseOutAnimation(self);
-
-	if self.toastType == BN_TOAST_TYPE_BROADCAST and self.BottomLine:IsTruncated() then
-		self.TooltipFrame.Text:SetText(self.BottomLine:GetText());
-		self.TooltipFrame:Show();
-	end
 end
 
 function BNToastMixin:OnLeave()
@@ -112,7 +103,7 @@ function BNToastMixin:OnClick()
 
 			FriendsTabHeader:SelectTab(FriendsTabHeader.friendsTabID);
 		end
-	elseif toastType == BN_TOAST_TYPE_ONLINE or toastType == BN_TOAST_TYPE_BROADCAST then
+	elseif toastType == BN_TOAST_TYPE_ONLINE then
 		local accountInfo = C_BattleNet.GetAccountInfoByID(toastData);
 		if accountInfo then --This player may have been removed from our friends list, so we may not have a name.
 			ChatFrameUtil.SendBNetTell(accountInfo.accountName);
@@ -132,12 +123,6 @@ function BNToastMixin:BlockFailed(blockType)
 		StaticPopup_Show("BN_BLOCK_FAILED_TOO_MANY_RID");
 	elseif ( blockType == "CID" ) then
 		StaticPopup_Show("BN_BLOCK_FAILED_TOO_MANY_CID");
-	end
-end
-
-function BNToastMixin:OnCustomMessageChanged(toastData)
-	if toastData then
-		self:AddToast(BN_TOAST_TYPE_BROADCAST, toastData);
 	end
 end
 
@@ -227,12 +212,12 @@ function BNToastMixin:ShowToast()
 				middleLine:SetFormattedText(characterName);
 				middleLine:SetTextColor(FRIENDS_BNET_NAME_COLOR.r, FRIENDS_BNET_NAME_COLOR.g, FRIENDS_BNET_NAME_COLOR.b);
 			end
-		end);
+		end, accountInfo.gameAccountInfo.subIcon);
 		middleLine:Show();
 
 		self.IconTexture:SetTexCoord(0, 0.25, 0.5, 1);
 		topLine:Show();
-		topLine:SetText(FRIENDS_BNET_NAME_COLOR:WrapTextInColorCode(accountInfo.accountName));
+		topLine:SetText(FRIENDS_BNET_NAME_COLOR:WrapTextInColorCode(BNet_GetNameForDisplayByFriendLevel(accountInfo.accountName, accountInfo.friendLevel)));
 		bottomLine:Show();
 		bottomLine:SetText(FRIENDS_GRAY_COLOR:WrapTextInColorCode(BN_TOAST_ONLINE));
 	elseif ( toastType == BN_TOAST_TYPE_OFFLINE ) then
@@ -245,25 +230,9 @@ function BNToastMixin:ShowToast()
 
 		self.IconTexture:SetTexCoord(0, 0.25, 0.5, 1);
 		topLine:Show();
-		topLine:SetFormattedText(FRIENDS_BNET_NAME_COLOR:WrapTextInColorCode(accountInfo.accountName));
+		topLine:SetFormattedText(FRIENDS_BNET_NAME_COLOR:WrapTextInColorCode(BNet_GetNameForDisplayByFriendLevel(accountInfo.accountName, accountInfo.friendLevel)));
 		bottomLine:Show();
 		bottomLine:SetText(BN_TOAST_OFFLINE);
-		bottomLine:SetTextColor(FRIENDS_GRAY_COLOR.r, FRIENDS_GRAY_COLOR.g, FRIENDS_GRAY_COLOR.b);
-		doubleLine:Hide();
-		middleLine:Hide();
-	elseif ( toastType == BN_TOAST_TYPE_BROADCAST ) then
-		local accountInfo = C_BattleNet.GetAccountInfoByID(toastData);
-
-		if not accountInfo or accountInfo.customMessage == "" then
-			return;
-		end
-
-		BNToastFrameIconTexture:SetTexCoord(0, 0.25, 0, 0.5);
-		topLine:Show();
-		topLine:SetText(accountInfo.accountName);
-		topLine:SetTextColor(FRIENDS_BNET_NAME_COLOR.r, FRIENDS_BNET_NAME_COLOR.g, FRIENDS_BNET_NAME_COLOR.b);
-		bottomLine:Show();
-		bottomLine:SetText(accountInfo.customMessage);
 		bottomLine:SetTextColor(FRIENDS_GRAY_COLOR.r, FRIENDS_GRAY_COLOR.g, FRIENDS_GRAY_COLOR.b);
 		doubleLine:Hide();
 		middleLine:Hide();

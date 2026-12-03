@@ -43,10 +43,18 @@ function HousingControlsMixin:UpdateControlVisibility()
 	else
 		self:Show();
 
-		local isOwner =  editorPlayerType == Enum.HouseEditorPlayerType.Owner;
-		self.activeFrame = isOwner and self.OwnerControlFrame or self.VisitorControlFrame;
-		self.VisitorControlFrame:SetActive(not isOwner);
-		self.OwnerControlFrame:SetActive(isOwner);
+		if editorPlayerType == Enum.HouseEditorPlayerType.ShowcaseVisitor then
+			self.activeFrame = self.ShowcaseVisitorControlFrame;
+			self.VisitorControlFrame:SetActive(false);
+			self.OwnerControlFrame:SetActive(false);
+			self.ShowcaseVisitorControlFrame:SetActive(true);
+		else
+			local isOwner =  editorPlayerType == Enum.HouseEditorPlayerType.Owner;
+			self.activeFrame = isOwner and self.OwnerControlFrame or self.VisitorControlFrame;
+			self.VisitorControlFrame:SetActive(not isOwner);
+			self.OwnerControlFrame:SetActive(isOwner);
+			self.ShowcaseVisitorControlFrame:SetActive(false);
+		end
 	end
 
 	self:UpdateButtons();
@@ -113,5 +121,29 @@ function HousingVisitorControlsLayoutMixin:UpdateOwnerInfomation()
 end
 
 function HousingVisitorControlsLayoutMixin:GetButtons()
+	return self.ButtonContainer.Buttons;
+end
+
+HousingShowcaseVisitorControlsLayoutMixin = {};
+
+function HousingShowcaseVisitorControlsLayoutMixin:SetActive(active)
+	self:SetShown(active);
+	if active then
+		self:UpdateOwnerInfomation();
+	end
+end
+
+function HousingShowcaseVisitorControlsLayoutMixin:UpdateOwnerInfomation()
+	local houseInfo = C_Housing.GetCurrentHouseInfo();
+	if not houseInfo then
+		self.OwnerNameText:SetText("");
+		return;
+	end
+
+	self.ownerName = houseInfo.ownerName or "";
+	self.OwnerNameText:SetText(string.format(HOUSING_DASHBOARD_OWNERS_HOUSE, self.ownerName));
+end
+
+function HousingShowcaseVisitorControlsLayoutMixin:GetButtons()
 	return self.ButtonContainer.Buttons;
 end

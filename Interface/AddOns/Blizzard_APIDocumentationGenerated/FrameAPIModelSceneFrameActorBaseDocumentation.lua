@@ -275,6 +275,19 @@ local FrameAPIModelSceneFrameActorBase =
 			},
 		},
 		{
+			Name = "IsShowingFloatingProjectedTextures",
+			Type = "Function",
+
+			Arguments =
+			{
+			},
+
+			Returns =
+			{
+				{ Name = "isShowing", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsShown",
 			Type = "Function",
 
@@ -466,6 +479,21 @@ local FrameAPIModelSceneFrameActorBase =
 			},
 		},
 		{
+			Name = "SetModelByUnitCreatureDisplayID",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "success", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "SetParticleOverrideScale",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -546,6 +574,16 @@ local FrameAPIModelSceneFrameActorBase =
 			Arguments =
 			{
 				{ Name = "scale", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "SetShowFloatingProjectedTextures",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "show", Type = "bool", Nilable = false },
 			},
 		},
 		{

@@ -216,6 +216,16 @@ local FriendList =
 			},
 		},
 		{
+			Name = "GetWhoRaceFilters",
+			Type = "Function",
+			RequiresFriendList = true,
+
+			Returns =
+			{
+				{ Name = "filters", Type = "table", InnerType = "WhoFilter", Nilable = false },
+			},
+		},
+		{
 			Name = "IsFriend",
 			Type = "Function",
 			RequiresFriendList = true,
@@ -327,6 +337,7 @@ local FriendList =
 			{
 				{ Name = "filter", Type = "cstring", Nilable = false },
 				{ Name = "origin", Type = "number", Nilable = true },
+				{ Name = "filters", Type = "SendWhoFilters", Nilable = true },
 			},
 		},
 		{
@@ -405,6 +416,7 @@ local FriendList =
 			Arguments =
 			{
 				{ Name = "sorting", Type = "cstring", Nilable = false },
+				{ Name = "ascending", Type = "bool", Nilable = true },
 			},
 		},
 	},
@@ -458,22 +470,6 @@ local FriendList =
 			{
 				{ Name = "suppressNotification", Type = "bool", Nilable = false, Default = false },
 			},
-		},
-		{
-			Name = "BnCustomMessageChanged",
-			Type = "Event",
-			LiteralName = "BN_CUSTOM_MESSAGE_CHANGED",
-			SynchronousEvent = true,
-			Payload =
-			{
-				{ Name = "id", Type = "number", Nilable = true },
-			},
-		},
-		{
-			Name = "BnCustomMessageLoaded",
-			Type = "Event",
-			LiteralName = "BN_CUSTOM_MESSAGE_LOADED",
-			SynchronousEvent = true,
 		},
 		{
 			Name = "BnDisconnected",
@@ -648,6 +644,25 @@ local FriendList =
 				{ Name = "dnd", Type = "bool", Nilable = false },
 				{ Name = "afk", Type = "bool", Nilable = false },
 				{ Name = "rafLinkType", Type = "RafLinkType", Nilable = false },
+			},
+		},
+		{
+			Name = "SendWhoFilters",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "classIDs", Type = "table", InnerType = "number", Nilable = false },
+				{ Name = "raceIDs", Type = "table", InnerType = "number", Nilable = false },
+				{ Name = "uiMapIDs", Type = "table", InnerType = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "WhoFilter",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "name", Type = "string", Nilable = false },
+				{ Name = "ID", Type = "number", Nilable = false },
 			},
 		},
 		{

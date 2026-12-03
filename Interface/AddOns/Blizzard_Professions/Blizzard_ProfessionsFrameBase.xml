@@ -1,0 +1,14 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Button name="ProfessionsFrameTabTemplate" inherits="TabSystemButtonTemplate" virtual="true"/>
+
+	<Frame name="ProfessionsFrameBase" mixin="ProfessionsMixin" inherits="PortraitFrameTemplate, TabSystemOwnerTemplate" parent="UIParent" toplevel="true" hidden="true" enableMouse="true" virtual="true">
+
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+			<!-- OnUpdate set dynamically -->
+		</Scripts>
+	</Frame>
+</Ui>

@@ -1,5 +1,4 @@
-## Title: Blizzard API Documentation
-## Author: Blizzard Entertainment
+## Title: Blizzard_APIDocumentation
 ## LoadOnDemand: 1
 ## AllowLoad: Both
 

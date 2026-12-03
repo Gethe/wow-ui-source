@@ -62,6 +62,32 @@ local MythicPlusInfo =
 			},
 		},
 		{
+			Name = "GetEstimatedPercentile",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Gets the player's estimated leaderboard percentile for a specialization as a fraction, where 0.032 = top 3.2%. Returns nil when no estimate is available." },
+
+			Arguments =
+			{
+				{ Name = "specID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "percentile", Type = "number", Nilable = true },
+			},
+		},
+		{
+			Name = "GetEstimatedRatingThresholds",
+			Type = "Function",
+			Documentation = { "Gets the estimated ratings needed to reach each top percentile of the Mythic+ leaderboard, for each of the player's specializations." },
+
+			Returns =
+			{
+				{ Name = "thresholds", Type = "table", InnerType = "MythicPlusRatingThreshold", Nilable = false },
+			},
+		},
+		{
 			Name = "GetLastWeeklyBestInformation",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -196,6 +222,26 @@ local MythicPlusInfo =
 			},
 		},
 		{
+			Name = "GetSeasonRatingAchievements",
+			Type = "Function",
+			Documentation = { "Gets the current season's Keystone achievement track, ordered by required rating." },
+
+			Returns =
+			{
+				{ Name = "achievements", Type = "table", InnerType = "MythicPlusRatingAchievement", Nilable = false },
+			},
+		},
+		{
+			Name = "GetSeasonRatingRewards",
+			Type = "Function",
+			Documentation = { "Gets the seasonal rewards for finishing in the top percentiles of the Mythic+ leaderboard, ordered from the rarest tier to the most common." },
+
+			Returns =
+			{
+				{ Name = "rewards", Type = "table", InnerType = "MythicPlusRatingRewardInfo", Nilable = false },
+			},
+		},
+		{
 			Name = "GetWeeklyBestForMap",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -271,6 +317,13 @@ local MythicPlusInfo =
 				{ Name = "level", Type = "number", Nilable = false },
 			},
 		},
+		{
+			Name = "MythicPlusRatingRewardInfoUpdated",
+			Type = "Event",
+			LiteralName = "MYTHIC_PLUS_RATING_REWARD_INFO_UPDATED",
+			SynchronousEvent = true,
+			Documentation = { "Fires when the seasonal rating rewards, estimated rating thresholds or estimated percentiles change." },
+		},
 	},
 
 	Tables =
@@ -318,6 +371,35 @@ local MythicPlusInfo =
 				{ Name = "name", Type = "string", Nilable = true },
 				{ Name = "specID", Type = "number", Nilable = false },
 				{ Name = "classID", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "MythicPlusRatingAchievement",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "achievementID", Type = "number", Nilable = false },
+				{ Name = "requiredRating", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "MythicPlusRatingRewardInfo",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "percentCutoff", Type = "number", Nilable = false },
+				{ Name = "isSpecializationScoped", Type = "bool", Nilable = false },
+				{ Name = "rewardName", Type = "string", Nilable = false },
+			},
+		},
+		{
+			Name = "MythicPlusRatingThreshold",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "specID", Type = "number", Nilable = false },
+				{ Name = "percentCutoff", Type = "number", Nilable = false },
+				{ Name = "rating", Type = "number", Nilable = false },
 			},
 		},
 		{

@@ -9,7 +9,7 @@ local ChatShared =
 			{
 				{ Name = "prefix", Type = "cstring", Nilable = false },
 				{ Name = "message", Type = "cstring", Nilable = false },
-				{ Name = "chatType", Type = "cstring", Nilable = true, Documentation = { "ChatType, defaults to SLASH_CMD_PARTY." } },
+				{ Name = "chatType", Type = "ChatType", Nilable = false, Default = "PARTY" },
 				{ Name = "target", Type = "cstring", Nilable = true, Documentation = { "Only applies for targeted channels" } },
 			},
 		},

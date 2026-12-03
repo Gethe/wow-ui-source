@@ -114,6 +114,16 @@ local Unit =
 			},
 		},
 		{
+			Name = "GetNumBossTokens",
+			Type = "Function",
+			Documentation = { "We have a maximum number of bosses and this is important for Lua to know how many bosses to check for." },
+
+			Returns =
+			{
+				{ Name = "numBossTokens", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "GetUnitChargedPowerPoints",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -533,6 +543,15 @@ local Unit =
 			},
 		},
 		{
+			Name = "RegionalUniqueNamesEnabled",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "ReportPlayerIsPVPAFK",
 			Type = "Function",
 			HasRestrictions = true,
@@ -593,6 +612,7 @@ local Unit =
 				{ Name = "unit", Type = "UnitToken", Nilable = false },
 				{ Name = "style", Type = "CursorStyle", Nilable = true },
 				{ Name = "includeLowPriority", Type = "bool", Nilable = true },
+				{ Name = "preferGamepadIcon", Type = "bool", Nilable = true },
 			},
 
 			Returns =
@@ -683,6 +703,7 @@ local Unit =
 			{
 				{ Name = "attackSpeed", Type = "number", Nilable = false },
 				{ Name = "offhandAttackSpeed", Type = "number", Nilable = true },
+				{ Name = "rangedAttackSpeed", Type = "number", Nilable = true },
 			},
 		},
 		{
@@ -1055,6 +1076,23 @@ local Unit =
 			},
 		},
 		{
+			Name = "UnitDefenseSkill",
+			Type = "Function",
+			SecretWhenUnitStatsRestricted = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "base", Type = "number", Nilable = false },
+				{ Name = "modifier", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "UnitDetailedThreatSituation",
 			Type = "Function",
 			MayReturnNothing = true,
@@ -1071,9 +1109,9 @@ local Unit =
 			{
 				{ Name = "isTanking", Type = "bool", Nilable = false },
 				{ Name = "status", Type = "number", Nilable = false },
-				{ Name = "scaledPercentage", Type = "number", Nilable = false },
-				{ Name = "rawPercentage", Type = "number", Nilable = false },
-				{ Name = "rawThreat", Type = "number", Nilable = false },
+				{ Name = "scaledPercentage", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
+				{ Name = "rawPercentage", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
+				{ Name = "rawThreat", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
 			},
 		},
 		{
@@ -1195,7 +1233,7 @@ local Unit =
 		{
 			Name = "UnitFullName",
 			Type = "Function",
-			SecretWhenUnitIdentityRestricted = true,
+			SecretWhenUnitNameIdentityRestricted = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1241,6 +1279,7 @@ local Unit =
 			Name = "UnitGetIncomingHeals",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1258,6 +1297,7 @@ local Unit =
 			Name = "UnitGetTotalAbsorbs",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1274,6 +1314,7 @@ local Unit =
 			Name = "UnitGetTotalHealAbsorbs",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1331,6 +1372,52 @@ local Unit =
 			Returns =
 			{
 				{ Name = "result", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitHasEffectivelyTankAura",
+			Type = "Function",
+			SecretWhenUnitIdentityRestricted = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = true },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitHasLootInteraction",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitHasMouseoverHighlight",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -1398,6 +1485,7 @@ local Unit =
 			Name = "UnitHealthMax",
 			Type = "Function",
 			SecretWhenUnitHealthMaxRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1414,6 +1502,7 @@ local Unit =
 			Name = "UnitHealthMissing",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Result of UnitHealthMax() - UnitHealth()" },
 
@@ -1433,6 +1522,7 @@ local Unit =
 			Type = "Function",
 			SecretWhenCurveSecret = true,
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Returns percent of health remaining - can be scaled via a curve for display purposes" },
 
@@ -1452,6 +1542,7 @@ local Unit =
 			Name = "UnitHealth",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1995,6 +2086,21 @@ local Unit =
 			},
 		},
 		{
+			Name = "UnitIsInInteractRange",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "UnitIsInMyGuild",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -2433,7 +2539,7 @@ local Unit =
 		{
 			Name = "UnitNameUnmodified",
 			Type = "Function",
-			SecretWhenUnitIdentityRestricted = true,
+			SecretWhenUnitNameIdentityRestricted = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2528,6 +2634,7 @@ local Unit =
 			Name = "UnitPartialPower",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2546,6 +2653,7 @@ local Unit =
 			Name = "UnitPercentHealthFromGUID",
 			Type = "Function",
 			SecretReturns = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenTainted",
 
 			Arguments =
@@ -2643,6 +2751,7 @@ local Unit =
 			Name = "UnitPower",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2655,6 +2764,25 @@ local Unit =
 			Returns =
 			{
 				{ Name = "power", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitPowerAfterPredictedCost",
+			Type = "Function",
+			SecretWhenUnitPredictedPowerCostRestricted = true,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Current power minus the predicted cost of the unit's current non-channeled spellcast. Not clamped; may be negative." },
+
+			Arguments =
+			{
+				{ Name = "unitToken", Type = "UnitTokenPvPRestrictedForAddOns", Nilable = false },
+				{ Name = "powerType", Type = "PowerType", Nilable = true, Documentation = { "If nil, the unit's current display power type is used." } },
+				{ Name = "unmodified", Type = "bool", Nilable = false, Default = false },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "number", Nilable = false },
 			},
 		},
 		{
@@ -2712,6 +2840,7 @@ local Unit =
 			Name = "UnitPowerMax",
 			Type = "Function",
 			SecretWhenUnitPowerMaxRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2730,6 +2859,7 @@ local Unit =
 			Name = "UnitPowerMissing",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Result of UnitPowerMax() - UnitPower()" },
 
@@ -2750,6 +2880,7 @@ local Unit =
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
 			SecretWhenCurveSecret = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Queries the percent of power remaining, optionally evaluating it against a supplied curve." },
 
@@ -2785,6 +2916,25 @@ local Unit =
 				{ Name = "rgbX", Type = "number", Nilable = false },
 				{ Name = "rgbY", Type = "number", Nilable = false },
 				{ Name = "rgbZ", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitPredictedPowerCost",
+			Type = "Function",
+			SecretWhenUnitPredictedPowerCostRestricted = true,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Predicted power cost of the unit's current non-channeled cast. Zero if not casting, if the spell has no cost of this type, or if the unit isn't the player, pet, or vehicle., Recalculated from current power on each call, so it may drift mid-cast. Cache at cast start for a fixed value." },
+
+			Arguments =
+			{
+				{ Name = "unitToken", Type = "UnitTokenPvPRestrictedForAddOns", Nilable = false },
+				{ Name = "powerType", Type = "PowerType", Nilable = true, Documentation = { "If nil, the unit's current display power type is used." } },
+				{ Name = "unmodified", Type = "bool", Nilable = false, Default = false },
+			},
+
+			Returns =
+			{
+				{ Name = "cost", Type = "number", Nilable = false },
 			},
 		},
 		{
@@ -2922,6 +3072,26 @@ local Unit =
 			},
 		},
 		{
+			Name = "UnitResistance",
+			Type = "Function",
+			SecretWhenUnitIdentityRestricted = true,
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+				{ Name = "damageClass", Type = "Damageclass", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "baseResistance", Type = "number", Nilable = false },
+				{ Name = "realResistance", Type = "number", Nilable = false },
+				{ Name = "effectiveResistance", Type = "number", Nilable = false },
+				{ Name = "bonusResistance", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "UnitSelectionColor",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -3055,6 +3225,7 @@ local Unit =
 		{
 			Name = "UnitSpellTargetName",
 			Type = "Function",
+			MayReturnNothing = true,
 			SecretReturns = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "If the unit is currently casting a spell, returns the name of the spell's target unit. Returns nil if the unit is not casting a spell or the spell has no target." },
@@ -3066,12 +3237,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "targetName", Type = "cstring", Nilable = false },
+				{ Name = "targetName", Type = "string", Nilable = false },
 			},
 		},
 		{
 			Name = "UnitStagger",
 			Type = "Function",
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -3152,6 +3324,7 @@ local Unit =
 			Name = "UnitThreatPercentageOfLead",
 			Type = "Function",
 			SecretWhenUnitThreatValuesRestricted = true,
+			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -3243,6 +3416,21 @@ local Unit =
 			Returns =
 			{
 				{ Name = "result", Type = "number", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitUsesAmmo",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "result", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -3717,6 +3905,7 @@ local Unit =
 				{ Name = "agilityDelta", Type = "number", Nilable = false },
 				{ Name = "staminaDelta", Type = "number", Nilable = false },
 				{ Name = "intellectDelta", Type = "number", Nilable = false },
+				{ Name = "spiritDelta", Type = "number", Nilable = false },
 			},
 		},
 		{
@@ -4049,7 +4238,7 @@ local Unit =
 				{ Name = "unitTarget", Type = "UnitTokenVariant", Nilable = false },
 				{ Name = "event", Type = "cstring", Nilable = false },
 				{ Name = "flagText", Type = "cstring", Nilable = false },
-				{ Name = "amount", Type = "number", Nilable = false },
+				{ Name = "amount", Type = "number", Nilable = false, SecretValue = true },
 				{ Name = "schoolMask", Type = "number", Nilable = false },
 			},
 		},
@@ -4153,6 +4342,16 @@ local Unit =
 			LiteralName = "UNIT_FORM_CHANGED",
 			SynchronousEvent = true,
 			UniqueEvent = true,
+			Payload =
+			{
+				{ Name = "unitTarget", Type = "UnitTokenVariant", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitHappiness",
+			Type = "Event",
+			LiteralName = "UNIT_HAPPINESS",
+			SynchronousEvent = true,
 			Payload =
 			{
 				{ Name = "unitTarget", Type = "UnitTokenVariant", Nilable = false },
@@ -4323,6 +4522,16 @@ local Unit =
 			Name = "UnitPetExperience",
 			Type = "Event",
 			LiteralName = "UNIT_PET_EXPERIENCE",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "unitTarget", Type = "UnitTokenVariant", Nilable = false },
+			},
+		},
+		{
+			Name = "UnitPetTrainingPoints",
+			Type = "Event",
+			LiteralName = "UNIT_PET_TRAINING_POINTS",
 			SynchronousEvent = true,
 			Payload =
 			{
@@ -4797,9 +5006,9 @@ local Unit =
 		{
 			Name = "PhaseReason",
 			Type = "Enumeration",
-			NumValues = 5,
+			NumValues = 6,
 			MinValue = 0,
-			MaxValue = 4,
+			MaxValue = 5,
 			Fields =
 			{
 				{ Name = "Phasing", Type = "PhaseReason", EnumValue = 0 },
@@ -4807,6 +5016,7 @@ local Unit =
 				{ Name = "WarMode", Type = "PhaseReason", EnumValue = 2 },
 				{ Name = "ChromieTime", Type = "PhaseReason", EnumValue = 3 },
 				{ Name = "TimerunningHwt", Type = "PhaseReason", EnumValue = 4 },
+				{ Name = "RuleSet", Type = "PhaseReason", EnumValue = 5 },
 			},
 		},
 		{

@@ -5,7 +5,10 @@ local ExpertDecorModeShownEvents =
 	"HOUSING_EXPERT_MODE_HOVERED_TARGET_CHANGED",
 	"HOUSING_DECOR_PRECISION_MANIPULATION_STATUS_CHANGED",
 	"HOUSING_DECOR_PRECISION_MANIPULATION_EVENT",
+	"HOUSING_DECOR_GROUP_TOGGLED",
 	"UPDATE_BINDINGS",
+	"HOUSING_DECOR_PLACE_FAILURE",
+	"HOUSING_DECOR_COPY_RESPONSE",
 };
 
 HouseEditorExpertDecorModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
@@ -42,6 +45,7 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		self:UpdateShownInstructions();
 		local forceUpdateState = true;
 		self:UpdateActiveSubmode(C_HousingExpertMode.GetPrecisionSubmode(), forceUpdateState);
+		self:UpdateMultiSelectVisibility();
 
 		local anythingSelect, targetType = ...;
 		if anythingSelect and targetType == Enum.HousingExpertModeTargetType.Decor then
@@ -60,15 +64,36 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		else
 			GameTooltip:Hide();
 		end
+		self:UpdateShownInstructions();
 	elseif event == "HOUSING_DECOR_PRECISION_MANIPULATION_STATUS_CHANGED" then
 		self.isManipulating = ...;
 		self:UpdateShownInstructions();
+		self:UpdateMultiSelectVisibility();
+	elseif event == "HOUSING_DECOR_PLACE_FAILURE" then
+		local result = ...;
+		local errStr = HousingResultToErrorText[result];
+		if errStr then
+			UIErrorsFrame:AddExternalErrorMessage(errStr);
+		end
+		PlaySound(SOUNDKIT.HOUSING_INVALID_PLACEMENT);
 	elseif event == "UPDATE_BINDINGS" then
+		self:UpdateCombinedInstructions();
 		self:UpdateKeybinds();
 	elseif event == "HOUSING_DECOR_PRECISION_MANIPULATION_EVENT" then
 		local manipulatorEvent = ...;
 		self:HandleManipulatorEvent(manipulatorEvent);
+	elseif event == "HOUSING_DECOR_GROUP_TOGGLED" then
+		local isGrouped = ...;
+		-- Can't use C_HousingDecor.IsSelectionGrouped because it won't return true until after the grouping processes on the server
+		-- So have to have the UI be predictive about it, like for every other kind of moving/placing
+		self.Instructions.GroupInstruction:SetActive(isGrouped);
+	elseif event == "HOUSING_DECOR_COPY_RESPONSE" then
+		self:UpdateShownInstructions();
 	end
+end
+
+function HouseEditorExpertDecorModeMixin:UpdateMultiSelectVisibility()
+	self:GetParent().MultiSelectFrame:SetShown(not self.isManipulating);
 end
 
 function HouseEditorExpertDecorModeMixin:OnShow()
@@ -83,6 +108,8 @@ function HouseEditorExpertDecorModeMixin:OnShow()
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorBasicAndExpertDecorMode);
 
 	self.PlacedDecorListButton:Show();
+
+	self:UpdateMultiSelectVisibility();
 end
 
 function HouseEditorExpertDecorModeMixin:OnHide()
@@ -92,6 +119,7 @@ function HouseEditorExpertDecorModeMixin:OnHide()
 	self:StopLoopingSound();
 	self.PlacedDecorListButton:Hide();
 	self.PlacedDecorList:Hide();
+	self:GetParent().MultiSelectFrame:Hide();
 end
 
 function HouseEditorExpertDecorModeMixin:HandleManipulatorEvent(manipulatorEvent)
@@ -157,25 +185,55 @@ function HouseEditorExpertDecorModeMixin:UpdateActiveSubmode(activeSubmode, forc
 end
 
 function HouseEditorExpertDecorModeMixin:UpdateShownInstructions()
-	local isTargetSelected = C_HousingExpertMode.IsDecorSelected() or C_HousingExpertMode.IsHouseExteriorSelected();
+	local anythingIsSelected = C_HousingExpertMode.IsAnythingSelected();
+	local isDecorSelected = anythingIsSelected and C_HousingExpertMode.IsDecorSelected();
 	local isManipulating = self.isManipulating;
 	local activeSubmode = C_HousingExpertMode.GetPrecisionSubmode();
 
-	self:SetInstructionShown(self.Instructions.UnselectedInstructions, not isTargetSelected and not isManipulating, activeSubmode);
-	self:SetInstructionShown(self.Instructions.SelectedInstructions, isTargetSelected and not isManipulating, activeSubmode);
+	self:SetInstructionShown(self.Instructions.UnselectedInstructions, not anythingIsSelected and not isManipulating, activeSubmode);
+	self:SetInstructionShown(self.Instructions.SelectedInstructions, anythingIsSelected and not isManipulating, activeSubmode);
 	self:SetInstructionShown(self.Instructions.ManipulatingInstructions, isManipulating, activeSubmode);
-	self:SetInstructionShown(self.Instructions.SelectedOrManipulatingInstructions, isTargetSelected or isManipulating, activeSubmode);
+	self:SetInstructionShown(self.Instructions.SelectedOrManipulatingInstructions, anythingIsSelected or isManipulating, activeSubmode);
 
-	if self.Instructions.RemoveInstruction then
-		local shouldShowRemove = false;
-		if C_HousingExpertMode.IsDecorSelected() then
-			local info = C_HousingExpertMode.GetSelectedDecorInfo();
-			shouldShowRemove = not info or info.canBeRemoved;
-		end
-		self.Instructions.RemoveInstruction:SetShown(shouldShowRemove);
+	local shouldShowRemove = false;
+	if isDecorSelected then
+		local info = C_HousingExpertMode.GetSelectedDecorInfo();
+		shouldShowRemove = not info or info.canBeRemoved;
 	end
+	self.Instructions.RemoveInstruction:SetShown(shouldShowRemove);
+
+	local showGroupToggle = isDecorSelected and C_HousingDecor.CanSelectionBeGrouped();
+	self.Instructions.GroupInstruction:SetActive(showGroupToggle and C_HousingDecor.IsSelectionGrouped());
+	self.Instructions.GroupInstruction:SetShown(showGroupToggle);
+	
+	-- Copying can be done when hovering OR selecting a valid decor
+	self.Instructions.CopyInstruction:SetShown(C_HousingDecor.CanCopyTargetDecor());
+	self.Instructions.PasteInstruction:SetShown(C_HousingDecor.HasCopiedDecor());
+
+	self:UpdateCombinedInstructions();
 
 	self.Instructions:UpdateLayout();
+end
+
+local ArrowKeyOptions = {
+	["LEFT"] = true,
+	["RIGHT"] = true,
+	["UP"] = true,
+	["DOWN"] = true,
+};
+function HouseEditorExpertDecorModeMixin:UpdateCombinedInstructions()
+	local isTargetSelected = C_HousingExpertMode.IsDecorSelected() or C_HousingExpertMode.IsHouseExteriorSelected();
+	local activeSubmode = C_HousingExpertMode.GetPrecisionSubmode();
+
+	if isTargetSelected and activeSubmode == Enum.HousingPrecisionSubmode.Translate then
+		local horizontalMoveInstructions = {
+			self.Instructions.MoveForwardInstruction,
+			self.Instructions.MoveBackInstruction,
+			self.Instructions.MoveLeftInstruction,
+			self.Instructions.MoveRightInstruction,
+		};
+		self.Instructions:UpdateCombinedInstructions(horizontalMoveInstructions, self.Instructions.MoveCombinedInstruction, ArrowKeyOptions);
+	end
 end
 
 function HouseEditorExpertDecorModeMixin:SetInstructionShown(instructionSet, shouldShow, activeSubmode)
@@ -188,22 +246,19 @@ end
 
 function HouseEditorExpertDecorModeMixin:ShowDecorInstanceTooltip(decorInstanceInfo)
 	GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
-	GameTooltip_SetTitle(GameTooltip, decorInstanceInfo.name);
+	self:AddDecorInstanceTooltipTitle(GameTooltip, decorInstanceInfo);
 
-	if decorInstanceInfo.canAttachPet then
-		local petName = HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(DECOR_INSTANCE_TOOLTIP_PET_BED_UNASSIGNED);
-		local assignedPetName = C_HousingDecor.GetDecorAssignedPetName(decorInstanceInfo.decorGUID);
-		if assignedPetName then
-			petName = assignedPetName;
-		end
-		GameTooltip_AddNormalLine(GameTooltip, string.format(DECOR_INSTANCE_TOOLTIP_PET_BED, petName));
+	local anyText = self:TryAddDecorInstanceTooltipPetBedLines(GameTooltip, decorInstanceInfo);
+
+	anyText = self:TryAddDecorInstanceTooltipAdvancedLines(GameTooltip, decorInstanceInfo) or anyText;
+
+	if decorInstanceInfo.groupID then
+		self:MaybeAddTooltipSpacer(GameTooltip, anyText);
+		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, LIGHTBLUE_FONT_COLOR);
+		anyText = true;
 	end
-	
-	if decorInstanceInfo.isLocked then
-		GameTooltip_AddErrorLine(GameTooltip, ERR_HOUSING_DECOR_LOCKED);
-	elseif not decorInstanceInfo.canBeRemoved then
-		GameTooltip_AddErrorLine(GameTooltip, HOUSING_DECOR_CANNOT_REMOVE);
-	end
+
+	self:TryAddDecorInstanceTooltipLockedLines(GameTooltip, decorInstanceInfo, anyText);
 
 	GameTooltip:Show();
 	return GameTooltip;

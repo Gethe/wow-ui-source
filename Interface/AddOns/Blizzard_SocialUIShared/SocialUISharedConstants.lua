@@ -8,7 +8,6 @@ SocialUITabType = EnumUtil.MakeEnum(
 );
 
 SocialUISideWindowType = EnumUtil.MakeEnum(
-	"BattleNetBroadcastFrame",
 	"BattleNetUnavailableNoticeFrame",
 	"IgnoreListFrame",
 	"RaidInfoFrame"

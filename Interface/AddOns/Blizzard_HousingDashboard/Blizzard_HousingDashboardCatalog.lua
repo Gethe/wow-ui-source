@@ -29,6 +29,7 @@ function HousingCatalogFrameMixin:OneTimeInit()
 	self.OptionsContainer:SetEntryDisplayContextGetter(function()
 		return {
 			showMarketInfo = false,
+			showBuyFromUIInfo = true,
 			showVariantStacks = false,
 			showDestroyOptions = false,
 			showTrackingOptions = true

@@ -5,9 +5,9 @@ local BattlepayConstants =
 		{
 			Name = "BulkPurchaseResult",
 			Type = "Enumeration",
-			NumValues = 8,
+			NumValues = 11,
 			MinValue = 0,
-			MaxValue = 7,
+			MaxValue = 10,
 			Fields =
 			{
 				{ Name = "ResultOk", Type = "BulkPurchaseResult", EnumValue = 0 },
@@ -18,6 +18,9 @@ local BattlepayConstants =
 				{ Name = "ResultSystemDisabled", Type = "BulkPurchaseResult", EnumValue = 5 },
 				{ Name = "ResultInsufficientFunds", Type = "BulkPurchaseResult", EnumValue = 6 },
 				{ Name = "ResultPurchaseTimeout", Type = "BulkPurchaseResult", EnumValue = 7 },
+				{ Name = "ResultInvalidCurrencyType", Type = "BulkPurchaseResult", EnumValue = 8 },
+				{ Name = "ResultFailedServerValidation", Type = "BulkPurchaseResult", EnumValue = 9 },
+				{ Name = "ResultFailedServerValidationMissingAchievement", Type = "BulkPurchaseResult", EnumValue = 10 },
 			},
 		},
 		{
@@ -174,7 +177,7 @@ local BattlepayConstants =
 		{
 			Name = "VasTransactionPurchaseResult",
 			Type = "Enumeration",
-			NumValues = 145,
+			NumValues = 146,
 			MinValue = 0,
 			MaxValue = 20097,
 			Fields =
@@ -235,7 +238,8 @@ local BattlepayConstants =
 				{ Name = "ProxyCharacterHasWoWToken", Type = "VasTransactionPurchaseResult", EnumValue = 53 },
 				{ Name = "ProxyTooBusyBackOff", Type = "VasTransactionPurchaseResult", EnumValue = 54 },
 				{ Name = "ProxyAccountDataTooBig", Type = "VasTransactionPurchaseResult", EnumValue = 55 },
-				{ Name = "EndProxyErrors", Type = "VasTransactionPurchaseResult", EnumValue = 56 },
+				{ Name = "ProxyNoMixedAlliance", Type = "VasTransactionPurchaseResult", EnumValue = 56 },
+				{ Name = "EndProxyErrors", Type = "VasTransactionPurchaseResult", EnumValue = 57 },
 				{ Name = "BeginDbErrors", Type = "VasTransactionPurchaseResult", EnumValue = 20010 },
 				{ Name = "DbRealmNotEligible", Type = "VasTransactionPurchaseResult", EnumValue = 20011 },
 				{ Name = "DbCannotMoveGuildmaster", Type = "VasTransactionPurchaseResult", EnumValue = 20012 },

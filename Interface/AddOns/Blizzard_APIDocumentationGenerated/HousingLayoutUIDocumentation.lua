@@ -428,6 +428,17 @@ local HousingLayoutUI =
 	Events =
 	{
 		{
+			Name = "HousingCurrentRoomChanged",
+			Type = "Event",
+			LiteralName = "HOUSING_CURRENT_ROOM_CHANGED",
+			SynchronousEvent = true,
+			Documentation = { "Fires when the player moves into a different room while in a House Interior; The polling frequency for this is limited for performance, so might not fire the instant the player crosses a threshold" },
+			Payload =
+			{
+				{ Name = "currentRoomGUID", Type = "WOWGUID", Nilable = false, Documentation = { "GUID for the room the player is currently standing in; Does NOT reflect any rooms being selected or hovered in Layout Mode" } },
+			},
+		},
+		{
 			Name = "HousingLayoutDoorSelected",
 			Type = "Event",
 			LiteralName = "HOUSING_LAYOUT_DOOR_SELECTED",

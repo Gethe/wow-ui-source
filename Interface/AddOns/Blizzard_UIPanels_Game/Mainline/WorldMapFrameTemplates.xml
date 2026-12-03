@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<Button name="WorldMapBountyBoardTabTemplate" virtual="true">
 		<Size x="44" y="44" />
@@ -199,6 +198,9 @@
 
 	<Frame name="WorldMapActionButtonTemplate" frameStrata="HIGH" secureMixin="WorldMapActionButtonMixin" virtual="true">
 		<Size x="101" y="86" />
+		<KeyValues>
+			<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+		</KeyValues>
 		<Layers>
 			<Layer level="ARTWORK" textureSubLevel="1">
 				<Texture parentKey="ActionFrameTexture" atlas="worldquest-followerabilityframe" useAtlasSize="true">

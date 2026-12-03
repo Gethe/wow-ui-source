@@ -85,7 +85,6 @@ function HousingUpgradeFrameMixin:OnHouseSelected(houseInfoID)
 	local houseInfo = self.houseList[houseInfoID];
 	if houseInfo then
 		self.houseInfo = houseInfo;
-		self.TeleportToHouseButton:SetHouseInfo(houseInfo);
 	
 		local bgAtlasPrefix = "housing-dashboard-bg-";
 		local bgAtlasSuffix = C_Housing.GetNeighborhoodTextureSuffix(houseInfo.neighborhoodGUID);
@@ -336,110 +335,6 @@ function HouseUpgradeLevelFrameMixin:Refresh(actualLevel, displayLevel, selected
 		self.Plaque:SetAtlas("house-upgrade-reward-level-plaque-incomplete");
 		self.Level:SetTextColor(WHITE_FONT_COLOR:GetRGB());
 	end
-end
-
-HousingTeleportToHouseMixin = {};
-
-local TeleportToHouseEvents = {
-	"HOUSE_PLOT_ENTERED",
-	"HOUSE_PLOT_EXITED",
-	"SPELL_UPDATE_COOLDOWN",
-};
-
-local cooldownFormatter = CreateFromMixins(SecondsFormatterMixin);
-cooldownFormatter:Init(
-	60, --format with approximate under 1 minute ( < 1 minute )
-	SecondsFormatter.Abbreviation.None,
-	SecondsFormatterConstants.DontRoundUpLastUnit, 
-	SecondsFormatterConstants.DontConvertToLower);
-cooldownFormatter:SetMinInterval(SecondsFormatter.Interval.Minutes);
-
-function HousingTeleportToHouseMixin:OnLoad()
-	FrameUtil.RegisterFrameForEvents(self, TeleportToHouseEvents);
-	self:UpdateState();
-end
-
-function HousingTeleportToHouseMixin:OnEvent(event, ...)
-	if event == "HOUSE_PLOT_ENTERED" or event == "HOUSE_PLOT_EXITED" or event == "SPELL_UPDATE_COOLDOWN" then
-		self:UpdateState();
-	end
-end
-
-function HousingTeleportToHouseMixin:OnClick()
-	if self.houseInfo then
-		if self.teleportToPlot then
-			C_Housing.TeleportHome(self.houseInfo.neighborhoodGUID, self.houseInfo.houseGUID, self.houseInfo.plotID);
-		else
-			C_Housing.ReturnAfterVisitingHouse();
-		end
-	end
-	PlaySound(SOUNDKIT.HOUSING_HOUSE_UPGRADES_TELEPORT_HOME);
-end
-
-function HousingTeleportToHouseMixin:OnMouseDown()
-	self.Icon:SetPoint("CENTER", 1, -1);
-end
-
-function HousingTeleportToHouseMixin:OnMouseUp()
-	self.Icon:SetPoint("CENTER",0, 0);
-end
-
-function HousingTeleportToHouseMixin:SetHouseInfo(houseInfo)
-	self.houseInfo = houseInfo;
-	self:UpdateState();
-end
-
-function HousingTeleportToHouseMixin:UpdateCooldown()
-	local cooldownInfo = C_Housing.GetVisitCooldownInfo();
-	self.cooldownInfo = cooldownInfo;
-	if cooldownInfo and cooldownInfo.isEnabled and self.teleportToPlot then
-		self.Cooldown:SetCooldown(cooldownInfo.startTime, cooldownInfo.duration, cooldownInfo.modRate);
-	else
-		self.Cooldown:Clear();
-	end
-end
-
-function HousingTeleportToHouseMixin:UpdateState()
-	self.teleportToPlot = true;
-	if C_HousingNeighborhood.CanReturnAfterVisitingHouse() then
-		local currentNeighborhoodGUID = C_Housing.GetCurrentNeighborhoodGUID();
-		if currentNeighborhoodGUID and self.houseInfo and currentNeighborhoodGUID == self.houseInfo.neighborhoodGUID then
-			self.teleportToPlot = false;
-		end
-	end
-	if self.teleportToPlot then
-		self.Icon:SetAtlas("dashboard-panel-homestone-teleport-button");
-		self.Icon:SetDesaturated(not self.houseInfo);
-	else
-		self.Icon:SetAtlas("dashboard-panel-homestone-teleport-out-button");
-		self.Icon:SetDesaturated(false);
-	end
-	self:UpdateCooldown();
-end
-
-function HousingTeleportToHouseMixin:OnEnter()
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	if self.teleportToPlot then
-		if self.houseInfo then
-			GameTooltip_AddHighlightLine(GameTooltip, HOUSING_DASHBOARD_TELEPORT_TO_PLOT);
-			if self.cooldownInfo and self.cooldownInfo.isEnabled then
-				local timeLeft = self.cooldownInfo.duration - (GetTime() - self.cooldownInfo.startTime);
-				if timeLeft > 0 then
-					GameTooltip_AddNormalLine(GameTooltip, COOLDOWN_REMAINING.." "..cooldownFormatter:Format(timeLeft));
-				end
-			end
-		else
-			GameTooltip_AddErrorLine(GameTooltip, HOUSING_DASHBOARD_NO_HOUSE_SELECTED);
-		end
-	else
-		GameTooltip_AddHighlightLine(GameTooltip, HOUSING_DASHBOARD_RETURN);
-	end
-	
-	GameTooltip:Show();
-end
-
-function HousingTeleportToHouseMixin:OnLeave()
-	GameTooltip:Hide();
 end
 
 HouseUpgradeRewardFrameMixin = {};

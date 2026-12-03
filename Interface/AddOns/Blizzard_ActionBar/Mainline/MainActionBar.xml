@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<CheckButton name="MainBarActionBarButtonTemplate" inherits="ActionBarButtonTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="showButtonArt" value="true" type="boolean"/>
@@ -45,7 +44,7 @@
 			<KeyValue key="skipAutomaticPositioning" value="ACTION_BARS_SKIP_AUTOMATIC_POSITIONING" type="global"/>
 			<KeyValue key="isNormalBar" value="true" type="boolean"/>
 			<KeyValue key="enableDividers" value="true" type="boolean"/>
-			<KeyValue key="dynamicEndCaps" value="true" type="boolean"/>
+			<KeyValue key="manageEndCaps" value="MAIN_ACTION_BAR_MANAGE_END_CAPS" type="global"/>
 		</KeyValues>
 
 		<Layers>
@@ -55,8 +54,8 @@
 						<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
 					</KeyValues>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="-4" y="4"/>
-						<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="8" y="-7"/>
+						<Anchor point="TOPLEFT" relativePoint="TOPLEFT" x="-6" y="6"/>
+						<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" x="4" y="-5"/>
 					</Anchors>
 				</Texture>
 			</Layer>
@@ -89,28 +88,7 @@
 		</Layers>
 
 		<Frames>
-			<Frame parentKey="EndCaps" setAllPoints="true" frameLevel="100">
-				<KeyValues>
-					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
-				</KeyValues>
-				<Layers>
-					<Layer level="OVERLAY" textureSubLevel="5">
-						<Texture parentKey="LeftEndCap" atlas="ui-hud-actionbar-gryphon-left">
-							<Size x="104.5" y="98"/>
-							<Anchors>
-								<Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMLEFT" x="9" y="-22"/>
-							</Anchors>
-						</Texture>
-						<Texture parentKey="RightEndCap" atlas="ui-hud-actionbar-gryphon-right">
-							<Size x="104.5" y="98"/>
-							<Anchors>
-								<Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT" x="-8" y="-22"/>
-							</Anchors>
-						</Texture>
-					</Layer>
-				</Layers>
-			</Frame>
-
+			<Frame parentKey="EndCaps" inherits="MainMenuBarEndCaps" setAllPoints="true" frameLevel="100"/>
 			<Frame parentKey="ActionBarPageNumber" inherits="ResizeLayoutFrame" frameLevel="100">
 				<KeyValues>
 					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>

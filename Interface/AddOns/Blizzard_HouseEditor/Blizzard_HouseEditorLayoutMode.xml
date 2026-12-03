@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<ScopedModifier forbidden="true">
 		<Button name="HouseEditorLayoutFloorLineTemplate" mixin="HouseEditorLayoutFloorLineMixin" virtual="true">
 			<Size x="256" y="40"/>
@@ -113,32 +112,53 @@
 								<KeyValue key="layoutIndex" value="2" type="number"/>
 							</KeyValues>
 						</Frame>
+						<Frame parentKey="RotateLeftInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedRoomInstructions">
+							<KeyValues>
+								<KeyValue key="instructionText" value="HOUSING_BASIC_DECOR_ROTATE_LEFT_INSTRUCTION" type="global"/>
+								<KeyValue key="keybindName" value="HOUSING_ROTATEROOMLEFT" type="string"/>
+								<KeyValue key="layoutIndex" value="10" type="number"/>
+							</KeyValues>
+						</Frame>
+						<Frame parentKey="RotateRightInstruction" inherits="HouseEditorInstructionTemplate" parentArray="SelectedRoomInstructions">
+							<KeyValues>
+								<KeyValue key="instructionText" value="HOUSING_BASIC_DECOR_ROTATE_RIGHT_INSTRUCTION" type="global"/>
+								<KeyValue key="keybindName" value="HOUSING_ROTATEROOMRIGHT" type="string"/>
+								<KeyValue key="layoutIndex" value="11" type="number"/>
+							</KeyValues>
+						</Frame>
+						<Frame parentKey="ZoomCombinedInstruction" inherits="HouseEditorInstructionTemplate">
+						<KeyValues>
+							<KeyValue key="instructionText" value="HOUSING_LAYOUT_ZOOM_INSTRUCTION" type="global"/>
+							<KeyValue key="iconAtlas" value="housing-hotkey-icon-mousewheel-updown" type="string"/>
+							<KeyValue key="layoutIndex" value="20" type="number"/>
+						</KeyValues>
+						</Frame>
 						<Frame parentKey="ZoomInInstruction" inherits="HouseEditorInstructionTemplate">
 							<KeyValues>
 								<KeyValue key="instructionText" value="HOUSING_LAYOUT_ZOOM_IN_INSTRUCTION" type="global"/>
 								<KeyValue key="keybindName" value="HOUSING_LAYOUTCAMERA_ZOOM_IN" type="string"/>
-								<KeyValue key="layoutIndex" value="3" type="number"/>
+								<KeyValue key="layoutIndex" value="21" type="number"/>
 							</KeyValues>
 						</Frame>
 						<Frame parentKey="ZoomOutInstruction" inherits="HouseEditorInstructionTemplate">
 							<KeyValues>
 								<KeyValue key="instructionText" value="HOUSING_LAYOUT_ZOOM_OUT_INSTRUCTION" type="global"/>
 								<KeyValue key="keybindName" value="HOUSING_LAYOUTCAMERA_ZOOM_OUT" type="string"/>
-								<KeyValue key="layoutIndex" value="4" type="number"/>
+								<KeyValue key="layoutIndex" value="22" type="number"/>
 							</KeyValues>
 						</Frame>
 						<Frame parentKey="FloorUpInstruction" inherits="HouseEditorInstructionTemplate">
 							<KeyValues>
 								<KeyValue key="instructionText" value="BINDING_NAME_HOUSING_LAYOUTFLOOR_UP" type="global"/>
 								<KeyValue key="keybindName" value="HOUSING_LAYOUTFLOOR_UP" type="string"/>
-								<KeyValue key="layoutIndex" value="5" type="number"/>
+								<KeyValue key="layoutIndex" value="30" type="number"/>
 							</KeyValues>
 						</Frame>
 						<Frame parentKey="FloorDownInstruction" inherits="HouseEditorInstructionTemplate">
 							<KeyValues>
 								<KeyValue key="instructionText" value="BINDING_NAME_HOUSING_LAYOUTFLOOR_DOWN" type="global"/>
 								<KeyValue key="keybindName" value="HOUSING_LAYOUTFLOOR_DOWN" type="string"/>
-								<KeyValue key="layoutIndex" value="6" type="number"/>
+								<KeyValue key="layoutIndex" value="31" type="number"/>
 							</KeyValues>
 						</Frame>
 					</Frames>

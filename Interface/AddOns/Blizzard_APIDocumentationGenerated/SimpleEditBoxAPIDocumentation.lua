@@ -571,6 +571,19 @@ local SimpleEditBoxAPI =
 			},
 		},
 		{
+			Name = "IsReadOnly",
+			Type = "Function",
+
+			Arguments =
+			{
+			},
+
+			Returns =
+			{
+				{ Name = "isReadOnly", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsSecureText",
 			Type = "Function",
 			SecretReturnsForAspect = { Enum.SecretAspect.SecureText },
@@ -824,6 +837,16 @@ local SimpleEditBoxAPI =
 			Arguments =
 			{
 				{ Name = "isPassword", Type = "bool", Nilable = false, Default = false },
+			},
+		},
+		{
+			Name = "SetReadOnly",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "readOnly", Type = "bool", Nilable = false, Default = false },
 			},
 		},
 		{

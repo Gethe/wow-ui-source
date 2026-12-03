@@ -47,7 +47,7 @@ function ZoneAbilityFrameUpdater:AddDirtyFrame(dirtyFrame)
 
 	if not self.isDirty then
 		self.isDirty = true;
-		C_Timer.After(0, function() self:Clean() end);
+		RunNextFrame(function() self:Clean() end);
 	end
 end
 
@@ -117,7 +117,7 @@ function ZoneAbilityFrameMixin:UpdateDisplayedZoneAbilities()
 		local spellID = zoneAbilityInfo.spellID;
 		local excludeNonPlayerBars = true;
 		local excludeSpecialPlayerBars = true;
-		local hasZoneAbilityOnBar = ActionButtonUtil.IsSpellOnAnyActiveActionBar(spellID, excludeNonPlayerBars, excludeSpecialPlayerBars);
+		local hasZoneAbilityOnBar = ActionButtonUtil.IsSpellOnAnyActiveMkbActionBar(spellID, excludeNonPlayerBars, excludeSpecialPlayerBars);
 		activeAbilityIsDisplayedOnBar[spellID] = hasZoneAbilityOnBar;
 		if not hasZoneAbilityOnBar then
 			if #displayedZoneAbilities == 0 then

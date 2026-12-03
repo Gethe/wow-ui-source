@@ -122,6 +122,65 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_HIDE_BAR_SCROLLING,
 			type = Enum.EditModeSettingDisplayType.Checkbox,
 		},
+
+		-- Customize Flyouts
+		{
+			setting = Enum.EditModeActionBarSetting.CustomizeFlyouts,
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_CUSTOMIZE_FLYOUTS,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Divider
+		{
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS,
+			type = Enum.EditModeSettingDisplayType.Divider,
+			dividerVisibilitySetting = Enum.EditModeActionBarSetting.CustomizeFlyouts,
+		},
+
+		-- Flyouts, Orientation
+		{
+			setting = Enum.EditModeActionBarSetting.FlyoutOrientation,
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_ORIENTATION,
+			type = Enum.EditModeSettingDisplayType.Dropdown,
+			options =
+			{
+				{value = Enum.ActionBarFlyoutOrientation.Horizontal, text = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_ORIENTATION_HORIZONTAL},
+				{value = Enum.ActionBarFlyoutOrientation.Vertical, text = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_ORIENTATION_VERTICAL},
+			},
+		},
+
+		-- Flyouts, Stride Setting
+		{
+			setting = Enum.EditModeActionBarSetting.FlyoutsStride,
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_STRIDE,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 1,
+			maxValue = 25,
+			stepSize = 1,
+			ConvertValue = ConvertValueDefault,
+		},
+
+		-- Flyouts, Icon Size
+		{
+			setting = Enum.EditModeActionBarSetting.FlyoutsIconSize,
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_ICON_SIZE,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 70,
+			maxValue = 200,
+			stepSize = 10,
+			ConvertValue = ConvertValueDefault,
+			formatter = ShowAsPercentage,
+		},
+
+		-- Flyouts, Icon Padding
+		{
+			setting = Enum.EditModeActionBarSetting.FlyoutsIconPadding,
+			name = HUD_EDIT_MODE_SETTING_ACTION_BAR_FLYOUTS_ICON_PADDING,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 2,
+			maxValue = 10,
+			stepSize = 1,
+		},
 	},
 
 	[Enum.EditModeSystem.Minimap] =
@@ -238,6 +297,41 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			setting = Enum.EditModeUnitFrameSetting.CastBarOnSide,
 			name = HUD_EDIT_MODE_SETTING_UNIT_FRAME_CAST_BAR_ON_SIDE,
 			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Use Horizontal Layout
+		{
+			setting = Enum.EditModeUnitFrameSetting.UseHorizontalLayout,
+			name = HUD_EDIT_MODE_SETTING_BOSS_FRAME_USE_HORIZONTAL_LAYOUT,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Orientation
+		{
+			setting = Enum.EditModeUnitFrameSetting.Orientation,
+			name = HUD_EDIT_MODE_SETTING_BOSS_FRAME_ORIENTATION,
+			type = Enum.EditModeSettingDisplayType.Dropdown,
+			options =
+			{
+				{value = Enum.BossFrameOrientation.Horizontal, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_ORIENTATION_HORIZONTAL},
+				{value = Enum.BossFrameOrientation.Vertical, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_ORIENTATION_VERTICAL},
+			},
+		},
+
+		-- Grow Direction
+		{
+			setting = Enum.EditModeUnitFrameSetting.GrowDirection,
+			name = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION,
+			altName = HUD_EDIT_MODE_SETTING_BOSS_FRAME_DIRECTION,
+			type = Enum.EditModeSettingDisplayType.Dropdown,
+			options =
+			{
+				{value = Enum.BossFrameGrowDirection.Left, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION_LEFT},
+				{value = Enum.BossFrameGrowDirection.Center, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION_CENTER},
+				{value = Enum.BossFrameGrowDirection.Right, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION_RIGHT},
+				{value = Enum.BossFrameGrowDirection.Up, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION_UP},
+				{value = Enum.BossFrameGrowDirection.Down, text = HUD_EDIT_MODE_SETTING_BOSS_FRAME_GROW_DIRECTION_DOWN},
+			},
 		},
 
 		-- ShowCastTime
@@ -389,6 +483,18 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			ConvertValue = ConvertValueDefault,
 			formatter = ShowAsPercentage,
 			hideSystemSelectionOnInteract = true,
+		},
+
+		-- Visibility
+		{
+			setting = Enum.EditModeUnitFrameSetting.Visibility,
+			name = HUD_EDIT_MODE_SETTING_UNIT_FRAME_VISIBILITY,
+			type = Enum.EditModeSettingDisplayType.Dropdown,
+			options =
+			{
+				{value = Enum.EditModeUnitFrameVisibility.Always, text = HUD_EDIT_MODE_SETTING_UNIT_FRAME_VISIBILITY_ALWAYS},
+				{value = Enum.EditModeUnitFrameVisibility.Hidden, text = HUD_EDIT_MODE_SETTING_UNIT_FRAME_VISIBILITY_HIDDEN},
+			},
 		},
 
 		-- BigDefensiveIconSize (controls the scale of the larger centered defensive aura icon)
@@ -678,18 +784,6 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			ConvertValue = ConvertValueDefault,
 			formatter = ShowAsPercentage,
 		},
-
-		-- Size
-		{
-			setting = Enum.EditModeMicroMenuSetting.EyeSize,
-			name = HUD_EDIT_MODE_SETTING_MICRO_MENU_EYE_SIZE,
-			type = Enum.EditModeSettingDisplayType.Slider,
-			minValue = 50,
-			maxValue = 150,
-			stepSize = 5,
-			ConvertValue = ConvertValueDefault,
-			formatter = ShowAsPercentage,
-		},
 	},
 
 	[Enum.EditModeSystem.Bags] =
@@ -783,6 +877,89 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			stepSize = 10,
 			ConvertValue = ConvertValueDefault,
 			formatter = ShowAsPercentage,
+		},
+	},
+
+	[Enum.EditModeSystem.SwingTimer] =
+	{
+		-- Scale
+		{
+			setting = Enum.EditModeSwingTimerSetting.Scale,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_SCALE,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 50,
+			maxValue = 200,
+			stepSize = 10,
+			ConvertValue = ConvertValueDefault,
+			formatter = ShowAsPercentage,
+		},
+
+		-- Opacity
+		{
+			setting = Enum.EditModeSwingTimerSetting.Opacity,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_OPACITY,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 50,
+			maxValue = 100,
+			stepSize = 1,
+			ConvertValue = ConvertValueDefault,
+			formatter = ShowAsPercentage,
+			hideSystemSelectionOnInteract = true,
+		},
+
+		-- Width
+		{
+			setting = Enum.EditModeSwingTimerSetting.Width,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_WIDTH,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 213,
+			maxValue = 852,
+			stepSize = 10,
+			ConvertValue = ConvertValueDiffFromMin,
+			hideValue = true,
+			minText = NARROW,
+			maxText = WIDE,
+		},
+
+		-- Height
+		{
+			setting = Enum.EditModeSwingTimerSetting.Height,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_HEIGHT,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 15,
+			maxValue = 60,
+			stepSize = 1,
+			ConvertValue = ConvertValueDiffFromMin,
+			hideValue = true,
+			minText = SHORT,
+			maxText = TALL,
+		},
+
+		-- Show Bar Title
+		{
+			setting = Enum.EditModeSwingTimerSetting.ShowBarTitle,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_SHOW_BAR_TITLE,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Show Time
+		{
+			setting = Enum.EditModeSwingTimerSetting.ShowTime,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_SHOW_TIME,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Visibility
+		{
+			setting = Enum.EditModeSwingTimerSetting.Visibility,
+			name = HUD_EDIT_MODE_SETTING_SWING_TIMER_VISIBLE_SETTING,
+			type = Enum.EditModeSettingDisplayType.Dropdown,
+			options =
+			{
+				{value = Enum.EditModeSwingTimerVisibility.Always, text = HUD_EDIT_MODE_SETTING_SWING_TIMER_VISIBLE_SETTING_ALWAYS},
+				{value = Enum.EditModeSwingTimerVisibility.InCombat, text = HUD_EDIT_MODE_SETTING_SWING_TIMER_VISIBLE_SETTING_IN_COMBAT},
+				{value = Enum.EditModeSwingTimerVisibility.Hidden, text = HUD_EDIT_MODE_SETTING_SWING_TIMER_VISIBLE_SETTING_HIDDEN},
+			},
 		},
 	},
 
@@ -1085,6 +1262,13 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 		{
 			setting = Enum.EditModePersonalResourceDisplaySetting.ShowBarText,
 			name = HUD_EDIT_MODE_SETTING_PERSONAL_RESOURCE_DISPLAY_SHOW_BAR_TEXT,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Allow Targeting
+		{
+			setting = Enum.EditModePersonalResourceDisplaySetting.AllowTargeting,
+			name = HUD_EDIT_MODE_SETTING_PERSONAL_RESOURCE_DISPLAY_ALLOW_TARGETING,
 			type = Enum.EditModeSettingDisplayType.Checkbox,
 		},
 	},
@@ -1403,6 +1587,31 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 
 	},
 
+	[Enum.EditModeSystem.MainActionBarEndCap] =
+	{
+		-- Hidden
+		{
+			setting = Enum.EditModeMainActionBarEndCapSetting.Hidden,
+			name = HUD_EDIT_MODE_SETTING_END_CAP_HIDDEN,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+	},
+
+	[Enum.EditModeSystem.GroupFinder] =
+	{
+		-- Size
+		{
+			setting = Enum.EditModeGroupFinderSetting.Size,
+			name = HUD_EDIT_MODE_SETTING_GROUP_FINDER_SIZE,
+			type = Enum.EditModeSettingDisplayType.Slider,
+			minValue = 50,
+			maxValue = 150,
+			stepSize = 5,
+			ConvertValue = ConvertValueDefault,
+			formatter = ShowAsPercentage,
+		},
+	},
+
 	[Enum.EditModeSystem.LossOfControl] =
 	{
 		-- Size
@@ -1417,6 +1626,46 @@ EditModeSettingDisplayInfoManager.systemSettingDisplayInfo = {
 			formatter = ShowAsPercentage,
 		},
 	},
+
+	[Enum.EditModeSystem.GamepadMainActionBar] =
+	{
+		-- Compact
+		{
+			setting = Enum.EditModeGamepadMainActionBarSetting.Compact,
+			name = GAMEPAD_TOGGLE_COMPACT_ACTION_BAR,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Show Empty Bars
+		{
+			setting = Enum.EditModeGamepadMainActionBarSetting.ShowEmptyBars,
+			name = GAMEPAD_SHOW_EMPTY_ACTIONBARS,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Button Prompts
+		{
+			setting = Enum.EditModeGamepadMainActionBarSetting.ShowButtonPrompts,
+			name = GAMEPAD_ACTION_BAR_INPUT_PROMPT_TOGGLE,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Highlight
+		{
+			setting = Enum.EditModeGamepadMainActionBarSetting.ShowHighlight,
+			name = GAMEPAD_ACTION_BAR_HIGHLIGHT_TOGGLE,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+
+		-- Expand
+		{
+			setting = Enum.EditModeGamepadMainActionBarSetting.ShouldExpand,
+			name = GAMEPAD_ACTION_BAR_SCALING_TOGGLE,
+			type = Enum.EditModeSettingDisplayType.Checkbox,
+		},
+	},
+
+	[Enum.EditModeSystem.GamepadInfoHud] = {},
 };
 
 local DefaultSettingDisplayInfo = {};
@@ -1453,10 +1702,13 @@ EditModeSettingDisplayInfoManager.displayInfoMap = {};
 for system, systemDisplayInfo in pairs(EditModeSettingDisplayInfoManager.systemSettingDisplayInfo) do
 	EditModeSettingDisplayInfoManager.displayInfoMap[system] = {};
 	for _, settingDisplayInfo in ipairs(systemDisplayInfo) do
-		-- Set the metatable on each of the display info tables
-		setmetatable(settingDisplayInfo, mt);
-		-- And then add it to the map
-		EditModeSettingDisplayInfoManager.displayInfoMap[system][settingDisplayInfo.setting] = settingDisplayInfo;
+		-- If not a layout piece (dividers)
+		if settingDisplayInfo.setting then
+			-- Set the metatable on each of the display info tables
+			setmetatable(settingDisplayInfo, mt);
+			-- And then add it to the map
+			EditModeSettingDisplayInfoManager.displayInfoMap[system][settingDisplayInfo.setting] = settingDisplayInfo;
+		end
 	end
 end
 
@@ -1480,23 +1732,26 @@ local mirroredSettings = {
 EditModeSettingDisplayInfoManager.mirroredSettingsMap = {};
 for _, mirrors in ipairs(mirroredSettings) do
 	for _, mirroredSetting in ipairs(mirrors) do
-		if not EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system] then
-			EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system] = {};
-		end
+		-- If not a layout piece (dividers)
+		if mirroredSetting.setting then
+			if not EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system] then
+				EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system] = {};
+			end
 
-		if mirroredSetting.systemIndex and not EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] then
-			EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] = {};
-		end
+			if mirroredSetting.systemIndex and not EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] then
+				EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] = {};
+			end
 
-		local systemMirrors = mirroredSetting.systemIndex and EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] or EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system];
+			local systemMirrors = mirroredSetting.systemIndex and EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system][mirroredSetting.systemIndex] or EditModeSettingDisplayInfoManager.mirroredSettingsMap[mirroredSetting.system];
 
-		if not systemMirrors[mirroredSetting.setting] then
-			systemMirrors[mirroredSetting.setting] = {};
-		end
+			if not systemMirrors[mirroredSetting.setting] then
+				systemMirrors[mirroredSetting.setting] = {};
+			end
 
-		for _, otherSetting in ipairs(mirrors) do
-			if mirroredSetting ~= otherSetting then
-				table.insert(systemMirrors[mirroredSetting.setting], otherSetting);
+			for _, otherSetting in ipairs(mirrors) do
+				if mirroredSetting ~= otherSetting then
+					table.insert(systemMirrors[mirroredSetting.setting], otherSetting);
+				end
 			end
 		end
 	end

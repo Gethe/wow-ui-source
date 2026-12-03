@@ -215,10 +215,7 @@ function TorghastLevelPickerOptionButtonMixin:Setup(textureKit, optionInfo, inde
 		self.spell = Spell:CreateFromSpellID(optionInfo.spellID);
 	end
 
-	local onSpellLoad = function()
-		self:RefreshTooltip(); 
-	end;
-	self.spell:ContinueOnSpellLoad(onSpellLoad);
+	self:RefreshTooltip(); 
 end 
 
 function TorghastLevelPickerOptionButtonMixin:ShouldOptionBeEnabled()

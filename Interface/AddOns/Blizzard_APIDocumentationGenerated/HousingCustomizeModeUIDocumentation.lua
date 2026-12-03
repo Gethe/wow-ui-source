@@ -254,16 +254,6 @@ local HousingCustomizeModeUI =
 			},
 		},
 		{
-			Name = "IsHouseExteriorDoorHovered",
-			Type = "Function",
-			Documentation = { "Returns true if the entry door of the house's exterior is currently being hovered" },
-
-			Returns =
-			{
-				{ Name = "isHouseExteriorDoorHovered", Type = "bool", Nilable = false },
-			},
-		},
-		{
 			Name = "IsHoveringDecor",
 			Type = "Function",
 			Documentation = { "Returns true if a placed decor instance is currently being hovered" },

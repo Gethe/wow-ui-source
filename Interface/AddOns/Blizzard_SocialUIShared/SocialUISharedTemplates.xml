@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<EditBox name="SocialUISearchBoxTemplate" inherits="SearchBoxNineSliceTemplate, UserScaledFrameTemplate" mixin="SocialUISearchBoxMixin" letters="40" virtual="true">
 		<KeyValues>
 			<KeyValue key="instructionText" value="SOCIAL_UI_SEARCH_BOX_INSTRUCTIONS" type="global"/>
@@ -42,12 +41,34 @@
 				</Anchors>
 			</DropdownButton>
 
+			<Frame parentKey="DropdownIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="30" y="30"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.SearchFilterDropdown" relativePoint="LEFT" x="-3" y="1" />
+				</Anchors>
+			</Frame>
+
 			<EditBox parentKey="SearchBar" inherits="SocialUISearchBoxTemplate">
 				<Anchors>
 					<Anchor point="LEFT" x="15"/>
 					<Anchor point="RIGHT" relativeKey="$parent.SearchFilterDropdown" relativePoint="LEFT" x="-20"/>
 				</Anchors>
 			</EditBox>
+			
+			<Frame parentKey="SearchBoxIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="30" y="30"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.SearchBar" relativePoint="LEFT" x="-3" y="1" />
+				</Anchors>
+			</Frame>
 		</Frames>
 	</Frame>
 

@@ -1,5 +1,4 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
-..\..\Blizzard_SharedXML\UI.xsd">
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 
 	<GameTooltip name="GameTooltipTemplate" mixin="GameTooltipDataMixin" inherits="SharedTooltipTemplate" virtual="true">
 		<KeyValues>
@@ -326,5 +325,10 @@
 			<KeyValue key="textLeft2Font" value="GameTooltipText" type="string"/>
 			<KeyValue key="textRight2Font" value="GameTooltipText" type="string"/>
 		</KeyValues>
+	</GameTooltip>
+	<GameTooltip name="BuffFrameTooltip" inherits="GameTooltipTemplate" parent="UIParent">
+		<Scripts>
+			<OnUpdate function="GameTooltip_OnUpdate"/>
+		</Scripts>
 	</GameTooltip>
 </Ui>
