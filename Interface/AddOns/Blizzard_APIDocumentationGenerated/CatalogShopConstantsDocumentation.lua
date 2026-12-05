@@ -90,6 +90,7 @@ local CatalogShopConstants =
 				{ Name = "PRODUCT_TYPE_PET", Type = "string", Value = "Pet" },
 				{ Name = "PRODUCT_TYPE_TOY", Type = "string", Value = "Toy" },
 				{ Name = "PRODUCT_TYPE_DECOR", Type = "string", Value = "Decor" },
+				{ Name = "PRODUCT_TYPE_SERVICES", Type = "string", Value = "Services" },
 				{ Name = "NUMBER_OF_LICENSES_ON_TRACKING_PRODUCT", Type = "number", Value = 1 },
 			},
 		},

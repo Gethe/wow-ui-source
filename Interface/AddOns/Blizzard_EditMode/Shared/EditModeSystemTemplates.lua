@@ -3881,6 +3881,20 @@ end
 
 EditModeLossOfControlSystemMixin = {};
 
+function EditModeLossOfControlSystemMixin:ApplySystemAnchor()
+	-- WOW12-138447 - This is necessary because some account data erroneously saved anchors pointing to PersonalGrowingResourceDisplay.
+	local anchorInfo = self.systemInfo.anchorInfo;
+	local anchorInfo2 = self.systemInfo.anchorInfo2;
+	local wowHackAnchor = "PersonalGrowingResourceDisplay";
+	if not C_GameRules.IsWoWHack() and (anchorInfo.relativeTo == wowHackAnchor or (anchorInfo2 and anchorInfo2.relativeTo == wowHackAnchor)) then
+		self:ResetToDefaultPosition();
+		return;
+	end
+	-- end WOW12-138447
+
+	EditModeSystemMixin.ApplySystemAnchor(self);
+end
+
 function EditModeLossOfControlSystemMixin:OnEditModeExit()
 	EditModeSystemMixin.OnEditModeExit(self);
 

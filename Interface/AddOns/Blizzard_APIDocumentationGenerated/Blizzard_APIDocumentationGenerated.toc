@@ -641,6 +641,7 @@ UnitAuraConstantsDocumentation.lua
 UnitAuraSharedDocumentation.lua
 UnitConstantsDocumentation.lua
 UnitHealPredictionCalculatorSharedDocumentation.lua
+UnitPredicatesDocumentation.lua
 UnitSexConstantsDocumentation.lua
 UnitSharedDocumentation.lua
 ValidateNameConstantsDocumentation.lua
