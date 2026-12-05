@@ -10,6 +10,7 @@ local InGameNavigation =
 		{
 			Name = "GetDistance",
 			Type = "Function",
+			RequiresPlayerPositionAccess = true,
 
 			Returns =
 			{
