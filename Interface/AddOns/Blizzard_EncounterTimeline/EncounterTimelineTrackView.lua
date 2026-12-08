@@ -87,6 +87,11 @@ function EncounterTimelineTrackViewMixin:GetViewType()
 	return Enum.EncounterTimelineViewType.Timeline;
 end
 
+function EncounterTimelineTrackViewMixin:OnViewActivated()
+	self:UpdateTrackList()
+	self:UpdateLayout();
+end
+
 function EncounterTimelineTrackViewMixin:GetEventFramePool(_eventID)
 	return self:GetEventFramePoolCollection():GetPool("EncounterTimelineTrackEventTemplate");
 end

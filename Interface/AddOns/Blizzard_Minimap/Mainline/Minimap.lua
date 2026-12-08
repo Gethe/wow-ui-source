@@ -83,8 +83,6 @@ local lastActiveTracking = {};
 MinimapZoneTextButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
 function MinimapZoneTextButtonMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-
 	self.tooltipText = MicroButtonTooltipText(WORLDMAP_BUTTON, "TOGGLEWORLDMAP");
 	self:RegisterEvent("UPDATE_BINDINGS");
 end
@@ -732,8 +730,6 @@ function MiniMapTrackingButtonMixin:OnMenuClosed(menu, closeReason)
 end
 
 function MiniMapTrackingButtonMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-
 	local inGameTrackingDisabled = C_GameRules.IsGameRuleActive(Enum.GameRule.IngameTrackingDisabled);
 	if not inGameTrackingDisabled then
 		self:RegisterEvent("VARIABLES_LOADED");

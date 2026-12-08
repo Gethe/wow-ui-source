@@ -1,6 +1,9 @@
 ToolWindowOwnerMixin = {};
 
 function ToolWindowOwnerMixin:MoveToNewWindow(title, width, height, minWidth, minHeight, topMost)
+	-- A frame owns a single window. Release any previous one so it isn't left open with nothing to close it.
+	self:MoveToMainWindow();
+
 	local popupStyle = true; -- No window title bar or window borders
 	local window = CreateWindow(popupStyle, topMost); -- topMost sets "Always on top", must be set at window creation time. defaults to false
 	if not window then

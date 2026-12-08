@@ -119,7 +119,7 @@ AttributeDelegate:SetScript("OnAttributeChanged", function(self, attribute, valu
 
 	local processTable = ProcessCallbackTables[attribute];
 	if processTable then
-		local argCount = securecallfunction(rawget, value, "n");
+		local argCount = secureget(value, "n");
 		AttributeDelegate:SetAttribute(ProcessCallbackResultAttribute, ProcessInsecureCalls(processTable, securecallfunction(unpack, value, 1, argCount)));
 	end
 end);

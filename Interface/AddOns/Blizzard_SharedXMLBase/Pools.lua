@@ -543,11 +543,58 @@ local function CreateSecureRegionPoolInstance(template, createFunc, resetFunc, c
 	return pool;
 end
 
-local function CreateSecureFramePoolInstance(frameType, parent, template, resetFunc, forbidden, postCreate, capacity)
-	local function Create()
+-- CreateFrameWithOptions takes templates as a list, whereas CreateFrame takes a comma-delimited string.
+local function ConvertTemplateToInherits(template)
+	if template == nil or template == "" then
+		return nil;
+	end
+
+	-- Inline XML templates must be kept whole rather than tokenized.
+	if template:find("<", 1, true) then
+		return { template };
+	end
+
+	local inherits = {};
+	for name in template:gmatch("[^,%s]+") do
+		table.insert(inherits, name);
+	end
+	return inherits;
+end
+
+-- Returns a function that creates the pool's frames. The creation arguments never change for a pool, so when
+-- hidden frames are requested the options table is built once and reused for every frame.
+local function CreateFrameCreator(frameType, parent, template, forbidden, hidden)
+	if not hidden then
 		local createFrame = forbidden and CreateForbiddenFrame or CreateFrame;
 		local name = nil;
-		local frame = createFrame(frameType, name, parent, template);
+		return function()
+			return createFrame(frameType, name, parent, template);
+		end;
+	end
+
+	local options =
+	{
+		frameType = frameType,
+		parent = parent,
+		inherits = ConvertTemplateToInherits(template),
+		forbidden = forbidden or false,
+		hidden = true,
+	};
+	return function()
+		return CreateFrameWithOptions(options);
+	end;
+end
+
+--[[
+If 'hidden' is true, frames are created hidden rather than shown, so OnShow is not run during creation. This
+allows the owner of the pool to finish setting up the frame before showing it. Note that the pool key does not
+account for 'hidden', so a pool collection should be consistent in whether it requests hidden frames.
+]]--
+local function CreateSecureFramePoolInstance(frameType, parent, template, resetFunc, forbidden, postCreate, capacity, hidden)
+	local createFrame = CreateFrameCreator(frameType, parent, template, forbidden, hidden);
+
+	local function Create()
+		local frame = createFrame();
 
 		if postCreate then
 			postCreate(frame);
@@ -620,7 +667,7 @@ Arguments are packed into a table for ease of implementation in PoolCollectionBa
 different argument signatures. This will also be helpful if we want to access a particular field off the table,
 such as 'parent' without dealing with argument position in ...
 ]]--
-local function FramePoolCollection_ArgsToTable(frameType, parent, template, resetFunc, forbidden, specialization, capacity)
+local function FramePoolCollection_ArgsToTable(frameType, parent, template, resetFunc, forbidden, specialization, capacity, hidden)
 	local args =
 	{
 		frameType = frameType,
@@ -630,6 +677,7 @@ local function FramePoolCollection_ArgsToTable(frameType, parent, template, rese
 		forbidden = forbidden,
 		specialization = specialization,
 		capacity = capacity,
+		hidden = hidden,
 	};
 	return args;
 end
@@ -667,11 +715,11 @@ function CreateUnsecuredRegionPoolInstance(template, createFunc, resetFunc, capa
 end
 
 do
-	local function CreateFramePoolInstance(frameType, parent, template, resetFunc, forbidden, postCreate, capacity)
+	local function CreateFramePoolInstance(frameType, parent, template, resetFunc, forbidden, postCreate, capacity, hidden)
+		local createFrame = CreateFrameCreator(frameType, parent, template, forbidden, hidden);
+
 		local function Create()
-			local createFrame = forbidden and CreateForbiddenFrame or CreateFrame;
-			local name = nil;
-			local frame = createFrame(frameType, name, parent, template);
+			local frame = createFrame();
 
 			if postCreate then
 				postCreate(frame);
@@ -685,7 +733,7 @@ do
 
 	function FramePoolCollectionMixin:CreatePoolInternal(args)
 		local postCreate = ConvertSpecializationToPostCreate(args.specialization);
-		return CreateFramePoolInstance(args.frameType, args.parent, args.template, args.resetFunc, args.forbidden, postCreate, args.capacity);
+		return CreateFramePoolInstance(args.frameType, args.parent, args.template, args.resetFunc, args.forbidden, postCreate, args.capacity, args.hidden);
 	end
 end
 
@@ -693,7 +741,7 @@ local SecureFramePoolCollectionMixin = CreateFromMixinsPrivate(SecurePoolCollect
 
 function SecureFramePoolCollectionMixin:CreatePoolInternal(args)
 	local postCreate = ConvertSpecializationToPostCreate(args.specialization);
-	return CreateSecureFramePoolInstance(args.frameType, args.parent, args.template, args.resetFunc, args.forbidden, postCreate, args.capacity);
+	return CreateSecureFramePoolInstance(args.frameType, args.parent, args.template, args.resetFunc, args.forbidden, postCreate, args.capacity, args.hidden);
 end
 
 local SecureFontStringPoolCollectionMixin = CreateFromMixinsPrivate(SecurePoolCollectionMixin);

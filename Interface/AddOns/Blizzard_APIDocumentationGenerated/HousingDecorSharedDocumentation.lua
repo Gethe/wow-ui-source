@@ -51,7 +51,7 @@ local HousingDecorShared =
 				{ Name = "isBeingMoved", Type = "bool", Nilable = false },
 				{ Name = "groupID", Type = "number", Nilable = true, Documentation = { "Nil if this decor is not currently in a group" } },
 				{ Name = "dyeSlots", Type = "table", InnerType = "HousingDecorDyeSlot", Nilable = false, Documentation = { "Empty for decor that can't be dyed (see canBeCustomized)" } },
-				{ Name = "dataTagsByID", Type = "LuaValueVariant", Nilable = false, Documentation = { "Simple localized 'tag' strings that are primarily used for things like categorization and filtering" } },
+				{ Name = "dataTagsByID", Type = "table", InnerType = "string", KeyType = "number", Nilable = false, Documentation = { "Simple localized 'tag' strings that are primarily used for things like categorization and filtering" } },
 				{ Name = "size", Type = "HousingCatalogEntrySize", Nilable = false },
 			},
 		},

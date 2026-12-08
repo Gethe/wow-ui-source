@@ -1412,20 +1412,20 @@ function TransmogFrameMixin:SetUpPagingArt(tabContentFrame)
 	prevPageButton:SetHighlightAtlas("ui-journeys-delve-arrow-big-left", "ADD");
 	prevPageButton:SetDisabledAtlas("ui-journeys-delve-arrow-big-left-disable");
 	prevPageButton:SetPushedAtlas("ui-journeys-delve-arrow-big-left-pressed");
-	prevPageButton:GetNormalTexture():SetRotation(math.pi / 2);
-	prevPageButton:GetHighlightTexture():SetRotation(math.pi / 2);
-	prevPageButton:GetDisabledTexture():SetRotation(math.pi / 2);
-	prevPageButton:GetPushedTexture():SetRotation(math.pi / 2);
+	prevPageButton:GetNormalTexture():SetRotation(-math.pi / 2);
+	prevPageButton:GetHighlightTexture():SetRotation(-math.pi / 2);
+	prevPageButton:GetDisabledTexture():SetRotation(-math.pi / 2);
+	prevPageButton:GetPushedTexture():SetRotation(-math.pi / 2);
 	prevPageButton:SetWidth(20);
 
 	nextPageButton:SetNormalAtlas("ui-journeys-delve-arrow-big-left");
 	nextPageButton:SetHighlightAtlas("ui-journeys-delve-arrow-big-left", "ADD");
 	nextPageButton:SetDisabledAtlas("ui-journeys-delve-arrow-big-left-disable");
 	nextPageButton:SetPushedAtlas("ui-journeys-delve-arrow-big-left-pressed");
-	nextPageButton:GetNormalTexture():SetRotation(-math.pi / 2);
-	nextPageButton:GetHighlightTexture():SetRotation(-math.pi / 2);
-	nextPageButton:GetDisabledTexture():SetRotation(-math.pi / 2);
-	nextPageButton:GetPushedTexture():SetRotation(-math.pi / 2);
+	nextPageButton:GetNormalTexture():SetRotation(math.pi / 2);
+	nextPageButton:GetHighlightTexture():SetRotation(math.pi / 2);
+	nextPageButton:GetDisabledTexture():SetRotation(math.pi / 2);
+	nextPageButton:GetPushedTexture():SetRotation(math.pi / 2);
 	nextPageButton:SetWidth(20);
 end
 
@@ -1498,12 +1498,6 @@ function TransmogOutfitCollectionMixin:OnLoad()
 
 	view:SetElementInitializer("TransmogOutfitEntryTemplate", function(frame, elementData)
 		frame:Init(elementData);
-
-		local function SelectEntry()
-			frame:SelectEntry();
-		end
-		frame.OutfitButton.OnSmartNavSelect = SelectEntry;
-		frame.OutfitIcon.OnSmartNavSelect = SelectEntry;
 	end);
 
 	local padTop = 8;
@@ -4463,7 +4457,10 @@ function TransmogWardrobeSituationsMixin:Refresh()
 		situationFrame.Title:SetTextColor(titleFontColor:GetRGB());
 		situationFrame.Dropdown:SetEnabled(situationsEnabled);
 		situationFrame.Dropdown:SetDefaultText(formattedDefaultText);
-		situationFrame.Dropdown:GenerateMenu();
+		-- Open menus already update in place, regenerating can reaquire their pooled buttons in a different order.
+		if not situationFrame.Dropdown:IsMenuOpen() then
+			situationFrame.Dropdown:GenerateMenu();
+		end
 		if situationsAreValid and not situationFrame:IsValid() then
 			situationsAreValid = false;
 		end

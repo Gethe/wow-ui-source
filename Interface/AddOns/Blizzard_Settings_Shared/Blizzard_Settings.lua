@@ -371,8 +371,8 @@ function Settings.CreateSliderInitializer(setting, options, tooltip)
 	return Settings.CreateControlInitializer("SettingsSliderControlTemplate", setting, options, tooltip);
 end
 
+-- Options may be omitted when the initializer supplies its own menu through customMenuGenerator.
 function Settings.CreateDropdownInitializer(setting, options, tooltip)
-	assert(options ~= nil);
 	return Settings.CreateControlInitializer("SettingsDropdownControlTemplate", setting, options, tooltip);
 end
 
@@ -421,7 +421,13 @@ function Settings.CreateOptionsInitTooltip(setting, name, tooltip, options, init
 	local function InitTooltip()
 		Settings.InitTooltip(name, tooltip);
 
-		local optionData = type(options) == 'function' and options() or options;
+		-- Dropdowns that build their own menu may have no options.
+		local optionData = options;
+		if type(options) == 'function' then
+			optionData = options();
+		end
+		optionData = optionData or {};
+
 		local default = setting:GetDefaultValue();
 		local warningOption = nil;
 		local defaultOption = nil;
@@ -523,7 +529,8 @@ end
 
 function Settings.CreateDropdownOptionInserter(setting, optionsFunc, initializer)
 	local function Inserter(setting, rootDescription)
-		for index, optionData in ipairs(optionsFunc()) do
+		local optionDataList = type(optionsFunc) == "function" and optionsFunc() or optionsFunc;
+		for index, optionData in ipairs(optionDataList or {}) do
 			if optionData.controlType == Settings.ControlType.Radio then
 				local function IsSelected(optionData)
 					return setting:GetValue() == optionData.value;
@@ -553,7 +560,7 @@ function Settings.CreateDropdownOptionInserter(setting, optionsFunc, initializer
 			end
 		end
 
-		if initializer.customOptionHandler then
+		if initializer and initializer.customOptionHandler then
 			initializer.customOptionHandler(rootDescription);
 		end
 	end
@@ -582,16 +589,7 @@ function Settings.InitDropdown(dropdown, setting, elementInserter, initTooltip, 
 
 	dropdown:SetTooltipFunc(initTooltip);
 	dropdown:SetDefaultTooltipAnchors();
-
-	dropdown:SetScript("OnEnter", function()
-		ButtonStateBehaviorMixin.OnEnter(dropdown);
-		DefaultTooltipMixin.OnEnter(dropdown);
-	end);
-
-	dropdown:SetScript("OnLeave", function()
-		ButtonStateBehaviorMixin.OnLeave(dropdown);
-		DefaultTooltipMixin.OnLeave(dropdown);
-	end);
+	dropdown:InitButtonStateTooltipScriptHandlers();
 end
 
 function Settings.SetupCVarCheckbox(category, variable, label, tooltip)
@@ -623,6 +621,40 @@ function Settings.SetupCVarColorSwatch(category, variable, label, tooltip)
 	local setting = Settings.RegisterCVarSetting(category, variable, "string", label);
 	local initializer = Settings.CreateColorSwatch(category, setting, tooltip);
 	return setting, initializer;
+end
+
+-- One setting over several boolean cvars, where bit n is the nth cvar. Defaults and revert act on every cvar.
+-- onApplied, if given, is called after the cvars are written.
+function Settings.RegisterCVarMaskSetting(category, variable, name, cvarNames, onApplied)
+	local function GetValue()
+		local mask = 0;
+		for index, cvarName in ipairs(cvarNames) do
+			if GetCVarBool(cvarName) then
+				mask = bit.bor(mask, bit.lshift(1, index - 1));
+			end
+		end
+		return mask;
+	end
+
+	local function SetValue(mask)
+		for index, cvarName in ipairs(cvarNames) do
+			local enabled = bit.band(mask, bit.lshift(1, index - 1)) ~= 0;
+			SetCVar(cvarName, enabled and 1 or 0);
+		end
+
+		if onApplied then
+			onApplied();
+		end
+	end
+
+	local defaultMask = 0;
+	for index, cvarName in ipairs(cvarNames) do
+		if GetCVarDefault(cvarName) == "1" then
+			defaultMask = bit.bor(defaultMask, bit.lshift(1, index - 1));
+		end
+	end
+
+	return Settings.RegisterProxySetting(category, variable, Settings.VarType.Number, name, defaultMask, GetValue, SetValue);
 end
 
 function Settings.CreateCVarAccessorClosures(cvar, variableType)

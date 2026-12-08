@@ -9,7 +9,7 @@ function FrameFactoryMixin:CreateFramePoolCollection()
 	return CreateFramePoolCollection();
 end
 
-function FrameFactoryMixin:Create(parent, frameTemplateOrFrameType, resetterFunc)
+function FrameFactoryMixin:Create(parent, frameTemplateOrFrameType, resetterFunc, hidden)
 	local frameTemplate = nil;
 	local frameType = nil;
 	local specialization = nil;
@@ -29,7 +29,8 @@ function FrameFactoryMixin:Create(parent, frameTemplateOrFrameType, resetterFunc
 	-- enable the pool collection to support multiple buckets of intrinsic frame types. We're not leveraging it to provide any
 	-- custom initialization of the frame, but only to define a distinct key for each frame bucket.
 	local forbidden = nil;
-	local pool = self.poolCollection:GetOrCreatePool(frameType, parent, frameTemplate, resetterFunc, forbidden, specialization);
+	local capacity = nil;
+	local pool = self.poolCollection:GetOrCreatePool(frameType, parent, frameTemplate, resetterFunc, forbidden, specialization, capacity, hidden);
 	local frame, new = pool:Acquire();
 
 	if not frame then

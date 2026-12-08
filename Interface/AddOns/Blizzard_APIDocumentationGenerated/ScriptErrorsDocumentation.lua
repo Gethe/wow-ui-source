@@ -15,7 +15,6 @@ local ScriptErrors =
 
 			Arguments =
 			{
-				{ Name = "errorType", Type = "ScriptErrorType", Nilable = false },
 				{ Name = "errorMessage", Type = "string", Nilable = false, ConditionalSecret = true },
 				{ Name = "stack", Type = "string", Nilable = true, ConditionalSecret = true },
 				{ Name = "locals", Type = "string", Nilable = true, ConditionalSecret = true },

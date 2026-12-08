@@ -319,15 +319,6 @@ local Bank =
 			},
 		},
 		{
-			Name = "ShouldUsePlayerBagsInBank",
-			Type = "Function",
-
-			Returns =
-			{
-				{ Name = "shouldUsePlayerBagsInBank", Type = "bool", Nilable = false },
-			},
-		},
-		{
 			Name = "UpdateBankTabSettings",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

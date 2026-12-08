@@ -9,7 +9,7 @@
 		</Frames>
 	</Frame>
 
-	<EditBox name="HousingCatalogSearchBoxTemplate" mixin="HousingCatalogSearchBoxMixin" inherits="SearchBoxTemplate" letters="40" virtual="true">
+	<EditBox name="HousingCatalogSearchBoxTemplate" mixin="HousingCatalogSearchBoxMixin" inherits="SearchBoxTemplate" letters="64" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnTextChanged method="OnTextChanged"/>

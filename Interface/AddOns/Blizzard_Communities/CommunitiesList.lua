@@ -818,6 +818,8 @@ function CommunitiesListDropdownMixin:OnLoad()
 end
 
 function CommunitiesListDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:SetupMenu();
 	self:UpdateUnreadNotification();
 

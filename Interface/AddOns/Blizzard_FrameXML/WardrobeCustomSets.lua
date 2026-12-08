@@ -35,6 +35,8 @@ function WardrobeCustomSetDropdownMixin:GetSelectedCustomSetID()
 end
 
 function WardrobeCustomSetDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:RegisterEvent("TRANSMOG_CUSTOM_SETS_CHANGED");
 	self:RegisterEvent("TRANSMOGRIFY_UPDATE");
 

@@ -1,0 +1,11 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<!-- NOTE: Original template is a Frame, but this one is a Button -->
+	<Button name="SettingsColorSwatchTemplate" inherits="ColorSwatchTemplate" mixin="SettingsColorSwatchMixin" motionScriptsWhileDisabled="true" virtual="true">
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+		</Scripts>
+	</Button>
+</Ui>

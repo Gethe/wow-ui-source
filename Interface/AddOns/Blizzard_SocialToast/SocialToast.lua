@@ -140,7 +140,8 @@ function ShardTransferImminentMinimizeMixin:OnLoad()
 	end
 
 	-- If a shard transfer is already scheduled to occur, show the display immediately
-	if GetEvictionTimeRemaining() then
+	local evictionTimeRemaining = GetEvictionTimeRemaining();
+	if evictionTimeRemaining and evictionTimeRemaining > 0 then
 		self:Start()
 	end
 

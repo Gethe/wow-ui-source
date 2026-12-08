@@ -9,6 +9,9 @@ local ExpertDecorModeShownEvents =
 	"UPDATE_BINDINGS",
 	"HOUSING_DECOR_PLACE_FAILURE",
 	"HOUSING_DECOR_COPY_RESPONSE",
+	"HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED",
+	"HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED",
+	"HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED",
 };
 
 HouseEditorExpertDecorModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
@@ -89,11 +92,18 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		self.Instructions.GroupInstruction:SetActive(isGrouped);
 	elseif event == "HOUSING_DECOR_COPY_RESPONSE" then
 		self:UpdateShownInstructions();
+	elseif event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED"
+		or event == "HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED"
+		or event == "HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED" then
+		self:UpdateShownInstructions();
+		if event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED" then
+			self:UpdateMultiSelectVisibility();
+		end
 	end
 end
 
 function HouseEditorExpertDecorModeMixin:UpdateMultiSelectVisibility()
-	self:GetParent().MultiSelectFrame:SetShown(not self.isManipulating);
+	self:GetParent().MultiSelectFrame:SetShown(not self.isManipulating and C_HousingDecor.IsDecorMultiselectAvailable());
 end
 
 function HouseEditorExpertDecorModeMixin:OnShow()
@@ -202,13 +212,21 @@ function HouseEditorExpertDecorModeMixin:UpdateShownInstructions()
 	end
 	self.Instructions.RemoveInstruction:SetShown(shouldShowRemove);
 
-	local showGroupToggle = isDecorSelected and C_HousingDecor.CanSelectionBeGrouped();
+	local showGroupToggle = isDecorSelected and C_HousingDecor.IsDecorGroupingAvailable() and C_HousingDecor.CanSelectionBeGrouped();
 	self.Instructions.GroupInstruction:SetActive(showGroupToggle and C_HousingDecor.IsSelectionGrouped());
 	self.Instructions.GroupInstruction:SetShown(showGroupToggle);
 	
 	-- Copying can be done when hovering OR selecting a valid decor
-	self.Instructions.CopyInstruction:SetShown(C_HousingDecor.CanCopyTargetDecor());
-	self.Instructions.PasteInstruction:SetShown(C_HousingDecor.HasCopiedDecor());
+	local isCopyPasteAvailable = C_HousingDecor.IsDecorCopyPasteAvailable();
+	self.Instructions.CopyInstruction:SetShown(isCopyPasteAvailable);
+	self.Instructions.PasteInstruction:SetShown(isCopyPasteAvailable);
+	self.Instructions.CopyInstruction:SetEnabled(isCopyPasteAvailable and C_HousingDecor.CanCopyTargetDecor());
+	self.Instructions.PasteInstruction:SetEnabled(isCopyPasteAvailable and C_HousingDecor.HasCopiedDecor());
+
+	-- If multiselect isn't available then hide it (it will have been otherwise shown as part of the UnselectedInstructions group)
+	if not C_HousingDecor.IsDecorMultiselectAvailable() then
+		self.Instructions.MultiselectInstruction:Hide();
+	end
 
 	self:UpdateCombinedInstructions();
 

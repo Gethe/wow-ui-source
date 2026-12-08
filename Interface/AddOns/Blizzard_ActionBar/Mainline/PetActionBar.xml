@@ -18,6 +18,7 @@
 		</Animations>
 		<Scripts>
 			<OnLoad method="PetActionButtonMixin_OnLoad"/>
+			<OnShow method="PetActionButtonMixin_OnShow"/>
 			<OnEvent method="PetActionButtonMixin_OnEvent"/>
 			<PreClick method="PetActionButtonMixin_PreClick"/>
 			<OnClick method="PetActionButtonMixin_OnClick"/>

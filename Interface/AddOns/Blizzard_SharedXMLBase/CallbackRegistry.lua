@@ -1,6 +1,7 @@
 
 local secureexecuterange = secureexecuterange;
 local securecallfunction = securecallfunction;
+local secureget = secureget;
 local unpack = unpack;
 local error = error;
 local pairs = pairs;
@@ -85,7 +86,7 @@ end
 -- temporary table will be merged into the underlying callback table after the
 -- dispatch is complete.
 function CallbackRegistryMixin:GetMutableCallbacksByEvent(callbackType, event)
-	if securecallfunction(rawget, self.executingEvents, event) == nil then
+	if secureget(self.executingEvents, event) == nil then
 		return self:GetCallbacksByEvent(callbackType, event);
 	end
 

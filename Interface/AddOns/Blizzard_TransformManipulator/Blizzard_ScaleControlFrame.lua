@@ -160,8 +160,6 @@ function ScaleControlArrowButtonMixin:OnLoad()
 	self.Icon:SetAtlas(self.atlas);
 	self.HoverIcon:SetAtlas(self.atlas);
 	self.PushedIcon:SetAtlas(self.atlas);
-
-	ButtonStateBehaviorMixin.OnLoad(self);
 end
 
 function ScaleControlArrowButtonMixin:OnButtonStateChanged()

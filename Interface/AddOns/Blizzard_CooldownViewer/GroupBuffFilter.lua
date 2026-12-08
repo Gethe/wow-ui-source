@@ -119,7 +119,6 @@ function GroupBuffFilterItemMixin:GetAllAlertTypes()
 end
 
 function GroupBuffFilterItemMixin:OnDragStart()
-	PlaySound(self:GetPickupSound());
 	self.section:GetFilter():BeginGroupBuffItemDrag(self);
 end
 
@@ -129,15 +128,33 @@ function GroupBuffFilterItemMixin:OnMouseUp(button, upInside)
 	end
 
 	if button == "LeftButton" then
-		PlaySound(self:GetPickupSound());
 		local eatNextGlobalMouseUp = true;
 		self.section:GetFilter():BeginGroupBuffItemDrag(self, eatNextGlobalMouseUp);
 	elseif button == "RightButton" then
-		self.section:GetFilter():DisplayContextMenu(self);
+		self:DisplayContextMenu();
+	end
+end
+
+function GroupBuffFilterItemMixin:DisplayContextMenu()
+	self.section:GetFilter():DisplayContextMenu(self);
+end
+
+function GroupBuffFilterItemMixin:OnSmartNavClick()
+	local filter = self.section:GetFilter();
+	if filter:IsDraggingItem() then
+		filter:EndGroupBuffItemDrag(self.section);
+	else
+		local eatNextGlobalMouseUp = nil;
+		local isGamepad = true;
+		filter:BeginGroupBuffItemDrag(self, eatNextGlobalMouseUp, isGamepad);
 	end
 end
 
 function GroupBuffFilterItemMixin:OnEnter()
+	if self.section:GetFilter():IsDraggingGamepadItem() then
+		return;
+	end
+
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	GameTooltip:SetSpellByID(self.groupBuffItem.displaySpellID);
 	GameTooltip:Show();
@@ -178,6 +195,10 @@ GroupBuffFilterEditVisualAlertMixin = CreateFromMixins(CooldownViewerEditAlertBa
 function GroupBuffFilterEditVisualAlertMixin:OnLoad()
 	CooldownViewerEditAlertBaseMixin.OnLoad(self);
 	self.PrimaryLabel:SetText(GROUP_BUFF_FILTER_VISUAL_ALERT_DIALOG_LABEL_VISUAL_TYPE);
+end
+
+function GroupBuffFilterEditVisualAlertMixin:GetInitialGamepadButton()
+	return self.VisualDropdown;
 end
 
 function GroupBuffFilterEditVisualAlertMixin:DisplayForGroupBuffItem(groupBuffItem, isNewAlert)
@@ -230,6 +251,15 @@ function GroupBuffFilterSectionMixin:OnLoad()
 
 	self.Header:SetTitleColor(false, NORMAL_FONT_COLOR);
 	self.Header:SetTitleColor(true, NORMAL_FONT_COLOR);
+
+	-- Dropping on a header lets gamepad users move items into an empty section.
+	self.Header.OnSmartNavClick = function()
+		if self.filter:IsDraggingItem() then
+			self.filter:EndGroupBuffItemDrag(self);
+		else
+			self:ToggleCollapsed();
+		end
+	end;
 end
 
 function GroupBuffFilterSectionMixin:Init(title, isShown, filter)
@@ -273,6 +303,14 @@ function GroupBuffFilterSectionMixin:RefreshLayout(groupBuffItems)
 	self:Layout();
 end
 
+function GroupBuffFilterSectionMixin:GetFirstItem()
+	if self.isCollapsed then
+		return nil;
+	end
+
+	return CooldownViewerUtil.GetFirstItemInPool(self.itemPool);
+end
+
 function GroupBuffFilterSectionMixin:ApplyFilter()
 	local filterText = self.filter:GetFilterText();
 
@@ -304,8 +342,6 @@ function GroupBuffFilterMixin:OnEvent(event)
 			return;
 		end
 
-		PlaySound(self:GetDropSound());
-
 		self:EndGroupBuffItemDrag();
 	end
 end
@@ -331,36 +367,58 @@ function GroupBuffFilterMixin:GetFilterText()
 	return self.filterText;
 end
 
+function GroupBuffFilterMixin:GetFirstItem()
+	return self.shownSection:GetFirstItem() or self.hiddenSection:GetFirstItem();
+end
+
 function GroupBuffFilterMixin:ApplyFilter(filterText)
 	self.filterText = filterText or "";
 	self.shownSection:ApplyFilter();
 	self.hiddenSection:ApplyFilter();
 end
 
-function GroupBuffFilterMixin:BeginGroupBuffItemDrag(item, eatNextGlobalMouseUp)
+function GroupBuffFilterMixin:IsDraggingItem()
+	return self.dragItem ~= nil;
+end
+
+function GroupBuffFilterMixin:IsDraggingGamepadItem()
+	return self.isGamepadDrag;
+end
+
+function GroupBuffFilterMixin:BeginGroupBuffItemDrag(item, eatNextGlobalMouseUp, isGamepad)
 	if self.dragItem then
 		return;
 	end
 
 	self.dragItem = item;
 	self.eatNextGlobalMouseUp = eatNextGlobalMouseUp;
-	CooldownViewerDraggedItem_Pickup(item:GetIconID());
+	self.isGamepadDrag = isGamepad;
+	CooldownViewerDraggedItem_Pickup(item:GetIconID(), isGamepad and item or nil);
+	PlaySound(item:GetPickupSound());
 	item:SetDragLocked(true);
 	self:RegisterEvent("GLOBAL_MOUSE_UP");
+
+	if isGamepad then
+		GameTooltip_Hide();
+	end
 end
 
-function GroupBuffFilterMixin:EndGroupBuffItemDrag()
+function GroupBuffFilterMixin:EndGroupBuffItemDrag(gamepadTargetSection)
 	local sourceItem = self.dragItem;
 	if not sourceItem then
 		return;
 	end
 
+	PlaySound(self:GetDropSound());
+
 	local sourceSection = sourceItem:GetSection();
-	local targetSection = nil;
-	if InputUtil.IsMouseOver(self.shownSection) then
-		targetSection = self.shownSection;
-	elseif InputUtil.IsMouseOver(self.hiddenSection) then
-		targetSection = self.hiddenSection;
+	local targetSection = gamepadTargetSection;
+	if not targetSection then
+		if InputUtil.IsMouseOver(self.shownSection) then
+			targetSection = self.shownSection;
+		elseif InputUtil.IsMouseOver(self.hiddenSection) then
+			targetSection = self.hiddenSection;
+		end
 	end
 
 	if targetSection and targetSection ~= sourceSection then
@@ -374,6 +432,7 @@ function GroupBuffFilterMixin:CancelGroupBuffItemDrag()
 	self.dragItem:SetDragLocked(false);
 	self.dragItem = nil;
 	self.eatNextGlobalMouseUp = nil;
+	self.isGamepadDrag = nil;
 	CooldownViewerDraggedItem_Clear();
 	self:UnregisterEvent("GLOBAL_MOUSE_UP");
 end

@@ -57,8 +57,10 @@
 							</Anchors>
 						</Texture>
 					</Layer>
-					<Layer level="OVERLAY">
+					<Layer level="OVERLAY" textureSubLevel="0">
 						<Texture parentKey="Overlay" atlas="house-upgrade-reward-icon-frame-overlay" setAllPoints="true"/>
+					</Layer>
+					<Layer level="OVERLAY" textureSubLevel="1">
 						<Texture parentKey="UpArrow" atlas="house-reward-green-arrow-up" useAtlasSize="true">
 							<Anchors>
 								<Anchor point="BOTTOMRIGHT"/>

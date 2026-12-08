@@ -507,7 +507,7 @@ function HousingCatalogDecorEntryMixin:GetEntryData()
 end
 
 -- Decor that isn't sold in the catalog shop (hearthsteel) can be purchased from the UI once it has been collected.
--- Catalog and Storage enable purchase info independently of catalog shop market info.
+-- Purchase info is only enabled in the house editor catalog tab.
 function HousingCatalogDecorEntryMixin:GetBuyFromUIInfo()
 	if self:IsBundleItem() or not self:GetDisplayContext().showBuyFromUIInfo or GetMarketInfoIfDecor(self.entryVariantID) then
 		return nil;

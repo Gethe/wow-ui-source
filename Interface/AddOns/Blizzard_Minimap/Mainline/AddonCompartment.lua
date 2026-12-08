@@ -8,7 +8,6 @@ end
 
 function AddonCompartmentMixin:OnLoad()
 	self.registeredAddons = { };
-	ButtonStateBehaviorMixin.OnLoad(self);
 
 	self:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_ADDON_COMPARTMENT");

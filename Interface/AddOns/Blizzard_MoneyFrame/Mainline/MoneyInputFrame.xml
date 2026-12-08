@@ -61,10 +61,9 @@
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnEscapePressed function="EditBox_ClearFocus"/>
-			<OnEscapePressed function="EditBox_ClearFocus"/>
 			<OnTextChanged function="MoneyInputFrame_OnTextChanged"/>
-			<OnEditFocusLost function="EditBox_ClearHighlight"/>
-			<OnEditFocusGained function="EditBox_HighlightText"/>
+			<OnEditFocusLost method="OnFocusLost"/>
+			<OnEditFocusGained method="OnFocusGained"/>
 		</Scripts>
 		<FontString inherits="ChatFontNormal"/>
 	</EditBox>
@@ -125,7 +124,8 @@
 			</EditBox>
 		</Frames>
 		<Scripts>
-			<OnShow function="MoneyInputFrame_OnShow"/>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 		</Scripts>
 	</Frame>
 	<Frame name="FixedCoinFrameTemplate" virtual="true" hidden="true">

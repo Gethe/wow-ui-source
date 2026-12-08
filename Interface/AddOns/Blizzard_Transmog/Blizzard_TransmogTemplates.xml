@@ -221,7 +221,7 @@
 					</Anchors>
 				</PushedTexture>
 				<Scripts>
-					<OnLoad method="OnLoad"/>
+					<OnShow method="OnShow"/>
 					<OnMouseDown method="OnMouseDown"/>
 					<OnMouseUp method="OnMouseUp"/>
 				</Scripts>

@@ -1,11 +1,25 @@
+local Common = import(".Common");
 local InputBindingSet = import(".InputBindingSet");
+
+local AddOnRestrictionTypeCombat = Enum.AddOnRestrictionType.Combat; --- @type integer
+local AddOnRestrictionStateActive = Enum.AddOnRestrictionState.Active; --- @type integer
+local AddOnRestrictionStateActivating = Enum.AddOnRestrictionState.Activating; --- @type integer
+local GetAddOnRestrictionState = C_RestrictedActions.GetAddOnRestrictionState; --- @type fun(type: integer): boolean
 
 local CreateSecureDelegate = CreateSecureDelegate; --- @type fun<T>(func: T): T
 local FindInTableIf = FindInTableIf; --- @type fun<K, V>(tbl: table<K, V>, pred: fun(V): boolean): K?, V?
-local InCombatLockdown = InCombatLockdown; --- @type fun(): boolean
 local issecure = issecure; --- @type fun(): boolean
 local securecallfunction = securecallfunction;
 local globalEnv = GetGlobalEnvironment(); --- @type { [string]: any }
+
+local function IsCombatRestrictionActive()
+	return GetAddOnRestrictionState(AddOnRestrictionTypeCombat) == AddOnRestrictionStateActive;
+end
+
+local function IsCombatRestrictionActiveOrActivating()
+	local state = GetAddOnRestrictionState(AddOnRestrictionTypeCombat);
+	return state == AddOnRestrictionStateActive or state == AddOnRestrictionStateActivating;
+end
 
 --- @param tbl table
 --- @return boolean
@@ -119,6 +133,25 @@ function InputBindingManager:Init()
 	self.activeBinds = {};
 	self.stack = {};
 	self.onlyCoreBindingsActive = true;
+
+	-- Not using EventRegistry so the frame can be marked forbidden
+	local eventFrame = CreateFrame("Frame");
+	eventFrame:SetScript("OnEvent", function(_, ...) self:OnEvent(...); end);
+	eventFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED");
+	eventFrame:SetForbidden();
+end
+
+--- @param insecureBindingGroup GamepadInputStack.BindingGroupMixin
+--- @return GamepadInputStack.StackEntry?
+function InputBindingManager:FindStackEntry(insecureBindingGroup)
+	-- IMPORTANT: This call may come from an insecure context. Expect a tainted stack.
+
+	--- @param entry GamepadInputStack.StackEntry
+	local function Pred(entry)
+		return entry.insecureGroup == insecureBindingGroup;
+	end
+	local _, entry = FindInTableIf(self.stack, Pred);
+	return entry;
 end
 
 local ActivateBindingGroupDelegate = CreateSecureDelegate(
@@ -135,26 +168,22 @@ local ActivateBindingGroupDelegate = CreateSecureDelegate(
 		-- Double check that we didn't somehow introduce taint
 		assert(issecure());
 
-		for _, entry in ipairs(manager.stack) do
-			if entry.insecureGroup == insecureBindingGroup then
-				manager:UnbindSet(entry.set);
-				break;
-			end
+		local oldEntry = manager:FindStackEntry(insecureBindingGroup);
+		if oldEntry then
+			manager:UnbindSet(oldEntry.set);
 		end
 
 		local newEntry = { insecureGroup=insecureBindingGroup, set=bindingSet, stayOnTop=stayOnTop };
 		local topPos = #manager.stack;
 		local oldTop = manager.stack[topPos];
+
 		if oldTop and oldTop.stayOnTop and not stayOnTop then
 			table.insert(manager.stack, topPos, newEntry);
-			manager:BindSet(bindingSet);
-			manager:BindSet(oldTop.set);
 		else
 			table.insert(manager.stack, newEntry);
-			manager:BindSet(bindingSet);
 		end
 
-		manager:CheckCoreBindings();
+		manager:RefreshBindings(bindingSet);
 	end
 );
 
@@ -172,7 +201,7 @@ function InputBindingManager:ActivateBindingGroup(insecureBindingGroup, insecure
 	-- the execution state is currently tainted. Execution taint may have been cleared between the
 	-- group being created and attempting to activate it.
 	local isSecureGroup = IsSecureTable(insecureBindingGroup);
-	if not isSecureGroup and InCombatLockdown() then
+	if not isSecureGroup and IsCombatRestrictionActive() then
 		DisplayInterfaceActionBlockedMessage();
 		return;
 	end
@@ -187,7 +216,6 @@ local DeactivateBindingGroupDelegate = CreateSecureDelegate(
 	--- @param bindingSet GamepadInputStack.InputBindingSet
 	function(manager, bindingSet)
 		manager:UnbindSet(bindingSet);
-		manager:CheckCoreBindings();
 	end
 );
 
@@ -200,13 +228,7 @@ function InputBindingManager:DeactivateBindingGroup(insecureBindingGroup)
 		return;
 	end
 
-	--- @param entry GamepadInputStack.StackEntry
-	--- @return boolean
-	local function pred(entry)
-		return entry.insecureGroup == insecureBindingGroup;
-	end;
-
-	local _, entry = FindInTableIf(self.stack, pred);
+	local entry = self:FindStackEntry(insecureBindingGroup);
 	if not entry then
 		-- Ideally we'd error here for attempting to unbind a group that has never been bound, but
 		-- backwards compatibility requires us to ignore it.
@@ -225,7 +247,7 @@ function InputBindingManager:DeactivateBindingGroup(insecureBindingGroup)
 	local isSecure = bindingSet.isSecure;
 	isSecure = isSecure and issecure();
 
-	if not isSecure and InCombatLockdown() then
+	if not isSecure and IsCombatRestrictionActive() then
 		DisplayInterfaceActionBlockedMessage();
 		return;
 	end
@@ -237,33 +259,11 @@ end
 --- @return boolean
 function InputBindingManager:IsBindingGroupActive(insecureBindingGroup)
 	-- IMPORTANT: This call may come from an insecure context. Expect a tainted stack.
-	for _, entry in ipairs(self.stack) do
-		if entry.insecureGroup == insecureBindingGroup then
-			return true;
-		end
-	end
-	return false;
-end
 
---- @param bindingSet GamepadInputStack.InputBindingSet
-function InputBindingManager:BindSet(bindingSet)
-	assert(issecure());
-
-	---@type GamepadInputStack.InputBinding[]
-	local overbound = table.create(#bindingSet.bindings);
-
-	for _, binding in bindingSet:Iterator() do
-		local currentBinding = self.activeBinds[binding.key];
-		if currentBinding then
-			table.insert(overbound, currentBinding);
-		end
-		binding:Bind();
-		self.activeBinds[binding.key] = binding;
-	end
-
-	for _, binding in ipairs(overbound) do
-		binding:OnOverbound();
-	end
+	-- Note that this returns true even if the binding set has been temporarily disabled from being
+	-- insecure during combat lockdown. What ultimately matters to the caller is whether they're in
+	-- between calls to ActivateBindingGroup and DeactivateBindingGroup.
+	return self:FindStackEntry(insecureBindingGroup) ~= nil;
 end
 
 ---@param bindingSet GamepadInputStack.InputBindingSet
@@ -277,29 +277,7 @@ function InputBindingManager:UnbindSet(bindingSet)
 		end
 	end
 
-	local topPos = #self.stack;
-	for _, binding in bindingSet:Iterator() do
-		if binding.isActive then
-			local nextBinding;
-
-			for i=topPos, 1, -1 do
-				local entry = self.stack[i];
-				nextBinding = entry.set:GetBinding(binding.key);
-				if nextBinding then
-					break;
-				end
-			end
-
-			if nextBinding then
-				nextBinding:Bind();
-				binding:OnReplaced();
-			else
-				binding:Unbind();
-			end
-
-			self.activeBinds[binding.key] = nextBinding;
-		end
-	end
+	self:RefreshBindings(bindingSet, bindingSet);
 end
 
 ---@return boolean
@@ -337,6 +315,85 @@ function InputBindingManager:DumpStack()
 	end
 
 	return stacksString;
+end
+
+--- @param triggerSet? GamepadInputStack.InputBindingSet Optional set that triggered the refresh.
+--- @param removedSet? GamepadInputStack.InputBindingSet Optional set that is in the process of being unbound.
+function InputBindingManager:RefreshBindings(triggerSet, removedSet)
+	assert(issecure());
+
+	-- Disallow insecure binding sets from being active while in combat lockdown. This definitely
+	-- isn't ideal, and is hopefully short-term. It's meant to avoid the case of insecure binding
+	-- sets becoming activated prior to entering combat, and now being unable to be unbound during
+	-- combat, potentially making the game unplayable for the duration of combat lockdown.
+	local allowInsecure = not IsCombatRestrictionActiveOrActivating();
+	local topPos = #self.stack;
+
+	--- @param key string
+	local function RefreshBinding(key)
+		local currentBinding = self.activeBinds[key];
+
+		for i=topPos, 1, -1 do
+			local entry = self.stack[i];
+			local binding = entry.set:GetBinding(key);
+			local isAllowed = entry.set.isSecure or allowInsecure;
+
+			if binding and isAllowed then
+				if binding ~= currentBinding then
+					binding:Bind();
+
+					-- If the current binding belogs to the set being unbound, we don't want to
+					-- invoke the overbound handler, just record the binding as inactive.
+					if currentBinding then
+						local currentBindingIsBeingRemoved = removedSet and removedSet:ContainsBinding(currentBinding);
+						if currentBindingIsBeingRemoved then
+							currentBinding:OnReplaced();
+						else
+							currentBinding:OnOverbound();
+						end
+					end
+				end
+				self.activeBinds[key] = binding;
+				return;
+			end
+		end
+
+		if currentBinding then
+			currentBinding:Unbind();
+		end
+
+		self.activeBinds[key] = nil;
+	end
+
+	--- @param keySet table<string, true>
+	local function RefreshBindings(keySet)
+		for key in pairs(keySet) do
+			RefreshBinding(key);
+		end
+	end
+
+	if triggerSet then
+		for _, binding in triggerSet:Iterator() do
+			RefreshBinding(binding.key);
+		end
+	else
+		RefreshBindings(Common.VALID_GAMEPAD_KEYS);
+		RefreshBindings(Common.VALID_GAMEPAD_STICKS);
+	end
+
+	self:CheckCoreBindings();
+end
+
+--- @param event string
+function InputBindingManager:OnEvent(event, ...)
+	assert(issecure());
+
+	if event == "ADDON_RESTRICTION_STATE_CHANGED" then
+		local type = ...;
+		if type == AddOnRestrictionTypeCombat then
+			self:RefreshBindings();
+		end
+	end
 end
 
 InputBindingManager:Init();

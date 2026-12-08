@@ -201,6 +201,11 @@ function PetActionButtonMixin:PetActionButtonMixin_OnLoad()
 	self.cooldown:SetSwipeColor(0, 0, 0);
 end
 
+function PetActionButtonMixin:PetActionButtonMixin_OnShow()
+	FlyoutButtonMixin.OnShow(self);
+	QuickKeybindButtonTemplateMixin.QuickKeybindButtonOnShow(self);
+end
+
 function PetActionButtonMixin:PetActionButtonMixin_OnEvent(event, ...)
 	if ( event == "UPDATE_BINDINGS" or event == "GAME_PAD_ACTIVE_CHANGED" ) then
 		self:SetHotkeys();

@@ -1153,7 +1153,7 @@ function LegacyMicroButtonMixin:OnLoad()
 
 	EventRegistry:RegisterCallback("Legacy.UnviewedChallengesUpdated", self.UpdateNotificationIcon, self);
 
-	self.tooltipText = MicroButtonTooltipText(LEGACY_BUTTON, "TOGGLELEGACYSYSTEM");
+	self:UpdateTooltipText();
 end
 
 function LegacyMicroButtonMixin:IsLegacySystemUnlocked()
@@ -1169,7 +1169,7 @@ end
 
 function LegacyMicroButtonMixin:OnEvent(event, ...)
 	if ( event == "UPDATE_BINDINGS" ) then
-		self.tooltipText = MicroButtonTooltipText(LEGACY_BUTTON, "TOGGLELEGACYSYSTEM");
+		self:UpdateTooltipText();
 	elseif ( event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" ) then
 		local treeID = ...;
 		-- Test whether the treeID passed in a TRAIT_TREE_CURRENCY_INFO_UPDATED event is for the
@@ -1183,6 +1183,11 @@ function LegacyMicroButtonMixin:OnEvent(event, ...)
 	end
 end
 
+function LegacyMicroButtonMixin:UpdateTooltipText()
+	local tooltip = C_GameRules.IsHardcoreActive() and HARDCORE_LEGACY_BUTTON or LEGACY_BUTTON;
+	self.tooltipText = MicroButtonTooltipText(tooltip, "TOGGLELEGACYSYSTEM");
+end
+
 function LegacyMicroButtonMixin:UpdateNotificationIcon()
 	if LegacyChallengeViewedUtil then
 		self:SetHasNotification(self:IsLegacySystemUnlocked() and LegacyChallengeViewedUtil.HasAnyUnviewedChallenges());
@@ -1192,7 +1197,7 @@ end
 function LegacyMicroButtonMixin:UpdateMicroButton()
 	if not self:IsLegacySystemUnlocked() then
 		self:Disable();
-		self.disabledTooltip = LEGACY_MICRO_BUTTON_LOCKED_TOOLTIP;
+		self.disabledTooltip = C_GameRules.IsHardcoreActive() and HARDCORE_LEGACY_MICRO_BUTTON_LOCKED_TOOLTIP or LEGACY_MICRO_BUTTON_LOCKED_TOOLTIP;
 		self:UpdateNotificationIcon();
 		return;
 	end

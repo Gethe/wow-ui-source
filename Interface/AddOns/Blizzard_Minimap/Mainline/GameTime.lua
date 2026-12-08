@@ -27,6 +27,8 @@ local function GameTimeFrame_Refresh(self)
 end
 
 function GameTimeFrameMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	if Kiosk.IsEnabled() then
 		self:Disable();
 	end
@@ -53,7 +55,6 @@ end
 function GameTimeFrameMixin:OnLoad()
 	self.atlasFormat = "ui-hud-calendar-%d-%s";
 	self.calendarDay = 1;
-	ButtonStateBehaviorMixin.OnLoad(self);
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
 	local inGameCalendarDisabled = C_GameRules.IsGameRuleActive(Enum.GameRule.IngameCalendarDisabled);

@@ -26,7 +26,7 @@ function CollectionsJournal_ValidateTab(tabIndex)
 	end
 
 	if tabIndex == COLLECTIONS_JOURNAL_TAB_INDEX_WARBAND_SCENES then
-		return C_WarbandScene.WarbandScenesAvailable();
+		return WarbandSceneCollection_WarbandScenesAvailable();
 	end
 	
 	if C_CVar.GetCVarBool("onlyShowCollectedItemsInJournal") then
@@ -102,14 +102,25 @@ function CollectionsJournal_UpdateSelectedTab(self)
 				break;
 			end
 		end
+	else
+		-- update tab positions
+		local previousShownTab = nil;
+		for i, tab in ipairs(CollectionsJournal.TabContainer.Tabs) do
+			if CollectionsJournal_ValidateTab(tab:GetID()) then
+				CollectionsJournal_UpdateTabPosition(tab, previousShownTab, selectedID)
+				previousShownTab = tab;
+			end
+		end
 	end
 
-	MountJournal:SetShown(selectedID == 1);
-	PetJournal:SetShown(selectedID == 2);
-	ToyBox:SetShown(selectedID == 3);
-	HeirloomsJournal:SetShown(selectedID == 4);
-	WardrobeCollectionFrame:SetShown(selectedID == 5);
-	WarbandSceneJournal:SetShown(selectedID == 6);
+	MountJournal:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS);
+	PetJournal:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_PETS);
+	ToyBox:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_TOYS);
+	HeirloomsJournal:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_HEIRLOOMS);
+	WardrobeCollectionFrame:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_APPEARANCES);
+	if WarbandSceneJournal then
+		WarbandSceneJournal:SetShown(selectedID == COLLECTIONS_JOURNAL_TAB_INDEX_WARBAND_SCENES and WarbandSceneCollection_WarbandScenesAvailable());
+	end
 
 	self:SetTitle(self:GetPageTitleText(selectedID));
 
@@ -121,29 +132,38 @@ function CollectionsJournal_HideTabHelpTips()
 end
 
 function CollectionsJournal_CheckAndDisplayTabs()
-	local previousShownTab = nil;
 	for i, tab in ipairs(CollectionsJournal.TabContainer.Tabs) do
 		if CollectionsJournal_ValidateTab(tab:GetID()) then
 			CollectionsJournal_ShowTab_Internal(CollectionsJournal.TabContainer, tab:GetID());
-
-			tab:ClearAllPoints();
-			if previousShownTab then
-				if(BLIZZARD_COLLECTIONS_TAB_STYLE == BLIZZARD_COLLECTIONS_TAB_STYLE_SIDE) then
-					tab:SetPoint("TOPLEFT", previousShownTab, "BOTTOMLEFT", 0, -2);
-				else
-					tab:SetPoint("LEFT", previousShownTab, "RIGHT", 3, 0);
-				end
-			else
-				if(BLIZZARD_COLLECTIONS_TAB_STYLE == BLIZZARD_COLLECTIONS_TAB_STYLE_SIDE) then
-					tab:SetPoint("TOPLEFT", CollectionsJournal.TabContainer, "TOPLEFT", 0, -60);
-				else
-					tab:SetPoint("TOPLEFT", CollectionsJournal.TabContainer, "TOPLEFT", 11, 2);
-				end
-			end
-
-			previousShownTab = tab;
 		else
 			CollectionsJournal_HideTab_Internal(CollectionsJournal.TabContainer, tab:GetID());
+		end
+	end
+end
+
+function CollectionsJournal_UpdateTabPosition(tab, previousShownTab, selectedID)
+
+	local yOffset = 0;
+	if tab:GetID() == selectedID then
+		if previousShownTab then
+			yOffset = BLIZZARD_COLLECTIONS_TAB_SELECTED_OFFSET_Y;
+		end
+	elseif not previousShownTab or previousShownTab:GetID() == selectedID then
+		yOffset = -BLIZZARD_COLLECTIONS_TAB_SELECTED_OFFSET_Y;
+	end
+
+	tab:ClearAllPoints();
+	if previousShownTab then
+		if(BLIZZARD_COLLECTIONS_TAB_STYLE == BLIZZARD_COLLECTIONS_TAB_STYLE_SIDE) then
+			tab:SetPoint("TOPLEFT", previousShownTab, "BOTTOMLEFT", 0, -2);
+		else
+			tab:SetPoint("LEFT", previousShownTab, "RIGHT", BLIZZARD_COLLECTIONS_TAB_PADDING_X, yOffset);
+		end
+	else
+		if(BLIZZARD_COLLECTIONS_TAB_STYLE == BLIZZARD_COLLECTIONS_TAB_STYLE_SIDE) then
+			tab:SetPoint("TOPLEFT", CollectionsJournal.TabContainer, "TOPLEFT", 0, -60);
+		else
+			tab:SetPoint("TOPLEFT", CollectionsJournal.TabContainer, "TOPLEFT", 11, 2 + yOffset);
 		end
 	end
 end

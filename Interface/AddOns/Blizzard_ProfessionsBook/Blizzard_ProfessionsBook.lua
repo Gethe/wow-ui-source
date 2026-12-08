@@ -258,6 +258,8 @@ function ProfessionSpellButtonMixin:OnEvent(event, ...)
 end
 
 function ProfessionSpellButtonMixin:OnShow()
+	FlyoutButtonMixin.OnShow(self);
+
 	self:RegisterEvent("SPELL_UPDATE_COOLDOWN");
 	self:RegisterEvent("CURRENT_SPELL_CAST_CHANGED");
 	self:RegisterEvent("TRADE_SKILL_SHOW");

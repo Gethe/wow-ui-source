@@ -75,6 +75,9 @@ local CreateFrameOutbound;
 function AuraContainerCustomFrameProviderMixin:CreateFrame()
 	local auraFrame = CreateFrameOutbound("AuraButton", nil, self:GetParent(), self:GetTemplateString());
 
+	-- Suspend the aura display to prevent any updates during initialization.
+	auraFrame:SuspendAuraDisplay();
+
 	if self.initializeFrame ~= nil then
 		securecallfunction(self.initializeFrame, auraFrame:GetObjectTable());
 	end
@@ -87,7 +90,12 @@ function AuraContainerCustomFrameProviderMixin:CreateFrame()
 
 	-- Force an immediate display update to apply initial secrets and suitable
 	-- default values.
-	auraFrame:UpdateAuraDisplay();
+
+	if auraFrame:IsAuraDisplaySuspended() then
+		auraFrame:ResumeAuraDisplay();
+	else
+		auraFrame:UpdateAuraDisplay();
+	end
 
 	table.insert(self.ownedFrames, auraFrame);
 	table.insert(self.availableFrames, auraFrame);

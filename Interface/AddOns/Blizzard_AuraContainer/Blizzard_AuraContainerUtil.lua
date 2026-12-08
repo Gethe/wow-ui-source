@@ -169,6 +169,10 @@ function AuraContainerUtil.DoesAuraPassCandidateFilters(unitToken, auraData, can
 		return false;
 	end
 
+	if (candidateFilters.hideOnPartyFrames ~= nil) and (auraData.hideOnPartyFrames ~= candidateFilters.hideOnPartyFrames) then
+		return false;
+	end
+
 	return true;
 end
 
@@ -453,7 +457,7 @@ function AuraContainerUtil.ClearTooltipStyle(tooltip)
 end
 
 function AuraContainerUtil.SetTooltipNineSlice(options)
-	options = C_AuraContainerUtil.ProcessAuraTooltipNineSliceOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessAuraTooltipNineSliceOptions(options);
 
 	local tooltip = AuraContainerUtil.GetDefaultTooltip();
 	AuraContainerUtil.ClearTooltipStyle(tooltip);
@@ -476,7 +480,7 @@ function AuraContainerUtil.SetTooltipNineSlice(options)
 end
 
 function AuraContainerUtil.SetTooltipTextureSlice(options)
-	options = C_AuraContainerUtil.ProcessAuraTooltipTextureSliceOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessAuraTooltipTextureSliceOptions(options);
 
 	local tooltip = AuraContainerUtil.GetDefaultTooltip();
 	AuraContainerUtil.ClearTooltipStyle(tooltip);
@@ -518,7 +522,7 @@ function AuraContainerUtil.SetTooltipTextureSlice(options)
 end
 
 function AuraContainerUtil.SetTooltipBackdrop(options)
-	options = C_AuraContainerUtil.ProcessAuraTooltipBackdropOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessAuraTooltipBackdropOptions(options);
 
 	if not options.backdropInfo.bgFile and not options.backdropInfo.edgeFile then
 		error("expected a non-nil value for either bgFile or edgeFile");

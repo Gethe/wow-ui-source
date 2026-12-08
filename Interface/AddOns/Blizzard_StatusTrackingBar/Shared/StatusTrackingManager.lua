@@ -1,14 +1,6 @@
 
 ---@diagnostic disable: duplicate-set-field
 
-local function GetStatusTrackingBarFrameTexture(shownBar)
-	if shownBar == StatusTrackingBarInfo.BarsEnum.GameModeExp then
-		return "UI-HUD-ExperienceBar-Frame-Talebound";
-	end
-
-	return "UI-HUD-ExperienceBar-Frame";
-end
-
 StatusTrackingManagerMixin = { };
 
 function StatusTrackingManagerMixin:OnLoad()
@@ -202,6 +194,10 @@ function StatusTrackingBarContainerMixin:SetShownBar(barIndex)
 	end
 end
 
+function StatusTrackingBarContainerMixin:UpdateStatusTrackingBarFrameTexture(shownBar)
+	-- Override me!
+end
+
 function StatusTrackingBarContainerMixin:ApplyPendingBarToShow()
 	if not self.pendingBarToShowIndex then
 		return;
@@ -222,8 +218,7 @@ function StatusTrackingBarContainerMixin:ApplyPendingBarToShow()
 		newBar:UpdateAll();
 		newBar:Show();
 
-		local frameAtlas = GetStatusTrackingBarFrameTexture(self.pendingBarToShowIndex);
-		self.BarFrameTexture:SetAtlas(frameAtlas);
+		self:UpdateStatusTrackingBarFrameTextureAtlas(self.pendingBarToShowIndex);
 	end
 
 	self.shownBarIndex = self.pendingBarToShowIndex;

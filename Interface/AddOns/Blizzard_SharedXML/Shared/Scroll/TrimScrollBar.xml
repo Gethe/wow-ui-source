@@ -2,6 +2,7 @@
 	<Frame name="WowTrimScrollBarStepperScripts" mixin="WowTrimScrollBarStepperMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 			<OnMouseDown method="OnMouseDown"/>
@@ -14,6 +15,7 @@
 	<Frame name="WowTrimScrollBarThumbScripts" mixin="WowScrollBarThumbScriptsMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 			<OnEnable method="OnEnable"/>

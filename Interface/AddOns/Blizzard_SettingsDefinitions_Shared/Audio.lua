@@ -3,10 +3,6 @@ VoiceTestMicrophoneMixin = CreateFromMixins(SettingsListElementMixin);
 function VoiceTestMicrophoneMixin:OnLoad()
 	SettingsListElementMixin.OnLoad(self);
 
-	Mixin(self.Tooltip, DefaultTooltipMixin);
-	self.Tooltip:SetScript("OnEnter", self.Tooltip.OnEnter);
-	self.Tooltip:SetScript("OnLeave", self.Tooltip.OnLeave);
-
 	self.VUMeter.Status:SetMinMaxValues(0, 1);
 	self.VUMeter.Status:SetValue(0);
 
@@ -100,15 +96,12 @@ function VoiceTestMicrophoneMixin:UpdateTestButton()
 	self.ToggleTest.Texture:SetTexture(texture);
 end
 
+-- The microphone test is always usable, so only visibility is evaluated.
 function VoiceTestMicrophoneMixin:EvaluateState()
+	self:EvaluateShown();
 end
 
 VoicePushToTalkMixin = CreateFromMixins(SettingsListElementMixin);
-
-
-function VoicePushToTalkMixin:OnLoad()
-	SettingsListElementMixin.OnLoad(self);
-end
 
 function VoicePushToTalkMixin:Init(data)
 	SettingsListElementMixin.Init(self, data);
@@ -123,13 +116,8 @@ function VoicePushToTalkMixin:Init(data)
 	self:EvaluateState();
 end
 
-function VoicePushToTalkMixin:EvaluateState()
-	SettingsListElementMixin.EvaluateState(self);
-
-	local initializer = self:GetElementData();
-	local enabled = self:IsEnabled() and initializer:EvaluateModifyPredicates();
+function VoicePushToTalkMixin:ApplyEnabledState(enabled)
 	self.PushToTalkKeybindButton:SetBindingEnabled(enabled);
-	self:DisplayEnabled(enabled);
 	BindingButtonTemplate_SetupBindingButton(nil, self.PushToTalkKeybindButton);
 end
 

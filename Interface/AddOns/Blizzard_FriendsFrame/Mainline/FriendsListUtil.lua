@@ -123,6 +123,10 @@ function FriendsListUtil.GetGameAccountPartyInviteRestriction(gameAccountInfo)
 		return BattleNetFriendPartyInviteRestrictionType.DifferentRegion;
 	end
 
+	if not gameAccountInfo.hasCompatibleRuleSetForParty then
+		return BattleNetFriendPartyInviteRestrictionType.IncompatibleRuleSet;
+	end
+
 	if not CanInviteByGameMode(gameAccountInfo) then
 		return BattleNetFriendPartyInviteRestrictionType.IncompatibleGameMode;
 	end
@@ -227,6 +231,7 @@ local BattleNetFriendPartyInviteRestrictionText =
 	[BattleNetFriendPartyInviteRestrictionType.DifferentRegion] = ERR_TRAVEL_PASS_DIFFERENT_REGION,
 	[BattleNetFriendPartyInviteRestrictionType.QuestSession] = ERR_TRAVEL_PASS_QUEST_SESSION,
 	[BattleNetFriendPartyInviteRestrictionType.IncompatibleGameMode] = ERR_TRAVEL_PASS_GAME_MODE,
+	[BattleNetFriendPartyInviteRestrictionType.IncompatibleRuleSet] = ERR_PARTY_INVITE_INCOMPATIBLE_RULE_SET,
 };
 
 function FriendsListUtil.GetBattleNetFriendPartyInviteRestrictionText(restrictionType)
@@ -400,6 +405,57 @@ function FriendsListUtil.BuildCharacterClassDisplayText(accountInfo)
 	return displayColor:WrapTextInColorCode(accountInfo.gameAccountInfo.className);
 end
 
+function FriendsListUtil.HasCharacterRuleSet(gameAccountInfo)
+	local ruleSetDisplayName = gameAccountInfo.ruleSetDisplayName;
+	return ruleSetDisplayName ~= nil and ruleSetDisplayName ~= "";
+end
+
+function FriendsListUtil.ShouldShowCharacterServer()
+	if C_Glue.IsOnGlueScreen() then
+		return not C_CharacterCreation.AreRegionalUniqueNamesEnabled();
+	end
+
+	return not RegionalUniqueNamesEnabled();
+end
+
+local function GetCharacterRuleSetOrServerNameToDisplay(accountInfo)
+	local gameAccountInfo = accountInfo.gameAccountInfo;
+	if FriendsListUtil.HasCharacterRuleSet(gameAccountInfo) then
+		return gameAccountInfo.ruleSetDisplayName;
+	end
+
+	return FriendsListUtil.ShouldShowCharacterServer() and gameAccountInfo.realmDisplayName or nil;
+end
+
+local function GetCharacterRuleSetOrServerDisplayColor(accountInfo)
+	local gameAccountInfo = accountInfo.gameAccountInfo;
+	local hasCompatibleCharacterRuleSet = FriendsListUtil.HasCharacterRuleSet(gameAccountInfo) and gameAccountInfo.hasCompatibleRuleSetForParty;
+	return hasCompatibleCharacterRuleSet and HIGHLIGHT_FONT_COLOR or FRIENDS_GRAY_COLOR;
+end
+
+function FriendsListUtil.HasCharacterRuleSetOrServerToDisplay(accountInfo)
+	if not accountInfo or not accountInfo.gameAccountInfo.isOnline then
+		return false;
+	end
+
+	if FriendsListUtil.ShouldShowRichPresenceOnly(accountInfo) then
+		return false;
+	end
+
+	local ruleSetOrServerNameToDisplay = GetCharacterRuleSetOrServerNameToDisplay(accountInfo);
+	return ruleSetOrServerNameToDisplay ~= nil and ruleSetOrServerNameToDisplay ~= "";
+end
+
+function FriendsListUtil.BuildCharacterRuleSetOrServerDisplayText(accountInfo)
+	if not FriendsListUtil.HasCharacterRuleSetOrServerToDisplay(accountInfo) then
+		return "";
+	end
+
+	local ruleSetOrServerNameToDisplay = GetCharacterRuleSetOrServerNameToDisplay(accountInfo);
+	local displayColor = GetCharacterRuleSetOrServerDisplayColor(accountInfo);
+	return displayColor:WrapTextInColorCode(ruleSetOrServerNameToDisplay);
+end
+
 local function GetDecoratedLocationText(accountInfo, locationText)
 	if not accountInfo or not locationText then
 		return UNKNOWN;
@@ -443,6 +499,19 @@ function FriendsListUtil.BuildLocationDisplayText(accountInfo)
 	return displayColor:WrapTextInColorCode(locationText);
 end
 
+function FriendsListUtil.BuildCharacterRuleSetOrServerAndLocationDisplayText(accountInfo)
+	local locationDisplayText = FriendsListUtil.BuildLocationDisplayText(accountInfo);
+
+	local ruleSetOrServerDisplayText = FriendsListUtil.BuildCharacterRuleSetOrServerDisplayText(accountInfo);
+	if ruleSetOrServerDisplayText == "" then
+		return locationDisplayText;
+	end
+
+	-- Each half brings its own color, so wrap the whole line in gray for the divider between them
+	local joinedDisplayText = SOCIAL_UI_FRIENDS_LIST_CHARACTER_RULE_SET_OR_SERVER_AND_LOCATION_FORMAT:format(ruleSetOrServerDisplayText, locationDisplayText);
+	return FRIENDS_GRAY_COLOR:WrapTextInColorCode(joinedDisplayText);
+end
+
 local REGION_NAMES =
 {
 	[1] = NORTH_AMERICA,
@@ -458,6 +527,15 @@ function FriendsListUtil.GetRegionName(accountInfo)
 	end
 
 	return REGION_NAMES[accountInfo.gameAccountInfo.regionID] or UNKNOWN;
+end
+
+function FriendsListUtil.GetLocalizedFactionName(gameAccountInfo)
+	local factionName = gameAccountInfo.factionName;
+	if not factionName then
+		return UNKNOWN;
+	end
+
+	return FACTION_LABELS_FROM_STRING[factionName] or FACTION_NEUTRAL;
 end
 
 local INVITE_TYPE_TOOLTIP_TEXT =

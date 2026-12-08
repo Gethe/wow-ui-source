@@ -240,6 +240,7 @@ function HousingShowcaseFrameMixin:OnShow()
 	self.playerSubmission = nil;
 	self:UpdateSubmitButton();
 	C_HousingShowcase.RequestPlayerShowcaseSubmission(self.showcaseEventID);
+	self:InitializeShowcaseFilters();
 	self:RequestShowcaseEntries();
 
 	self.showcaseInfo = C_HousingShowcase.GetShowcaseInfo(self.showcaseEventID);
@@ -302,22 +303,32 @@ function HousingShowcaseFrameMixin:RequestShowcaseEntries()
 	C_HousingShowcase.RequestShowcaseEntries(self.showcaseEventID);
 end
 
+function HousingShowcaseFrameMixin:GetCheckedFilterIDs(filters)
+	local filteredIDs = {};
+	for ID, checked in pairs(filters) do
+		if checked then
+			table.insert(filteredIDs, ID);
+		end
+	end
+	return filteredIDs;
+end
+
+function HousingShowcaseFrameMixin:InitializeShowcaseFilters()
+	local neighborhoodMapIDs = self:GetCheckedFilterIDs(self.neighborhoodFilters);
+	local styleTagIDs = self:GetCheckedFilterIDs(self.tagFilters);
+
+	local skipUpdate = true;
+
+	C_HousingShowcase.SetShowcaseFilters(skipUpdate, self.showcaseEventID, self.sortType, neighborhoodMapIDs, styleTagIDs, self.searchText);
+end
+
 function HousingShowcaseFrameMixin:OnSearchButtonClicked()
-	local neighborhoodMapIDs = {};
-	for neighborhoodMapID, checked in pairs(self.neighborhoodFilters) do
-		if checked then
-			table.insert(neighborhoodMapIDs, neighborhoodMapID);
-		end
-	end
+	local neighborhoodMapIDs = self:GetCheckedFilterIDs(self.neighborhoodFilters);
+	local styleTagIDs = self:GetCheckedFilterIDs(self.tagFilters);
+	
+	local skipUpdate = false;
 
-	local styleTagIDs = {};
-	for tagID, checked in pairs(self.tagFilters) do
-		if checked then
-			table.insert(styleTagIDs, tagID);
-		end
-	end
-
-	C_HousingShowcase.SetShowcaseFilters(self.showcaseEventID, self.sortType, neighborhoodMapIDs, styleTagIDs, self.searchText);
+	C_HousingShowcase.SetShowcaseFilters(skipUpdate, self.showcaseEventID, self.sortType, neighborhoodMapIDs, styleTagIDs, self.searchText);
 end
 
 function HousingShowcaseFrameMixin:SetLoading(isLoading)

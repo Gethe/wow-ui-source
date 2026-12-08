@@ -1545,6 +1545,8 @@ end
 GuildMemberListDropdownMixin = CreateFromMixins(CommunitiesFrameMemberListDropdownMixin);
 
 function GuildMemberListDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:ResetGuildColumnIndex();
 	self:SetupMenu();
 
@@ -1661,6 +1663,8 @@ end
 CommunityMemberListDropdownMixin = CreateFromMixins(CommunitiesFrameMemberListDropdownMixin);
 
 function CommunityMemberListDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:ResetCurrentIndex();
 	self:SetupMenu();
 

@@ -1,7 +1,39 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Frame name="BankFrame" inherits="BankFrameTemplate">
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\..\Blizzard_SharedXML\UI.xsd">
+	<Frame name="MainlineBankPanelTemplate" inherits="BankPanelTemplate" virtual="true">
 		<Frames>
-			<Frame name="BankPanel" parentKey="BankPanel" useParentLevel="true" hidden="true" inherits="BankPanelTemplate">
+			<Button parentKey="PurchaseTab" inherits="BankPanelPurchaseTabTemplate" hidden="true"/>
+
+			<Frame parentKey="PurchasePrompt" inherits="BankPanelPurchasePromptTemplate" hidden="true" parentArray="Prompts">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="10" y="-60"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-10" y="70"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="LockPrompt" inherits="BankPanelLockPromptTemplate" hidden="true" parentArray="Prompts">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="10" y="-30"/>
+					<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-10" y="40"/>
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="TabSettingsMenu" inherits="BankPanelTabSettingsMenuTemplate" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPRIGHT" x="40" y="5"/>
+				</Anchors>
+			</Frame>
+		</Frames>
+	</Frame>
+	<Frame name="BankFrame" inherits="BankFrameTemplate" mixin="BankFrameMixin">
+		<Frames>
+			<EditBox name="BankItemSearchBox" parentKey="BankItemSearchBox" inherits="BankItemSearchBoxTemplate">
+				<Size x="110" y="20"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-56" y="-33"/>
+				</Anchors>
+			</EditBox>
+			<Frame name="BankPanel" parentKey="BankPanel" useParentLevel="true" hidden="true" inherits="MainlineBankPanelTemplate">
 				<Size x="738" y="460"/>
 				<Anchors>
 					<Anchor point="LEFT"/>

@@ -153,6 +153,8 @@ function SocialUIOnlineStatusDropdownMixin:OnLoad()
 end
 
 function SocialUIOnlineStatusDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	FrameUtil.RegisterFrameForEvents(self, SocialUIOnlineStatusDropdownEvents);
 	self:RefreshPresenceTypeSelf();
 	self:InitializeMenu();

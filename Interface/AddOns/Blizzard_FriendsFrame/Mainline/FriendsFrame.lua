@@ -1168,6 +1168,8 @@ function WhoFrameDropdown_Initialize(self)
 end
 
 function WhoFrameDropdown_OnShow(self)
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	whoSortValue = 1;
 end
 
@@ -1203,6 +1205,7 @@ function SummonButtonMixin:OnLoad()
 end
 
 function SummonButtonMixin:OnShow()
+	FlyoutButtonMixin.OnShow(self);
 	FriendsFrame_SummonButton_OnShow(self);
 end
 

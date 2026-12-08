@@ -238,10 +238,12 @@ function HousingVisitCodeFrameMixin:OnVisitCodeInfoReceived(ownerGUID, expireTim
 
 	if expireTime == 0 then
 		self.Expiration:Hide();
+		self.ExpirationLabel:Hide();
 	else
 		local timeLeftStr = SecondsToTime(expireTime - GetServerTime(), false, true, 1); -- noSeconds, notAbbreviated, maxCount -> Show seconds, don't abbreviate units, only show one (largest) unit
 		self.Expiration:SetText(timeLeftStr);
 		self.Expiration:Show();
+		self.ExpirationLabel:Show();
 	end
 
 	self.ShowcaseType:SetText(HousingShowcaseTypeStrings[showcaseType]);

@@ -1369,6 +1369,8 @@ end
 RaidFrameEditModeMixin = CreateFromMixins(CRFM_ToolbarButtonMixin);
 
 function RaidFrameEditModeMixin:OnShow()
+	CRFM_ButtonStateBehaviorMixin.OnShow(self);
+
 	self:SetEnabled(EditModeManagerFrame:CanEnterEditMode());
 end
 
@@ -1394,8 +1396,6 @@ end
 RaidFrameEveryoneIsAssistMixin = CreateFromMixins(CRFM_ToolbarButtonMixin);
 
 function RaidFrameEveryoneIsAssistMixin:OnLoad()
-	CRFM_ButtonStateBehaviorMixin.OnLoad(self);
-
 	self:RegisterEvent("GROUP_ROSTER_UPDATE");
 	self:RegisterEvent("PARTY_LEADER_CHANGED");
 	self:SetChecked(IsEveryoneAssistant());

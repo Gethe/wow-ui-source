@@ -27,6 +27,7 @@
 		</Layers>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>
 			<OnClick method="Flyout_OnClick"/>
 			<OnEnter method="OnEnter"/>

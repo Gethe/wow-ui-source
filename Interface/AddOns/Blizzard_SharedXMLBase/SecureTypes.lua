@@ -1,15 +1,13 @@
 local assert = assert;
 local ContainsIf = ContainsIf;
 local FindInTableIf = FindInTableIf;
-local ipairs = ipairs;
 local ipairs_reverse = ipairs_reverse;
 local issecretvalue = issecretvalue;
 local Mixin = Mixin;
 local next = next;
-local pairs = pairs;
-local rawget = rawget;
 local securecallfunction = securecallfunction;
 local secureexecuterange = secureexecuterange;
+local secureget = secureget;
 local setmetatable = setmetatable;
 local tContains = tContains;
 local tCount = table.count;
@@ -27,7 +25,7 @@ do
 	local SecureMap = {};
 
 	function SecureMap:GetValue(key)
-		return securecallfunction(rawget, self.tbl, key);
+		return secureget(self.tbl, key);
 	end
 
 	function SecureMap:SetValue(key, value)
@@ -107,7 +105,7 @@ do
 	local SecureArray = {};
 
 	function SecureArray:GetValue(index)
-		return securecallfunction(rawget, self.tbl, index);
+		return secureget(self.tbl, index);
 	end
 
 	function SecureArray:Insert(value, index)

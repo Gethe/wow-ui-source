@@ -658,6 +658,7 @@ local AuctionHouseErrorToErrorText = {
 	[Enum.AuctionHouseError.DoubleBid] = ERR_AUCTION_DOUBLE_BID,
 	[Enum.AuctionHouseError.ItemBoundToAccountUntilEquip] = ERR_NOT_SAME_ACCOUNT,
 	[Enum.AuctionHouseError.SelfFound] = ERR_PLAYER_IS_SELF_FOUND_CANNOT_USE_AUCTION_HOUSE,
+	[Enum.AuctionHouseError.NotAuctionable] = ERR_AUCTION_NOT_AUCTIONABLE,
 };
 
 function AuctionHouseUtil.GetErrorText(auctionHouseError)

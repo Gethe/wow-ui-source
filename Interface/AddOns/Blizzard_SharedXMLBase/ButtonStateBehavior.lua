@@ -1,13 +1,20 @@
 
 ButtonStateBehaviorMixin = {};
 
-function ButtonStateBehaviorMixin:OnLoad()
-	self:OnButtonStateChanged();
-end
-
+-- Derived mixins that override OnShow must call ButtonStateBehaviorMixin.OnShow, and frames
+-- using this behavior must have an OnShow script that reaches it (e.g. <OnShow method="OnShow"/>).
 function ButtonStateBehaviorMixin:OnShow()
+	-- A press that began before hiding can't be released while hidden, so undo its displacement here.
+	if self.down and self.displacedRegions then
+		local x, y = self.displaceX, self.displaceY;
+		for index, region in ipairs(self.displacedRegions) do
+			region:AdjustPointsOffset(-x, -y);
+		end
+	end
+
 	self.down = nil;
 	self.over = nil;
+	self:OnButtonStateChanged();
 end
 
 -- Will displace regions on mouse down and on mouse up.

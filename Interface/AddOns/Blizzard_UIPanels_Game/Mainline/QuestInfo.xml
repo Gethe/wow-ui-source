@@ -74,6 +74,9 @@
 		</Scripts>
 	</Button>
 
+	<Button name="MapQuestInfoRewardItemButtonTemplate" inherits="SmallQuestRewardItemButtonTemplate" mixin="MapQuestInfoRewardItemMixin" virtual="true">
+	</Button>
+
 	<Button name="LargeQuestRewardItemButtonTemplate" inherits="LargeItemButtonTemplate" mixin="LargeQuestInfoRewardItemMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="buttonContext" value="ButtonContext_QuestItemButton" type="string"/>
@@ -635,7 +638,7 @@
 					<Anchor point="TOPLEFT"/>
 				</Anchors>
 			</Frame>
-			<Button parentArray="RewardButtons" name="$parentQuestInfoItem1" inherits="SmallQuestRewardItemButtonTemplate" hidden="true"/>
+			<Button parentArray="RewardButtons" name="$parentQuestInfoItem1" inherits="MapQuestInfoRewardItemButtonTemplate" hidden="true"/>
 			<Button parentKey="XPFrame" inherits="SmallItemButtonTemplate" hidden="true"/>
 			<Button parentKey="HonorFrame" inherits="SmallItemButtonTemplate, QuestInfoHonorFrameScriptTemplate" hidden="true"/>
 			<Button parentKey="ArtifactXPFrame" inherits="SmallItemButtonTemplate" hidden="true">
@@ -703,7 +706,7 @@
 		</Frames>
 		<Scripts>
 			<OnLoad>
-				self.buttonTemplate = "SmallQuestRewardItemButtonTemplate";
+				self.buttonTemplate = "MapQuestInfoRewardItemButtonTemplate";
 				self.spellRewardPool = CreateFramePool("BUTTON", self, "SmallItemButtonTemplate, QuestInfoRewardSpellCodeTemplate");
 				self.followerRewardPool = CreateFramePool("BUTTON", self, "SmallQuestInfoRewardFollowerTemplate");
 				self.spellHeaderPool = CreateFontStringPool(self, "BACKGROUND", 0, "MapQuestInfoSpellHeaderTemplate");

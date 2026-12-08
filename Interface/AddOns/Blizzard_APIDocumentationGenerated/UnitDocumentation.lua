@@ -1391,6 +1391,22 @@ local Unit =
 			},
 		},
 		{
+			Name = "UnitHasIncomingResurrection",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns whether the unit has an incoming resurrection." },
+
+			Arguments =
+			{
+				{ Name = "unit", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hasIncomingResurrection", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "UnitHasLootInteraction",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

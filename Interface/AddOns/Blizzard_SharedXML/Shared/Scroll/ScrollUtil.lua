@@ -1687,7 +1687,8 @@ function ScrollBoxFactoryInitializerMixin:GetTemplate()
 end
 
 function ScrollBoxFactoryInitializerMixin:GetExtent()
-	return nil;
+	-- If nil, the extent will be determined by the template's extents.
+	return self.frameExtent;
 end
 
 function ScrollBoxFactoryInitializerMixin:Factory(factory, initializer)

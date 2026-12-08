@@ -1,7 +1,7 @@
 local PURCHASE_TAB_ID = -1;
 
-local DEFAULT_MAXIMUM_TOTAL_SLOTS_PER_PAGE = 96; -- Only used if ShouldUsePlayerBagsInBank is true
-
+-- BankFrame is an outer shell around BankPanel. It's primary purpose is to provide the tools
+-- to swap bank type and any frame-exterior tab functionality.
 BankFrameBaseMixin = CreateFromMixins(CallbackRegistryMixin);
 
 BankFrameBaseMixin:GenerateCallbackEvents(
@@ -12,10 +12,8 @@ BankFrameBaseMixin:GenerateCallbackEvents(
 function BankFrameBaseMixin:OnLoad()
 	CallbackRegistryMixin.OnLoad(self);
 	self:AddDynamicEventMethod(self, BankFrameBaseMixin.Event.TitleUpdateRequested, self.OnTitleUpdateRequested);
-	if(self.TabSystem) then
-		TabSystemOwnerMixin.OnLoad(self);
-	end
 	self:InitializeTabSystem();
+	self:GenerateBankTypeTabs();
 	self:SelectDefaultTab();
 end
 
@@ -24,10 +22,7 @@ function BankFrameBaseMixin:OnTitleUpdateRequested(titleText)
 end
 
 function BankFrameBaseMixin:InitializeTabSystem()
-	if(self.TabSystem) then
-		self:SetTabSystem(self.TabSystem);
-	end
-	self:GenerateBankTypeTabs();
+	-- Child-implementation-specific. Set up tabs however this game will use them.
 end
 
 function BankFrameBaseMixin:SetTabIDToBankType(tabID, bankType)
@@ -36,58 +31,14 @@ end
 
 function BankFrameBaseMixin:GenerateBankTypeTabs()
 	self.TabIDToBankType = {};
-
-	if(self.TabSystem) then
-		self.characterBankTabID = self:AddNamedTab(BANK, self.BankPanel);
-		self.accountBankTabID = self:AddNamedTab(ACCOUNT_BANK_PANEL_TITLE, self.BankPanel);
-	else
-		self.characterBankTabID = 1;
-		self.accountBankTabID = 2;
-	end
-
-	self:SetTabIDToBankType(self.characterBankTabID, Enum.BankType.Character);
-	self:SetTabIDToBankType(self.accountBankTabID, Enum.BankType.Account);
 end
 
 function BankFrameBaseMixin:SetTab(tabID)
 	self.BankPanel:SetBankType(self.TabIDToBankType[tabID]);
-	self.BankPanel.currentPage = 1;
-	if(self.TabSystem) then
-		TabSystemOwnerMixin.SetTab(self, tabID);
-		self:UpdateWidthForSelectedTab();
-	end
-end
-
-function BankFrameBaseMixin:UpdateWidthForSelectedTab()
-	local tabPage = self:GetElementsForTab(self:GetTab())[1];
-	self:SetWidth(tabPage:GetWidth());
-	UpdateUIPanelPositions(self);
-end
-
-function BankFrameBaseMixin:RefreshTabVisibility()
-	if(self.TabSystem) then
-		for _index, tabID in ipairs(self:GetTabSet()) do
-			self.TabSystem:SetTabShown(tabID, C_Bank.CanViewBank(self.TabIDToBankType[tabID]));
-		end
-	end
 end
 
 function BankFrameBaseMixin:SelectDefaultTab()
-	self:SelectFirstAvailableTab();
-end
-
-function BankFrameBaseMixin:SelectFirstAvailableTab()
-	if(self.TabSystem) then
-		for _index, tabID in ipairs(self:GetTabSet()) do
-			if self:GetTabButton(tabID):IsShown() then
-				self:SetTab(tabID);
-				return;
-			end
-		end
-	else
-		self:SetTab(1);
-		return;
-	end
+	-- Child-implementation-specific. Set up tabs however this game will use them.
 end
 
 function BankFrameBaseMixin:GetActiveBankType()
@@ -97,7 +48,6 @@ end
 function BankFrameBaseMixin:OnShow()
 	CallbackRegistrantMixin.OnShow(self);
 	OpenAllBags(self);
-	self:RefreshTabVisibility();
 	self:SelectDefaultTab();
 end
 
@@ -106,6 +56,14 @@ function BankFrameBaseMixin:OnHide()
 	CloseAllBags(self);
 	C_Bank.CloseBankFrame();
 	UpdateContainerFrameAnchors();
+end
+
+function BankFrameBaseMixin:CanEquipFocusedItem()
+	return self.BankPanel:CanEquipFocusedItem();
+end
+
+function BankFrameBaseMixin:CanDepositItems()
+	return self.BankPanel:CanDepositItems();
 end
 
 function BankFrame_Open()
@@ -288,7 +246,7 @@ local BANK_PANEL_TAB_EVENTS = {
 function BankPanelTabMixin:OnLoad()
 	self:RegisterForClicks("LeftButtonUp","RightButtonUp");
 
-	self:AddDynamicEventMethod(self:GetBankPanel(), BankPanelMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
+	self:AddDynamicEventMethod(self:GetBankPanel(), BankPanelBaseMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
 end
 
 function BankPanelTabMixin:OnShow()
@@ -313,7 +271,7 @@ function BankPanelTabMixin:OnClick(button)
 	end
 
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION);
-	self:GetBankPanel():TriggerEvent(BankPanelMixin.Event.BankTabClicked, self.tabData.ID);
+	self:GetBankPanel():TriggerEvent(BankPanelBaseMixin.Event.BankTabClicked, self.tabData.ID);
 end
 
 function BankPanelTabMixin:OnEnter()
@@ -514,6 +472,15 @@ function BankPanelItemButtonMixin:Init(bankType, bankTabID, containerSlotID)
 	self:Refresh();
 end
 
+function BankPanelItemButtonMixin:Release()
+	self.bankType = nil;
+	self.bankTabID = nil;
+	self.containerSlotID = nil;
+	self.itemLocation = nil;
+	self.itemLink = nil;
+	self.isInitialized = false;
+end
+
 function BankPanelItemButtonMixin:SetContainerSlotID(containerSlotID)
 	self.containerSlotID = containerSlotID;
 end
@@ -576,6 +543,7 @@ end
 
 function BankPanelItemButtonMixin:RefreshItemInfo()
 	self.itemInfo = C_Container.GetContainerItemInfo(self:GetBankTabID(), self:GetContainerSlotID());
+	self.itemLink = self.itemInfo and self.itemInfo.hyperlink or nil; -- sync cached itemlink info
 end
 
 function BankPanelItemButtonMixin:RefreshQuestItemInfo()
@@ -617,133 +585,51 @@ function BankPanelItemButtonMixin:SplitStack(amount)
 	C_Container.SplitContainerItem(self:GetBankTabID(), self:GetContainerSlotID(), amount);
 end
 
-BankPanelMixin = CreateFromMixins(CallbackRegistryMixin);
+-- BankPanel shows banktype-specific functionality. It is told what bank type to display, and
+-- offers generic actions that can be applied to that bank type. It renders items, offers
+-- the purchase of new bank slots, etc, all according to the C_Bank API.
+BankPanelBaseMixin = CreateFromMixins(CallbackRegistryMixin);
 
 local BankPanelEvents = {
 	"ACCOUNT_MONEY",
-	"BANK_TABS_CHANGED",
-	"BAG_UPDATE",
-	"BANK_TAB_SETTINGS_UPDATED",
 	"INVENTORY_SEARCH_UPDATE",
-	"ITEM_LOCK_CHANGED",
 	"PLAYER_MONEY",
 };
 
-BankPanelMixin:GenerateCallbackEvents(
+BankPanelBaseMixin:GenerateCallbackEvents(
 {
 	"BankTabClicked",
 	"NewBankTabSelected",
 });
 
-function BankPanelMixin:OnPageSwitched(id)
-	local newPage = self.currentPage;
-	if (id == 1) then
-		newPage = self.currentPage - 1;
-	elseif (id == 2) then
-		newPage = self.currentPage + 1;
-	end
-
-	local totalSlots = self:GetTotalSlotsInAllTabs();
-	local maximumTotalSlotsPerPage = self:GetMaximumTotalSlotsPerPage();
-	local maxPages = math.ceil(totalSlots / maximumTotalSlotsPerPage);
-
-	if(newPage > maxPages) then
-		newPage = 1;
-	elseif (newPage < 1) then
-		newPage = maxPages;
-	end
-	self.currentPage = newPage;
-	self:GenerateItemSlotsForSelectedTab();
-end
-
-function BankPanelMixin:OnPageSelected(pageNumber)
-	if not pageNumber then
-		return;
-	end
-
-	local totalSlots = self:GetTotalSlotsInAllTabs();
-	local maximumTotalSlotsPerPage = self:GetMaximumTotalSlotsPerPage();
-	local maxPages = math.ceil(totalSlots / maximumTotalSlotsPerPage);
-	if maxPages < 1 then
-		maxPages = 1;
-	end
-
-	local newPage = math.max(1, math.min(pageNumber, maxPages));
-	self.currentPage = newPage;
-	self:GenerateItemSlotsForSelectedTab();
-end
-
-function BankPanelMixin:GetBankContainerFrame()
+function BankPanelBaseMixin:GetBankContainerFrame()
 	return BankFrame;
 end
 
-function BankPanelMixin:OnLoad()
+function BankPanelBaseMixin:OnLoad()
 	CallbackRegistryMixin.OnLoad(self);
-	self:AddDynamicEventMethod(self, BankPanelMixin.Event.BankTabClicked, self.OnBankTabClicked);
-	self:AddDynamicEventMethod(self, BankPanelMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
-	EventRegistry:RegisterCallback("BankPanelMixin.PageSwitched", self.OnPageSwitched, self);
-	EventRegistry:RegisterCallback("BankPanelMixin.PageSelected", self.OnPageSelected, self);
-
-	if(not C_Bank.ShouldUsePlayerBagsInBank()) then
-		 self.bankTabPool = CreateFramePool("BUTTON", self, "BankPanelTabTemplate");
-	end
-
-	local function BankItemButtonResetter(itemButtonPool, itemButton)
-		itemButton.isInitialized = false;
-		Pool_HideAndClearAnchors(itemButtonPool, itemButton);
-	end
-
-	local itemButtonTemplate = self.itemButtonTemplate or "BankItemButtonTemplate";
-	self.itemButtonPool = CreateFramePool("ItemButton", self, itemButtonTemplate, BankItemButtonResetter);
-
+	self:AddDynamicEventMethod(self, BankPanelBaseMixin.Event.BankTabClicked, self.OnBankTabClicked);
+	self:AddDynamicEventMethod(self, BankPanelBaseMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
 	self.selectedTabID = nil;
 end
 
-function BankPanelMixin:OnShow()
+function BankPanelBaseMixin:OnShow()
 	CallbackRegistrantMixin.OnShow(self);
 	FrameUtil.RegisterFrameForEvents(self, BankPanelEvents);
-	self.currentPage = 1;
 	self:Reset();
 end
 
-function BankPanelMixin:OnHide()
+function BankPanelBaseMixin:OnHide()
 	CallbackRegistrantMixin.OnHide(self);
 	FrameUtil.UnregisterFrameForEvents(self, BankPanelEvents);
 
-	self.TabSettingsMenu:Hide();
 	self.selectedTabID = nil;
 
 	self:CloseAllBankPopups();
 	ItemButtonUtil.TriggerEvent(ItemButtonUtil.Event.ItemContextChanged);
 end
 
-function BankPanelMixin:MarkDirty()
-	self.isDirty = true;
-	self:SetScript("OnUpdate", self.OnUpdate);
-end
-
-function BankPanelMixin:Clean()
-	if not self.isDirty then
-		return;
-	end
-
-	-- A newly purchased bank tab's slots can arrive after the tab was displayed
-	local slotCountChanged = self:GetNumSlotsForSelectedTab() ~= self.numGeneratedSlots;
-	if slotCountChanged then
-		self:GenerateItemSlotsForSelectedTab();
-	else
-		self:RefreshAllItemsForSelectedTab();
-	end
-
-	self.isDirty = false;
-	self:SetScript("OnUpdate", nil);
-end
-
-function BankPanelMixin:OnUpdate()
-	self:Clean();
-end
-
-function BankPanelMixin:CloseAllBankPopups()
+function BankPanelBaseMixin:CloseAllBankPopups()
 	StaticPopup_Hide("ACCOUNT_BANK_DEPOSIT_ALL_NO_REFUND_CONFIRM");
 	StaticPopup_Hide("ACCOUNT_BANK_DEPOSIT_NO_REFUND_CONFIRM");
 	StaticPopup_Hide("BANK_MONEY_DEPOSIT");
@@ -752,84 +638,39 @@ function BankPanelMixin:CloseAllBankPopups()
 	StaticPopupSpecial_Hide(BankCleanUpConfirmationPopup);
 end
 
-function BankPanelMixin:HideAllPrompts()
-	for index, prompt in ipairs(self.Prompts) do
+function BankPanelBaseMixin:HideAllPrompts()
+	for _, prompt in ipairs(self.Prompts) do
 		prompt:Hide();
 	end
 end
 
-function BankPanelMixin:SetItemDisplayEnabled(enable)
-	if not enable then
-		self.itemButtonPool:ReleaseAll();
-	end
-
-	if(self.AutoDepositFrame) then
-		local autoDepositSupported = C_Bank.DoesBankTypeSupportAutoDeposit(self.bankType);
-		self.AutoDepositFrame:SetEnabled(enable and autoDepositSupported);
-		self.AutoDepositFrame:SetShown(enable and autoDepositSupported);
-	end
-end
-
-function BankPanelMixin:SetMoneyFrameEnabled(enable)
-	self.MoneyFrame:SetEnabled(enable);
-end
-
-function BankPanelMixin:OnEvent(event, ...)
-	if event == "BANK_TABS_CHANGED"	then
-		local bankType = ...;
-		if bankType == self.bankType then
-			self:Reset();
-		end
-	elseif event == "BANK_TAB_SETTINGS_UPDATED" then
-		local bankType = ...;
-		if bankType == self.bankType then
-			self.TabSettingsMenu:Hide();
-			self:FetchPurchasedBankTabData();
-			self:RefreshBankTabs();
-			self:RefreshHeaderText();
-		end
-	elseif event == "BAG_UPDATE" then
-		local containerID = ...;
-		if self.selectedTabID == containerID or C_Bank.ShouldUsePlayerBagsInBank() then
-			self:MarkDirty();
-		end
-	elseif event == "INVENTORY_SEARCH_UPDATE" then
+function BankPanelBaseMixin:OnEvent(event, ...)
+	if event == "INVENTORY_SEARCH_UPDATE" then
 		self:UpdateSearchResults();
-	elseif event == "ITEM_LOCK_CHANGED" then
-		local bankTabID, containerSlotID = ...;
-		local itemInSelectedTab = bankTabID == self:GetSelectedTabID();
-		if not itemInSelectedTab and not C_Bank.ShouldUsePlayerBagsInBank() then
-			return;
-		end
-
-		local itemButton = self:FindItemButtonByBankTabAndContainerSlotID(bankTabID, containerSlotID);
-		if itemButton then
-			itemButton:Refresh();
-		end
 	elseif event == "ACCOUNT_MONEY" then
-		if self.bankType == Enum.BankType.Account then
+		if self.bankType == Enum.BankType.Account and self.MoneyFrame then
 			self.MoneyFrame:Refresh();
 		end
 	elseif event == "PLAYER_MONEY" then
-		if self.bankType == Enum.BankType.Character then
+		if self.bankType == Enum.BankType.Character and self.MoneyFrame then
 			self.MoneyFrame:Refresh();
 		end
 	end
 end
 
-function BankPanelMixin:OnBankTabClicked(clickedTabID)
+function BankPanelBaseMixin:OnBankTabClicked(clickedTabID)
 	self:SelectTab(clickedTabID);
 end
 
-function BankPanelMixin:OnNewBankTabSelected(tabID)
+function BankPanelBaseMixin:OnNewBankTabSelected(tabID)
 	self:RefreshBankPanel();
 end
 
-function BankPanelMixin:GetSelectedTabID()
+function BankPanelBaseMixin:GetSelectedTabID()
 	return self.selectedTabID;
 end
 
-function BankPanelMixin:GetTabData(tabID)
+function BankPanelBaseMixin:GetTabData(tabID)
 	if not self.purchasedBankTabData then
 		return;
 	end
@@ -841,353 +682,56 @@ function BankPanelMixin:GetTabData(tabID)
 	end
 end
 
-function BankPanelMixin:GetSelectedTabData()
+function BankPanelBaseMixin:GetSelectedTabData()
 	return self:GetTabData(self.selectedTabID);
 end
 
-function BankPanelMixin:InitializePurchaseTab()
-	if(self.PurchaseTab) then
-		local purchaseTabData =
-		{
-			ID = PURCHASE_TAB_ID,
-			bankType = self.bankType,
-		};
-		self.PurchaseTab:Init(purchaseTabData);
-	end
-end
-
-function BankPanelMixin:SetBankType(bankType)
+function BankPanelBaseMixin:SetBankType(bankType)
 	self.bankType = bankType;
-	self:InitializePurchaseTab();
 	if self:IsShown() then
 		self:CloseAllBankPopups();
 		self:Reset();
 	end
 end
 
-function BankPanelMixin:GetActiveBankType()
+function BankPanelBaseMixin:GetActiveBankType()
 	return self.bankType;
 end
 
-function BankPanelMixin:IsBankTypeLocked()
+function BankPanelBaseMixin:IsBankTypeLocked()
 	return C_Bank.FetchBankLockedReason(self.bankType) ~= nil;
 end
 
-function BankPanelMixin:SelectTab(tabID)
+function BankPanelBaseMixin:SelectTab(tabID)
 	local alreadySelected = self.selectedTabID == tabID;
 	if not alreadySelected then
 		self.selectedTabID = tabID;
-		self:TriggerEvent(BankPanelMixin.Event.NewBankTabSelected, tabID);
+		self:TriggerEvent(BankPanelBaseMixin.Event.NewBankTabSelected, tabID);
 	end
 end
 
-function BankPanelMixin:RefreshBankPanel()
-	self:HideAllPrompts();
-	if self:ShouldShowLockPrompt() then
-		self:ShowLockPrompt();
-		return;
-	end
-
-	if self:ShouldShowPurchasePrompt() then
-		self:ShowPurchasePrompt();
-		return;
-	end
-
-	local noTabSelected = self.selectedTabID == nil;
-	if noTabSelected then
-		return;
-	end
-
-	self:SetHeaderEnabled(true);
-	self:SetItemDisplayEnabled(true);
-	self:SetMoneyFrameEnabled(true);
-	self:GenerateItemSlotsForSelectedTab();
-end
-
-function BankPanelMixin:SetHeaderEnabled(enabled)
-	if(self.Header) then
-		self.Header:SetShown(enabled);
-
-		if enabled then
-			self:RefreshHeaderText();
-		end
-	end
-end
-
-function BankPanelMixin:RefreshHeaderText()
-	if(self.Header) then
-		local selectedBankTabData = self:GetTabData(self.selectedTabID);
-		self.Header.Text:SetText(selectedBankTabData and selectedBankTabData.name or "");
-	end
-end
-
-function BankPanelMixin:ShouldShowLockPrompt()
-	return self:IsBankTypeLocked();
-end
-
-function BankPanelMixin:ShowLockPrompt()
-	self.TabSettingsMenu:Hide();
-	self:SetHeaderEnabled(false);
-	self:SetItemDisplayEnabled(false);
-	self:SetMoneyFrameEnabled(false);
-	self.LockPrompt:Show();
-end
-
-function BankPanelMixin:ShouldShowPurchasePrompt()
-	return self.PurchaseTab and self.PurchaseTab:IsSelected() and C_Bank.CanPurchaseBankTab(self.bankType);
-end
-
-function BankPanelMixin:ShowPurchasePrompt()
-	if(C_Bank.ShouldUsePlayerBagsInBank() and self:GetActiveBankType() == Enum.BankType.Character) then
-		return;
-	end
-	self.TabSettingsMenu:Hide();
-	self:SetHeaderEnabled(false);
-	self:SetItemDisplayEnabled(false);
-	self:SetMoneyFrameEnabled(false);
-	self.PurchasePrompt:Show();
-end
-
-function BankPanelMixin:Reset()
+function BankPanelBaseMixin:Reset()
 	self:FetchPurchasedBankTabData();
-	self:SelectFirstAvailableTab();
-	self:RefreshBankTabs();
-	self:RefreshBankPanel();
 	self:RequestTitleRefresh();
 	ItemButtonUtil.TriggerEvent(ItemButtonUtil.Event.ItemContextChanged);
 end
 
-function BankPanelMixin:RequestTitleRefresh()
+function BankPanelBaseMixin:RequestTitleRefresh()
 	local bestTitleForBankType = (self:GetActiveBankType() == Enum.BankType.Account) and ACCOUNT_BANK_PANEL_TITLE or BANK;
 	self:GetBankContainerFrame():TriggerEvent(BankFrameBaseMixin.Event.TitleUpdateRequested, bestTitleForBankType);
 end
 
-function BankPanelMixin:SelectFirstAvailableTab()
-	local hasPurchasedTabs = self.purchasedBankTabData and #self.purchasedBankTabData > 0;
-	if hasPurchasedTabs then
-		self:SelectTab(self.purchasedBankTabData[1].ID);
-	elseif C_Bank.CanPurchaseBankTab(self.bankType) then
-		self:SelectTab(PURCHASE_TAB_ID);
-	end
-end
-
-function BankPanelMixin:FetchPurchasedBankTabData()
+function BankPanelBaseMixin:FetchPurchasedBankTabData()
 	self.purchasedBankTabData = C_Bank.FetchPurchasedBankTabData(self.bankType);
 end
 
-function BankPanelMixin:RefreshBankTabs()
-	if(not C_Bank.ShouldUsePlayerBagsInBank()) then
-		self.bankTabPool:ReleaseAll();
-
-		local lastBankTab;
-		-- List purchased tabs first...
-		if self.purchasedBankTabData then
-			for index, bankTabData in ipairs(self.purchasedBankTabData) do
-				local newBankTab = self.bankTabPool:Acquire();
-
-				if lastBankTab == nil then
-					newBankTab:SetPoint("TOPLEFT", self, "TOPRIGHT", 2, -25);
-				else
-					newBankTab:SetPoint("TOPLEFT", lastBankTab, "BOTTOMLEFT", 0, -17);
-				end
-
-				newBankTab:Init(bankTabData);
-				newBankTab:Show();
-				lastBankTab = newBankTab;
-			end
-		end
-
-		-- ...followed by the button to purchase a new tab (if applicable)
-		local showPurchaseTab = not self:IsBankTypeLocked() and not C_Bank.HasMaxBankTabs(self.bankType);
-		if showPurchaseTab then
-			if lastBankTab == nil then
-				self.PurchaseTab:SetPoint("TOPLEFT", self, "TOPRIGHT", 2, -25);
-			else
-				self.PurchaseTab:SetPoint("TOPLEFT", lastBankTab, "BOTTOMLEFT", 0, -17);
-			end
-
-			self.PurchaseTab:SetEnabledState(C_Bank.CanPurchaseBankTab(self.bankType));
-			self.PurchaseTab:Show();
-		else
-			self.PurchaseTab:Hide();
-		end
-	end
-end
-
-function BankPanelMixin:GenerateAndPlaceOnePageOfItemButtons(numColumns, totalSlots, bagID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, lastRowStarterButton, lastCreatedButton)
-	local maximumTotalSlotsPerPage = self:GetMaximumTotalSlotsPerPage();
-	local neededOffsetToReachPage = (self.currentPage-1) * maximumTotalSlotsPerPage;
-	local maximumOffsetForPage = neededOffsetToReachPage + maximumTotalSlotsPerPage;
-	for containerSlotID = slotIDOffset + 1, slotIDOffset + totalSlots do
-		if (containerSlotID > neededOffsetToReachPage) and (containerSlotID <= maximumOffsetForPage) then
-			local button = self.itemButtonPool:Acquire();
-
-			local needNewRow = (containerSlotID % numColumns) == 1;
-			if isFirstButton then
-				local xOffset, yOffset = firstButtonXOffset, -63;
-				button:SetPoint("TOPLEFT", self, "TOPLEFT", currentColumn * xOffset, yOffset);
-				lastRowStarterButton = button;
-				isFirstButton = false;
-			elseif needNewRow then
-				local xOffset, yOffset = 0, -10;
-				button:SetPoint("TOPLEFT", lastRowStarterButton, "BOTTOMLEFT", xOffset, yOffset);
-				lastRowStarterButton = button;
-				currentColumn = 1;
-			else
-				currentColumn = currentColumn + 1;
-
-				local xOffset, yOffset = 13, 0;
-				button:SetPoint("TOPLEFT", lastCreatedButton, "TOPRIGHT", xOffset, yOffset);
-			end
-
-			button:Init(self.bankType, bagID, containerSlotID - slotIDOffset);
-			button:Show();
-
-			lastCreatedButton = button;
-		end
-	end
-
-	return isFirstButton, currentColumn, lastRowStarterButton, lastCreatedButton;
-end
-
-function BankPanelMixin:GetTotalSlotsInAllTabs()
-	local totalSlots = 0;
-	for index, bankTabData in ipairs(self.purchasedBankTabData) do
-		totalSlots = totalSlots + C_Container.GetContainerNumSlots(bankTabData.ID);
-	end
-	return totalSlots;
-end
-
-function BankPanelMixin:GetMaximumTotalSlotsPerPage()
-	return self.maximumTotalSlotsPerPage or DEFAULT_MAXIMUM_TOTAL_SLOTS_PER_PAGE;
-end
-
-function BankPanelMixin:GetNumSlotsForSelectedTab()
-	if not self.selectedTabID or self.selectedTabID == PURCHASE_TAB_ID then
-		return 0;
-	end
-
-	if C_Bank.ShouldUsePlayerBagsInBank() then
-		return self:GetTotalSlotsInAllTabs();
-	end
-
-	return C_Container.GetContainerNumSlots(self.selectedTabID);
-end
-
-function BankPanelMixin:GenerateItemSlotsForSelectedTab()
-	self.itemButtonPool:ReleaseAll();
-	self.numGeneratedSlots = self:GetNumSlotsForSelectedTab();
-
-	if not self.selectedTabID or self.selectedTabID == PURCHASE_TAB_ID then
-		EventRegistry:TriggerEvent("BankPanelMixin.PageInfoChanged", 1);
-		return;
-	end
-
-	if (C_Bank.ShouldUsePlayerBagsInBank()) then
-		local totalSlots = self:GetTotalSlotsInAllTabs();
-		local totalDisplayedSlots = totalSlots;
-		local maximumTotalSlotsPerPage = self:GetMaximumTotalSlotsPerPage();
-
-		local slotPageRatio = totalSlots / maximumTotalSlotsPerPage;
-		local numPagesNeeded = math.ceil(slotPageRatio);
-		if(numPagesNeeded < self.currentPage) then
-			self.currentPage = numPagesNeeded;
-		end
-		if(self.currentPage < 1) then
-			self.currentPage = 1;
-		end
-		-- Next we grab the number of slots we're actually gonna display for this current page
-		if(totalSlots > maximumTotalSlotsPerPage) then
-			if(numPagesNeeded == self.currentPage and slotPageRatio ~= self.currentPage) then
-				totalDisplayedSlots = totalSlots % (maximumTotalSlotsPerPage);
-			else
-				totalDisplayedSlots = maximumTotalSlotsPerPage;
-			end
-		end
-		local numColumns = 8;
-		-- Find our desired number of rows, rounding up
-		local numDisplayedRows = math.ceil(totalDisplayedSlots / numColumns);
-
-		-- We may need to resize the bank window
-		local addedHeight = (numDisplayedRows - 6) * 47;
-		if(addedHeight < 0) then
-			addedHeight = 0;
-		end
-		local newBankFrameHeight = 460 + addedHeight;
-		self:GetParent():SetSize(self:GetWidth(), newBankFrameHeight);
-		self:SetSize(self:GetWidth(), newBankFrameHeight);
-		EventRegistry:TriggerEvent("BankPanelMixin.PageInfoChanged", self.currentPage);
-
-		local isFirstButton = true;
-		local lastRowStarterButton;
-		local lastCreatedButton;
-		local currentColumn = 1;
-		local slotIDOffset = 0;
-		local firstButtonXOffset = 47;
-		for index, bankTabData in ipairs(self.purchasedBankTabData) do
-			local numSlots = C_Container.GetContainerNumSlots(bankTabData.ID);
-			isFirstButton, currentColumn, lastRowStarterButton, lastCreatedButton = self:GenerateAndPlaceOnePageOfItemButtons(numColumns, numSlots, bankTabData.ID, isFirstButton, currentColumn, slotIDOffset, firstButtonXOffset, lastRowStarterButton, lastCreatedButton);
-			slotIDOffset = slotIDOffset + numSlots;
-		end
-	else
-		EventRegistry:TriggerEvent("BankPanelMixin.PageInfoChanged", 1);
-		self:GenerateColumnMajorItemSlotsForSelectedTab();
-	end
-end
-
-function BankPanelMixin:GenerateColumnMajorItemSlotsForSelectedTab()
-	local numRows = 7;
-	local numSubColumns = 2;
-	local lastColumnStarterButton;
-	local lastCreatedButton;
-	local currentColumn = 1;
-	for containerSlotID = 1, C_Container.GetContainerNumSlots(self.selectedTabID) do
-		local button = self.itemButtonPool:Acquire();
-
-		local isFirstButton = containerSlotID == 1;
-		local needNewColumn = (containerSlotID % numRows) == 1;
-		if isFirstButton then
-			local xOffset, yOffset = 26, -63;
-			button:SetPoint("TOPLEFT", self, "TOPLEFT", currentColumn * xOffset, yOffset);
-			lastColumnStarterButton = button;
-		elseif needNewColumn then
-			currentColumn = currentColumn + 1;
-
-			local xOffset, yOffset = 8, 0;
-			-- We reached the last subcolumn, time to add space for a new "big" column
-			local startNewBigColumn = (currentColumn % numSubColumns == 1);
-			if startNewBigColumn then
-				xOffset = 19;
-			end
-			button:SetPoint("TOPLEFT", lastColumnStarterButton, "TOPRIGHT", xOffset, yOffset);
-			lastColumnStarterButton = button;
-		else
-			local xOffset, yOffset = 0, -10;
-			button:SetPoint("TOPLEFT", lastCreatedButton, "BOTTOMLEFT", xOffset, yOffset);
-		end
-
-		button:Init(self.bankType, self.selectedTabID, containerSlotID);
-		button:Show();
-
-		lastCreatedButton = button;
-	end
-end
-
-function BankPanelMixin:RefreshAllItemsForSelectedTab()
+function BankPanelBaseMixin:RefreshAllItemsForSelectedTab()
 	for itemButton in self:EnumerateValidItems() do
 		itemButton:Refresh();
 	end
 end
 
-function BankPanelMixin:ToggleButtonGlowForItemsOfBankBag(bankBagID, show)
-	for itemButton in self:EnumerateValidItems() do
-		if(itemButton:GetBankTabID() == bankBagID) then
-			itemButton.BagIndicator:SetShown(show);
-		end
-	end
-end
-
-function BankPanelMixin:UpdateSearchResults()
+function BankPanelBaseMixin:UpdateSearchResults()
 	for itemButton in self:EnumerateValidItems() do
 		local itemInfo = C_Container.GetContainerItemInfo(itemButton:GetBankTabID(), itemButton:GetContainerSlotID());
 		local isFiltered = itemInfo and itemInfo.isFiltered;
@@ -1195,16 +739,33 @@ function BankPanelMixin:UpdateSearchResults()
 	end
 end
 
-function BankPanelMixin:EnumerateValidItems()
-	return self.itemButtonPool:EnumerateActive();
+function BankPanelBaseMixin:EnumerateValidItems()
+	-- Override in children
+	return nil;
 end
 
-function BankPanelMixin:FindItemButtonByBankTabAndContainerSlotID(bankTabID, containerSlotID)
+function BankPanelBaseMixin:FindItemButtonByBankTabAndContainerSlotID(bankTabID, containerSlotID)
 	for itemButton in self:EnumerateValidItems() do
 		if itemButton:GetBankTabID() == bankTabID and itemButton:GetContainerSlotID() == containerSlotID then
 			return itemButton;
 		end
 	end
+end
+
+function BankPanelBaseMixin:CanEquipFocusedItem()
+	return self.purchasedBankTabData and #self.purchasedBankTabData > 0;
+end
+
+function BankPanelBaseMixin:CanDepositItems()
+	if not self.purchasedBankTabData or #self.purchasedBankTabData == 0 then
+		return false;
+	end
+	for _, tabData in ipairs(self.purchasedBankTabData) do
+		if C_Container.GetContainerNumFreeSlots(tabData.ID) > 0 then
+			return true;
+		end
+	end
+	return false;
 end
 
 BankPanelPromptMixin = CreateFromMixins(BankPanelSystemMixin);
@@ -1495,7 +1056,7 @@ function BankPanelTabSettingsMenuMixin:OnLoad()
 	IconSelectorPopupFrameTemplateMixin.OnLoad(self);
 
 	self:AddStaticEventMethod(self, BankPanelTabSettingsMenuMixin.Event.OpenTabSettingsRequested, self.OnOpenTabSettingsRequested);
-	self:AddDynamicEventMethod(self:GetBankPanel(), BankPanelMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
+	self:AddDynamicEventMethod(self:GetBankPanel(), BankPanelBaseMixin.Event.NewBankTabSelected, self.OnNewBankTabSelected);
 
 	local function OnIconSelected(selectionIndex, icon)
 		self.BorderBox.SelectedIconArea.SelectedIconButton:SetIconTexture(icon);
@@ -1839,10 +1400,29 @@ BankCleanUpConfirmationPopupMixin = CreateFromMixins(BankPanelSystemMixin);
 function BankCleanUpConfirmationPopupMixin:OnShow()
 	self:RefreshConfirmationText();
 	self:Layout();
+	self:RegisterEvent("GLOBAL_MOUSE_DOWN");
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:HandlePopupShown(self);
+	end
+end
+
+function BankCleanUpConfirmationPopupMixin:OnHide()
+	self:UnregisterEvent("GLOBAL_MOUSE_DOWN");
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:HandlePopupHide(self);
+	end
+end
+
+function BankCleanUpConfirmationPopupMixin:OnEvent(event)
+	if event == "GLOBAL_MOUSE_DOWN" and self:IsShown() and
+		not DoesAncestryIncludeAny(self, GetMouseFoci()) then
+		StaticPopupSpecial_Hide(self);
+	end
 end
 
 function BankCleanUpConfirmationPopupMixin:OnLoad()
 	self.AcceptButton:SetScript("OnClick", function()
+		PlaySound(SOUNDKIT.UI_BAG_SORTING_01);
 		local shouldShowConfirmationPopup = not self.HidePopupCheckbox.Checkbox:GetChecked();
 		SetCVar("bankConfirmTabCleanUp", shouldShowConfirmationPopup);
 
@@ -1861,6 +1441,48 @@ function BankCleanUpConfirmationPopupMixin:OnLoad()
 		local shouldShowConfirmationPopup = GetCVarBool("bankConfirmTabCleanUp");
 		self:SetChecked(not shouldShowConfirmationPopup);
 	end);
+
+	self:RegisterForTransitions();
+end
+
+function BankCleanUpConfirmationPopupMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+end
+
+function BankCleanUpConfirmationPopupMixin:SetupGamepad()
+	self.useCustomNavigation = true;
+	self.disableFrameFocusPagingWhenFocused = true;
+
+	self.bindings = GamepadMode.CreateBindingGroup("CleanupConfirmationBindings");
+	self.bindings:BlockEverything();
+	self.bindings:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, function() self.AcceptButton:Click() end);
+	self.bindings:AddFunctionBinding(GAMEPAD_FACE_RIGHT, function() self.CancelButton:Click() end);
+	self.bindings:AddFunctionBinding(GAMEPAD_FACE_TOP, function() self.HidePopupCheckbox.Checkbox:Click() end);
+
+	self.continueIcon = GamepadMode.AddGamepadIconToButton(self.AcceptButton, GAMEPAD_FACE_BOTTOM);
+	self.cancelIcon = GamepadMode.AddGamepadIconToButton(self.CancelButton, GAMEPAD_FACE_RIGHT);
+	self.toggleIcon = GamepadMode.AddGamepadIconToButton(self.HidePopupCheckbox.Checkbox, GAMEPAD_FACE_TOP);
+
+	GamepadMode.SetGamepadIconShown(self.continueIcon, false);
+	GamepadMode.SetGamepadIconShown(self.cancelIcon, false);
+	GamepadMode.SetGamepadIconShown(self.toggleIcon, false);
+
+	self.FocusGamepad = function()
+		GamepadMode.SetGamepadIconShown(self.continueIcon, true);
+		GamepadMode.SetGamepadIconShown(self.cancelIcon, true);
+		GamepadMode.SetGamepadIconShown(self.toggleIcon, true);
+		self.toggleIcon:ClearAllPoints();
+		self.toggleIcon:SetPoint("RIGHT", self.HidePopupCheckbox.Checkbox, "LEFT", -10, 0);
+		GamepadMode.ActivateBindingGroup(self.bindings);
+	end
+
+	self.UnfocusGamepad = function()
+		GamepadMode.DeactivateBindingGroup(self.bindings);
+		GamepadMode.SetGamepadIconShown(self.continueIcon, false);
+		GamepadMode.SetGamepadIconShown(self.cancelIcon, false);
+		GamepadMode.SetGamepadIconShown(self.toggleIcon, false);
+	end
 end
 
 function BankCleanUpConfirmationPopupMixin:RefreshConfirmationText()
@@ -1898,7 +1520,7 @@ function BankAutoSortButtonMixin:AutoSortBank()
 		return;
 	end
 
-	if GetCVarBool("bankConfirmTabCleanUp") then
+	if GetCVarBool("bankConfirmTabCleanUp") and not self.skipAutoSortConfirmation then
 		StaticPopupSpecial_Show(BankCleanUpConfirmationPopup);
 	else
 		C_Container.SortBank(bankType);

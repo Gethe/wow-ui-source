@@ -196,6 +196,7 @@
 			<OnEnter method="ActionBarButtonMixin_OnEnter"/>
 			<OnLeave method="ActionBarButtonMixin_OnLeave"/>
 			<OnDragStart method="ActionBarButtonMixin_OnDragStart"/>
+			<OnShow method="ActionBarButtonMixin_OnShow"/>
 		</Scripts>
 	</CheckButton>
 

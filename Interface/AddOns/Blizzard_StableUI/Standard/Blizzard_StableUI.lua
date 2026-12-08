@@ -621,9 +621,10 @@ function StableActivePetButtonTemplateMixin:SetPet(petData)
 	end
 end
 
-function StableActivePetButtonTemplateMixin:IsEnabled()
-	if self.BeastMasterSecondaryPetButton and IsExtraPetButtonEnabled() then
-		return true;
+-- Whether this button's slot exists at all in the current game mode (not to be confused with the frame's enabled state)
+function StableActivePetButtonTemplateMixin:IsSlotSupported()
+	if self.beastMasterPetButton then
+		return IsExtraPetButtonEnabled();
 	end
 
 	return self:GetID() <= Constants.PetConsts.MAX_SUMMONABLE_HUNTER_PETS;
@@ -634,7 +635,7 @@ function StableActivePetButtonTemplateMixin:Reset()
 end
 
 function StableActivePetButtonTemplateMixin:OnLoad()
-	if not self:IsEnabled() then
+	if not self:IsSlotSupported() then
 		self:Hide();
 		return;
 	end

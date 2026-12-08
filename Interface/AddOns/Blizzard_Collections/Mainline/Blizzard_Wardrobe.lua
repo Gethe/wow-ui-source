@@ -1745,6 +1745,8 @@ function WardrobeCollectionClassDropdownMixin:OnLoad()
 end
 
 function WardrobeCollectionClassDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:Refresh();
 end
 

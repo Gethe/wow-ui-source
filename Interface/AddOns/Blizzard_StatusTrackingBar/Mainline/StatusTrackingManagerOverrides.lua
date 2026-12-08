@@ -123,3 +123,12 @@ function StatusTrackingBarContainerMixin:UpdateDividers(numSegments)
 		divider:Show();
 	end
 end
+
+function StatusTrackingBarContainerMixin:UpdateStatusTrackingBarFrameTextureAtlas(shownBarIndex)
+	local frameAtlas = "UI-HUD-ExperienceBar-Frame";
+	if shownBar == StatusTrackingBarInfo.BarsEnum.GameModeExp then
+		frameAtlas = "UI-HUD-ExperienceBar-Frame-Talebound";
+	end
+
+	self.BarFrameTexture:SetAtlas(frameAtlas); 
+end

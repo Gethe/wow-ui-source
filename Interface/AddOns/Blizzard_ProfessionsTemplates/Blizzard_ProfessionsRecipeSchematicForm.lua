@@ -1056,27 +1056,7 @@ function ProfessionsRecipeSchematicFormMixin:Init(recipeInfo, isRecraftOverride)
 								self:TriggerEvent(ProfessionsRecipeSchematicFormMixin.Event.AllocationsModified);
 							end
 
-							-- A prompt is required if the allocation would cause a modification to be discarded. Allocating
-							-- the same reagent as the modification has no effect.
-							local replacedReagent;
-							if self.transaction:HasModifications() then
-								local modification = self.transaction:GetModification(reagentSlotSchematic.dataSlotIndex);
-								local isSameModification = Professions.DoesModificationContainReagent(modification, reagent);
-								if not isSameModification then
-									local isModificationAllocated = self.transaction:HasAllocatedReagent(modification.reagent);
-									if isModificationAllocated then
-										replacedReagent = modification.reagent;
-									end
-								end
-							end
-
-							if replacedReagent then
-								local name = Professions.GetReagentName(replacedReagent);
-								local dialogData = {callback = AllocateFlyoutItem, name = name};
-								StaticPopup_Show("PROFESSIONS_RECRAFT_REPLACE_OPTIONAL_REAGENT", nil, nil, dialogData);
-							else
-								AllocateFlyoutItem();
-							end
+							Professions.ConfirmRecraftReagentReplacement(self.transaction, reagentSlotSchematic, reagent, AllocateFlyoutItem);
 						end
 
 						flyout:RegisterCallback(ProfessionsFlyoutMixin.Event.ItemSelected, OnFlyoutItemSelected, slot);
@@ -1092,23 +1072,7 @@ function ProfessionsRecipeSchematicFormMixin:Init(recipeInfo, isRecraftOverride)
 								self:TriggerEvent(ProfessionsRecipeSchematicFormMixin.Event.AllocationsModified);
 							end
 
-							-- A prompt is required if the deallocation would cause the modification to be discarded.
-							local replacedReagent;
-							if self.transaction:HasModifications() then
-								local modification = self.transaction:GetModification(reagentSlotSchematic.dataSlotIndex);
-								local isModificationAllocated = self.transaction:HasAllocatedReagent(modification.reagent);
-								if isModificationAllocated then
-									replacedReagent = modification.reagent;
-								end
-							end
-
-							if replacedReagent then
-								local name = Professions.GetReagentName(replacedReagent);
-								local dialogData = {callback = Deallocate, name = name};
-								StaticPopup_Show("PROFESSIONS_RECRAFT_REPLACE_OPTIONAL_REAGENT", nil, nil, dialogData);
-							else
-								Deallocate();
-							end
+							Professions.ConfirmRecraftReagentReplacement(self.transaction, reagentSlotSchematic, nil, Deallocate);
 						end
 					end
 				end);

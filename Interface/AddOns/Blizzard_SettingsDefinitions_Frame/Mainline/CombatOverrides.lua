@@ -87,38 +87,9 @@ function CombatOverrides.CreateFloatingCombatTextSetting(category)
 			{COMBAT_TEXT_SHOW_AURAS_TEXT, OPTION_TOOLTIP_COMBAT_TEXT_SHOW_AURAS, "floatingCombatTextAuras_v2"},
 		};
 
-		local function GetSelfValue()
-			local mask = 0;
-			for index, fctValues in ipairs(textOnMeTypesTable) do
-				local cvarName = fctValues[3];
-				if (GetCVarBool(cvarName)) then
-					mask = bit.bor(mask, bit.lshift(1, index - 1));
-				end
-			end
-			return mask;
-		end
-
-		local function SetSelfValue(mask)
-			for index, fctValues in ipairs(textOnMeTypesTable) do
-				local cvarName = fctValues[3];
-				if (bit.band(mask, bit.lshift(1, index - 1)) ~= 0) then
-					SetCVar(cvarName, 1);
-				else
-					SetCVar(cvarName, 0);
-				end
-			end
-			UpdateFloatingCombatTextSafe();
-		end
-
-		local function GetSelfDefaultMask()
-			local mask = 0;
-			for index, fctValues in ipairs(textOnMeTypesTable) do
-				local cvarName = fctValues[3];
-				if (GetCVarDefault(cvarName) == "1") then
-					mask = bit.bor(mask, bit.lshift(1, index - 1));
-				end
-			end
-			return mask;
+		local textOnMeCVars = {};
+		for index, fctValues in ipairs(textOnMeTypesTable) do
+			textOnMeCVars[index] = fctValues[3];
 		end
 
 		local function GetSelfOptions()
@@ -131,10 +102,11 @@ function CombatOverrides.CreateFloatingCombatTextSetting(category)
 			return container:GetData();
 		end
 
-		local textOnMeDefaultValue = GetSelfDefaultMask();
-		local textOnMeSetting = Settings.RegisterProxySetting(category, "", Settings.VarType.Number, "", textOnMeDefaultValue, GetSelfValue, SetSelfValue);
+		-- The dropdown's label is its selection text, so the row's own text is hidden.
+		local textOnMeSetting = Settings.RegisterCVarMaskSetting(category, "PROXY_FLOATING_COMBAT_TEXT_ON_ME", FLOATING_COMBAT_TEXT_ON_ME_DROPDOWN_LABEL, textOnMeCVars, UpdateFloatingCombatTextSafe);
 		local textOnMeInitializer = Settings.CreateDropdown(category, textOnMeSetting, GetSelfOptions);
 		textOnMeInitializer:SetParentInitializer(fctInitializer, IsModifiable);
+		textOnMeInitializer.hideText = true;
 		textOnMeInitializer.getSelectionTextFunc = function() return FLOATING_COMBAT_TEXT_ON_ME_DROPDOWN_LABEL; end;
 		textOnMeInitializer.noTooltip = true;
 
@@ -144,8 +116,29 @@ function CombatOverrides.CreateFloatingCombatTextSetting(category)
 			textOnMeInitializer:AddSearchTags(nameText);
 		end
 
-		local textOnTargetSetting = Settings.RegisterProxySetting(category, " ", Settings.VarType.Number, "", 0, function() return 0; end, function() end);
-		local textOnTargetInitializer = Settings.CreateDropdown(category, textOnTargetSetting, function() end);
+		-- The menu below is built by hand, so the setting only stands for the cvars it changes. That lets Defaults reset them.
+		-- This is the only place the cvar names are spelled out; the menu and the setting's mask both refer to them by key.
+		local TEXT_ON_TARGET_CVARS =
+		{
+			damage = "floatingCombatTextCombatDamage_v2",
+			periodicEffects = "floatingCombatTextCombatLogPeriodicSpells_v2",
+			healing = "floatingCombatTextCombatHealing_v2",
+			healingAbsorbTarget = "floatingCombatTextCombatHealingAbsorbTarget_v2",
+			targetEffects = "floatingCombatTextSpellMechanics_v2",
+			otherTargetEffects = "floatingCombatTextSpellMechanicsOther_v2",
+		};
+		local textOnTargetCVars =
+		{
+			TEXT_ON_TARGET_CVARS.damage,
+			TEXT_ON_TARGET_CVARS.periodicEffects,
+			TEXT_ON_TARGET_CVARS.healing,
+			TEXT_ON_TARGET_CVARS.healingAbsorbTarget,
+			TEXT_ON_TARGET_CVARS.targetEffects,
+			TEXT_ON_TARGET_CVARS.otherTargetEffects,
+		};
+		local textOnTargetSetting = Settings.RegisterCVarMaskSetting(category, "PROXY_FLOATING_COMBAT_TEXT_ON_TARGET", FLOATING_COMBAT_TEXT_ON_TARGET_DROPDOWN_LABEL, textOnTargetCVars, UpdateFloatingCombatTextSafe);
+		local textOnTargetInitializer = Settings.CreateDropdown(category, textOnTargetSetting);
+		textOnTargetInitializer.hideText = true;
 
 		textOnTargetInitializer.customMenuGenerator = function(dropdown, rootDescription)
 			rootDescription:SetTag("FLOATING_COMBAT_TEXT_ON_TARGET_DROPDOWN_LABEL");
@@ -180,47 +173,47 @@ function CombatOverrides.CreateFloatingCombatTextSetting(category)
 				frame.fontString:SetPoint("LEFT", frame, "LEFT", 4, 0);
 			end
 		
-			local cBox1 = rootDescription:CreateCheckbox(SHOW_DAMAGE_TEXT, IsCheckboxSelected, SetCheckboxSelected, { cvarName = "floatingCombatTextCombatDamage_v2" });
+			local cBox1 = rootDescription:CreateCheckbox(SHOW_DAMAGE_TEXT, IsCheckboxSelected, SetCheckboxSelected, { cvarName = TEXT_ON_TARGET_CVARS.damage });
 			cBox1:AddInitializer(SelectorInitializer);
 
 			rootDescription:CreateDivider();
 			local title1 = rootDescription:CreateTitle(LOG_PERIODIC_EFFECTS);
 			title1:AddInitializer(TitleInitializer);
 
-			local radio1 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextCombatLogPeriodicSpells_v2", value = true });
+			local radio1 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.periodicEffects, value = true });
 			radio1:AddInitializer(SelectorInitializer);
 
-			local radio2 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextCombatLogPeriodicSpells_v2", value = false });
+			local radio2 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.periodicEffects, value = false });
 			radio2:AddInitializer(SelectorInitializer);
 
 			rootDescription:CreateSpacer(17);
 		
-			local cBox2 = rootDescription:CreateCheckbox(SHOW_COMBAT_HEALING, IsCheckboxSelected, SetCheckboxSelected, { cvarName = "floatingCombatTextCombatHealing_v2" });
+			local cBox2 = rootDescription:CreateCheckbox(SHOW_COMBAT_HEALING, IsCheckboxSelected, SetCheckboxSelected, { cvarName = TEXT_ON_TARGET_CVARS.healing });
 			cBox2:AddInitializer(SelectorInitializer);
 
 			rootDescription:CreateDivider();
 			local title2 = rootDescription:CreateTitle(SHOW_COMBAT_HEALING_ABSORB_TARGET);
 			title2:AddInitializer(TitleInitializer);
 
-			local radio3 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextCombatHealingAbsorbTarget_v2", value = true });
+			local radio3 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.healingAbsorbTarget, value = true });
 			radio3:AddInitializer(SelectorInitializer);
 
-			local radio4 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextCombatHealingAbsorbTarget_v2", value = false });
+			local radio4 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.healingAbsorbTarget, value = false });
 			radio4:AddInitializer(SelectorInitializer);
 
 			rootDescription:CreateSpacer(17);
 		
-			local cBox3 = rootDescription:CreateCheckbox(SHOW_TARGET_EFFECTS, IsCheckboxSelected, SetCheckboxSelected, { cvarName = "floatingCombatTextSpellMechanics_v2" });
+			local cBox3 = rootDescription:CreateCheckbox(SHOW_TARGET_EFFECTS, IsCheckboxSelected, SetCheckboxSelected, { cvarName = TEXT_ON_TARGET_CVARS.targetEffects });
 			cBox3:AddInitializer(SelectorInitializer);
 
 			rootDescription:CreateDivider();
 			local title3 = rootDescription:CreateTitle(SHOW_OTHER_TARGET_EFFECTS);
 			title3:AddInitializer(TitleInitializer);
 
-			local radio5 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextSpellMechanicsOther_v2", value = true });
+			local radio5 = rootDescription:CreateRadio(TEXT_ON_TARGET_ON_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.otherTargetEffects, value = true });
 			radio5:AddInitializer(SelectorInitializer);
 
-			local radio6 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = "floatingCombatTextSpellMechanicsOther_v2", value = false });
+			local radio6 = rootDescription:CreateRadio(TEXT_ON_TARGET_OFF_LABEL, IsRadioSelected, SetRadioSelected, { cvarName = TEXT_ON_TARGET_CVARS.otherTargetEffects, value = false });
 			radio6:AddInitializer(SelectorInitializer);
 		end
 		

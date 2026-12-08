@@ -255,7 +255,6 @@
 							<KeyValue key="atlasKey" value="GM-icon-menu" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
 							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
@@ -268,7 +267,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-settings" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
 					</Button>
@@ -280,7 +279,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-visible" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
 					</Button>
@@ -295,6 +294,7 @@
 						<CheckedTexture atlas="GM-icon-assistActive" />
 						<Scripts>
 							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnEvent method="OnEvent"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
@@ -308,7 +308,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-visible" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 						</Scripts>
 					</DropdownButton>
 					<Button name="$parentInitiateReadyCheck" parentKey="readyCheckButton" inherits="CRFManagerTooltipTemplate" mixin="RaidFrameReadyCheckMixin">
@@ -319,7 +319,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-readyCheck" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
 					</Button>
@@ -331,7 +331,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-roles" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
 					</Button>
@@ -343,7 +343,7 @@
 							<KeyValue key="atlasKey" value="GM-icon-countdown" type="string"/>
 						</KeyValues>
 						<Scripts>
-							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnClick method="OnClick"/>
 						</Scripts>
 					</Button>

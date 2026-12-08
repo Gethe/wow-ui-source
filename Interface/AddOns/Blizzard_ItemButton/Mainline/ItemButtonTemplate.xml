@@ -284,4 +284,14 @@
 			</Layer>
 		</Layers>
 	</Frame>
+
+	<!-- Opt in to actions via gamepadItemActions; universal actions are always included. Names are in ItemButtonGamepad.lua. -->
+	<Frame name="ItemButtonGamepadTemplate" mixin="ItemButtonGamepadMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_ItemButton" type="string"/>
+		</KeyValues>
+		<Scripts>
+			<OnSignal method="OnSignal"/>
+		</Scripts>
+	</Frame>
  </Ui>

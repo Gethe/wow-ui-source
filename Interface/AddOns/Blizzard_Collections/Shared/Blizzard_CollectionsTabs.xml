@@ -1,17 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 
-	<Button name="CollectionsJournalTab" inherits="PanelTabButtonTemplate" virtual="true">
-		<Scripts>
-			<OnClick function="CollectionsJournal_ClickTab"/>
-		</Scripts>
-	</Button>
-
 	<Frame name="CollectionsJournalTabContainer" virtual="true">
 		<Size x="0" y="34"/>
-		<Anchors>
-			<Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT"/>
-			<Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT"/>
-		</Anchors>
 		<Frames>
 			<Button name="$parentTab1" parentKey="MountsTab" inherits="CollectionsJournalTab" text="MOUNTS" id="1"/>
 			<Button name="$parentTab2" parentKey="PetsTab" inherits="CollectionsJournalTab" text="PET_JOURNAL" id="2"/>
@@ -20,5 +10,11 @@
 			<Button name="$parentTab5" parentKey="WardrobeTab" inherits="CollectionsJournalTab" text="WARDROBE" id="5"/>
 			<Button name="$parentTab6" parentKey="WarbandScenesTab" inherits="CollectionsJournalTab" text="WARBAND_SCENES" id="6"/>
 		</Frames>
+		<Scripts>
+			<OnLoad>
+				self:SetPoint("TOPLEFT", self:GetParent(), "BOTTOMLEFT", 0, BLIZZARD_COLLECTIONS_TABCONTAINER_Y);
+				self:SetPoint("TOPRIGHT", self:GetParent(), "BOTTOMRIGHT");
+			</OnLoad>
+		</Scripts>
 	</Frame>
 </Ui>

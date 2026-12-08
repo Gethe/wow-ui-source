@@ -1,4 +1,5 @@
 local securecallfunction = securecallfunction;
+local securecallmethod = securecallmethod;
 local pairs = pairs;
 
 -- Matches a similar function reused in multiple places
@@ -56,18 +57,21 @@ function SettingsListMixin:OnLoad()
 
 	local function Factory(factory, elementData)
 		local function Initializer(frame, elementData)
-			securecallfunction(elementData.InitFrame, elementData, frame);
+			securecallmethod(elementData, "InitFrame", frame);
 		end
-		securecallfunction(elementData.Factory, elementData, factory, Initializer);
+		-- Note: tainted replacement of the Factory method is not supported;
+		-- taint will propagate through to GetFactoryDataFromElementData and
+		-- persist in the upvalues of the 'factory' callback.
+		securecallmethod(elementData, "Factory", factory, Initializer);
 	end
 
 	local function Resetter(frame, elementData)
-		securecallfunction(elementData.Resetter, elementData, frame);
+		securecallmethod(elementData, "Resetter", frame);
 	end
 
 	local function ExtentCalculator(dataIndex, elementData)
-		local extent = securecallfunction(elementData.GetExtent, elementData);
-		return extent or view:GetTemplateExtent(securecallfunction(elementData.GetTemplate, elementData));
+		local extent = securecallmethod(elementData, "GetExtent");
+		return extent or view:GetTemplateExtent(securecallmethod(elementData, "GetTemplate"));
 	end
 
 	view:SetElementFactory(Factory);
@@ -115,7 +119,7 @@ function SettingsListMixin:RepairDisplay(layout)
 	local dataProvider = self.ScrollBox:GetDataProvider();
 	local shown = {};
 	for index, initializer in dataProvider:ReverseEnumerate() do
-		if initializer:ShouldShow() then
+		if securecallmethod(initializer, "ShouldShow") then
 			shown[initializer] = true;
 		else
 			dataProvider:RemoveIndex(index);
@@ -124,7 +128,7 @@ function SettingsListMixin:RepairDisplay(layout)
 
 	-- Add any newly shown, out of position at the end. Will be corrected when sorted.
 	for index, initializer in EnumerateTaintedKeysTable(layout:GetInitializers()) do
-		if not shown[initializer] and initializer:ShouldShow() then
+		if not shown[initializer] and securecallmethod(initializer, "ShouldShow") then
 			dataProvider:Insert(initializer);
 		end
 	end
@@ -140,7 +144,7 @@ end
 function SettingsListMixin:Display(initializers)
 	local dataProvider = CreateDataProvider();
 	for key, initializer in EnumerateTaintedKeysTable(initializers) do
-		if initializer:ShouldShow() then
+		if securecallmethod(initializer, "ShouldShow") then
 			dataProvider:Insert(initializer);
 		end
 	end
@@ -151,8 +155,8 @@ end
 
 function SettingsListMixin:ScrollToElementByName(name)
 	self.ScrollBox:ScrollToElementDataByPredicate(function(elementData)
-		local data = securecallfunction(rawget, elementData, "data");
-		local elementName = securecallfunction(rawget, data, "name");
+		local data = secureget(elementData, "data");
+		local elementName = secureget(data, "name");
 		return elementName == name;
 	end, ScrollBoxConstants.AlignBegin);
 end

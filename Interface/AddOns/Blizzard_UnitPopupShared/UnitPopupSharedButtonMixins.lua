@@ -275,6 +275,10 @@ end
 end
 
 function UnitPopupTradeButtonMixin:IsEnabled(contextData)
+	if C_PlayerInfo.IsUnitSelfFound("player") or C_PlayerInfo.IsUnitSelfFound(contextData.unit) then
+		return false;
+	end
+
 	return NoControlOrDead(contextData);
 end
 
@@ -3875,7 +3879,7 @@ function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:GetText(contextData)
 end
 
 function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:CanShow(contextData)
-	return false;
+	return contextData.recentAllyData ~= nil;
 end
 
 function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:IsDisabledInKioskMode()
@@ -3883,7 +3887,15 @@ function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:IsDisabledInKioskMode(
 end
 
 function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:OnClick(contextData)
-	C_BattleNet.BNCheckBattleTagInviteToRecentAlly(contextData.recentAllyData.characterData.guid);
+	local battleTag = select(2, BNGetInfo());
+	if not battleTag then
+		StaticPopupSpecial_Show(CreateBattleTagFrame);
+	else
+		local characterData = contextData.recentAllyData.characterData;
+		EventRegistry:TriggerEvent("BattleNetInviteFrame.BattleTagFriendInviteToRecentAllyRequested", characterData.guid, characterData.fullName);
+	end
+
+	return MenuResponse.Close;
 end
 
 function UnitPopupAddRecentAllyBattleTagFriendButtonMixin:IsEnabled(contextData)

@@ -109,7 +109,12 @@ function CopyCharacterCopy_OnClick(self)
 			local name, realm = GetAccountCharacterInfo(selectedIndex);
 			StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM, name, realm));
 		elseif ( IsGMClient() ) then
-			StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM, CopyCharacterFrame.CharacterName:GetText(), CopyCharacterFrame.RealmName:GetText()));
+			if RegionalUniqueNamesEnabled() then
+				local fullName = GetFullNameWithoutRealm(CopyCharacterFrame.CharacterName:GetText(), CopyCharacterFrame.Surname:GetText());
+				StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM_SHORT, fullName, ""));
+			else
+				StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM, CopyCharacterFrame.CharacterName:GetText(), CopyCharacterFrame.RealmName:GetText()));
+			end
 		end
 	end
 end

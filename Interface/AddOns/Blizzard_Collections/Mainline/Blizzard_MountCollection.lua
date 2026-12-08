@@ -1466,6 +1466,8 @@ function MountJournalToggleDynamicFlightFlyoutButtonMixin:OnHide()
 end
 
 function MountJournalToggleDynamicFlightFlyoutButtonMixin:OnShow()
+	FlyoutButtonMixin.OnShow(self);
+
 	self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
 
 	self:UpdateCanSpendGlyphs();

@@ -47,10 +47,7 @@ end
 
 --[[override]] function TargetFrameAuraButtonPrivateMixin:UpdateAuraDisplay()
 	local unitToken, auraData = self:GetAuraInstance();
-
-	if auraData then
-		self:ApplyAuraInstance(unitToken, auraData);
-	end
+	self:ApplyAuraInstance(unitToken, auraData);
 end
 
 function TargetFrameAuraButtonPrivateMixin:ApplyAuraBorder(_unitToken, _auraData)
@@ -81,6 +78,10 @@ function TargetFrameAuraButtonPrivateMixin:ApplyAuraIcon(_unitToken, auraData)
 end
 
 function TargetFrameAuraButtonPrivateMixin:ApplyAuraInstance(unitToken, auraData)
+	if self:IsAuraDisplaySuspended() then
+		return;
+	end
+
 	self:ApplyAuraBorder(unitToken, auraData);
 	self:ApplyAuraCooldown(unitToken, auraData);
 	self:ApplyAuraCount(unitToken, auraData);

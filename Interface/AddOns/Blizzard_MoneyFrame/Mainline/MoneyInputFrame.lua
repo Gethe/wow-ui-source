@@ -355,6 +355,95 @@ function MoneyFrameEditBoxMixin:SetIsUserScaled()
 	TextSizeManager:RegisterObject(self.texture);
 end
 
+function MoneyFrameEditBoxMixin:OnFocusGained()
+	if InputUtil.IsGamepadUIEnabled() then
+		self:UpdateHighlight(1);
+	else
+		EditBox_HighlightText(self);
+	end
+end
+
+function MoneyFrameEditBoxMixin:OnFocusLost()
+	if InputUtil.IsGamepadUIEnabled() then
+		self:ClearHighlightText();
+	else
+		EditBox_ClearHighlight(self);
+	end
+end
+
+function MoneyFrameEditBoxMixin:CanDonateCarryCoin()
+	if self.amount > 0 then
+		return true;
+	end
+	if self.previousFocus and self.previousFocus:CanDonateCarryCoin() then
+		return true;
+	end
+	return false;
+end
+
+function MoneyFrameEditBoxMixin:NeedsCarryCoin()
+	local targetValue = self:GetNumber();
+	if targetValue > self.amount then
+		return true;
+	end
+	if self.nextFocus and self.nextFocus:NeedsCarryCoin() then
+		return true;
+	end
+	return false;
+end
+
+function MoneyFrameEditBoxMixin:HandleCarryDonate()
+	local targetValue = self:GetNumber();
+	if targetValue >= self.amount then
+		if (self.previousFocus and self.previousFocus:CanDonateCarryCoin()) then
+			self.previousFocus:HandleCarryDonate();
+		else
+			self:ChangeValue(-1, false);
+		end
+	end
+end
+
+function MoneyFrameEditBoxMixin:UpdateHighlight(increment)
+	local maxLetters = self:GetMaxLetters();
+	local logValue = log10(increment);
+	local selectedIndex = maxLetters - logValue - 1;
+	self:ClearHighlightText();
+	self:HighlightText(selectedIndex, selectedIndex+1);
+end
+
+function MoneyFrameEditBoxMixin:ChangeValue(delta, shouldHighlight)
+	local targetValue = self:GetNumber() + delta;
+	local modifiedAmount = self.amount;
+	if self.nextFocus and self.nextFocus:NeedsCarryCoin() then
+		modifiedAmount = modifiedAmount - 1;
+	end
+
+	if targetValue > modifiedAmount then
+		if targetValue >= self.currencyCap then
+			targetValue = 0;
+		else
+			if not self.previousFocus or not self.previousFocus:CanDonateCarryCoin() then
+				targetValue = 0;
+			end
+		end
+	elseif targetValue < 0 then
+		if self.previousFocus and self.previousFocus:CanDonateCarryCoin() then
+			targetValue = self.currencyCap - 1;
+		else
+			targetValue = modifiedAmount;
+		end
+	end
+	if targetValue > modifiedAmount and self.previousFocus then
+		self.previousFocus:HandleCarryDonate();
+	end
+
+	local maxDigits = self:GetMaxLetters();
+	self:SetText(string.format("%0"..maxDigits.."d", targetValue));
+	if shouldHighlight then
+		self:UpdateHighlight(abs(delta));
+	end
+end
+
 function MoneyFrameEditBoxMixin:SetDesiredWidth(width)
 	-- NOTE: This acts as a passthrough to SetWidth until the frame becomes user-scaled, at which point the UserScaledElement method overrides.
 	self:SetWidth(width);
@@ -376,4 +465,125 @@ function MoneyInputFrameMixin:SetIsUserScaled()
 
 	self:OnTextScaleUpdated(TextSizeManager:GetScale(), self);
 	TextSizeManager:RegisterObject(self);
+end
+
+local function ConfigureEditBox(edit)
+	edit:SetHighlightColor(DARKYELLOW_FONT_COLOR:GetRGB());
+	edit:SetBlinkSpeed(0);
+end
+
+function MoneyInputFrameMixin:OnLoad()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+end
+
+function MoneyInputFrameMixin:OnShow()
+	MoneyInputFrame_OnShow(self);
+	if InputUtil.IsGamepadUIEnabled() then
+		self.increment = 1;
+
+		local transferLimit = 0;
+		if (self:GetParent().dialogInfo and self:GetParent().dialogInfo.GetMaxTransfer) then
+			transferLimit = self:GetParent().dialogInfo.GetMaxTransfer();
+		end
+		self.gold.amount = floor(transferLimit / (COPPER_PER_SILVER * SILVER_PER_GOLD));
+		self.gold.currencyCap = self.gold.amount;
+
+		self.silver.amount = floor((transferLimit - (self.gold.amount * COPPER_PER_SILVER * SILVER_PER_GOLD)) / COPPER_PER_SILVER);
+		self.silver.currencyCap = SILVER_PER_GOLD;
+
+		self.copper.amount = mod(transferLimit, COPPER_PER_SILVER);
+		self.copper.currencyCap = COPPER_PER_SILVER;
+
+		local maxDigits = max(floor(log10(self.gold.amount)+1), 1);
+		local oldMax = self.gold:GetMaxLetters();
+		self.gold:SetMaxLetters(maxDigits);
+		self.silver:SetMaxLetters(2);
+		self.copper:SetMaxLetters(2);
+
+		local shouldInitialize = self.gold:GetText() == ""
+			or self.silver:GetText() == ""
+			or self.copper:GetText() == ""
+			or oldMax ~= maxDigits;
+
+		if shouldInitialize then
+			self.gold:SetText(string.format("%0"..maxDigits.."d", 0));
+			self.silver:SetText(string.format("%02d", 0));
+			self.copper:SetText(string.format("%02d", 0));
+		end
+	end
+end
+
+function MoneyInputFrameMixin:OnUpdate(elapsed)
+	if self.heldButtons then
+		for k,v in pairs(self.heldButtons) do
+			v = v - elapsed;
+			if v < 0 then
+				self:ModifyIncrement(k);
+				self.heldButtons[k] = nil;
+			else
+				self.heldButtons[k] = v;
+			end
+		end
+	end
+end
+
+function MoneyInputFrameMixin:SetupGamepad()
+	self.heldButtons = {};
+	self.increment = 1;
+	ConfigureEditBox(self.gold);
+	ConfigureEditBox(self.silver);
+	ConfigureEditBox(self.copper);
+
+	self.dpadBindings = GamepadMode.CreateBindingGroup("navigationBindings");
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_LEFT, GenerateClosure(self.NavigateLeft, self, GAMEPAD_DPAD_LEFT));
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, GenerateClosure(self.NavigateRight, self, GAMEPAD_DPAD_RIGHT));
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_BOTTOM), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_TOP), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
+end
+
+function MoneyInputFrameMixin:NavigateLeft()
+	if (self.currentFocus.previousFocus) then
+		self.currentFocus = self.currentFocus.previousFocus;
+		self.currentFocus:SetFocus();
+		self.increment = 1;
+	end
+end
+
+function MoneyInputFrameMixin:NavigateRight()
+	if (self.currentFocus.nextFocus) then
+		self.currentFocus = self.currentFocus.nextFocus;
+		self.currentFocus:SetFocus();
+		self.increment = 1;
+	end
+end
+
+function MoneyInputFrameMixin:ModifyIncrement(button)
+	if button == GAMEPAD_DPAD_TOP then
+		self.increment = self.increment * 10;
+	elseif button == GAMEPAD_DPAD_BOTTOM then
+		self.increment = math.max(self.increment / 10, 1);
+	end
+	self.currentFocus:UpdateHighlight(self.increment);
+end
+
+function MoneyInputFrameMixin:ProcessDpad(button, down)
+	if down then
+		self.heldButtons[button] = 1.0;
+	elseif (self.heldButtons[button]) then
+		self.heldButtons[button] = nil;
+		if button == GAMEPAD_DPAD_BOTTOM and (self.currentFocus) then
+			self.currentFocus:ChangeValue(-self.increment, true);
+		elseif button == GAMEPAD_DPAD_TOP and (self.currentFocus) then
+			self.currentFocus:ChangeValue(self.increment, true);
+		end
+	end
+end
+
+function MoneyInputFrameMixin:EnableBindings()
+	GamepadMode.ActivateBindingGroup(self.dpadBindings);
+end
+
+function MoneyInputFrameMixin:DisableBindings()
+	GamepadMode.DeactivateBindingGroup(self.dpadBindings);
 end

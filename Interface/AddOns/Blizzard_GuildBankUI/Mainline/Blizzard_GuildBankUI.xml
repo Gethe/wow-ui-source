@@ -100,16 +100,18 @@
 
 	<Frame name="GuildBankTabTemplate" mixin="GuildBankTabMixin" enableMouse="true" parentArray="BankTabs" virtual="true">
 		<Size x="42" y="50" />
-		<Anchors>
-			<Anchor point="TOPLEFT" x="0" y="0" />
-		</Anchors>
 		<Layers>
 			<Layer level="BACKGROUND">
 				<Texture file="Interface\GuildBankFrame\UI-GuildBankFrame-Tab">
 					<Size x="64" y="64" />
 					<Anchors>
-						<Anchor point="TOPLEFT" />
+						<Anchor point="TOPLEFT" x="-6" y="20"/>
 					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetRotation(math.rad(90))
+						</OnLoad>
+					</Scripts>
 				</Texture>
 			</Layer>
 		</Layers>
@@ -117,7 +119,7 @@
 			<CheckButton parentKey="Button" mixin="GuildBankTabButtonMixin" registerForClicks="LeftButtonUp, RightButtonUp">
 				<Size x="36" y="34" />
 			 	<Anchors>
-					<Anchor point="TOPLEFT" x="2" y="-8" />
+					<Anchor point="TOPLEFT" x="3" y="-7" />
 				</Anchors>
 				<Layers>
 					<Layer level="BORDER">
@@ -161,29 +163,30 @@
 		</Scripts>
 	</Button>
 
-	<Frame name="GuildBankFrame" toplevel="true" parent="UIParent" enableMouse="true" hidden="true" inherits="BasicFrameTemplate" mixin="GuildBankFrameMixin">
-		<Size x="750" y="428" />
+	<Frame name="GuildBankFrame" toplevel="true" parent="UIParent" enableMouse="true" hidden="true" inherits="BasicFrameTemplate, FocusFramesInterfaceTemplate" mixin="GuildBankFrameMixin">
+		<Size x="750" y="480" />
 		<Anchors>
 			<Anchor point="TOPLEFT" x="0" y="-104" />
 		</Anchors>
 		<Layers>
 			<Layer level="OVERLAY">
 				<Texture parentKey="TabTitleBG" file="Interface\GuildBankFrame\UI-TabNameBorder">
-					<Size x="10" y="18" />
+					<Size y="36" />
 					<Anchors>
-						<Anchor point="TOP" relativeTo="GuildBankFrame" relativePoint="TOP" x="0" y="-30" />
+						<Anchor point="TOPLEFT" relativeTo="GuildBankFrame" relativePoint="TOPLEFT" x="22" y="-70" />
+						<Anchor point="TOPRIGHT" relativeTo="GuildBankFrame" relativePoint="TOPRIGHT" x="-22"/>
 					</Anchors>
 					<TexCoords left="0.0625" right="0.546875" top="0" bottom="0.5625" />
 				</Texture>
 				<Texture parentKey="TabTitleBGLeft" file="Interface\GuildBankFrame\UI-TabNameBorder">
-					<Size x="8" y="18" />
+					<Size x="8" y="36" />
 					<Anchors>
 						<Anchor point="RIGHT" relativeKey="$parent.TabTitleBG" relativePoint="LEFT" />
 					</Anchors>
 					<TexCoords left="0" right="0.0625" top="0" bottom="0.5625" />
 				</Texture>
 				<Texture parentKey="TabTitleBGRight" file="Interface\GuildBankFrame\UI-TabNameBorder">
-					<Size x="8" y="18" />
+					<Size x="8" y="36" />
 					<Anchors>
 						<Anchor point="LEFT" relativeKey="$parent.TabTitleBG" relativePoint="RIGHT" />
 					</Anchors>
@@ -191,13 +194,13 @@
 				</Texture>
 				<FontString parentKey="TabTitle" inherits="GameFontNormal">
 					<Anchors>
-						<Anchor point="CENTER" relativeKey="$parent.TabTitleBG" x="0" y="1" />
+						<Anchor point="LEFT" relativeKey="$parent.TabTitleBG" x="0" y="1" />
 					</Anchors>
 				</FontString>
 				<Texture parentKey="TabLimitBG" file="Interface\GuildBankFrame\UI-TabNameBorder">
 					<Size x="10" y="18" />
 					<Anchors>
-						<Anchor point="TOP" relativeTo="GuildBankFrame" relativePoint="TOP" x="0" y="-370" />
+						<Anchor point="BOTTOMLEFT" x="19" y="30" />
 					</Anchors>
 					<TexCoords left="0.0625" right="0.546875" top="0" bottom="0.5625" />
 				</Texture>
@@ -284,28 +287,28 @@
 				<Texture name="$parentBottomLeftInner" file="Interface\GuildBankFrame\Corners">
 					<Size x="32" y="32" />
 					<Anchors>
-						<Anchor point="BOTTOMLEFT" relativeTo="$parentBottomLeftOuter" x="14" y="32" />
+						<Anchor point="BOTTOMLEFT" relativeTo="$parentBottomLeftOuter" x="12" y="32" />
 					</Anchors>
 					<TexCoords left="0.01562500" right="0.51562500" top="0.00390625" bottom="0.12890625" />
 				</Texture>
 				<Texture name="$parentBottomRightInner" file="Interface\GuildBankFrame\Corners">
 					<Size x="32" y="32" />
 					<Anchors>
-						<Anchor point="BOTTOMRIGHT" relativeTo="$parentBottomRightOuter" x="-9" y="32" />
+						<Anchor point="BOTTOMRIGHT" relativeTo="$parentBottomRightOuter" x="-10" y="32" />
 					</Anchors>
 					<TexCoords left="0.01562500" right="0.51562500" top="0.13671875" bottom="0.26171875" />
 				</Texture>
 				<Texture name="$parentTopRightInner" file="Interface\GuildBankFrame\Corners">
 					<Size x="32" y="32" />
 					<Anchors>
-						<Anchor point="TOPRIGHT" relativeTo="$parentTopRightOuter" x="-9" y="-35" />
+						<Anchor point="TOPRIGHT" relativeKey="$parent.TabTitleBG" relativePoint="BOTTOMRIGHT" x="12" y="0" />
 					</Anchors>
 					<TexCoords left="0.01562500" right="0.51562500" top="0.26953125" bottom="0.39453125" />
 				</Texture>
 				<Texture name="$parentTopLeftInner" file="Interface\GuildBankFrame\Corners">
 					<Size x="32" y="32" />
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="$parentTopLeftOuter" x="14" y="-35" />
+						<Anchor point="TOPLEFT" relativeKey="$parent.TabTitleBG" relativePoint="BOTTOMLEFT" x="-12" y="0" />
 					</Anchors>
 					<TexCoords left="0.01562500" right="0.51562500" top="0.40234375" bottom="0.52734375" />
 				</Texture>
@@ -473,7 +476,7 @@
 			</Frame>
 			<Frame parentKey="Column1" inherits="GuildBankFrameColumnTemplate">
 				<Anchors>
-					<Anchor point="TOPLEFT" x="18" y="-59" />
+					<Anchor point="TOPLEFT" relativeTo="$parentTopLeftInner" x="6" y="-6" />
 				</Anchors>
 			</Frame>
 			<Frame parentKey="Column2" inherits="GuildBankFrameColumnTemplate">
@@ -560,64 +563,61 @@
 			<Button parentKey="WithdrawButton" inherits="UIPanelButtonTemplate" mixin="GuildBankFrameWithdrawButtonMixin" text="WITHDRAW">
 				<Size x="100" y="21" />
 				<Anchors>
-					<Anchor point="RIGHT" relativeKey="$parent.DepositButton" relativePoint="LEFT" x="3" y="0" />
+					<Anchor point="RIGHT" relativeKey="$parent.DepositButton" relativePoint="LEFT" x="-3" y="0" />
 				</Anchors>
 				<Scripts>
 					<OnClick method="OnClick" />
 				</Scripts>
 			</Button>
-			<Button name="GuildBankFrameTab1" inherits="GuildBankFrameTabTemplate" text="GUILD_BANK" id="1">
-               <Anchors>
-					<Anchor point="BOTTOMLEFT" relativeTo="GuildBankFrame" relativePoint="BOTTOMLEFT" x="7" y="-30" />
-				</Anchors>
-            </Button>
-            <Button name="GuildBankFrameTab2" inherits="GuildBankFrameTabTemplate" text="GUILD_BANK_LOG" id="2"/>
-			<Button name="GuildBankFrameTab3" inherits="GuildBankFrameTabTemplate" text="GUILD_BANK_MONEY_LOG" id="3"/>
-			<Button name="GuildBankFrameTab4" inherits="GuildBankFrameTabTemplate" text="GUILD_BANK_TAB_INFO" id="4"/>
 			<Frame name="GuildBankTab1" inherits="GuildBankTabTemplate" id="1">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankFrame" relativePoint="TOPRIGHT" x="-1" y="-17" />
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent.TabTitleBG" relativePoint="TOP" x="0" y="-6" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab2" inherits="GuildBankTabTemplate" id="2">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab1" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab1" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab3" inherits="GuildBankTabTemplate" id="3">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab2" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab2" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab4" inherits="GuildBankTabTemplate" id="4">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab3" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab3" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab5" inherits="GuildBankTabTemplate" id="5">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab4" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab4" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab6" inherits="GuildBankTabTemplate" id="6">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab5" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab5" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab7" inherits="GuildBankTabTemplate" id="7">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab6" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab6" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
 			</Frame>
 			<Frame name="GuildBankTab8" inherits="GuildBankTabTemplate" id="8">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankTab7" relativePoint="BOTTOMLEFT" x="0" y="0" />
+					<Anchor point="TOPLEFT" relativeTo="GuildBankTab7" relativePoint="TOPRIGHT" x="10" y="0" />
 				</Anchors>
+			</Frame>
+			<Frame parentKey="TabIndicators" inherits="GamepadTabIndicatorsTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="isVertical" value="false" type="boolean"/>
+				</KeyValues>
 			</Frame>
 			<Frame parentKey="BuyInfo"  hidden="true">
 				<Size x="20" y="20" />
 				<Anchors>
-					<Anchor point="TOP" relativeTo="GuildBankFrame" relativePoint="TOP" x="0" y="-194" />
+					<Anchor point="TOP" relativeKey="$parent.BlackBG" relativePoint="CENTER" x="0" y="30" />
 				</Anchors>
 				<Layers>
 					<Layer level="BACKGROUND">
@@ -682,7 +682,7 @@
 						</KeyValues>
 						<Size x="688" y="304" />
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="24" y="-64" />
+							<Anchor point="TOPLEFT" relativeKey="$parent.$parent.BlackBG" relativePoint="TOPLEFT" x="5" y="-5" />
 						</Anchors>
 						<Scripts>
 							<OnLoad>
@@ -705,7 +705,7 @@
 			<Frame name="GuildBankInfo" parentKey="Info" hidden="true">
 				<Size x="10" y="10" />
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="GuildBankFrame" relativePoint="TOPLEFT" x="32" y="-74" />
+					<Anchor point="TOPLEFT" relativeKey="$parent.BlackBG" relativePoint="TOPLEFT" x="5" y="-5" />
 				</Anchors>
 				<Frames>
 					<Button name="GuildBankInfoSaveButton" parentKey="SaveButton" inherits="UIPanelButtonTemplate" text="SAVE_CHANGES" hidden="true">
@@ -734,7 +734,7 @@
 						</KeyValues>
 						<Size x="691" y="306"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" x="-9" y="12" />
+							<Anchor point="TOPLEFT"/>
 						</Anchors>
 						<Scripts>
 							<OnMouseDown>
@@ -786,6 +786,39 @@
 					</OnHide>
 				</Scripts>
 			</Frame>
+
+			<DropdownButton parentKey="tabDropdown" inherits="WowStyle1DropdownTemplate">
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.TabTitleBG" relativePoint="RIGHT" x="0" y="0"/>
+				</Anchors>
+			</DropdownButton>
+			<Frame parentKey="dropdownIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.tabDropdown" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
+
+			<EditBox name="GuildItemSearchBox" inherits="BagSearchBoxTemplate" parent="GuildBankFrame" letters="15">
+				<Size x="130" y="20" />
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.dropdownIcon" relativePoint="LEFT" x="-5" y="0" />
+				</Anchors>
+			</EditBox>
+			<Frame parentKey="searchIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeTo="GuildItemSearchBox" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad" />
@@ -803,11 +836,4 @@
 			<KeyValue key="editBoxHeaderText" value="GUILDBANK_POPUP_TEXT" type="global"/>
 		</KeyValues>
 	</Frame>
-
-	<EditBox name="GuildItemSearchBox" inherits="BagSearchBoxTemplate" parent="GuildBankFrame" letters="15">
-		<Size x="130" y="20" />
-		<Anchors>
-			<Anchor point="TOPRIGHT" x="-15" y="-36" />
-		</Anchors>
-	</EditBox>
 </Ui>

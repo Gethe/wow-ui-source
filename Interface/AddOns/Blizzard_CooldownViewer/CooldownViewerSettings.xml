@@ -200,9 +200,15 @@
 					<Anchor point="TOP" relativeKey="$parent.AurasTab" relativePoint="BOTTOM" x="0" y="-3"/>
 				</Anchors>
 			</Frame>
+			<Frame parentKey="TabIndicators" inherits="GamepadTabIndicatorsTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="isVertical" value="true" type="boolean"/>
+				</KeyValues>
+			</Frame>
 			<EditBox parentKey="SearchBox" mixin="CooldownViewerSettingsSearchBoxMixin" inherits="SearchBoxTemplate">
 				<KeyValues>
 					<KeyValue key="instructionText" value="COOLDOWN_VIEWER_SETTINGS_SEARCH_INSTRUCTIONS" type="global"/>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 				</KeyValues>
 				<Size x="290" y="30"/>
 				<Anchors>
@@ -266,6 +272,7 @@
 				<KeyValues>
 					<KeyValue key="menuPoint" type="string" value="BOTTOMLEFT"/>
 					<KeyValue key="menuRelativePoint" type="string" value="TOPLEFT"/>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 				</KeyValues>
 				<Anchors>
 					<Anchor point="BOTTOMLEFT" x="5" y="3"/>

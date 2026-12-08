@@ -940,11 +940,16 @@ function ProfessionsCustomerOrderFormMixin:UpdateReagentSlots()
 
 							local function OnFlyoutItemSelected(o, flyout, elementData)
 								local reagent = elementData.reagent;
-								OverwriteAllocationWithQuantityInPossession(slotIndex, reagent, reagentSlotSchematic);
-								slot:SetReagent(reagent);
-								slot:SetHighlightShown(not slot:IsOriginalReagentSet());
-								 
-								self:UpdateListOrderButton();
+
+								local function AllocateFlyoutItem()
+									OverwriteAllocationWithQuantityInPossession(slotIndex, reagent, reagentSlotSchematic);
+									slot:SetReagent(reagent);
+									slot:SetHighlightShown(not slot:IsOriginalReagentSet());
+
+									self:UpdateListOrderButton();
+								end
+
+								Professions.ConfirmRecraftReagentReplacement(self.transaction, reagentSlotSchematic, reagent, AllocateFlyoutItem);
 							end
 
 							flyout:RegisterCallback(ProfessionsFlyoutMixin.Event.ItemSelected, OnFlyoutItemSelected, slot);
@@ -955,19 +960,23 @@ function ProfessionsCustomerOrderFormMixin:UpdateReagentSlots()
 							-- the infusion cannot be supported on, we need to be able to explicly remove it from the order.
 							local originalReagent = slot:GetOriginalReagent();
 							if not originalReagent or not transaction:AreDependentReagentsAllocated(originalReagent) then
-								transaction:ClearAllocations(slotIndex);
+								local function Deallocate()
+									transaction:ClearAllocations(slotIndex);
 
-								slot:ClearReagent();
+									slot:ClearReagent();
 
-								if not reagentSlotSchematic.required then
-									-- Add icon not shown for modified + required reagents. This already
-									-- displays a single large add icon.
-									slot.Button.InputOverlay.AddIcon:Show();
+									if not reagentSlotSchematic.required then
+										-- Add icon not shown for modified + required reagents. This already
+										-- displays a single large add icon.
+										slot.Button.InputOverlay.AddIcon:Show();
+									end
+
+									slot:SetHighlightShown(false);
+
+									self:UpdateListOrderButton();
 								end
 
-								slot:SetHighlightShown(false);
-
-								self:UpdateListOrderButton();
+								Professions.ConfirmRecraftReagentReplacement(transaction, reagentSlotSchematic, nil, Deallocate);
 							end
 						end
 					end

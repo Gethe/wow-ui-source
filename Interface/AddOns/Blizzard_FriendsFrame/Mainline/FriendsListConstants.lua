@@ -12,7 +12,8 @@ BattleNetFriendPartyInviteRestrictionType = EnumUtil.MakeEnum(
 	"Mobile",
 	"DifferentRegion",
 	"QuestSession",
-	"IncompatibleGameMode"
+	"IncompatibleGameMode",
+	"IncompatibleRuleSet"
 );
 
 -- For cases where a friend has multiple restrictions and we want to display the most important one
@@ -31,8 +32,9 @@ BattleNetFriendPartyInviteRestrictionPriority =
 	[BattleNetFriendPartyInviteRestrictionType.DifferentRegion] = 10,
 	[BattleNetFriendPartyInviteRestrictionType.QuestSession] = 11,
 	[BattleNetFriendPartyInviteRestrictionType.IncompatibleGameMode] = 12,
+	[BattleNetFriendPartyInviteRestrictionType.IncompatibleRuleSet] = 13,
 	-- If we can invite even one of their game accounts, that beats every reason the others can't be invited
-	[BattleNetFriendPartyInviteRestrictionType.None] = 13,
+	[BattleNetFriendPartyInviteRestrictionType.None] = 14,
 };
 
 assertsafe(table.count(BattleNetFriendPartyInviteRestrictionType) == table.count(BattleNetFriendPartyInviteRestrictionPriority), "Not all BattleNetFriendPartyInviteRestrictionTypes have a priority defined in BattleNetFriendPartyInviteRestrictionPriority!");

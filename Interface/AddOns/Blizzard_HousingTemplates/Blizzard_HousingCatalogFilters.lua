@@ -78,8 +78,11 @@ function HousingCatalogFiltersMixin:Initialize(catalogSearcher)
 
 	self.FilterDropdown:SetupMenu(function(dropdown, rootDescription)
 		local sortBySubmenu = rootDescription:CreateButton(HOUSING_CATALOG_SORT_LABEL);
+		sortBySubmenu:CreateRadio(HOUSING_CHEST_SORT_TYPE_DATE_ACQUIRED, IsSortTypeChecked, SetSortTypeChecked, Enum.HousingCatalogSortType.DateAcquired);
 		sortBySubmenu:CreateRadio(HOUSING_CHEST_SORT_TYPE_DATE_ADDED, IsSortTypeChecked, SetSortTypeChecked, Enum.HousingCatalogSortType.DateAdded);
 		sortBySubmenu:CreateRadio(HOUSING_CHEST_SORT_TYPE_ALPHABETICAL, IsSortTypeChecked, SetSortTypeChecked, Enum.HousingCatalogSortType.Alphabetical);
+		sortBySubmenu:CreateRadio(HOUSING_CHEST_SORT_TYPE_EXPANSION, IsSortTypeChecked, SetSortTypeChecked, Enum.HousingCatalogSortType.Expansion);
+		sortBySubmenu:CreateRadio(HOUSING_CHEST_SORT_TYPE_PLACEMENT_COST, IsSortTypeChecked, SetSortTypeChecked, Enum.HousingCatalogSortType.PlacementCost);
 
 		rootDescription:CreateDivider();
 
@@ -242,6 +245,7 @@ function HousingCatalogFiltersMixin:RestoreFilterState(key)
 
 	local savedState = self.savedFilterStates[key];
 	if not savedState then
+		self.catalogSearcher:SetSortType(Enum.HousingCatalogSortType.DateAcquired);
 		self:ResetFiltersToDefault();
 		return;
 	end

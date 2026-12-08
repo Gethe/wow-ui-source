@@ -13,6 +13,7 @@
 ## AllowLoadGameType: wrath, cata, mists, mainline
 Blizzard_Collections_Bootstrap.lua [Bootstrap]
 Shared\Blizzard_CollectionsConstants.lua
+[Family]\Blizzard_CollectionsConstants.lua [AllowLoadGameType classic]
 [Game]\Blizzard_CollectionsConstants.lua [AllowLoadGameType camelot]
 Shared\Blizzard_CollectionTemplates.lua
 [Family]\Blizzard_CollectionTemplates.xml
@@ -20,10 +21,12 @@ Shared\Blizzard_CollectionTemplates.xml
 Shared\Blizzard_Collections.lua
 [Game]\Blizzard_CollectionsOverrides.lua [AllowLoadGameType camelot]
 Shared\Blizzard_CollectionsTabs.xml [ExcludeLoadGameType camelot]
+[Family]\Blizzard_CollectionsTabs.xml [ExcludeLoadGameType camelot]
 [Game]\Blizzard_CollectionsTabs.xml [AllowLoadGameType camelot]
 Shared\Blizzard_Collections.xml
 [Family]\Blizzard_MountCollection.lua
 [Family]\Blizzard_MountCollection.xml
+Classic\Blizzard_PetCollectionScrollBar.xml [AllowLoadGameType wrath, cata]
 [Game]\Blizzard_PetCollectionScrollBar.xml [AllowLoadGameType camelot]
 Classic\Blizzard_PetCollection.lua [AllowLoadGameType wrath, cata, camelot]
 Classic\Blizzard_PetCollection.xml [AllowLoadGameType wrath, cata, camelot]
@@ -41,7 +44,7 @@ Shared\Blizzard_Wardrobe_Sets.xml
 [Game]\Blizzard_Wardrobe.lua [AllowLoadGameType camelot]
 Standard\Blizzard_Wardrobe.lua [AllowLoadGameType standard, wowhack]
 [Family]\Blizzard_Wardrobe.xml
-[Family]\Blizzard_WarbandSceneCollection.lua [AllowLoadGameType mainline]
+[Family]\Blizzard_WarbandSceneCollection.lua
 [Family]\Blizzard_WarbandSceneCollection.xml [AllowLoadGameType mainline]
 [Family]\Localization.lua [AllowLoadGameType wrath, cata, mists]
 Localization.lua [AllowLoadGameType mainline]

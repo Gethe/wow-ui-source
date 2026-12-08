@@ -13,10 +13,7 @@ end
 
 local function BuyoutDialogOnEvent(popup, event, ...)
 	if event == "AUCTION_HOUSE_PURCHASE_COMPLETED" then
-		local auctionID = ...;
-		if auctionID == popup.data.auctionID then
-			return true;
-		end
+		return true;
 	elseif event == "AUCTION_HOUSE_SHOW_ERROR" then
 		return true;
 	end

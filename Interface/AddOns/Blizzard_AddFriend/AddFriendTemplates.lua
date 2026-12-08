@@ -10,6 +10,7 @@ function BattleNetInviteFrameMixin:OnLoad()
 
 	EventRegistry:RegisterCallback("BattleNetInviteFrame.TitleFriendInviteByNameRequested", self.OnTitleFriendInviteByNameRequested, self);
 	EventRegistry:RegisterCallback("BattleNetInviteFrame.BattleTagFriendInviteByIDRequested", self.OnBattleTagFriendInviteByIDRequested, self);
+	EventRegistry:RegisterCallback("BattleNetInviteFrame.BattleTagFriendInviteToRecentAllyRequested", self.OnBattleTagFriendInviteToRecentAllyRequested, self);
 
 	self.SendButton:SetScript("OnClick", function()
 		if self.sendInviteCallback then
@@ -50,6 +51,11 @@ end
 function BattleNetInviteFrameMixin:OnBattleTagFriendInviteByIDRequested(bnetIDAccount, accountName)
 	local sendInviteCallback = GenerateClosure(BNSendFriendInviteByID, bnetIDAccount);
 	self:ShowInviteConfirmation(BNet_GetAccountNameForDisplay(accountName, bnetIDAccount), Enum.BattleNetFriendLevel.BattleTag, sendInviteCallback);
+end
+
+function BattleNetInviteFrameMixin:OnBattleTagFriendInviteToRecentAllyRequested(recentAllyGUID, recentAllyFullName)
+	local sendInviteCallback = GenerateClosure(C_BattleNet.SendBattleTagFriendInviteToRecentAlly, recentAllyGUID);
+	self:ShowInviteConfirmation(recentAllyFullName, Enum.BattleNetFriendLevel.BattleTag, sendInviteCallback);
 end
 
 function BattleNetInviteFrameMixin:ShowInviteConfirmation(name, friendLevel, sendInviteCallback)

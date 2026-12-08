@@ -1,11 +1,17 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Frame name="CooldownViewerLayoutDialog" inherits="EditModeLayoutDialogTemplate" mixin="CooldownViewerBaseDialogMixin">
+		<KeyValues>
+			<KeyValue key="supportsGamepad" value="true" type="boolean"/>
+		</KeyValues>
 		<Anchors>
 			<Anchor point="CENTER"/>
 		</Anchors>
 	</Frame>
 
 	<Frame name="CooldownViewerImportLayoutDialog" inherits="EditModeImportLayoutDialogTemplate" mixin="CooldownViewerBaseDialogMixin, CooldownViewerImportLayoutDialogMixin">
+		<KeyValues>
+			<KeyValue key="supportsGamepad" value="true" type="boolean"/>
+		</KeyValues>
 		<Anchors>
 			<Anchor point="CENTER"/>
 		</Anchors>

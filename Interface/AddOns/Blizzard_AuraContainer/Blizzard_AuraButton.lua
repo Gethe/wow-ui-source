@@ -33,6 +33,24 @@ function AuraButtonSharedMixin:GetTooltipAnchorPoint()
 	return self.tooltipAnchorPoint, self.tooltipOffsetX, self.tooltipOffsetY;
 end
 
+function AuraButtonSharedMixin:SuspendAuraDisplay()
+	if not self.auraDisplaySuspended then
+		self.auraDisplaySuspended = true;
+		self:OnAuraDisplaySuspended();
+	end
+end
+
+function AuraButtonSharedMixin:ResumeAuraDisplay()
+	if self.auraDisplaySuspended then
+		self.auraDisplaySuspended = false;
+		self:OnAuraDisplayResumed();
+	end
+end
+
+function AuraButtonSharedMixin:IsAuraDisplaySuspended()
+	return self.auraDisplaySuspended;
+end
+
 function AuraButtonSharedMixin:SetTooltipAnchorPoint(point, offsetX, offsetY)
 	local validAnchorPointNames =  {
 		ANCHOR_LEFT = true,
@@ -72,6 +90,7 @@ AuraButtonPrivateMixin = CreateFromMixins(AuraButtonSharedMixin);
 
 function AuraButtonPrivateMixin:OnLoad_Intrinsic()
 	self.auraData = nil;
+	self.auraDisplaySuspended = false;
 	self.auraDuration = C_DurationUtil.CreateDuration();
 	self.unitToken = nil;
 	self.cancelAuraButtonsArray = nil;
@@ -116,6 +135,18 @@ end
 function AuraButtonPrivateMixin:OnAuraInstanceCleared()
 	-- Override in a derived mixin to be notified when this button should no
 	-- longer display an aura instance.
+end
+
+function AuraButtonPrivateMixin:OnAuraDisplaySuspended()
+	-- Override in a derived mixin to be notified when the aura display
+	-- is suspended.
+end
+
+function AuraButtonPrivateMixin:OnAuraDisplayResumed()
+	-- Override in a derived mixin to be notified when the aura display
+	-- is resumed.
+
+	self:UpdateAuraDisplay();
 end
 
 function AuraButtonPrivateMixin:GetAuraDuration()

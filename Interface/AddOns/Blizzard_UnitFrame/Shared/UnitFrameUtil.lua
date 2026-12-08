@@ -16,7 +16,7 @@ local FactionPrestigePortraitAtlasPrefix;
 local SupportsPrestige;
 
 local function GetRawField(tbl, key)
-	return securecallfunction(rawget, tbl, key);
+	return secureget(tbl, key);
 end
 
 local function WrapIfSecret(value, isSecret)

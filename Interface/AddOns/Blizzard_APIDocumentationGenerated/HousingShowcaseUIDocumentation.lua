@@ -121,6 +121,7 @@ local HousingShowcaseUI =
 
 			Arguments =
 			{
+				{ Name = "skipUpdate", Type = "bool", Nilable = false },
 				{ Name = "showcaseEventID", Type = "number", Nilable = false },
 				{ Name = "sortType", Type = "number", Nilable = false },
 				{ Name = "neighborhoodMapIDs", Type = "table", InnerType = "number", Nilable = false },

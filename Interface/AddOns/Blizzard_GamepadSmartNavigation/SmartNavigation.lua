@@ -357,6 +357,13 @@ function SmartNavigationMixin:OnHide()
 	end
 end
 
+function SmartNavigationMixin:IsCursorSuspended()
+	if self.isCursorSuspended then
+		return true;
+	end
+	return false;
+end
+
 function SmartNavigationMixin:SuspendCursor(shouldSuspend)
 	if not EnsureIsSecure() then
 		return;
@@ -1776,7 +1783,7 @@ function SmartNavigationMixin:FindTopLeftButton(frameInfo)
 				local buttonY = button:GetBottom();
 
 				if (buttonX and buttonY) then
-					if ((lowestX >= buttonX) and (highestY < buttonY)) then
+					if ((lowestX >= buttonX) and (highestY <= buttonY)) then
 						topLeftButton = button;
 						lowestX = buttonX;
 						highestY = buttonY;

@@ -611,15 +611,52 @@ do
 		MenuUtil.HideTooltipEx(button, GetAppropriateTooltip());
 	end
 
+	local function HideIfAutoHideButton(child)
+		if child.isAutoHideButton then
+			child:Hide();
+		end
+	end
+
+	local function IsRowButton(row, button)
+		return button and (button == row or button:GetParent() == row);
+	end
+
+	-- Gamepad focus moving from the row onto one of its buttons exits the row first; decide after the new focus is set.
+	local function GamepadAutoHideButton(parent)
+		if parent.autoHidePending then
+			return;
+		end
+
+		parent.autoHidePending = true;
+		RunNextFrame(function()
+			parent.autoHidePending = nil;
+
+			-- A submenu opened from a row button suspends the menu on that button, and focus returns there on close.
+			local focused = SmartNavigation:GetCurrentButton();
+			local suspended = GamepadMode.FrameControlsManager:GetSuspendedButton();
+			if not IsRowButton(parent, focused) and not IsRowButton(parent, suspended) then
+				CallFunctionWithVarArgAsParam(HideIfAutoHideButton, parent:GetChildren());
+			end
+		end);
+	end
+
 	function MenuTemplates.AttachAutoHideButton(parent, textureName)
 		local button = parent:AttachTemplate("WowMenuAutoHideButtonTemplate");
 		button:SetFrameStrata(parent:GetFrameStrata()); -- Machinery is broken.
 		button:Hide();
+		button.isAutoHideButton = true;
 
 		-- SetToDefaults wipes propagateMouseInput on pooled frames even though it was set by the template, so it needs to be set here every time.
 		SetPropagateMouseMotionDelegate(button, true);
 
-		button:SetScript("OnLeave", OnAutoHideButtonLeave);
+		if InputUtil.IsGamepadUIEnabled() then
+			button:SetScript("OnLeave", function(...)
+				OnAutoHideButtonLeave(...);
+				GamepadAutoHideButton(parent);
+			end);
+		else
+			button:SetScript("OnLeave", OnAutoHideButtonLeave);
+		end
 
 		local texture = button.Texture;
 		texture:SetTexture(textureName);
@@ -634,7 +671,11 @@ do
 		local onLeave = parent.OnLeave or nop;
 		parent.OnLeave = function(...)
 			onLeave(parent, ...);
-			button:Hide();
+			if InputUtil.IsGamepadUIEnabled() then
+				GamepadAutoHideButton(parent);
+			else
+				button:Hide();
+			end
 		end
 		return button;
 	end
@@ -867,6 +908,8 @@ function DropdownSelectionTextMixin:NarrationGetContext()
 end
 
 function DropdownSelectionTextMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	-- Will only cause a menu description to be generated if the generator was
 	-- assigned prior to the OnShow() being called.
 	self:GenerateMenu();
@@ -983,7 +1026,6 @@ WowStyle1DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, DropdownSele
 
 function WowStyle1DropdownMixin:OnLoad()
 	ValidateIsDropdownButtonIntrinsic(self);
-	ButtonStateBehaviorMixin.OnLoad(self);
 	DropdownSelectionTextMixin.OnLoad(self);
 end
 
@@ -1006,7 +1048,6 @@ WowStyle1FilterDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, Dropdo
 
 function WowStyle1FilterDropdownMixin:OnLoad()
 	ValidateIsDropdownButtonIntrinsic(self);
-	ButtonStateBehaviorMixin.OnLoad(self);
 	DropdownTextMixin.OnLoad(self);
 	WowFilterButtonMixin.OnLoad(self);
 
@@ -1018,6 +1059,11 @@ function WowStyle1FilterDropdownMixin:OnLoad()
 
 	local x, y = 2, -1;
 	self:SetDisplacedRegions(x, y, self.Text);
+end
+
+function WowStyle1FilterDropdownMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+	WowFilterButtonMixin.OnShow(self);
 end
 
 function WowStyle1FilterDropdownMixin:GetBackgroundAtlas()
@@ -1061,7 +1107,6 @@ within this template. See "WowStyle2DropdownTemplate" in Blizzard_CharacterCusto
 WowStyle2DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, DropdownSelectionTextMixin, WowFilterButtonMixin);
 
 function WowStyle2DropdownMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
 	DropdownSelectionTextMixin.OnLoad(self);
 	WowFilterButtonMixin.OnLoad(self);
 
@@ -1122,7 +1167,6 @@ WowStyle1ArrowDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
 function WowStyle1ArrowDropdownMixin:OnLoad()
 	ValidateIsDropdownButtonIntrinsic(self);
-	ButtonStateBehaviorMixin.OnLoad(self);
 	DropdownButtonMixin.OnLoad(self);
 end
 

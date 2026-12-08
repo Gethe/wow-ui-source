@@ -85,11 +85,13 @@ local CooldownViewer =
 		{
 			Name = "SetLayoutData",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
 			{
 				{ Name = "data", Type = "cstring", Nilable = false },
+				{ Name = "autoReload", Type = "bool", Nilable = false, Default = false },
 			},
 		},
 	},
@@ -101,6 +103,16 @@ local CooldownViewer =
 			Type = "Event",
 			LiteralName = "COOLDOWN_VIEWER_DATA_LOADED",
 			SynchronousEvent = true,
+		},
+		{
+			Name = "CooldownViewerDataSaved",
+			Type = "Event",
+			LiteralName = "COOLDOWN_VIEWER_DATA_SAVED",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "autoReload", Type = "bool", Nilable = false },
+			},
 		},
 		{
 			Name = "CooldownViewerSpellOverrideUpdated",

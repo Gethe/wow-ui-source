@@ -2,6 +2,7 @@
 	<CheckButton name="StanceButtonTemplate" inherits="QuickKeybindButtonTemplate, SecureFrameTemplate, SmallActionButtonTemplate" mixin="StanceButtonMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="StanceButtonMixin_OnLoad"/>
+			<OnShow method="StanceButtonMixin_OnShow"/>
 			<OnClick method="StanceButtonMixin_OnClick"/>
 			<OnEnter method="StanceButtonMixin_OnEnter"/>
 			<OnLeave method="StanceButtonMixin_OnLeave"/>

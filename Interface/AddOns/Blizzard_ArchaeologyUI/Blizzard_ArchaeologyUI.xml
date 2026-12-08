@@ -262,6 +262,7 @@
 				</Anchors>
 				<Scripts>
 					<OnShow>
+						ButtonStateBehaviorMixin.OnShow(self);
 						ArchaeologyFrame.rankBar:ClearAllPoints();
 						ArchaeologyFrame.rankBar:SetPoint("TOPLEFT", 104, -60);
 					</OnShow>

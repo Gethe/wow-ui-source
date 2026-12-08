@@ -48,6 +48,40 @@ function Professions.DoesModificationContainReagent(modification, reagent)
 	return ProfessionsUtil.CraftingReagentMatches(modification.reagent, reagent);
 end
 
+-- Returns the recrafted item's original modification reagent if it is still allocated and allocating newReagent
+-- (or clearing the slot, if nil) would discard it. Allocating the same reagent as the modification has no effect.
+function Professions.GetReplacedModificationReagent(transaction, reagentSlotSchematic, newReagent)
+	if not transaction:HasModifications() then
+		return nil;
+	end
+
+	local modification = transaction:GetModification(reagentSlotSchematic.dataSlotIndex);
+	if not Professions.IsValidModification(modification) then
+		return nil;
+	end
+
+	if newReagent and Professions.DoesModificationContainReagent(modification, newReagent) then
+		return nil;
+	end
+
+	if not transaction:HasAllocatedReagent(modification.reagent) then
+		return nil;
+	end
+
+	return modification.reagent;
+end
+
+-- Runs callback, first asking the player to confirm if it would discard the recrafted item's original modification.
+function Professions.ConfirmRecraftReagentReplacement(transaction, reagentSlotSchematic, newReagent, callback)
+	local replacedReagent = Professions.GetReplacedModificationReagent(transaction, reagentSlotSchematic, newReagent);
+	if replacedReagent then
+		local dialogData = {callback = callback, name = Professions.GetReagentName(replacedReagent)};
+		StaticPopup_Show("PROFESSIONS_RECRAFT_REPLACE_OPTIONAL_REAGENT", nil, nil, dialogData);
+	else
+		callback();
+	end
+end
+
 function Professions.GetReagentQualityInfo(reagent)
 	local itemID = reagent.itemID;
 	if itemID then

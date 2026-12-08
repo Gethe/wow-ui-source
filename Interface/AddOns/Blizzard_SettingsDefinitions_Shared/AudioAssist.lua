@@ -27,8 +27,8 @@ function RTTSMixin:Init(initializer)
 	end);
 end
 
-function RTTSMixin:EvaluateState()
-	local enabled = SettingsDropdownControlMixin.EvaluateState(self);
+function RTTSMixin:ApplyEnabledState(enabled)
+	SettingsDropdownControlMixin.ApplyEnabledState(self, enabled);
 	self:SetButtonState(enabled);
 end
 

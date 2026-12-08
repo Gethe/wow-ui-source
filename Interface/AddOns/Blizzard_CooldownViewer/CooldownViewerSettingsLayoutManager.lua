@@ -97,6 +97,10 @@ end
 function CooldownViewerLayoutManagerMixin:InitMemberVariables()
 	self.layouts = {};
 	self.lastActiveLayoutIDsPerSpec = {};
+
+	-- Everything that references layouts by id must be dropped along with the layouts, the incoming data can reuse or omit those ids.
+	self.activeLayoutID = nil;
+	self.restorePoint = nil;
 end
 
 function CooldownViewerLayoutManagerMixin:IsLoaded()

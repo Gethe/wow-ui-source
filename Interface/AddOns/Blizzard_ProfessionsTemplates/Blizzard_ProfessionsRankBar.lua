@@ -32,8 +32,6 @@ local function SetSelected(professionInfo)
 end
 
 function ProfessionsRankBarDropdownMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-
 	self:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_PROFESSIONS_RANK_BAR");
 
@@ -104,8 +102,12 @@ function ProfessionsRankBarMixin:OnLoad()
 		self.Fill:SetPoint("TOPLEFT", self.overrideFillAnchorLeft, -3);
 	end
 
+	self:AnchorFlare(0);
+end
+
+function ProfessionsRankBarMixin:AnchorFlare(rightOffset)
 	self.Flare:ClearAllPoints();
-	self.Flare:SetPoint("RIGHT", self.Mask, "RIGHT", 0, 0);
+	self.Flare:SetPoint("RIGHT", self.Mask, "RIGHT", rightOffset, 0);
 end
 
 function ProfessionsRankBarMixin:OnShow()
@@ -200,6 +202,12 @@ function ProfessionsRankBarMixin:Update(professionInfo)
 	local function UpdateBar(progress)
 		local width = self:GetMaskWidth(progress);
 		self.Mask:SetWidth(width);
+
+		-- The mask is wider than the fill at high progress (e.g. 98-99%), which pushes the flare
+		-- past the bar's border. Keep the flare's right edge within the fill's right edge.
+		local maskLeftOffset = select(4, self.Mask:GetPoint()) or 0;
+		local overshoot = math.max(maskLeftOffset + width - self.Fill:GetWidth(), 0);
+		self:AnchorFlare(-overshoot);
 	end
 
 	if professionChanged then

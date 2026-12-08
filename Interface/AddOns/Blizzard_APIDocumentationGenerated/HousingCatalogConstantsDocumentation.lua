@@ -54,13 +54,16 @@ local HousingCatalogConstants =
 		{
 			Name = "HousingCatalogSortType",
 			Type = "Enumeration",
-			NumValues = 2,
+			NumValues = 5,
 			MinValue = 0,
-			MaxValue = 1,
+			MaxValue = 4,
 			Fields =
 			{
-				{ Name = "DateAdded", Type = "HousingCatalogSortType", EnumValue = 0 },
-				{ Name = "Alphabetical", Type = "HousingCatalogSortType", EnumValue = 1 },
+				{ Name = "DateAcquired", Type = "HousingCatalogSortType", EnumValue = 0 },
+				{ Name = "DateAdded", Type = "HousingCatalogSortType", EnumValue = 1 },
+				{ Name = "Alphabetical", Type = "HousingCatalogSortType", EnumValue = 2 },
+				{ Name = "Expansion", Type = "HousingCatalogSortType", EnumValue = 3 },
+				{ Name = "PlacementCost", Type = "HousingCatalogSortType", EnumValue = 4 },
 			},
 		},
 		{

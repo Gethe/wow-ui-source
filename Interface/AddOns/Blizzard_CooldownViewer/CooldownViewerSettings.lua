@@ -158,6 +158,10 @@ function CooldownViewerSettingsItemMixin:RefreshData()
 		self:RefreshSpellTexture();
 		self:RefreshIconState();
 	else
+		if InputUtil.IsGamepadUIEnabled() then
+			SmartNavigation_ClearIgnoreStatus(self);
+		end
+
 		self.Icon:SetAtlas("cdm-empty");
 		self.Icon:SetDesaturated(false);
 		self:RefreshAlertTypeOverlay();
@@ -165,7 +169,17 @@ function CooldownViewerSettingsItemMixin:RefreshData()
 end
 
 function CooldownViewerSettingsItemMixin:RefreshSpellTexture()
-	self.Icon:SetTexture(self:GetSpellTexture());
+	local texture = self:GetSpellTexture();
+	self.Icon:SetTexture(texture);
+
+	-- Issues with unmapped spell categories (potions/healthstones) show with no icons so don't allow focus.
+	if InputUtil.IsGamepadUIEnabled() then
+		if texture then
+			SmartNavigation_ClearIgnoreStatus(self);
+		else
+			SmartNavigation_MarkFrameIgnored(self);
+		end
+	end
 end
 
 function CooldownViewerSettingsItemMixin:RefreshIconState()
@@ -190,7 +204,6 @@ end
 
 function CooldownViewerSettingsItemMixin:OnDragStart()
 	if not self:IsEmptyCategory() then
-		PlaySound(SOUNDKIT.UI_CURSOR_PICKUP_OBJECT);
 		self:BeginOrderChange();
 	end
 end
@@ -203,7 +216,6 @@ function CooldownViewerSettingsItemMixin:OnMouseUp(button, upInside)
 	if upInside then
 		if button == "LeftButton" then
 			local eatNextGlobalMouseUp = button;
-			PlaySound(SOUNDKIT.UI_CURSOR_PICKUP_OBJECT);
 			self:BeginOrderChange(eatNextGlobalMouseUp);
 		elseif button == "RightButton" then
 			self:DisplayContextMenu();
@@ -212,8 +224,21 @@ function CooldownViewerSettingsItemMixin:OnMouseUp(button, upInside)
 end
 
 function CooldownViewerSettingsItemMixin:OnEnter()
-	CooldownViewerItemDataMixin.OnEnter(self);
+	if not CooldownViewerSettings.isGamepadReorder then
+		CooldownViewerItemDataMixin.OnEnter(self);
+	end
 	CooldownViewerBaseReorderTargetMixin.OnEnter(self);
+end
+
+function CooldownViewerSettingsItemMixin:OnSmartNavClick()
+	local settings = CooldownViewerSettings;
+	if settings:IsReordering() then
+		settings:EndOrderChange();
+	elseif not self:IsEmptyCategory() then
+		local eatNextGlobalMouseUp = nil;
+		local isGamepad = true;
+		self:BeginOrderChange(eatNextGlobalMouseUp, isGamepad);
+	end
 end
 
 function CooldownViewerSettingsItemMixin:RefreshTooltip(...)
@@ -247,8 +272,8 @@ function CooldownViewerSettingsItemMixin:UpdateReorderMarkerPosition(marker, cur
 	end
 end
 
-function CooldownViewerSettingsItemMixin:BeginOrderChange(eatNextGlobalMouseUp)
-	EventRegistry:TriggerEvent("CooldownViewerSettings.BeginOrderChange", self, eatNextGlobalMouseUp);
+function CooldownViewerSettingsItemMixin:BeginOrderChange(eatNextGlobalMouseUp, isGamepad)
+	EventRegistry:TriggerEvent("CooldownViewerSettings.BeginOrderChange", self, eatNextGlobalMouseUp, isGamepad);
 end
 
 function CooldownViewerSettingsItemMixin:PlayAlertSample(alert)
@@ -402,9 +427,20 @@ function CooldownViewerSettingsItemMixin:RemoveAllAlerts()
 end
 
 function CooldownViewerSettingsItemMixin:AssignToCategory(category)
-	local status = CooldownViewerSettings:GetDataProvider():SetCooldownToCategory(self:GetCooldownID(), category:GetCategory());
+	local cooldownID = self:GetCooldownID();
+	local status = CooldownViewerSettings:GetDataProvider():SetCooldownToCategory(cooldownID, category:GetCategory());
 	CooldownViewerSettings:CheckDisplayActionStatus(Enum.CooldownLayoutAction.ChangeCategory, status);
 	CooldownViewerSettings:RefreshLayout();
+
+	-- Sets suspendedButton to our moved cooldown, needed so focus returns to it after exiting the context menu since repooling will give you stale location.
+	if InputUtil.IsGamepadUIEnabled() then
+		local movedItem = CooldownViewerSettings:FindItemForCooldownID(cooldownID);
+		if not movedItem or not movedItem:IsVisible() then
+			movedItem = CooldownViewerSettings:GetFirstGamepadItem();
+		end
+
+		CooldownViewerSettings.suspendedButton = movedItem;
+	end
 end
 
 function CooldownViewerSettingsItemMixin:CheckCreateFilterOverlay(filterOverlayKey, anchorToRegion)
@@ -649,6 +685,31 @@ function CooldownViewerSettingsCategoryMixin:OnLoad()
 		end
 	end);
 
+	-- While reordering, a header is a drop target rather than a collapse toggle.
+	self.Header.OnSmartNavClick = function()
+		local settings = CooldownViewerSettings;
+		if settings:IsReordering() then
+			local sourceItem = settings:GetReorderSourceItem();
+			local cooldownID = sourceItem:GetCooldownID();
+			local category = self:GetCategoryObject();
+			local isValid = tContains(settings:GetValidAssignmentCategories(sourceItem), category);
+			if not isValid and category:GetCategory() ~= sourceItem:GetCategory() then
+				PlaySound(SOUNDKIT.COOLDOWN_LAYOUT_MANAGER_PLACEMENT_ERROR);
+			end
+
+			settings:CancelOrderChange();
+
+			if isValid then
+				sourceItem:AssignToCategory(category);
+
+				-- Nothing is suspended during a drag, so refocus the moved item directly.
+				settings:ResetGamepadCursorLocation(settings:FindItemForCooldownID(cooldownID));
+			end
+		else
+			self:ToggleCollapsed();
+		end
+	end;
+
 	self.Header:SetTitleColor(false, NORMAL_FONT_COLOR);
 	self.Header:SetTitleColor(true, NORMAL_FONT_COLOR);
 	self:SetupGridLayoutParams();
@@ -791,6 +852,12 @@ function CooldownViewerSettingsCategoryMixin:IsDisplayingAnyItems()
 	return self.itemPool:GetNumActive() > 0;
 end
 
+function CooldownViewerSettingsCategoryMixin:GetFirstItem()
+	return CooldownViewerUtil.GetFirstItemInPool(self.itemPool, function(item)
+		return not item:IsEmptyCategory() and not SmartNavigation_IsFrameIgnored(item);
+	end);
+end
+
 CooldownViewerSettingsBarCategoryMixin = CreateFromMixins(CooldownViewerSettingsCategoryMixin);
 
 function CooldownViewerSettingsBarCategoryMixin:GetItemTemplate()
@@ -826,6 +893,7 @@ function CooldownViewerSettingsMixin:OnLoad()
 	self.categoryPool = CreateFramePoolCollection();
 	self.categoryPool:CreatePool("Frame", self.CooldownScroll.Content, "CooldownViewerSettingsCategoryTemplate");
 	self.categoryPool:CreatePool("Frame", self.CooldownScroll.Content, "CooldownViewerSettingsBarCategoryTemplate");
+	self.displayedCategories = {};
 
 	self:SetLayoutManager(CreateFromMixins(CooldownViewerLayoutManagerMixin));
 	self:SetDataProvider(CreateFromMixins(CooldownViewerSettingsDataProviderMixin));
@@ -840,10 +908,25 @@ function CooldownViewerSettingsMixin:OnLoad()
 	self:SetupEventEditFrame();
 	self:SetupLayoutManagerDialog();
 
-	local function LoadCooldownSettings()
+	self.allowDataLoad = false;
+
+	local function MarkAllowedAndLoadCooldownSettings()
+		self.allowDataLoad = true;
+		self:LoadCooldownSettings();
+	end
+
+	EventUtil.ContinueAfterAllEvents(MarkAllowedAndLoadCooldownSettings, "VARIABLES_LOADED", "PLAYER_ENTERING_WORLD", "COOLDOWN_VIEWER_DATA_LOADED");
+end
+
+function CooldownViewerSettingsMixin:LoadCooldownSettings()
+	assertsafe(self.allowDataLoad, "Attempt to load settings before requirements were met");
+	if self.allowDataLoad then
 		local manager = self:GetLayoutManager();
 		local dataProvider = self:GetDataProvider();
 		local serializer = self:GetSerializer();
+
+		-- Defer notifications until everything has been rebuilt so listeners never observe a half-loaded layout manager.
+		manager:LockNotifications();
 
 		manager:Init(dataProvider, serializer);
 		serializer:Init(manager);
@@ -852,9 +935,10 @@ function CooldownViewerSettingsMixin:OnLoad()
 		-- Just loaded, there's nothing that could be pending.
 		-- Doing this here because it's always the last step in the load process
 		manager:SetHasPendingChanges(false);
-	end
 
-	EventUtil.ContinueAfterAllEvents(LoadCooldownSettings, "VARIABLES_LOADED", "PLAYER_ENTERING_WORLD", "COOLDOWN_VIEWER_DATA_LOADED");
+		local forceNotify = true;
+		manager:UnlockNotifications(forceNotify);
+	end
 end
 
 function CooldownViewerSettingsMixin:GetDataProvider()
@@ -891,6 +975,10 @@ function CooldownViewerSettingsMixin:SetupTabs()
 	for i, tabButton in ipairs(self.TabButtons) do
 		tabButton:SetCustomOnMouseUpHandler(TabHandler);
 	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self.TabIndicators:SetUpTabs(self.TabButtons);
+	end
 end
 
 function CooldownViewerSettingsMixin:MarkTabsSeen()
@@ -908,17 +996,135 @@ function CooldownViewerSettingsMixin:RegisterForTransitions()
 end
 
 function CooldownViewerSettingsMixin:SetupGamepad()
+	self.UndoButton:Hide();
 	self.gamepadFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "CooldownViewerSettingsFooter");
+
+	local function CanRevertChanges()
+		return self:GetLayoutManager():CanUseRestorePoint();
+	end
+	local function RevertChanges()
+		self:CancelActiveDrag();
+		StaticPopup_Show("REVERT_COOLDOWN_LAYOUT_CHANGES", nil, nil, self);
+	end
+
+	local holdTime = 0.5;
+	local revertChanges = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_LEFT, holdTime, nil, RevertChanges, COOLDOWN_VIEWER_SETTINGS_BUTTON_REVERT_CHANGES);
+	revertChanges:AddCondition(CanRevertChanges);
+
+	local function GetContextMenuItem()
+		local button = SmartNavigation:GetCurrentButton();
+		if button and button.DisplayContextMenu and not (button.IsEmptyCategory and button:IsEmptyCategory()) then
+			return button;
+		end
+	end
+	local function CanOpenContextMenu()
+		return GetContextMenuItem() ~= nil and not self:IsReordering() and not self.GroupBuffFilter:IsDraggingItem();
+	end
+	local function OpenContextMenu()
+		GetContextMenuItem():DisplayContextMenu();
+	end
+
+	local moreActions = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_TOP, OpenContextMenu, CONTEXT_ACTION_LABEL_MORE_ACTIONS);
+	moreActions:AddCondition(CanOpenContextMenu);
+	moreActions:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
+
+	-- Room for the prompt icon to the left of the dropdown.
+	self.LayoutDropdown:SetPoint("BOTTOMLEFT", 34, 3);
+
+	local layoutsIcon = CreateFrame("Frame", nil, self, "InputIconTextureFrameTemplate");
+	layoutsIcon:SetInputKey(GAMEPAD_MENU_RIGHT);
+	layoutsIcon:SetSize(22, 22);
+	layoutsIcon:SetPoint("RIGHT", self.LayoutDropdown, "LEFT", -7, 0);
+	layoutsIcon:Hide();
+
+	local openLayouts = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function()
+		self:CancelActiveDrag();
+		self.LayoutDropdown:OpenMenu();
+	end, nil);
+	openLayouts:SetCustomPromptFrame(layoutsIcon);
+
+	self.SearchBox:HookScript("OnEditFocusGained", function() self:CancelActiveDrag(); end);
+
+	self.gamepadFooter:AddStandardSelectPrompt();
+	self.gamepadFooter:AddStandardBackPrompt();
+	self.gamepadFooter:AddPromptedBinding(moreActions);
+	self.gamepadFooter:AddPromptedBinding(revertChanges);
+	self.gamepadFooter:AddPromptedBinding(openLayouts);
 	self.gamepadFooter:AddPromptedBinding(self.SearchBox:SetupGamepadSearch());
 	self.gamepadFooter:Finalize();
 end
 
 function CooldownViewerSettingsMixin:FocusGamepad()
 	self.gamepadFooter:ShowAndActivateBindings();
+	self.TabIndicators:Show();
+	self:UpdateTabIndicators();
 end
 
 function CooldownViewerSettingsMixin:UnfocusGamepad()
 	self.gamepadFooter:HideAndDeactivateBindings();
+	self.TabIndicators:Hide();
+end
+
+-- Indicators only have valid tab data while shown.
+function CooldownViewerSettingsMixin:UpdateTabIndicators()
+	if not self.TabIndicators:IsShown() then
+		return;
+	end
+
+	for i, tab in ipairs(self.TabButtons) do
+		if tab.displayMode == self.displayMode then
+			self.TabIndicators:SetCurrentIndex(i);
+		end
+	end
+
+	self.TabIndicators:UpdateTabIndicators();
+end
+
+function CooldownViewerSettingsMixin:CancelActiveDrag()
+	if self:IsReordering() then
+		self:CancelOrderChange();
+		return true;
+	elseif self.GroupBuffFilter:IsDraggingItem() then
+		self.GroupBuffFilter:CancelGroupBuffItemDrag();
+		return true;
+	end
+
+	return false;
+end
+
+function CooldownViewerSettingsMixin:SmartNavigationCloseHandler()
+	return self:CancelActiveDrag();
+end
+
+function CooldownViewerSettingsMixin:SmartNavigationOnSelect(button)
+	if self.isGamepadReorder then
+		if button.GetOrderIndex then
+			self:SetGamepadReorderCursorItem(button);
+			CooldownViewerDraggedItem_SetGamepadAnchor(self.ReorderMarker);
+		else
+			self:ClearGamepadReorderCursorItem();
+			self:SetReorderTarget(nil);
+			self:SetReorderTargetItem(nil);
+			self.ReorderMarker:Hide();
+			CooldownViewerDraggedItem_SetGamepadAnchor(button);
+		end
+	elseif self.GroupBuffFilter:IsDraggingGamepadItem() then
+		CooldownViewerDraggedItem_SetGamepadAnchor(button);
+	end
+end
+
+function CooldownViewerSettingsMixin:SetGamepadReorderCursorItem(item)
+	self:ClearGamepadReorderCursorItem();
+	self.gamepadCursorItem = item;
+	SmartNavigation_SetCustomCursorAnchorPointForFrame(item, CreateAnchor("RIGHT", self.ReorderMarker, "LEFT"));
+end
+
+-- Items are pooled, so the override must be removed before they're reused.
+function CooldownViewerSettingsMixin:ClearGamepadReorderCursorItem()
+	if self.gamepadCursorItem then
+		SmartNavigation_SetCustomCursorAnchorPointForFrame(self.gamepadCursorItem, nil);
+		self.gamepadCursorItem = nil;
+	end
 end
 
 function CooldownViewerSettingsMixin:UpdateGroupBuffsTabState()
@@ -958,6 +1164,8 @@ function CooldownViewerSettingsMixin:UpdateGroupBuffsTabState()
 		groupBuffsTab.Icon:SetDesaturated(false);
 		groupBuffsTab.Icon:SetAlpha(1);
 	end
+
+	self:UpdateTabIndicators();
 end
 
 function CooldownViewerSettingsMixin:SetupEventHandlers()
@@ -965,6 +1173,8 @@ function CooldownViewerSettingsMixin:SetupEventHandlers()
 	self:AddDynamicEventMethod(EventRegistry, "CooldownViewerSettings.OnEnterItem", self.OnEnterItem);
 	self:AddDynamicEventMethod(EventRegistry, "CooldownViewerSettings.OnDataChanged", self.RefreshLayout);
 	self:AddDynamicEventMethod(EventRegistry, "CooldownViewerSettings.OnPendingChanges", self.UpdateSaveButtonStates);
+
+	self:RegisterEvent("COOLDOWN_VIEWER_DATA_SAVED");
 end
 
 function CooldownViewerSettingsMixin:SetupSettingsMenu()
@@ -1111,6 +1321,20 @@ function CooldownViewerSettingsMixin:SetupLayoutManagerDropdown()
 		self:UseDefaultLayout();
 	end
 
+	-- Up/down from a row's buttons moves to the neighboring row, not the nearest button.
+	local function SetVerticalNavigationToRow(row, rowButton)
+		for _, direction in ipairs({ SMART_NAV_INPUT_DIRECTION.UP, SMART_NAV_INPUT_DIRECTION.DOWN }) do
+			SmartNavigation_AddJumpNavigationOverride(rowButton, direction, function()
+				if rowButton:GetParent() ~= row then
+					return nil;
+				end
+
+				local info = SmartNavigation:GetButtonInfoInDirection(row, direction);
+				return info and info.button or true;
+			end);
+		end
+	end
+
 	self.LayoutDropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_COOLDOWN_SETTINGS_LAYOUTS");
 
@@ -1183,6 +1407,9 @@ function CooldownViewerSettingsMixin:SetupLayoutManagerDropdown()
 						CooldownViewerLayoutDialog:ShowDeleteLayoutDialog(layoutID, layoutInfo);
 						menu:Close();
 					end);
+
+					SetVerticalNavigationToRow(button, settingsButton);
+					SetVerticalNavigationToRow(button, deleteLayoutButton);
 				end);
 			end
 		end
@@ -1337,28 +1564,37 @@ function CooldownViewerSettingsMixin:IsReordering()
 	return self:GetReorderSourceItem() ~= nil;
 end
 
-function CooldownViewerSettingsMixin:BeginOrderChange(cooldownItem, eatNextGlobalMouseUp)
+function CooldownViewerSettingsMixin:BeginOrderChange(cooldownItem, eatNextGlobalMouseUp, isGamepad)
 	if self:IsReordering() then
 		return;
 	end
+
+	PlaySound(SOUNDKIT.UI_CURSOR_PICKUP_OBJECT);
 
 	self:SetReorderSourceItem(cooldownItem);
 	self:SetReorderTarget(cooldownItem);
 	self.reorderOffset = 0;
 	self.eatNextGlobalMouseUp = eatNextGlobalMouseUp;
+	self.isGamepadReorder = isGamepad;
 
 	cooldownItem:SetReorderLocked(true);
-	CooldownViewerDraggedItem_Pickup(cooldownItem:GetTextureFileID());
+	CooldownViewerDraggedItem_Pickup(cooldownItem:GetTextureFileID(), isGamepad and cooldownItem or nil);
 
 	self:SetScript("OnUpdate", self.OnUpdate);
 
 	self:RegisterEvent("GLOBAL_MOUSE_UP");
+
+	if isGamepad then
+		-- The marker needs anchors before the cursor can anchor to it.
+		self:UpdateReorderMarker();
+		SmartNavigation:ReselectCurrentButton();
+	end
 end
 
 function CooldownViewerSettingsMixin:EndOrderChange()
 	local sourceItem = self:GetReorderSourceItem();
 	local targetItem = self:GetReorderTargetItem();
-	if sourceItem ~= targetItem then
+	if targetItem and sourceItem ~= targetItem then
 		if not targetItem:CanBeTargetFor(sourceItem) then
 			PlaySound(SOUNDKIT.COOLDOWN_LAYOUT_MANAGER_PLACEMENT_ERROR);
 		elseif targetItem:IsEmptyCategory() then
@@ -1370,23 +1606,45 @@ function CooldownViewerSettingsMixin:EndOrderChange()
 		end
 	end
 
+	local wasGamepad = self.isGamepadReorder;
+	local cooldownID = sourceItem:GetCooldownID();
 	self:CancelOrderChange();
 	self:RefreshLayout();
+
+	if wasGamepad then
+		-- Pooled frames are reused, so the cursor may sit on a different cooldown after the refresh.
+		self:ResetGamepadCursorLocation(self:FindItemForCooldownID(cooldownID));
+	end
 end
 
 function CooldownViewerSettingsMixin:CancelOrderChange(cooldownItem, ...)
+	PlaySound(SOUNDKIT.UI_CURSOR_DROP_OBJECT);
+
+	local wasGamepad = self.isGamepadReorder;
+
 	self:GetReorderSourceItem():SetReorderLocked(false);
 	self.ReorderMarker:Hide();
 	self:ClearReorderTargets();
+	self.isGamepadReorder = nil;
 
 	CooldownViewerDraggedItem_Clear();
 
 	self:SetScript("OnUpdate", nil);
 
 	self:UnregisterEvent("GLOBAL_MOUSE_UP");
+
+	if wasGamepad then
+		self:ClearGamepadReorderCursorItem();
+		SmartNavigation:ReselectCurrentButton();
+	end
 end
 
 function CooldownViewerSettingsMixin:OnEnterItem(cooldownItem)
+	-- A gamepad reorder only follows the SmartNav focus, not mouse hover.
+	if self.isGamepadReorder and cooldownItem ~= SmartNavigation:GetCurrentButton() then
+		return;
+	end
+
 	self:SetReorderTarget(cooldownItem);
 end
 
@@ -1438,9 +1696,14 @@ function CooldownViewerSettingsMixin:UpdateReorderMarker()
 		return;
 	end
 
-	local cursorX, cursorY = GetCursorPosition();
-	local scale = GetAppropriateTopLevelParent():GetScale();
-	cursorX, cursorY = cursorX / scale, cursorY / scale;
+	local cursorX, cursorY;
+	if self.isGamepadReorder and target.GetOrderIndex then
+		cursorX, cursorY = self:GetGamepadReorderPoint(target);
+	else
+		cursorX, cursorY = GetCursorPosition();
+		local scale = GetAppropriateTopLevelParent():GetScale();
+		cursorX, cursorY = cursorX / scale, cursorY / scale;
+	end
 
 	-- TODO: This needs to handle dragging over collapsed headers where there are no item targets, but there's still enough info to know to change categories.
 	-- For now just leaving the marker alone...
@@ -1457,6 +1720,16 @@ function CooldownViewerSettingsMixin:UpdateReorderMarker()
 	end
 
 	self:UpdateReorderMarkerState();
+end
+
+-- Take the target's slot: insert after it when moving later in the order, before it otherwise.
+function CooldownViewerSettingsMixin:GetGamepadReorderPoint(target)
+	local targetIndex = target:GetOrderIndex();
+	if targetIndex and self:GetReorderSourceItem():GetOrderIndex() < targetIndex then
+		return target:GetRight(), target:GetBottom();
+	end
+
+	return target:GetLeft(), target:GetTop();
 end
 
 function CooldownViewerSettingsMixin:UpdateReorderMarkerState()
@@ -1476,6 +1749,9 @@ function CooldownViewerSettingsMixin:OnEvent(event, ...)
 	if event == "GLOBAL_MOUSE_UP" then
 		local button = ...;
 		self:OnGlobalMouseUp(button);
+	elseif event == "COOLDOWN_VIEWER_DATA_SAVED" then
+		local autoReload = ...;
+		self:OnDataSaved(autoReload);
 	end
 end
 
@@ -1483,13 +1759,17 @@ function CooldownViewerSettingsMixin:OnGlobalMouseUp(button)
 	if self.eatNextGlobalMouseUp == button then
 		self.eatNextGlobalMouseUp = nil;
 	else
-		PlaySound(SOUNDKIT.UI_CURSOR_DROP_OBJECT);
-
 		if button == "LeftButton" then
 			self:EndOrderChange();
 		elseif button == "RightButton" then
 			self:CancelOrderChange();
 		end
+	end
+end
+
+function CooldownViewerSettingsMixin:OnDataSaved(autoReload)
+	if autoReload then
+		self:LoadCooldownSettings();
 	end
 end
 
@@ -1505,6 +1785,12 @@ function CooldownViewerSettingsMixin:OnShow()
 	end
 
 	EventRegistry:TriggerEvent("CooldownViewerSettings.OnShow", self);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		-- ShowUIPanel registers with FrameControlsManager after OnShow, so register first to make this the active SmartNavigation frame.
+		GamepadMode.FrameControlsManager:FrameShown(self);
+		self:ResetGamepadCursorLocation();
+	end
 
 	if not self:GetLayoutManager():HasPendingChanges() then
 		self:GetLayoutManager():CreateRestorePoint();
@@ -1574,6 +1860,8 @@ function CooldownViewerSettingsMixin:SetDisplayMode(displayMode)
 	CooldownViewerSettingsEditAlert:Hide();
 	GroupBuffFilterEditVisualAlert:Hide();
 
+	self:CancelActiveDrag();
+
 	self.displayMode = displayMode;
 
 	for i, frame in ipairs(self.TabButtons) do
@@ -1591,11 +1879,67 @@ function CooldownViewerSettingsMixin:SetDisplayMode(displayMode)
 	if isGroupBuffs then
 		self.GroupBuffFilter:Refresh();
 	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		self:ResetGamepadCursorLocation();
+	end
+
+	self:UpdateTabIndicators();
+end
+
+function CooldownViewerSettingsMixin:GetFirstGamepadItem()
+	if self.displayMode == "groupBuffs" then
+		return self.GroupBuffFilter:GetFirstItem();
+	end
+
+	for _, categoryDisplay in ipairs(self.displayedCategories) do
+		if not categoryDisplay:IsCollapsed() then
+			local item = categoryDisplay:GetFirstItem();
+			if item then
+				return item;
+			end
+		end
+	end
+
+	return nil;
+end
+
+function CooldownViewerSettingsMixin:FindItemForCooldownID(cooldownID)
+	for _, categoryDisplay in ipairs(self.displayedCategories) do
+		for item in categoryDisplay.itemPool:EnumerateActive() do
+			if not item:IsEmptyCategory() and item:GetCooldownID() == cooldownID then
+				return item;
+			end
+		end
+	end
+
+	return nil;
+end
+
+-- Resets the gamepad cursor to the first valid icon on the current tab.
+function CooldownViewerSettingsMixin:ResetGamepadCursorLocation(item)
+	SmartNavigation:RefreshButtonGroups(self);
+
+	if SmartNavigation:GetActiveFrame() ~= self then
+		return;
+	end
+
+	-- Items under a collapsed header or without a texture can't take focus.
+	if not item or not item:IsVisible() or SmartNavigation_IsFrameIgnored(item) then
+		item = self:GetFirstGamepadItem();
+	end
+
+	if item then
+		-- Pooled items can reuse the current button; force the reselect so selection and tooltip refresh.
+		local forceReselect = true;
+		SmartNavigation:SelectButton(item, forceReselect);
+	end
 end
 
 function CooldownViewerSettingsMixin:ClearDisplayCategories()
 	self.categoryPool:ReleaseAll();
 	self.previousCategory = nil;
+	self.displayedCategories = {};
 end
 
 function CooldownViewerSettingsMixin:GetCategoryTemplate(category)
@@ -1620,6 +1964,7 @@ function CooldownViewerSettingsMixin:AddCategory(category)
 	categoryDisplay:Show();
 
 	self.previousCategory = categoryDisplay;
+	table.insert(self.displayedCategories, categoryDisplay);
 end
 
 function CooldownViewerSettingsMixin:CheckAddScrollFramePadding()
@@ -1803,6 +2148,10 @@ end
 
 function CooldownViewerSettingsMixin:UpdateSaveButtonStates()
 	self.UndoButton:SetEnabled(self:GetLayoutManager():CanUseRestorePoint());
+
+	if self.gamepadFooter then
+		self.gamepadFooter:Refresh();
+	end
 end
 
 local statusCodeToText =
@@ -1890,6 +2239,10 @@ end
 
 
 CooldownViewerSettingsTabMixin = {};
+
+function CooldownViewerSettingsTabMixin:IsForceDisabled()
+	return self.isTabDisabled;
+end
 
 function CooldownViewerSettingsTabMixin:SetTooltipTextSetupFunction(fn)
 	self.tooltipTextSetupFn = fn;

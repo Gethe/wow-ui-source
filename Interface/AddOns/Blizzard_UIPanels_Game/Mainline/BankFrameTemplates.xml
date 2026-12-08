@@ -581,18 +581,13 @@
 						<Anchor point="TOP" x="0" y="0"/>
 					</Anchors>
 				</Texture>
-				<Texture parentKey="BagIndicator" file="Interface\Store\store-item-highlight" hidden="true">
-					<Anchors>
-						<Anchor point="CENTER"/>
-					</Anchors>
-				</Texture>
 			</Layer>
 		</Layers>
 		<Frames>
 			<Cooldown parentKey="Cooldown" inherits="CooldownFrameTemplate"/>
 		</Frames>
 		<Scripts>
-			<OnLoad method="OnLoad"/>
+			<OnLoad method="OnLoad" inherit="append" />
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 			<OnClick method="OnClick"/>
@@ -629,29 +624,7 @@
 			<Frame parentKey="EdgeShadows" inherits="BankPanelEdgeShadowTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent.NineSlice" relativePoint="BOTTOMRIGHT"/>
-				</Anchors>
-			</Frame>
-
-			<Button parentKey="PurchaseTab" inherits="BankPanelPurchaseTabTemplate" hidden="true"/>
-
-			<Frame parentKey="PurchasePrompt" inherits="BankPanelPurchasePromptTemplate" hidden="true" parentArray="Prompts">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="10" y="-60"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-10" y="70"/>
-				</Anchors>
-			</Frame>
-
-			<Frame parentKey="LockPrompt" inherits="BankPanelLockPromptTemplate" hidden="true" parentArray="Prompts">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="10" y="-30"/>
-					<Anchor point="BOTTOMRIGHT" relativeKey="$parent" relativePoint="BOTTOMRIGHT" x="-10" y="40"/>
-				</Anchors>
-			</Frame>
-
-			<Frame parentKey="TabSettingsMenu" inherits="BankPanelTabSettingsMenuTemplate" hidden="true">
-				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPRIGHT" x="40" y="5"/>
+					<Anchor point="BOTTOMRIGHT" y="30"/>
 				</Anchors>
 			</Frame>
 		</Frames>
@@ -683,15 +656,6 @@
 				</FontString>
 			</Layer>
 		</Layers>
-		<Frames>
-
-			<EditBox name="BankItemSearchBox" parentKey="BankItemSearchBox" inherits="BankItemSearchBoxTemplate">
-				<Size x="110" y="20"/>
-				<Anchors>
-					<Anchor point="TOPRIGHT" x="-56" y="-33"/>
-				</Anchors>
-			</EditBox>
-		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnShow method="OnShow"/>
@@ -699,8 +663,9 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="BankCleanUpConfirmationPopup" parent="UIParent" frameStrata="DIALOG" mixin="BankCleanUpConfirmationPopupMixin" inherits="ResizeLayoutFrame" hidden="true">
+	<Frame name="BankCleanUpConfirmationPopup" enableMouse="true" parent="UIParent" frameStrata="DIALOG" mixin="BankCleanUpConfirmationPopupMixin, FocusFramesInterfaceMixin" inherits="ResizeLayoutFrame" hidden="true">
 		<KeyValues>
+			<KeyValue key="layoutType" value="DialogFrameTemplate" type="string"/>
 			<KeyValue key="minimumWidth" value="420" type="number"/>
 			<KeyValue key="heightPadding" value="18" type="number"/>
 		</KeyValues>
@@ -754,10 +719,16 @@
 					<Anchor point="TOPLEFT" relativeKey="$parent.HidePopupCheckbox" relativePoint="BOTTOM" x="7" y="-7"/>
 				</Anchors>
 			</Button>
+			<Frame parentKey="FrameGlow" inherits="FrameGlowTemplate" hidden="true" frameStrata="DIALOG" frameLevel="505"/>
+			<Frame parentKey="LeftJumpHint" inherits="FrameLeftJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
+			<Frame parentKey="RightJumpHint" inherits="FrameRightJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
+			<Frame parentKey="FocusJumpHint" inherits="FrameFocusJumpHintTemplate" hidden="true" frameStrata="DIALOG" frameLevel="515"/>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent" />
 		</Scripts>
 	</Frame>
 </Ui>

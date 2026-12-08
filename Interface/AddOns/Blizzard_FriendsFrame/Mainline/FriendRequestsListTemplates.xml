@@ -100,6 +100,7 @@
 		<HighlightTexture parentKey="HighlightTexture" atlas="common-button-tertiary-normal" alphaMode="ADD" alpha="0.6"/>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 			<OnMouseDown method="OnMouseDown"/>
@@ -127,8 +128,6 @@
 	<Button name="FriendRequestsListSocialCardTemplate" registerForClicks="LeftButtonUp, RightButtonUp" mixin="FriendRequestsListSocialCardMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="baseHeight" value="70" type="number"/>
-			<KeyValue key="useScaleWeightForHeight" value="true" type="boolean"/>
-			<KeyValue key="scaleWeight" value="0.6" type="number"/>
 
 			<KeyValue key="textHolderTopLeftXOffset" value="10" type="number"/>
 			<KeyValue key="textHolderTopLeftYOffset" value="-11" type="number"/>

@@ -493,6 +493,10 @@ function FriendsListSocialCardMixin:HasCharacterDataToDisplay()
 	return self.elementData.accountInfo.gameAccountInfo.characterName ~= nil;
 end
 
+function FriendsListSocialCardMixin:HasCharacterRuleSetOrServerToDisplay()
+	return FriendsListUtil.HasCharacterRuleSetOrServerToDisplay(self.elementData.accountInfo);
+end
+
 function FriendsListSocialCardMixin:HasNote()
 	local note = self.elementData.accountInfo.note;
 	return note and note ~= "";
@@ -567,6 +571,7 @@ end
 function FriendsListSocialCardMixin:InitializeCardDisplayText()
 	self:RefreshFriendNameDisplayText();
 	self:RefreshFriendCharacterDataDisplayText();
+	self:RefreshCharacterRuleSetOrServerDisplayText();
 	self:RefreshLocationDisplayText();
 
 	-- The state display holds icons that are anchored to the side of the friend name display text
@@ -594,8 +599,21 @@ function FriendsListSocialCardMixin:RefreshFriendCharacterDataDisplayText()
 	self.Class:SetText(classText);
 end
 
+function FriendsListSocialCardMixin:RefreshCharacterRuleSetOrServerDisplayText()
+	local displayText = FriendsListUtil.BuildCharacterRuleSetOrServerDisplayText(self.elementData.accountInfo);
+	self.CharacterRuleSetOrServer:SetText(displayText);
+end
+
 function FriendsListSocialCardMixin:RefreshLocationDisplayText()
-	local displayText = FriendsListUtil.BuildLocationDisplayText(self.elementData.accountInfo);
+	local accountInfo = self.elementData.accountInfo;
+
+	local displayText;
+	if self:ShouldUseExpandedLayout() then
+		displayText = FriendsListUtil.BuildLocationDisplayText(accountInfo);
+	else
+		displayText = FriendsListUtil.BuildCharacterRuleSetOrServerAndLocationDisplayText(accountInfo);
+	end
+
 	self.Location:SetText(displayText);
 end
 
@@ -675,11 +693,27 @@ function FriendsListSocialCardMixin:LayoutFriendNameTextLine()
 end
 
 function FriendsListSocialCardMixin:LayoutSecondaryTextLines(textToAnchorTo)
-	local lineSpacing = TextSizeManager:GetScaledValue(self.lineSpacing);
+	local showCharacterRuleSetOrServerOnSeparateLine = self:ShouldShowCharacterRuleSetOrServerOnSeparateLine();
+	self.CharacterRuleSetOrServer:SetShown(showCharacterRuleSetOrServerOnSeparateLine);
 
-	self.Location:ClearAllPoints();
-	self.Location:SetPoint("TOPLEFT", textToAnchorTo, "BOTTOMLEFT", 0, -lineSpacing);
-	self.Location:SetPoint("RIGHT", self.TextHolder);
+	if showCharacterRuleSetOrServerOnSeparateLine then
+		self:AnchorSecondaryTextLineBelow(self.CharacterRuleSetOrServer, textToAnchorTo);
+		self:AnchorSecondaryTextLineBelow(self.Location, self.CharacterRuleSetOrServer);
+	else
+		self:AnchorSecondaryTextLineBelow(self.Location, textToAnchorTo);
+	end
+end
+
+function FriendsListSocialCardMixin:ShouldShowCharacterRuleSetOrServerOnSeparateLine()
+	return self:ShouldUseExpandedLayout() and self:HasCharacterRuleSetOrServerToDisplay();
+end
+
+function FriendsListSocialCardMixin:AnchorSecondaryTextLineBelow(secondaryTextLine, textToAnchorTo)
+	secondaryTextLine:ClearAllPoints();
+
+	local lineSpacing = TextSizeManager:GetScaledValue(self.lineSpacing);
+	secondaryTextLine:SetPoint("TOPLEFT", textToAnchorTo, "BOTTOMLEFT", 0, -lineSpacing);
+	secondaryTextLine:SetPoint("RIGHT", self.TextHolder);
 end
 
 -- Compact layout: Character Name, Level, and Class all on one row
@@ -798,20 +832,20 @@ function FriendsListSocialCardMixin:LayoutCardDisplayTextExpanded()
 	self.Class:SetPoint("TOP", self.Level);
 	self.Class:SetPoint("RIGHT", self.TextHolder);
 
-	-- And then anchor the secondary text lines (Location) below the Level/Class row
+	-- And then anchor the secondary text lines (CharacterRuleSetOrServer and Location) below the Level/Class row
 	local textToAnchorTo = self.Level;
 	self:LayoutSecondaryTextLines(textToAnchorTo);
 end
 
--- Normally we display cards in a compact layout with 3 rows of text (Row 1: FriendName + StateDisplay, Row 2: Name/Level/Class, Row 3: Location)
--- With larger text sizes we switch to an expanded 4 row layout so the character data has more room (Row 1: FriendName + StateDisplay, Row 2: Name, Row 3: Level/Class, Row 4: Location)
+-- Normally we display cards in a compact layout with 3 rows of text (Row 1: FriendName + StateDisplay, Row 2: Name/Level/Class, Row 3: Location, with the rule set or server in front)
+-- With larger text sizes we switch to an expanded 5 row layout so the character data has more room (Row 1: FriendName + StateDisplay, Row 2: Name, Row 3: Level/Class, Row 4: CharacterRuleSetOrServer, Row 5: Location)
 function FriendsListSocialCardMixin.ShouldUseExpandedLayout()
 	local hasLargerTextSizeThanDefault = TextSizeManager:GetSettingValue() > TextSizeManager:GetSettingDefaultValue();
 	return hasLargerTextSizeThanDefault;
 end
 
 function FriendsListSocialCardMixin.GetActiveBaseHeight()
-	return FriendsListSocialCardMixin.ShouldUseExpandedLayout() and 85 or 70;
+	return FriendsListSocialCardMixin.ShouldUseExpandedLayout() and 103 or 70;
 end
 
 function FriendsListSocialCardMixin:OpenMenu()
@@ -869,6 +903,15 @@ local function AddRichPresenceToTooltip(tooltip, accountInfo)
 	end
 end
 
+local function TryAddWowCharacterRuleSetToTooltip(tooltip, accountInfo)
+	local gameAccountInfo = accountInfo.gameAccountInfo;
+	if not FriendsListUtil.HasCharacterRuleSet(gameAccountInfo) then
+		return;
+	end
+
+	GameTooltip_AddHighlightLine(tooltip, gameAccountInfo.ruleSetDisplayName);
+end
+
 local function TryAddWowCharacterGroupDetailsToTooltip(tooltip, accountInfo)
 	if not accountInfo or not C_SocialQueue.IsSystemSupported() then
 		return;
@@ -888,7 +931,11 @@ local function AddWowCharacterDetailsToTooltip(tooltip, accountInfo)
 	end
 
 	local gameAccountInfo = accountInfo.gameAccountInfo;
-	local characterName = RegionalUniqueNamesEnabled() and gameAccountInfo.characterName or FULL_PLAYER_NAME:format(gameAccountInfo.characterName or "", gameAccountInfo.realmName or "");
+	local characterName = gameAccountInfo.characterName or "";
+	if FriendsListUtil.ShouldShowCharacterServer() then
+		characterName = FULL_PLAYER_NAME:format(characterName, gameAccountInfo.realmName or "");
+	end
+
 	if gameAccountInfo.timerunningSeasonID then
 		characterName = TimerunningUtil.AddSmallIcon(characterName);
 	end
@@ -905,7 +952,10 @@ local function AddWowCharacterDetailsToTooltip(tooltip, accountInfo)
 
 	GameTooltip_AddHighlightLine(tooltip, gameAccountInfo.areaName or UNKNOWN);
 
-	GameTooltip_AddHighlightLine(tooltip, gameAccountInfo.factionName or UNKNOWN);
+	local factionName = FriendsListUtil.GetLocalizedFactionName(gameAccountInfo);
+	GameTooltip_AddHighlightLine(tooltip, factionName);
+
+	TryAddWowCharacterRuleSetToTooltip(tooltip, accountInfo);
 
 	TryAddWowCharacterGroupDetailsToTooltip(tooltip, accountInfo);
 end
@@ -1186,6 +1236,8 @@ local FriendsListSocialCardRAFSummonButtonDynamicEvents =
 };
 
 function FriendsListSocialCardRAFSummonButtonMixin:OnShow()
+	SocialCardActionButtonMixin.OnShow(self);
+
 	FrameUtil.RegisterFrameForEvents(self, FriendsListSocialCardRAFSummonButtonDynamicEvents);
 end
 

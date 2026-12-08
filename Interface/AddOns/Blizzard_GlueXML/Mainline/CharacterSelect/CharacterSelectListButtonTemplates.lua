@@ -1,8 +1,6 @@
 CharacterSelectListMoveButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
 function CharacterSelectListMoveButtonMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-
 	local x, y = 1, -1;
 	self:SetDisplacedRegions(x, y, self.Arrow);
 end

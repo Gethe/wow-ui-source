@@ -112,6 +112,11 @@ function StanceButtonMixin:StanceButtonMixin_OnLoad()
 	self:RegisterForClicks("AnyUp");
 end
 
+function StanceButtonMixin:StanceButtonMixin_OnShow()
+	FlyoutButtonMixin.OnShow(self);
+	QuickKeybindButtonTemplateMixin.QuickKeybindButtonOnShow(self);
+end
+
 -- Returns whether the button's action presence (has a texture) changed.
 function StanceButtonMixin:UpdateForm(texture, isCastable, start, duration, enable)
 	local hasTexture = texture and true or false;

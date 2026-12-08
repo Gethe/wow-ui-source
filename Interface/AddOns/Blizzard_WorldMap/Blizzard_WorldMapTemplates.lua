@@ -516,6 +516,13 @@ function WorldMapNavBarMixin:OnLoad()
 	NavBar_Initialize(self, "NavButtonTemplate", homeData, self.home, self.overflow);
 end
 
+function WorldMapNavBarMixin:OnSizeChanged()
+	-- Re-evaluate button truncation/overflow when the world map is resized (ie. minimized/maximized)
+	if self.navList then
+		NavBar_CheckLength(self);
+	end
+end
+
 function WorldMapNavBarMixin:GetTopMostUIMapType()
 	return Enum.UIMapType.Cosmic;
 end

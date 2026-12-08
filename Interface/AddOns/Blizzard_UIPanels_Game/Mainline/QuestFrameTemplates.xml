@@ -46,34 +46,12 @@
 			</Layer>
 		</Layers>
 	</Frame>
-	<Button name="QuestItemTemplate" inherits="LargeItemButtonTemplate" virtual="true">
+	<Button name="QuestItemTemplate" mixin="QuestItemMixin" inherits="LargeItemButtonTemplate" virtual="true">
 		<Scripts>
-			<OnEnter>
-				if ( self:GetAlpha() > 0 ) then
-					if (self.objectType == "item") then
-						GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-						local showCollectionText = false;
-						GameTooltip:SetQuestItem(self.type, self:GetID(), showCollectionText);
-						GameTooltip_ShowCompareItem(GameTooltip);
-					elseif (self.objectType == "currency") then
-						GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-						GameTooltip:SetQuestCurrency(self.type, self:GetID());
-					end
-				end
-				CursorUpdate(self);
-			</OnEnter>
-			<OnLeave>
-				GameTooltip:Hide();
-				ResetCursor();
-			</OnLeave>
-			<OnUpdate>
-				CursorOnUpdate(self, elapsed);
-			</OnUpdate>
-			<OnClick>
-				if (self.objectType == "item") then
-					HandleModifiedItemClick(GetQuestItemLink(self.type, self:GetID()));
-				end
-			</OnClick>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+			<OnUpdate method="OnUpdate"/>
+			<OnClick method="OnClick"/>
 		</Scripts>
 	</Button>
 	<Button name="QuestSpellTemplate" hidden="true" virtual="true">

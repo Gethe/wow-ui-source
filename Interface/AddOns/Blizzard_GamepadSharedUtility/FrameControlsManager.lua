@@ -161,6 +161,7 @@ function GamepadFrameControlsManagerMixin:ResetVars()
 	self.popupReturnFrames = {};
 
 	self.isUIFocused = false;
+	self.heldCombinedBagsFocus = nil;
 end
 
 function GamepadFrameControlsManagerMixin:Init()
@@ -215,10 +216,19 @@ function GamepadFrameControlsManagerMixin:Init()
 		EventRegistry:RegisterCallback("UIParentPanelManager.ForcePanelHide", HandlePanelFrameHidden, self);
 
 		EventRegistry:RegisterCallback("ContainerFrame.OpenBag", function(_)
-			self:FrameShown(ContainerFrameCombinedBags);
+			local shouldFocusCombinedBags = self.heldCombinedBagsFocus == nil or self.heldCombinedBagsFocus;
+			self:FrameShown(ContainerFrameCombinedBags, false, shouldFocusCombinedBags);
+			self.heldCombinedBagsFocus = nil
 		end, self)
 
 		EventRegistry:RegisterCallback("ContainerFrame.CloseBag", function(_)
+			-- Quick fix: ContainerFrame frequently rebuilds and refreshes its contents by closing and opening 
+			-- a container frame. Juggling focus in these situations is tricky. There are two scenarios of note:
+			-- 		1. Close / Open occurred while bags were focused. Continue as usual, and return focus to the bags.
+			-- 		2. Close / Open occurred while bags were unfocused. Continue the refresh, but do not return focus.
+			-- This is achieved by placing a single-frame hold on ContainerFrame focus ownership. Next frame, the bags UI
+			-- will not be granted focus when opened.
+			self.heldCombinedBagsFocus = self:GetActiveFrame() == ContainerFrameCombinedBags;
 			self:FrameHidden(ContainerFrameCombinedBags);
 		end, self)
 
@@ -634,24 +644,27 @@ function GamepadFrameControlsManagerMixin:SetUIFocusState(shouldFocusUI)
 				return;
 			end
 
-			GamepadRadial:Hide(); -- Hide the menu radial when toggling the UI and focusing a frame.
+			if (#GamepadMode.PopupHandler.visiblePopups > 0) then
+				self.focusedFrame = GamepadMode.PopupHandler.visiblePopups[1];
+			end
+			local currentFocusedFrame = self.focusedFrame;
+			if not currentFocusedFrame then
+				return;
+			end
 
 			self:SetFallThroughCatcherActive(true);
 
 			self.isUIFocused = shouldFocusUI;
 
-			if (#GamepadMode.PopupHandler.visiblePopups > 0) then
-				self.focusedFrame = GamepadMode.PopupHandler.visiblePopups[1];
-			end
-
 			-- Enable navigation before updating focus to ensure panel info is created.
-			local currentFocusedFrame = self.focusedFrame;
 			EnableNavigation(currentFocusedFrame);
 
 			SecureHelper.SecureCallOptionalFunction(currentFocusedFrame, "FocusGamepad", currentFocusedFrame);
 			SecureHelper.SecureCallOptionalFunction(currentFocusedFrame, "StartFocus", currentFocusedFrame);
 
 			CheckForInputBinding(self);
+
+			GamepadRadial:Hide(); -- Hide the menu radial when toggling the UI and focusing a frame.
 		end
 	else
 		if (self.isUIFocused) then

@@ -22,7 +22,9 @@ function ScrollBoxListViewMixin:Init()
 	self.templateInfoCache = self.frameFactory:GetTemplateInfoCache();
 
 	self.factory = function(frameTemplateOrFrameType, initializer)
-		local frame, new = self.frameFactory:Create(self:GetScrollTarget(), frameTemplateOrFrameType, self.frameFactoryResetter);
+		-- Frames are created hidden so that the view can assign accessors before the frame is shown (see AcquireInternal).
+		local hidden = true;
+		local frame, new = self.frameFactory:Create(self:GetScrollTarget(), frameTemplateOrFrameType, self.frameFactoryResetter, hidden);
 		self.initializers[frame] = initializer;
 
 		if not frame then
@@ -382,7 +384,8 @@ function ScrollBoxListViewMixin:AcquireInternal(dataIndex, elementData)
 	-- Resize the frame.
 	self:ResizeFrame(self:GetScrollBox(), frame, dataIndex, elementData);
 
-	-- Assign any accessors required by ScrollBox or this view on the frame.
+	-- Assign any accessors required by ScrollBox or this view on the frame. New frames are created hidden
+	-- so that these are available to the frame's OnShow handlers, which run when the frame is shown below.
 	self:AssignAccessors(frame, elementData);
 
 	-- Order index required for frame level sorting.

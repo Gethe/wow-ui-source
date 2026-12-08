@@ -11,6 +11,7 @@ local function CallRefreshOnFrame(frame)
 end
 
 local securecallfunction = securecallfunction;
+local securecallmethod = securecallmethod;
 local pairs = pairs;
 
 local reservedVariables = {};
@@ -622,8 +623,8 @@ function SettingsPanelMixin:FindInitializersMatchingSearchText(searchText)
 		local redirectCategory = category.redirectCategory or category;
 		if layout:IsVerticalLayout() then
 			for _, initializer in layout:EnumerateInitializers() do
-				if not initializer:IsSearchIgnoredInLayout(layout) and initializer:ShouldShow() then
-					local score = initializer:MatchesSearchTags(words);
+				if not securecallmethod(initializer, "IsSearchIgnoredInLayout", layout) and securecallmethod(initializer, "ShouldShow") then
+					local score = securecallmethod(initializer, "MatchesSearchTags", words);
 					if score then
 						if not scoredInitializers[score] then
 							scoredInitializers[score] = {};

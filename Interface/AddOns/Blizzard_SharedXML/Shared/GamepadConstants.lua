@@ -35,8 +35,8 @@ GAMEPAD_MENU_RIGHT = "PADFORWARD";
 GAMEPAD_MENU_CENTER = "CENTERBUTTON";
 
 -- Gamepad input legend keywords.
-GAMEPAD_PROMPT_DIVIDER_SLASH = "SLASH";
-GAMEPAD_PROMPT_DIVIDER_PLUS = "PLUS";
+GAMEPAD_PROMPT_DIVIDER_SLASH = "<divider-slash>";
+GAMEPAD_PROMPT_DIVIDER_PLUS = "<divider-plus>";
 
 -- Helpers for custom input binding declarations.
 GAMEPAD_BUTTON_ANY_DOWN = {"AnyDown"};

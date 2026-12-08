@@ -1546,6 +1546,10 @@ function CharacterSelect_UpdateButtonState()
 		CharSelectReincarnateCharacterButton:SetShown(shouldShowReincarnate);
 		CharSelectReincarnateCharacterButton:Enable(); -- Disabled when we are restoring a deleted character
 	end
+
+	if CharacterSelect.frameFooter then
+		CharacterSelect.frameFooter:Refresh();
+	end
 end
 
 local KIOSK_AUTO_REALM_ADDRESS = nil

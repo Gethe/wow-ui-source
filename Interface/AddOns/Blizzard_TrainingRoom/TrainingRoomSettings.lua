@@ -462,16 +462,7 @@ function TrainingRoomSettingsPanelMixin:InitDropdown(dropdown, setting, tooltip,
 		end
 	end);
 	dropdown:SetDefaultTooltipAnchors();
-
-	dropdown:SetScript("OnEnter", function()
-		ButtonStateBehaviorMixin.OnEnter(dropdown);
-		DefaultTooltipMixin.OnEnter(dropdown);
-	end);
-
-	dropdown:SetScript("OnLeave", function()
-		ButtonStateBehaviorMixin.OnLeave(dropdown);
-		DefaultTooltipMixin.OnLeave(dropdown);
-	end);
+	dropdown:InitButtonStateTooltipScriptHandlers();
 
 	setting:AddValueChangedCallback(function()
 		dropdown:GenerateMenu();

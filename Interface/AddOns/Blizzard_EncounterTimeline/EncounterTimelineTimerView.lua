@@ -224,6 +224,10 @@ function EncounterTimelineTimerViewMixin:OnTrackDividerOffsetsChanged(_offsetLef
 	self:MarkDirty(EncounterTimelineTimerViewDirtyFlag.TrackDivider);
 end
 
+function EncounterTimelineTimerViewMixin:OnViewActivated()
+	self:UpdateSize();
+end
+
 function EncounterTimelineTimerViewMixin:EnumeratedSortedEventFrames()
 	return ipairs(self.timerFramesSorted);
 end

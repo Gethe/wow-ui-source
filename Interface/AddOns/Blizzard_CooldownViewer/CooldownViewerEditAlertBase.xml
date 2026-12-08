@@ -1,6 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 
-	<Frame name="CooldownViewerEditAlertBaseTemplate" mixin="CooldownViewerEditAlertBaseMixin" virtual="true">
+	<Frame name="CooldownViewerEditAlertBaseTemplate" mixin="CooldownViewerEditAlertBaseMixin" inherits="FocusFramesInterfaceTemplate" virtual="true">
 		<Layers>
 			<Layer level="BORDER">
 				<Texture parentKey="Icon">

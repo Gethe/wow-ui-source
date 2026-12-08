@@ -123,6 +123,36 @@ local HousingDecorModeShared =
 			},
 		},
 		{
+			Name = "IsDecorCopyPasteAvailable",
+			Type = "Function",
+			Documentation = { "Returns true if copying and pasting decor is currently supported" },
+
+			Returns =
+			{
+				{ Name = "canCopyPaste", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsDecorGroupingAvailable",
+			Type = "Function",
+			Documentation = { "Returns true if grouping decor together is currently supported" },
+
+			Returns =
+			{
+				{ Name = "canGroup", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "IsDecorMultiselectAvailable",
+			Type = "Function",
+			Documentation = { "Returns true if selecting multiple decor at once is currently supported" },
+
+			Returns =
+			{
+				{ Name = "canMultiselect", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsDecorSelected",
 			Type = "Function",
 			Documentation = { "Returns true if a placed decor instance is currently selected" },
@@ -308,6 +338,17 @@ local HousingDecorModeShared =
 			SynchronousEvent = true,
 		},
 		{
+			Name = "HousingDecorCopyPasteAvailabilityChanged",
+			Type = "Event",
+			LiteralName = "HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED",
+			SynchronousEvent = true,
+			Documentation = { "Fires if the functionality for Grouping decor has been broadly enabled or disabled, typically due to some exceptional circumstances" },
+			Payload =
+			{
+				{ Name = "copyPasteEnabled", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "HousingDecorCopyResponse",
 			Type = "Event",
 			LiteralName = "HOUSING_DECOR_COPY_RESPONSE",
@@ -358,6 +399,28 @@ local HousingDecorModeShared =
 			Payload =
 			{
 				{ Name = "isSelectionGrouped", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "HousingDecorGroupingAvailabilityChanged",
+			Type = "Event",
+			LiteralName = "HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED",
+			SynchronousEvent = true,
+			Documentation = { "Fires if the functionality for Grouping decor has been broadly enabled or disabled, typically due to some exceptional circumstances" },
+			Payload =
+			{
+				{ Name = "groupingEnabled", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "HousingDecorMultiselectAvailabilityChanged",
+			Type = "Event",
+			LiteralName = "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED",
+			SynchronousEvent = true,
+			Documentation = { "Fires if the functionality for Multiselecting decor has been broadly enabled or disabled, typically due to some exceptional circumstances" },
+			Payload =
+			{
+				{ Name = "multiselectEnabled", Type = "bool", Nilable = false },
 			},
 		},
 		{

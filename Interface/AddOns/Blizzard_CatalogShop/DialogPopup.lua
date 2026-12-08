@@ -5,10 +5,6 @@ local DialogPopupEvent_Hidden = "DialogPopupEvent.Hidden";
 
 DialogButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
-function DialogButtonMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-end
-
 function DialogButtonMixin:OnHide()
 	self:ClosePopup();
 end

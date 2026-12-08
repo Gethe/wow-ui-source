@@ -81,6 +81,7 @@
 				</Layers>
 				<Scripts>
 					<OnLoad method="OnLoad"/>
+					<OnShow method="OnShow"/>
 					<OnEnter method="OnEnter"/>
 					<OnLeave method="OnLeave"/>
 					<OnMouseDown method="OnMouseDown"/>

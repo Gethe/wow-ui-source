@@ -84,6 +84,8 @@ function CharacterSelectListGroupHeaderMixin:OnLoad()
 end
 
 function CharacterSelectListGroupHeaderMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	local config = CharacterSelectUtil.GetConfig();
 	self:SetEnabled(config[CharacterSelectUtil.ConfigParam.CharacterListGroupCollapse]);
 end

@@ -211,7 +211,6 @@ end
 CharCustomizeAlteredFormsDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, DropdownSelectionTextMixin);
 
 function CharCustomizeAlteredFormsDropdownMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
 	DropdownSelectionTextMixin.OnLoad(self);
 
 	self:SetSelectionTranslator(function(selection)

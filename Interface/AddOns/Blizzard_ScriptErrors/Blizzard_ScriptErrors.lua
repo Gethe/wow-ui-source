@@ -33,7 +33,7 @@ local function HandleLuaError(errorMessage)
 
 	-- Report the error through the deferred script error queue: it is logged and delivered to
 	-- consumers through the SCRIPT_ERROR event. The Add API accepts conditional secrets.
-	C_ScriptErrors.Add(Enum.ScriptErrorType.Lua, errorMessage, stack, locals);
+	C_ScriptErrors.Add(errorMessage, stack, locals);
 
 	if ProcessExceptionClient then
 		-- Skip HandleLuaError and the C++ error handler

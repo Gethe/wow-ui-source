@@ -92,6 +92,8 @@ function SettingsKeybindingSectionMixin:Init(initializer)
 end
 
 function SettingsKeybindingSectionMixin:Release(initializer)
+	SettingsExpandableSectionMixin.Release(self);
+
 	-- Bindings can include a custom binding button that needs to be released.
 	for frame in self.bindingsPool:EnumerateActive() do
 		frame:Release();

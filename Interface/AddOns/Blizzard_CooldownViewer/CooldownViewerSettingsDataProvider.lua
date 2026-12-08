@@ -2,7 +2,17 @@ CooldownViewerSettingsDataProviderMixin = {};
 
 function CooldownViewerSettingsDataProviderMixin:Init(layoutManager)
 	self:SetLayoutManager(layoutManager);
+	self:MarkDirty();
 	self:SwitchToBestLayoutForSpec();
+	self:OneTimeInit();
+end
+
+function CooldownViewerSettingsDataProviderMixin:OneTimeInit()
+	if self.initialized then
+		return;
+	end
+
+	self.initialized = true;
 
 	-- This can be called very easily when the CooldownViewerSettings are hidden
 	-- If the player switches specs the last active layout for a spec needs to be updated

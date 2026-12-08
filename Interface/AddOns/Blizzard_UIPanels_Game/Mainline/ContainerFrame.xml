@@ -75,10 +75,10 @@
 		</Scripts>
 	</DropdownButton>
 
-	<ItemButton name="ContainerFrameItemButtonTemplate" mixin="ContainerFrameItemButtonMixin" inherits="EnchantingItemButtonAnimTemplate, ItemSlotDropStateTemplate" hidden="true" frameLevel="10" virtual="true">
+	<ItemButton name="ContainerFrameItemButtonTemplate" mixin="ContainerFrameItemButtonMixin" inherits="EnchantingItemButtonAnimTemplate, ItemSlotDropStateTemplate, ItemButtonGamepadTemplate" hidden="true" frameLevel="10" virtual="true">
 		<Size x="37" y="37"/>
 		<KeyValues>
-			<KeyValue key="buttonContext" value="ButtonContext_ContainerFrameItemButton" type="string"/>
+			<KeyValue key="gamepadItemActions" value="Select, Repair, ScreenAction, Read, Open, Use, Equip, EquipFromMenu, FeedPet, BindToActionBar, Destroy, Split" type="string"/>
 		</KeyValues>
 		<Anchors>
 			<Anchor point="BOTTOMRIGHT" x="0" y="0"/>
@@ -163,7 +163,6 @@
 			<OnEnter function="ContainerFrameItemButton_OnEnter"/> <!-- NOTE: Tutorials hook this, possibly refactor later. -->
 			<OnLeave method="OnLeave"/>
 			<OnHide method="OnHide"/>
-			<OnSignal method="OnSignal"/>
 			<OnDragStart method="OnDragStart"/>
 			<OnReceiveDrag method="OnReceiveDrag"/>
 			<OnAttributeChanged method="OnAttributeChanged"/>

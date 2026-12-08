@@ -74,7 +74,7 @@ function HouseEditorStorageFrameMixin:OnLoad()
 	self.OptionsContainer:SetEntryDisplayContextGetter(function()
 		return {
 			showMarketInfo = self:IsInMarketTab(),
-			showBuyFromUIInfo = true,
+			showBuyFromUIInfo = self:IsInMarketTab(),
 			showVariantStacks = true,
 			showDestroyOptions = true,
 			showTrackingOptions = false

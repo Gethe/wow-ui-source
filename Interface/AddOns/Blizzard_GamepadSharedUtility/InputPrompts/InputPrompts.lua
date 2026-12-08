@@ -15,7 +15,19 @@ local DIVIDER_SPACING_INFO =
 		Y_OFFSET = -2,
 		HEIGHT = 24,
 		WIDTH = 16
-	}
+	},
+}
+
+local DIVIDER_KEY_INFO =
+{
+	[GAMEPAD_PROMPT_DIVIDER_PLUS] =
+	{
+		KEY = KEY_PLUS,
+	},
+	[GAMEPAD_PROMPT_DIVIDER_SLASH] =
+	{
+		KEY = KEY_SLASH,
+	},
 }
 
 local TEXT_LEFT_PADDING_FOLLOWING_ICON = 4;
@@ -74,34 +86,51 @@ function InputPromptMixin:EndHold()
 end
 
 function InputPromptMixin:SetDividerType(newDividerType)
-	local dividers = self.IconDividers;
 	local icons = self.InputIcons;
-
-	if (not dividers or not icons) then
+	if not icons then
 		return;
 	end
 
-	local dividerCustomization = DIVIDER_SPACING_INFO[newDividerType];
-	if (not dividerCustomization) then
-		return;
-	end
+	local dividers = self.IconDividers or {};
 
-	for i, divider in ipairs(dividers) do
-		divider:SetInputKey(newDividerType);
-
-		local leftIcon = icons[i];
-		local rightIcon = icons[i + 1];
-
-		if leftIcon then
-			divider:SetPoint("LEFT", leftIcon, "RIGHT", dividerCustomization.FRONT_PADDING, dividerCustomization.Y_OFFSET);
+	local textDivider = self.TextDivider;
+	if (textDivider) then
+		local dividerText = DIVIDER_KEY_INFO[newDividerType];
+		if not dividerText then
+			return;
 		end
 
-		if rightIcon then
-			rightIcon:SetPoint("LEFT", divider, "RIGHT", dividerCustomization.BACK_PADDING, -dividerCustomization.Y_OFFSET);
+		textDivider.FontString:SetText(dividerText.KEY);
+		textDivider.FontString:SetTextColor(1, 1, 1, 1);
+		local newTextWidth = textDivider.FontString:GetWidth();
+		textDivider:SetWidth(newTextWidth);
+
+		for _, divider in ipairs(dividers) do
+			divider:Hide();
+		end
+	else
+		local dividerCustomization = DIVIDER_SPACING_INFO[newDividerType];
+		if (not dividerCustomization) then
+			return;
 		end
 
-		divider:SetWidth(dividerCustomization.WIDTH);
-		divider:SetHeight(dividerCustomization.HEIGHT);
+		for i, divider in ipairs(dividers) do
+			divider:SetInputKey(newDividerType);
+
+			local leftIcon = icons[i];
+			local rightIcon = icons[i + 1];
+
+			if leftIcon then
+				divider:SetPoint("LEFT", leftIcon, "RIGHT", dividerCustomization.FRONT_PADDING, dividerCustomization.Y_OFFSET);
+			end
+
+			if rightIcon then
+				rightIcon:SetPoint("LEFT", divider, "RIGHT", dividerCustomization.BACK_PADDING, -dividerCustomization.Y_OFFSET);
+			end
+
+			divider:SetWidth(dividerCustomization.WIDTH);
+			divider:SetHeight(dividerCustomization.HEIGHT);
+		end
 	end
 
 	self:RefreshInputPromptSize();
@@ -201,17 +230,6 @@ function InputPromptMixin:OnLoad()
 	self:RefreshInputPromptSize();
 end
 
-function InputPromptMixin:GetDividerSpacingForPrompt()
-	if (self.IconDivider1) then
-		local dividerType = self.IconDivider1.mappedButtonKey;
-		return DIVIDER_SPACING_INFO[dividerType];
-	end
-end
-
-function InputPromptMixin.GetDividerSpacingInfo(dividerType)
-	return DIVIDER_SPACING_INFO[dividerType];
-end
-
 function InputPromptMixin:RefreshInputPromptSize()
 	local promptWidth = 0;
 	local promptHeight = 0;
@@ -233,6 +251,16 @@ function InputPromptMixin:RefreshInputPromptSize()
 
 		if (dividerSpacingInfo.HEIGHT > promptHeight) then
 			promptHeight = dividerSpacingInfo.HEIGHT;
+		end
+	end
+
+	if self.TextDivider then
+		promptWidth = promptWidth + 2;
+		promptWidth = promptWidth + self.TextDivider:GetWidth();
+
+		local textHeight = self.TextDivider:GetHeight();
+		if (textHeight > promptHeight) then
+			promptHeight = textHeight;
 		end
 	end
 

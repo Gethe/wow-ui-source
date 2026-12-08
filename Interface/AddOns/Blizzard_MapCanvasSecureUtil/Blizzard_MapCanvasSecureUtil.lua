@@ -1,7 +1,7 @@
-local rawget = rawget;
 local SafePack = SafePack;
 local SafeUnpack = SafeUnpack;
 local securecallfunction = securecallfunction;
+local secureget = secureget;
 local tinsert = table.insert;
 local tremove = table.remove;
 local tsort = table.sort;
@@ -16,7 +16,7 @@ local function EnumerateTaintedArray(tbl)
 	local function NextElement(tbl_, i)
 		i = i + 1;
 
-		local v = securecallfunction(rawget, tbl_, i);
+		local v = secureget(tbl_, i);
 
 		if v ~= nil then
 			return i, v;

@@ -75,11 +75,7 @@ function ItemQualityColorOverrideMixin:Init(initializer)
 		initializer:AddSearchTags(_G["ITEM_QUALITY"..data.qualityBase.."_DESC"]);
 	end
 
-	local newTagShown = initializer:IsNewTagShown();
-	self.NewFeature:SetShown(newTagShown);
-	if newTagShown then
-		initializer:MarkSettingAsSeen();
-	end
+	SettingsNewTagFrameMixin.ApplyNewTag(self, initializer);
 end
 
 function ItemQualityColorOverrideMixin:OnLoad()

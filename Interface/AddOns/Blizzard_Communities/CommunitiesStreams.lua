@@ -368,6 +368,8 @@ end
 CommunitiesAddToChatMixin = {};
 
 function CommunitiesAddToChatMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_COMMUNITIES_ADD_TO_CHAT");
 

@@ -22,8 +22,8 @@
 				</Texture>
 				<MaskTexture parentKey="CircleMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE">
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeKey="$parent" x="5" y="-5"/>
-						<Anchor point="BOTTOMRIGHT" relativeKey="$parent" x="-5" y="5"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.texture"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.texture"/>
 					</Anchors>
 					<MaskedTextures>
 						<MaskedTexture childKey="texture"/>

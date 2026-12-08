@@ -1753,6 +1753,10 @@ function BaseActionButtonMixin:BaseActionButtonMixin_OnDragStart()
 	FlyoutButtonMixin.OnDragStart(self);
 end
 
+function BaseActionButtonMixin:BaseActionButtonMixin_OnShow()
+	FlyoutButtonMixin.OnShow(self);
+end
+
 function BaseActionButtonMixin:BaseActionButtonMixin_OnAttributeChanged(name, value)
 	self:UpdateFlyout();
 end
@@ -1856,6 +1860,11 @@ end
 function ActionBarButtonMixin:ActionBarButtonMixin_OnDragStart()
 	BaseActionButtonMixin.BaseActionButtonMixin_OnDragStart(self);
 	ActionBarActionButtonDerivedMixin.ActionBarActionButtonDerivedMixin_OnDragStart(self);
+end
+
+function ActionBarButtonMixin:ActionBarButtonMixin_OnShow()
+	BaseActionButtonMixin.BaseActionButtonMixin_OnShow(self);
+	ActionBarActionButtonDerivedMixin.ActionBarActionButtonDerivedMixin_OnShow(self);
 end
 
 SmallActionButtonMixin = {}

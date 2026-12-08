@@ -144,6 +144,13 @@ function QuestFrameRewardPanel_OnShow()
 		QuestRewardScrollChildFrame:SetAlpha(0);
 		UIFrameFadeIn(QuestRewardScrollChildFrame, QUESTINFO_FADE_IN);
 	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		local numChoices = GetNumQuestChoices();
+		if ( numChoices == 1 ) then
+			QuestInfoFrame.itemChoice = 1;
+		end
+	end
 end
 
 function QuestRewardCancelButton_OnClick()
@@ -632,7 +639,31 @@ function QuestFrameDetailPanel_OnUpdate(self, elapsed)
 			end
 			QuestFrameAcceptButton:Enable();
 		end
+	else
+		QuestFrameDetailPanel_OnFadingEnded(self);
 	end
+end
+
+function QuestFrameDetailPanel_OnFadingEnded(self)
+	if not InputUtil.IsGamepadUIEnabled() then
+		return;
+	end
+
+	if GamepadMode.FrameControlsManager:GetActiveFrame() ~= QuestFrame then
+		return;
+	end
+
+	if not SmartNavigation:IsCursorSuspended() then
+		return;
+	end
+
+	local button = SmartNavigation:GetCurrentButton();
+	if button ~= nil then
+		return;
+	end
+
+	SmartNavigation:SuspendCursor(false);
+	SmartNavigation:SelectFirstButton();
 end
 
 function QuestDetailAcceptButton_OnClick()
@@ -694,12 +725,6 @@ function QuestFrame_SetTextColor(fontString, material)
 	fontString:SetTextColor(materialTextColor[1], materialTextColor[2], materialTextColor[3]);
 end
 
-function QuestFrame_ActivateRewardsCursor(self)
-	SmartNavigation:SuspendCursor(false);
-	GamepadMode.DeactivateBindingGroup(self.cursorInputBindings);
-	SmartNavigation:SelectFirstButton();
-end
-
 function QuestFrame_GeneralProgressAction(self)
 	if QuestFrameDetailPanel:IsVisible() then
 		QuestFrameAcceptButton:Click();
@@ -740,10 +765,6 @@ local function IsQuestCompleteValid()
 	end
 
 	local numChoices = GetNumQuestChoices();
-	if ( numChoices == 1 ) then
-		QuestInfoFrame.itemChoice = 1;
-	end
-
 	if numChoices ~= 0 and (QuestInfoFrame.itemChoice <= 0 or QuestInfoFrame.itemChoice > numChoices) then
 		return false;
 	end
@@ -799,19 +820,10 @@ function QuestFrame_SetupGamepad(self)
 
 	function QuestFrame.UnfocusGamepad(self)
 		self.gamepadFooter:HideAndDeactivateBindings();
-		GamepadMode.DeactivateBindingGroup(self.cursorInputBindings);
 		SmartNavigation:SuspendCursor(false);
 	end
 
 	function QuestFrame.FocusGamepad(self)
-		-- Add cursor binding set if there are quest items to focus.
-		local isRewardItemShown = QuestInfoFrame.rewardsFrame.RewardButtons[1]:IsVisible();
-		local isProgressItemShown = GetNumQuestItems() >= 1;
-		if (isRewardItemShown or isProgressItemShown)  then
-			GamepadMode.ActivateBindingGroup(self.cursorInputBindings);
-		end
-
-		SmartNavigation:SuspendCursor(true);
 		self.gamepadFooter:ShowAndActivateBindings();
 
 		-- Update scroll frame and prompt text based on current panel.
@@ -819,12 +831,14 @@ function QuestFrame_SetupGamepad(self)
 			SmartNavigation:SetScrollFrameForFrame(self, QuestDetailScrollFrame);
 			GamepadScrollBarHint:SetOwner(QuestDetailScrollFrame.ScrollBar.Track.Thumb, "CENTER");
 			GamepadScrollBarHint:Show();
+
+			if QuestFrameDetailPanel.fading then
+				SmartNavigation:SuspendCursor(true);
+			end
 		elseif QuestFrameRewardPanel:IsVisible() then
 			SmartNavigation:SetScrollFrameForFrame(self, QuestRewardScrollFrame);
 			GamepadScrollBarHint:SetOwner(QuestRewardScrollFrame.ScrollBar.Track.Thumb, "CENTER");
 			GamepadScrollBarHint:Show();
-			SmartNavigation:SuspendCursor(false);
-			SmartNavigation:SelectFirstButton();
 		elseif QuestProgressScrollFrame:IsVisible() then
 			SmartNavigation:SetScrollFrameForFrame(self, QuestProgressScrollFrame);
 			GamepadScrollBarHint:SetOwner(QuestProgressScrollFrame.ScrollBar.Track.Thumb, "CENTER");
@@ -833,18 +847,8 @@ function QuestFrame_SetupGamepad(self)
 			SmartNavigation:SetScrollFrameForFrame(self, QuestGreetingScrollFrame);
 			GamepadScrollBarHint:SetOwner(QuestGreetingScrollFrame.ScrollBar.Track.Thumb, "CENTER");
 			GamepadScrollBarHint:Show();
-			SmartNavigation:SuspendCursor(false);
-			SmartNavigation:SelectFirstButton();
 		end
 	end
-
-	-- Cursor binding setup.
-	local activateRewardsFunction = GenerateClosure(QuestFrame_ActivateRewardsCursor, self);
-	self.cursorInputBindings = GamepadMode.CreateBindingGroup("QuestFrameCursorFrameBindings");
-	self.cursorInputBindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, activateRewardsFunction);
-	self.cursorInputBindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, activateRewardsFunction);
-	self.cursorInputBindings:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, activateRewardsFunction);
-	self.cursorInputBindings:AddFunctionBinding(GAMEPAD_DPAD_LEFT, activateRewardsFunction);
 end
 
 function QuestFrame_InitializeGamepad(self)
@@ -872,4 +876,47 @@ function QuestFrame_RegisterForTransitions(self)
 	InputUtil.RegisterGamepadSetup(self, GenerateClosure(QuestFrame_SetupGamepad, self));
 	InputUtil.RegisterGamepadInit(self, GenerateClosure(QuestFrame_InitializeGamepad, self));
 	InputUtil.RegisterGamepadUninit(self, GenerateClosure(QuestFrame_UninitializeGamepad, self));
+end
+
+QuestItemMixin = {}
+
+function QuestItemMixin:OnEnter()
+	if ( self:GetAlpha() > 0 ) then
+		local function SetTooltipAnchor()
+			if InputUtil.IsGamepadUIEnabled() then
+				GameTooltip:SetOwner(self, "ANCHOR_NONE");
+				GameTooltip:SetPoint("TOPLEFT", QuestFrame, "TOPRIGHT", 0, 0);
+			else
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+			end
+		end
+
+		if (self.objectType == "item") then
+			SetTooltipAnchor();
+			local showCollectionText = false;
+			GameTooltip:SetQuestItem(self.type, self:GetID(), showCollectionText);
+			GameTooltip_ShowCompareItem(GameTooltip);
+		elseif (self.objectType == "currency") then
+			SetTooltipAnchor();
+			GameTooltip:SetQuestCurrency(self.type, self:GetID());
+		end
+	end
+	CursorUpdate(self);
+end
+
+function QuestItemMixin:OnLeave()
+	if GameTooltip:IsOwned(self) then
+		GameTooltip:Hide();
+	end
+	ResetCursor();
+end
+
+function QuestItemMixin:OnUpdate()
+	CursorOnUpdate(self, elapsed);
+end
+
+function QuestItemMixin:OnClick()
+	if (self.objectType == "item") then
+		HandleModifiedItemClick(GetQuestItemLink(self.type, self:GetID()));
+	end
 end

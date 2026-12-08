@@ -67,7 +67,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetApplicationBar(statusBar, options)
 	AuraContainerUtil.ValidateInboundScriptObject(statusBar, self, AuraContainerUtil.RequireObjectType("StatusBar"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonApplicationBarOptions(securecopy(options) or {});
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonApplicationBarOptions(options or {});
 
 	statusBar = AuraContainerUtil.InitializeInboundScriptObject(statusBar);
 	statusBar:AddSecretAspect(Enum.SecretAspect.BarValue);
@@ -86,7 +86,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetApplicationCount(fontString, options)
 	AuraContainerUtil.ValidateInboundScriptObject(fontString, self, AuraContainerUtil.RequireObjectType("FontString"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonApplicationCountOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonApplicationCountOptions(options);
 
 	fontString = AuraContainerUtil.InitializeInboundScriptObject(fontString);
 	fontString:AddSecretAspect(Enum.SecretAspect.Text);
@@ -111,7 +111,7 @@ end
 
 function CustomAuraButtonSharedMixin:AddDispelTypeTexture(texture, options)
 	AuraContainerUtil.ValidateInboundScriptObject(texture, self, AuraContainerUtil.RequireObjectType("Texture"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonDispelTypeTextureOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonDispelTypeTextureOptions(options);
 
 	texture = AuraContainerUtil.InitializeInboundScriptObject(texture);
 	texture:AddSecretAspect(Enum.SecretAspect.Alpha);
@@ -138,7 +138,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetDispelTypeText(fontString, options)
 	AuraContainerUtil.ValidateInboundScriptObject(fontString, self, AuraContainerUtil.RequireObjectType("FontString"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonDispelTypeTextOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonDispelTypeTextOptions(options);
 
 	fontString = AuraContainerUtil.InitializeInboundScriptObject(fontString);
 	fontString:AddSecretAspect(Enum.SecretAspect.Text);
@@ -177,7 +177,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetDurationText(fontString, options)
 	AuraContainerUtil.ValidateInboundScriptObject(fontString, self, AuraContainerUtil.RequireObjectType("FontString"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonDurationTextOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonDurationTextOptions(options);
 
 	fontString = AuraContainerUtil.InitializeInboundScriptObject(fontString);
 	fontString:AddSecretAspect(Enum.SecretAspect.Text);
@@ -223,7 +223,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetDurationBar(statusBar, options)
 	AuraContainerUtil.ValidateInboundScriptObject(statusBar, self, AuraContainerUtil.RequireObjectType("StatusBar"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonDurationBarOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonDurationBarOptions(options);
 
 	statusBar = AuraContainerUtil.InitializeInboundScriptObject(statusBar);
 	statusBar:AddForbiddenAspects(Enum.ForbiddenAspect.QueryTimerDuration);
@@ -363,7 +363,7 @@ end
 
 function CustomAuraButtonSharedMixin:SetCasterName(fontString, options)
 	AuraContainerUtil.ValidateInboundScriptObject(fontString, self, AuraContainerUtil.RequireObjectType("FontString"));
-	options = C_AuraContainerUtil.ProcessCustomAuraButtonCasterNameOptions(securecopy(options));
+	options = C_AuraContainerUtil.ProcessCustomAuraButtonCasterNameOptions(options);
 
 	fontString = AuraContainerUtil.InitializeInboundScriptObject(fontString);
 	fontString:AddSecretAspect(Enum.SecretAspect.Text);
@@ -394,6 +394,7 @@ function CustomAuraButtonPrivateMixin:OnLoad_Intrinsic()
 	self.pandemicEndTime = nil;
 	self.pandemicUpdateSignal = AuraButtonTimedSignalMap:RegisterCallback(function() self:UpdatePandemicDisplay(); end);
 	self.isPandemicDisplayActive = false;
+	self.deferredUpdateMode = Enum.CustomAuraButtonUpdateMode.Update;
 
 	-- Retain the duration text binding across reconfiguration; replacing it
 	-- would require explicitly disabling the previous active binding.
@@ -411,6 +412,34 @@ end
 function CustomAuraButtonPrivateMixin:OnAuraInstanceCleared()
 	local unitToken, auraData = nil, nil;
 	self:ApplyAuraInstance(unitToken, auraData, Enum.CustomAuraButtonUpdateMode.Assignment);
+end
+
+function CustomAuraButtonPrivateMixin:OnAuraDisplaySuspended()
+	self:CancelPandemicUpdateSignal();
+end
+
+function CustomAuraButtonPrivateMixin:OnAuraDisplayResumed()
+	self:ApplyAuraInstance(self.unitToken, self.auraData, self:ConsumeDeferredUpdateMode());
+end
+
+function CustomAuraButtonPrivateMixin:ConsumeDeferredUpdateMode()
+	local updateMode = self.deferredUpdateMode;
+	self.deferredUpdateMode = Enum.CustomAuraButtonUpdateMode.Update;
+	return updateMode;
+end
+
+function CustomAuraButtonPrivateMixin:GetDeferredUpdateMode()
+	return self.deferredUpdateMode;
+end
+
+function CustomAuraButtonPrivateMixin:SetDeferredUpdateMode(updateMode)
+	-- If we've recorded a deferred assignment of an aura, persist that as
+	-- a priority and do not override it with a lower-priority mode.
+	if self.deferredUpdateMode == Enum.CustomAuraButtonUpdateMode.Assignment then
+		return;
+	end
+
+	self.deferredUpdateMode = updateMode;
 end
 
 function CustomAuraButtonPrivateMixin:GetDurationTextBinding()
@@ -706,7 +735,12 @@ function CustomAuraButtonPrivateMixin:ApplyVisibility(_unitToken, auraData)
 end
 
 function CustomAuraButtonPrivateMixin:ApplyAuraInstance(unitToken, auraData, updateMode)
-	self:UpdatePandemicWindow(unitToken, auraData);
+	if self:IsAuraDisplaySuspended() then
+		self:SetDeferredUpdateMode(updateMode);
+		return;
+	end
+
+	self:UpdatePandemicUpdateSignal(unitToken, auraData);
 
 	self:ApplyApplicationBar(unitToken, auraData, updateMode);
 	self:ApplyApplicationCount(unitToken, auraData);
@@ -786,7 +820,7 @@ function CustomAuraButtonPrivateMixin:ApplyPandemicDisplay(_unitToken, auraData,
 	end
 end
 
-function CustomAuraButtonPrivateMixin:UpdatePandemicWindow(unitToken, auraData)
+function CustomAuraButtonPrivateMixin:UpdatePandemicUpdateSignal(unitToken, auraData)
 	local pandemicStartTime, pandemicEndTime = AuraContainerUtil.GetPandemicWindow(unitToken, auraData);
 	local pandemicUpdateSignal = self.pandemicUpdateSignal;
 
@@ -801,16 +835,20 @@ function CustomAuraButtonPrivateMixin:UpdatePandemicWindow(unitToken, auraData)
 		elseif timeNow < pandemicEndTime then
 			AuraButtonTimedSignalMap:SignalAt(pandemicUpdateSignal, pandemicEndTime);
 		else
-			AuraButtonTimedSignalMap:CancelSignal(pandemicUpdateSignal);
+			self:CancelPandemicUpdateSignal();
 		end
 	else
-		AuraButtonTimedSignalMap:CancelSignal(pandemicUpdateSignal);
+		self:CancelPandemicUpdateSignal();
 	end
+end
+
+function CustomAuraButtonPrivateMixin:CancelPandemicUpdateSignal()
+	AuraButtonTimedSignalMap:CancelSignal(self.pandemicUpdateSignal);
 end
 
 function CustomAuraButtonPrivateMixin:UpdatePandemicDisplay()
 	local unitToken, auraData = self:GetAuraInstance();
 
-	self:UpdatePandemicWindow(unitToken, auraData);
+	self:UpdatePandemicUpdateSignal(unitToken, auraData);
 	self:ApplyPandemicDisplay(unitToken, auraData, Enum.CustomAuraButtonUpdateMode.Update);
 end

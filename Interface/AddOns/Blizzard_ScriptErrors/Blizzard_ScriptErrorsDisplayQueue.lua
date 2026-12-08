@@ -69,9 +69,9 @@ local function DispatchDeferredErrors()
 	end
 end
 
-local eventFrame = CreateFrame("Frame");
+ScriptErrorsEventFrame = CreateFrame("Frame");
 
-eventFrame:SetScript("OnEvent", function(self, event, ...)
+ScriptErrorsEventFrame:SetScript("OnEvent", function(self, event, ...)
 	if event == "SCRIPT_ERROR" then
 		local errorType, message, stack, locals = ...;
 		if ShouldDeferDisplayUntilCombatEnds() then
@@ -90,7 +90,7 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
 	end
 end);
 
-eventFrame:RegisterEvent("SCRIPT_ERROR");
+ScriptErrorsEventFrame:RegisterEvent("SCRIPT_ERROR");
 
 -- Combat is impossible at glues, so don't register for combat events there in
 -- case registering events that cannot possibly fire ever becomes an error.
@@ -98,8 +98,8 @@ eventFrame:RegisterEvent("SCRIPT_ERROR");
 if not C_Glue.IsOnGlueScreen() then
 	-- Seed from the lockdown state so a UI reload during combat still defers.
 	playerInCombat = InCombatLockdown();
-	eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
-	eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
+	ScriptErrorsEventFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
+	ScriptErrorsEventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
 end
 
 -- Handlers are called as handler(errorType, message, stack, locals, count, time)

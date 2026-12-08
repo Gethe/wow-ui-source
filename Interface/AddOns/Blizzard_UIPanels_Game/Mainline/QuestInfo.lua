@@ -1273,11 +1273,21 @@ function QuestInfoRewardItemMixin:GetBestQuestRewardContextIcon()
 	return nil;
 end
 
+function QuestInfoRewardItemMixin:SetTooltipOwner()
+	if InputUtil.IsGamepadUIEnabled() then
+		GameTooltip:SetOwner(self, "ANCHOR_NONE");
+		GameTooltip:SetPoint("TOPLEFT", QuestFrame, "TOPRIGHT", 0, 0);
+	else
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	end
+end
+
 function QuestInfoRewardItemMixin:OnEnter()
 	if ( self:GetEffectiveAlpha() <= 0 ) then
 		return;
 	end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+
+	self:SetTooltipOwner();
 
 	local showCollectionText = false;
 
@@ -1313,7 +1323,9 @@ function QuestInfoRewardItemMixin:OnEnter()
 end
 
 function QuestInfoRewardItemMixin:OnLeave()
-	GameTooltip:Hide();
+	if GameTooltip:IsOwned(self) then
+		GameTooltip:Hide();
+	end
 	ResetCursor();
 end
 
@@ -1415,5 +1427,16 @@ end
 function QuestInfoRewardSpellCodeMixin:OnClick()
 	if IsModifiedClick("CHATLINK") then
 		ChatFrameUtil.InsertLink(C_Spell.GetSpellLink(self.rewardSpellID));
+	end
+end
+
+MapQuestInfoRewardItemMixin = {}
+
+function MapQuestInfoRewardItemMixin:SetTooltipOwner()
+	if InputUtil.IsGamepadUIEnabled() then
+		GameTooltip:SetOwner(self, "ANCHOR_NONE");
+		GameTooltip:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 0, 0);
+	else
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	end
 end

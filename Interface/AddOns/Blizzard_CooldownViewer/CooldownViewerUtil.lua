@@ -84,6 +84,17 @@ function CooldownViewerUtil.IsDisabledCategory(category)
 	return category == Enum.CooldownViewerCategory.HiddenSpell or category == Enum.CooldownViewerCategory.HiddenAura;
 end
 
+function CooldownViewerUtil.GetFirstItemInPool(itemPool, isValid)
+	local firstItem = nil;
+	for item in itemPool:EnumerateActive() do
+		if (not isValid or isValid(item)) and (firstItem == nil or item.layoutIndex < firstItem.layoutIndex) then
+			firstItem = item;
+		end
+	end
+
+	return firstItem;
+end
+
 function CooldownViewerUtil.AddSoundAlertRadio(alertData, createRadioCallback, isSelected, setSelected, useHighlightStyle)
 	local alertButton = createRadioCallback(alertData.text, isSelected, setSelected, alertData.soundEnum);
 

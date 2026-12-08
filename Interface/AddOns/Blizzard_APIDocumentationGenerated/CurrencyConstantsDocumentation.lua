@@ -190,10 +190,10 @@ local CurrencyConstants =
 			Fields =
 			{
 				{ Name = "IgnoreMaxQtyOnload", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 1 },
-				{ Name = "Reuse1", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 2 },
+				{ Name = "Deprecated1", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 2 },
 				{ Name = "InBackpack", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 4 },
 				{ Name = "UnusedInUI", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 8 },
-				{ Name = "Reuse2", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 16 },
+				{ Name = "Deprecated2", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 16 },
 			},
 		},
 		{

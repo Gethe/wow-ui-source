@@ -17,9 +17,9 @@ local AuctionHouseEnums =
 		{
 			Name = "AuctionHouseError",
 			Type = "Enumeration",
-			NumValues = 28,
+			NumValues = 29,
 			MinValue = 0,
-			MaxValue = 27,
+			MaxValue = 28,
 			Fields =
 			{
 				{ Name = "NotEnoughMoney", Type = "AuctionHouseError", EnumValue = 0 },
@@ -50,6 +50,7 @@ local AuctionHouseEnums =
 				{ Name = "ItemNotAvailable", Type = "AuctionHouseError", EnumValue = 25 },
 				{ Name = "ItemBoundToAccountUntilEquip", Type = "AuctionHouseError", EnumValue = 26 },
 				{ Name = "SelfFound", Type = "AuctionHouseError", EnumValue = 27 },
+				{ Name = "NotAuctionable", Type = "AuctionHouseError", EnumValue = 28 },
 			},
 		},
 		{

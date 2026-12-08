@@ -63,3 +63,7 @@ function WarbandSceneJounalMixin:SetJournalEntries(entries, retainCurrentPage)
 	local dataProvider = CreateDataProvider(journalData);
 	self.IconsFrame.Icons:SetDataProvider(dataProvider, retainCurrentPage);
 end
+
+function WarbandSceneCollection_WarbandScenesAvailable()
+	return C_WarbandScene.WarbandScenesAvailable();
+end

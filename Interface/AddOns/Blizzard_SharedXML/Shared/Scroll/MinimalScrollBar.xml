@@ -2,6 +2,7 @@
 	<Frame name="MinimalScrollBarStepperScripts" mixin="MinimalScrollBarStepperScriptsMixin" virtual="true">
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
 			<OnEnter method="OnEnter"/>
 			<OnLeave method="OnLeave"/>
 			<OnMouseDown method="OnMouseDown"/>
@@ -86,6 +87,7 @@
 						</Layers>
 						<Scripts>
 							<OnLoad method="OnLoad"/>
+							<OnShow method="OnShow"/>
 							<OnSizeChanged method="OnSizeChanged"/>
 							<OnEnter method="OnEnter"/>
 							<OnLeave method="OnLeave"/>

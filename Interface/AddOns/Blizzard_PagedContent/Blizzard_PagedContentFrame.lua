@@ -438,7 +438,7 @@ function PagedContentFrameBaseMixin:ProcessElement(splitData, elementData, eleme
 
 	local isFirstElementInGroup = isHeader or (not dataGroup.header and elementIndex == 1);
 	-- If this is the first elementData in a new group, on a view with other content, a spacer is needed to break up the groups
-	local needsGroupSpacer = splitData.totalSpacerSize > 0 and isFirstElementInGroup and #splitData.currentViewData > 0;
+	local needsGroupSpacer = self:WantsSpacerBetweenGroups() and splitData.totalSpacerSize > 0 and isFirstElementInGroup and #splitData.currentViewData > 0;
 
 	-- Some layouts can conditionally skip checking an element for space fit, for example if there's still room in an existing grid row to fit the element
 	if self:WillElementUseTrackedViewSpace(splitData, elementData, elementTemplateInfo, needsGroupSpacer) then
@@ -492,6 +492,8 @@ end
 
 -- Display elements for current page based on pre-determined view buckets
 function PagedContentFrameBaseMixin:DisplayViewsForCurrentPage()
+	self:PreCurrentPageDisplay();
+
 	self.framePoolCollection:ReleaseAll();
 	self.frames = {};
 
@@ -571,6 +573,8 @@ function PagedContentFrameBaseMixin:DisplayViewsForCurrentPage()
 			end
 		end
 	end
+
+	self:PostCurrentPageDisplay();
 
 	self:TriggerEvent(PagedContentFrameBaseMixin.Event.OnUpdate);
 end
@@ -701,4 +705,20 @@ end
 function PagedContentFrameBaseMixin:ShouldContinueFiller(viewSpaceRemaining, totalSizeNeededForElement, splitData)
 	-- Optional
 	-- If populating filler template instances, is there space for more filler frames?
+end
+
+function PagedContentFrameBaseMixin:WantsSpacerBetweenGroups()
+	-- Optional
+	-- If populating grid views, should the views be separated with spacer?
+	return true;
+end
+
+function PagedContentFrameBaseMixin:PreCurrentPageDisplay()
+	-- Optional
+	-- Hook that runs before displaying the current page.
+end
+
+function PagedContentFrameBaseMixin:PostCurrentPageDisplay()
+	-- Optional
+	-- Hook that runs after displaying the current page.
 end

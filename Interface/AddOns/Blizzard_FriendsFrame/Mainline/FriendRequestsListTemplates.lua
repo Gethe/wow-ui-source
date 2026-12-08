@@ -223,7 +223,6 @@ FriendRequestsListSocialCardAcceptButtonMixin = CreateFromMixins(ButtonStateBeha
 function FriendRequestsListSocialCardAcceptButtonMixin:OnLoad()
 	self:OnLoad_UserScaledElement();
 
-	ButtonStateBehaviorMixin.OnLoad(self);
 	self:SetUpDisplacedRegions();
 end
 

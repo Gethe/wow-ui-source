@@ -216,7 +216,7 @@
 			<Layer level="ARTWORK">
 				<FontString parentKey="DyeRemoveWarning" inherits="GameFontHighlight">
 					<Anchors>
-						<Anchor point="BOTTOM" relativeKey="$parent.DyeCostContainer" relativePoint="TOP" x="0" y="10"/>
+						<Anchor point="BOTTOM" relativeKey="$parent.DyeCostContainer" relativePoint="TOP" x="0" y="3"/>
 					</Anchors>
 				</FontString>
 				<FontString parentKey="CurrentDyeIcons" inherits="GameFontNormal">

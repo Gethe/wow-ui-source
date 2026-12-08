@@ -265,30 +265,13 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 		return container:GetData();
 	end
 
-	local controlDropdownGroup = GamepadSharedUtility.CreatePromptedBindingFooter(UIParent or GlueParent, "GraphicsSettingsDropDownControl");
-	do
-		local function Increment()
-			local focusedSetting = SmartNavigation:GetCurrentButton();
-			focusedSetting.Control.IncrementButton:Click();
-		end
-
-		local function Decrement()
-			local focusedSetting = SmartNavigation:GetCurrentButton();
-			focusedSetting.Control.DecrementButton:Click();
-		end
-
-		local function OpenDropdown()
-			local focusedSetting = SmartNavigation:GetCurrentButton();
-			focusedSetting.Control.Dropdown:MouseDown();
-			focusedSetting.Control.Dropdown:MouseUp();
-		end
-
-		controlDropdownGroup:AddFunctionBinding(GAMEPAD_DPAD_LEFT, Decrement);
-		controlDropdownGroup:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, Increment);
-		controlDropdownGroup:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, OpenDropdown);
-		controlDropdownGroup:AddFunctionBinding(GAMEPAD_FACE_TOP, OpenDropdown);
-		controlDropdownGroup:Finalize();
-	end
+	local controlDropdownGroup = SettingsBindingGroupUtil.Create("GraphicsSettingsDropDownControl",
+	{
+		{GAMEPAD_DPAD_LEFT, "DecrementDropdown"},
+		{GAMEPAD_DPAD_RIGHT, "IncrementDropdown"},
+		{GAMEPAD_FACE_BOTTOM, "OpenDropdown"},
+		{GAMEPAD_FACE_TOP, "OpenDropdown"},
+	});
 
 	local function InitControlDropdown(containerFrame, setting, name, tooltip, options)
 		if not setting then
@@ -304,24 +287,19 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 
 		SmartNavigation_MarkFrameIgnored(control);
 		SmartNavigation_MarkFrameFocusable(containerFrame);
-		containerFrame.OnSmartNavSelect = GenerateClosure(controlDropdownGroup.ShowAndActivateBindings, controlDropdownGroup);
-		containerFrame.OnSmartNavDeselect = GenerateClosure(controlDropdownGroup.HideAndDeactivateBindings, controlDropdownGroup);
+		containerFrame.bindingGroup = controlDropdownGroup;
 
 		local smartNaCursorAnchor = CreateAnchor("RIGHT", containerFrame.Text, "LEFT");
 		SmartNavigation_SetCustomCursorAnchorPointForFrame(containerFrame, smartNaCursorAnchor);
 
-		local inserter = Settings.CreateDropdownOptionInserter(setting, options, {});
+		local inserter = Settings.CreateDropdownOptionInserter(setting, options);
 		local initTooltip = Settings.CreateOptionsInitTooltip(setting, name, tooltip, options);
 		Settings.InitDropdown(control.Dropdown, setting, inserter, initTooltip);
 
 		local tooltipFunc = GenerateClosure(Settings.InitTooltip, name, tooltip);
 		containerFrame:SetTooltipFunc(tooltipFunc);
 
-		local newTagShown = IsNewSettingInCurrentVersion(setting:GetVariable());
-		containerFrame.NewFeature:SetShown(newTagShown);
-		if newTagShown then
-			MarkNewSettingAsSeen(setting:GetVariable());
-		end
+		containerFrame:ApplyNewTagForVariable(setting:GetVariable());
 
 		local function OnSettingValueChanged(o, setting, value)
 			control.Dropdown:GenerateMenu();
@@ -330,22 +308,11 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 		self.cbrHandles:SetOnValueChangedCallback(setting:GetVariable(), OnSettingValueChanged);
 	end
 
-	local sliderBindingGroup = GamepadSharedUtility.CreatePromptedBindingFooter(UIParent or GlueParent, "GraphicsSettingsSliderControl");
-	do
-		local function Decrement()
-			local control = SmartNavigation:GetCurrentButton();
-			control.SliderWithSteppers.Back:Click();
-		end
-
-		local function Increment()
-			local control = SmartNavigation:GetCurrentButton();
-			control.SliderWithSteppers.Forward:Click();
-		end
-
-		sliderBindingGroup:AddFunctionBinding(GAMEPAD_DPAD_LEFT, Decrement);
-		sliderBindingGroup:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, Increment);
-		sliderBindingGroup:Finalize();
-	end
+	local sliderBindingGroup = SettingsBindingGroupUtil.Create("GraphicsSettingsSliderControl",
+	{
+		{GAMEPAD_DPAD_LEFT, "ClickSliderBack"},
+		{GAMEPAD_DPAD_RIGHT, "ClickSliderForward"},
+	});
 
 	local function InitControlSlider(containerFrame, setting, name, tooltip, options)
 		if not setting then
@@ -367,11 +334,7 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 		sliderWithSteppers.Slider:SetTooltipFunc(initTooltip);
 		containerFrame:SetTooltipFunc(initTooltip);
 
-		local newTagShown = IsNewSettingInCurrentVersion(setting:GetVariable());
-		containerFrame.NewFeature:SetShown(newTagShown);
-		if newTagShown then
-			MarkNewSettingAsSeen(setting:GetVariable());
-		end
+		containerFrame:ApplyNewTagForVariable(setting:GetVariable());
 
 		self.cbrHandles:RegisterCallback(sliderWithSteppers, MinimalSliderWithSteppersMixin.Event.OnValueChanged, OnSliderValueChanged);
 
@@ -386,8 +349,7 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 		SmartNavigation_MarkFrameFocusable(containerFrame);
 		SmartNavigation_SetCustomCursorAnchorPointForFrame(containerFrame, cursorAnchor);
 
-		containerFrame.OnSmartNavSelect = GenerateClosure(sliderBindingGroup.ShowAndActivateBindings, sliderBindingGroup);
-		containerFrame.OnSmartNavDeselect = GenerateClosure(sliderBindingGroup.HideAndDeactivateBindings, sliderBindingGroup);
+		containerFrame.bindingGroup = sliderBindingGroup;
 	end
 
 	local function InitControlCheckboxSlider(containerFrame, cbSetting, sliderSetting, cbName, cbTooltip, name, tooltip, options)
@@ -405,9 +367,9 @@ function SettingsAdvancedQualityControlsMixin:Init(settings, raid, cbrHandles)
 			containerFrame.SliderWithSteppers:SetEnabled(value);
 		end
 
-		local cbInitTooltip = GenerateClosure(Settings.InitTooltip, cbName, cbTooltip);
-		containerFrame.Checkbox:Init(cbSetting:GetValue(), cbInitTooltip);
-		containerFrame:SetTooltipFunc(cbInitTooltip);
+		local checkboxInitTooltip = GenerateClosure(Settings.InitTooltip, cbName, cbTooltip);
+		containerFrame.Checkbox:Init(cbSetting:GetValue(), checkboxInitTooltip);
+		containerFrame:SetTooltipFunc(checkboxInitTooltip);
 		containerFrame:SetCustomTooltipAnchoring(self.Checkbox, "ANCHOR_TOP", 0, 0);
 		self.cbrHandles:RegisterCallback(containerFrame.Checkbox, SettingsCheckboxMixin.Event.OnValueChanged, OnCheckboxValueChanged);
 	end
@@ -531,6 +493,8 @@ end
 SettingsAdvancedQualitySectionMixin = CreateFromMixins(SettingsExpandableSectionMixin);
 
 function SettingsAdvancedQualitySectionMixin:OnLoad()
+	SettingsRowMixin.OnLoad(self);
+
 	self.tabsGroup = CreateRadioButtonGroup();
 	self.tabsGroup:AddButtons({self.BaseTab, self.RaidTab});
 	self.tabsGroup:SelectAtIndex(1);
@@ -542,12 +506,12 @@ function SettingsAdvancedQualitySectionMixin:OnLoad()
 end
 
 function SettingsAdvancedQualitySectionMixin:Init(initializer)
+	SettingsRowMixin.Init(self, initializer);
+
 	local data = initializer.data;
 	local raid = data.raid;
 	local settings = data.settings;
 	local raidSettings = data.raidSettings;
-
-	self.cbrHandles = Settings.CreateCallbackHandleContainer();
 
 	self.BaseQualityControls:Init(settings, false, self.cbrHandles);
 	self.RaidQualityControls:Init(raidSettings, true, self.cbrHandles);
@@ -555,10 +519,6 @@ function SettingsAdvancedQualitySectionMixin:Init(initializer)
 	self.RaidQualityControls.GraphicsQuality.Checkbox:SetEnabled(not Kiosk.IsEnabled());
 
 	self:EvaluateVisibility(self.BaseTab);
-end
-
-function SettingsAdvancedQualitySectionMixin:Release(initializer)
-	self.cbrHandles:Unregister();
 end
 
 function SettingsAdvancedQualitySectionMixin:CalculateHeight()
@@ -576,13 +536,6 @@ function SettingsAdvancedQualitySectionMixin:EvaluateVisibility(tab)
 	self.RaidQualityControls:SetShown(tab == self.RaidTab);
 end
 
-function SettingsAdvancedQualitySectionMixin:NarrationGetIndexInfo()
-	-- ScrollBox assigns a NarrationGetIndexInfo closure in AssignAccessors if there isn't
-	-- a custom override already. Settings controls use custom index logic embedded in context
-	-- to get the ordering the way we want so no index info should be returned here.
-	return nil;
-end
-
 SettingsAdvancedControlNarrationMixin = CreateFromMixins(NarrationStaticDescriptionMixin);
 
 function SettingsAdvancedControlNarrationMixin:GetNarrationControlCount()
@@ -593,7 +546,7 @@ function SettingsAdvancedControlNarrationMixin:SetNarrationIndexInfo(groupName, 
 	self.settingsNarrationIndexString = groupName .. " " .. NARRATION_INDEX_INFO_FORMAT:format(startIndex, total);
 end
 
-SettingsAdvancedSliderMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin);
+SettingsAdvancedSliderMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin, SettingsNewTagFrameMixin, SettingsBindingGroupMixin);
 
 function SettingsAdvancedSliderMixin:OnLoad()
 	Mixin(self.SliderWithSteppers.Slider, DefaultTooltipMixin);
@@ -615,7 +568,7 @@ function SettingsAdvancedSliderMixin:OnLoad()
 	end;
 end
 
-SettingsAdvancedCheckboxSliderMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin);
+SettingsAdvancedCheckboxSliderMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin, SettingsNewTagFrameMixin, SettingsBindingGroupMixin);
 
 function SettingsAdvancedCheckboxSliderMixin:OnLoad()
 	Mixin(self.SliderWithSteppers.Slider, DefaultTooltipMixin);
@@ -666,7 +619,7 @@ function SettingsAdvancedCheckboxSliderMixin:SetNarrationIndexInfo(groupName, st
 	self.settingsSliderNarrationIndexString = groupName .. " " .. NARRATION_INDEX_INFO_FORMAT:format(startIndex + 1, total);
 end
 
-SettingsAdvancedDropdownMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin);
+SettingsAdvancedDropdownMixin = CreateFromMixins(DefaultTooltipMixin, SettingsAdvancedControlNarrationMixin, SettingsNewTagFrameMixin, SettingsBindingGroupMixin);
 
 function SettingsAdvancedDropdownMixin:OnLoad()
 	DefaultTooltipMixin.OnLoad(self);
@@ -1612,6 +1565,23 @@ local function Register()
 		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
 
 		Settings.CreateSlider(category, setting, options, OPTION_TOOLTIP_SHARPNESS);
+	end
+
+	if ALWAYS_SHARPEN then
+		local cvar = "ResampleAlwaysSharpen";			
+		local getValue, setValue, getDefaultValue = Settings.CreateCVarAccessorClosures(cvar, Settings.VarType.Boolean);
+		local setting = Settings.RegisterProxySetting(category, "PROXY_ALWAYS_SHARPEN",
+			Settings.VarType.Boolean, ALWAYS_SHARPEN, getDefaultValue(), getValue, setValue);
+		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected, Settings.CommitFlag.Apply);
+
+		local function GetOptions()
+			local container = Settings.CreateControlTextContainer();
+			AddValidatedCVarOption(container, cvar, 0, VIDEO_OPTIONS_DISABLED);
+			AddValidatedCVarOption(container, cvar, 1, VIDEO_OPTIONS_ENABLED);
+			return container:GetData();
+		end
+
+		Settings.CreateCheckboxWithOptions(category, setting, GetOptions, OPTION_TOOLTIP_ALWAYS_SHARPEN);
 	end
 
 	-- Contrast

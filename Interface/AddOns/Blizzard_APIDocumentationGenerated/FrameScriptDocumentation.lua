@@ -513,6 +513,24 @@ local FrameScript =
 			},
 		},
 		{
+			Name = "secureget",
+			Type = "Function",
+			SecureHooksAllowed = false,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Performs a raw lookup of a field in a Lua table, with a taint barrier. Taint from the field lookup does not propagate to the caller." },
+
+			Arguments =
+			{
+				{ Name = "table", Type = "table", Nilable = false, Documentation = { "The Lua table from which to retrieve the field." } },
+				{ Name = "key", Type = "any", Nilable = true, Documentation = { "The key of the field to retrieve." } },
+			},
+
+			Returns =
+			{
+				{ Name = "value", Type = "any", Nilable = true, Documentation = { "The value of the retrieved field." } },
+			},
+		},
+		{
 			Name = "SetErrorCallstackHeight",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

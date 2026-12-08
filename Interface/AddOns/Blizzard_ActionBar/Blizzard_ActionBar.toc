@@ -21,7 +21,7 @@ Shared\ActionButtonSpellAlerts.xml
 [Family]\MainMenuBar.xml [AllowLoadGameType classic]
 [Family]\AssistedCombatManager.lua [AllowLoadGameType mainline]
 Shared\ActionButton.lua
-[Family]\ActionButtonOverrides.lua [AllowLoadGameType mainline]
+[Family]\ActionButtonOverrides.lua [AllowLoadGameType classic, mainline]
 WoWHack\UltimateButtonDecoration.xml [AllowLoadGameType wowhack]
 WoWHack\ActionButtonOverrides.lua [AllowLoadGameType wowhack]
 [Game]\ActionButtonOverrides.lua [AllowLoadGameType plunderstorm]

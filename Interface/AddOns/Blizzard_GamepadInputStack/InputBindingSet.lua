@@ -54,6 +54,11 @@ function InputBindingSet:GetBinding(key)
 	return self.bindings[key];
 end
 
+--- @param binding GamepadInputStack.InputBinding
+function InputBindingSet:ContainsBinding(binding)
+	return self.bindings[binding.key] == binding;
+end
+
 --- @return string
 function InputBindingSet:ToString(stayOnTop)
 	local coreStr = self.isCoreSet and " (core)" or "";

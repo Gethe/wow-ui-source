@@ -39,8 +39,6 @@ function ExternalEventURLMinimapButtonMixin:ApplyEffectStyle()
 end
 
 function ExternalEventURLMinimapButtonMixin:OnLoad()
-	ButtonStateBehaviorMixin.OnLoad(self);
-
 	self:ApplyBorderStyle();
 	self:ApplyEffectStyle();
 
@@ -53,6 +51,8 @@ function ExternalEventURLMinimapButtonMixin:OnLoad()
 end
 
 function ExternalEventURLMinimapButtonMixin:OnShow()
+	ButtonStateBehaviorMixin.OnShow(self);
+
 	self:Refresh();
 end
 

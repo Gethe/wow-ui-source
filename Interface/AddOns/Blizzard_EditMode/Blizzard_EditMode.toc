@@ -9,6 +9,7 @@ Wrath\EditModePresetLayoutConstants.lua [AllowLoadGameType wrath, cata] [AllowLo
 [Family]\EditModePresetLayouts.lua [AllowLoadGameType standard, classic, camelot] [AllowLoadEnvironment Global]
 Shared\EditModePresetLayoutsManager.lua [AllowLoadEnvironment Global]
 Shared\EditModeSettingDisplayInfo.lua [AllowLoadEnvironment Global]
+[Game]\EditModeSettingDisplayInfoOverrides.lua [AllowLoadGameType camelot] [AllowLoadEnvironment Global]
 [Family]\EditModeUtil.lua [ExcludeLoadGameType camelot] [AllowLoadEnvironment Global]
 [Game]\EditModeUtil.lua [AllowLoadGameType camelot] [AllowLoadEnvironment Global]
 Shared\EditModeUtil.lua [AllowLoadEnvironment Global]
