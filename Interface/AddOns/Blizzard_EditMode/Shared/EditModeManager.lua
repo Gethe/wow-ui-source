@@ -507,13 +507,17 @@ end
 
 function EditModeManagerFrameMixin:GetNumRaidGroupsForcedShown()
 	if self:AreRaidFramesForcedShown() then
-		local viewRaidSize = self:GetSettingValue(Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid, Enum.EditModeUnitFrameSetting.ViewRaidSize);
+		local useRawValue = true;
+		local viewRaidSize = self:GetSettingValue(Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid,
+												  Enum.EditModeUnitFrameSetting.ViewRaidSize, useRawValue);
 		if viewRaidSize == Enum.ViewRaidSize.Ten then
 			return 2;
 		elseif viewRaidSize == Enum.ViewRaidSize.TwentyFive then
 			return 5;
 		elseif viewRaidSize == Enum.ViewRaidSize.Forty then
 			return 8;
+		elseif viewRaidSize == Enum.ViewRaidSize.Twenty then
+			return 4;
 		else
 			return 0;
 		end
@@ -524,13 +528,17 @@ end
 
 function EditModeManagerFrameMixin:GetNumRaidMembersForcedShown()
 	if self:AreRaidFramesForcedShown() then
-		local viewRaidSize = self:GetSettingValue(Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid, Enum.EditModeUnitFrameSetting.ViewRaidSize);
+		local useRawValue = true;
+		local viewRaidSize = self:GetSettingValue(Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid,
+												  Enum.EditModeUnitFrameSetting.ViewRaidSize, useRawValue);
 		if viewRaidSize == Enum.ViewRaidSize.Ten then
 			return 10;
 		elseif viewRaidSize == Enum.ViewRaidSize.TwentyFive then
 			return 25;
 		elseif viewRaidSize == Enum.ViewRaidSize.Forty then
 			return 40;
+		elseif viewRaidSize == Enum.ViewRaidSize.Twenty then
+			return 20;
 		else
 			return 0;
 		end

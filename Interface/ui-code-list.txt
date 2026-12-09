@@ -1545,6 +1545,7 @@ Interface\AddOns\Blizzard_DurabilityFrame\DurabilityFrame.xml
 Interface\AddOns\Blizzard_EditMode\Blizzard_EditMode.toc
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeManagerOverrides.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModePresetLayoutConstants.lua
+Interface\AddOns\Blizzard_EditMode\Camelot\EditModeSettingDisplayInfoOverrides.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeSystemTemplates.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeUtil.lua
 Interface\AddOns\Blizzard_EditMode\Cata\EditModeManagerOverrides.lua

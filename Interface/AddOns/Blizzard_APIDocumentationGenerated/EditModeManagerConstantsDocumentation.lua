@@ -1023,14 +1023,15 @@ local EditModeManagerConstants =
 		{
 			Name = "ViewRaidSize",
 			Type = "Enumeration",
-			NumValues = 3,
+			NumValues = 4,
 			MinValue = 0,
-			MaxValue = 2,
+			MaxValue = 3,
 			Fields =
 			{
 				{ Name = "Ten", Type = "ViewRaidSize", EnumValue = 0 },
 				{ Name = "TwentyFive", Type = "ViewRaidSize", EnumValue = 1 },
 				{ Name = "Forty", Type = "ViewRaidSize", EnumValue = 2 },
+				{ Name = "Twenty", Type = "ViewRaidSize", EnumValue = 3 },
 			},
 		},
 		{
