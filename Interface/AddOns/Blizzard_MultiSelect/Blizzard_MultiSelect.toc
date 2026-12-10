@@ -1,0 +1,9 @@
+## Title: Blizzard Multi Select
+## Author: Blizzard Entertainment
+## ShowInAddOnList: 0
+## LoadOnDemand: 0
+## DefaultState: enabled
+## AllowLoadGameType: standard
+
+Blizzard_MultiSelectFrame.lua
+Blizzard_MultiSelectFrame.xml

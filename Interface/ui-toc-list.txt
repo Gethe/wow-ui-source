@@ -215,6 +215,7 @@ Interface/AddOns/Blizzard_MirrorTimer/Blizzard_MirrorTimer.toc
 Interface/AddOns/Blizzard_MoneyFrame/Blizzard_MoneyFrame.toc
 Interface/AddOns/Blizzard_MoneyReceipt/Blizzard_MoneyReceipt.toc
 Interface/AddOns/Blizzard_MovePad/Blizzard_MovePad.toc
+Interface/AddOns/Blizzard_MultiSelect/Blizzard_MultiSelect.toc
 Interface/AddOns/Blizzard_NamePlates/Blizzard_NamePlates.toc
 Interface/AddOns/Blizzard_Narration/Blizzard_Narration.toc
 Interface/AddOns/Blizzard_NewPlayerExperience/Blizzard_NewPlayerExperience.toc

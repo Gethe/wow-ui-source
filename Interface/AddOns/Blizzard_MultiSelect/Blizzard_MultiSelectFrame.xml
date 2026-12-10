@@ -1,0 +1,45 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Frame name="MultiSelectFrameTemplate" mixin="MultiSelectFrameMixin" setAllPoints="true" enableKeyboard="true" propagateKeyboardInput="true" virtual="true">
+		<Frames>
+			<Frame parentKey="SelectionArea" inherits="AnimateWhileShownTemplate">
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="BaseLine" setAllPoints="true" alpha="0.8" atlas="housing-multiselect-fx-line">
+						</Texture>
+					</Layer>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Swirl" alphaMode="ADD" atlas="housing-multiselect-fx-highlightcircle">
+							<Anchors>
+								<Anchor point="CENTER" x="0" y="0"/>
+							</Anchors>
+						</Texture>
+						<MaskTexture parentKey="SwirlMask" atlas="housing-multiselect-fx-mask" vWrapMode="CLAMPTOBLACKADDITIVE" hWrapMode="CLAMPTOBLACKADDITIVE">
+							<MaskedTextures>
+								<MaskedTexture childKey="Swirl"/>
+							</MaskedTextures>
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.BaseLine"/>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.BaseLine"/>
+							</Anchors>
+						</MaskTexture>
+					</Layer>
+				</Layers>
+				<Animations>
+					<AnimationGroup looping="REPEAT" >
+						<Rotation childKey="Swirl" duration="15" order="1" degrees="-360">
+							<Origin point="CENTER"/>
+						</Rotation>
+					</AnimationGroup>
+				</Animations>
+			</Frame>
+			<Button parentKey="DragUnderlay" frameStrata="HIGH" registerForClicks="LeftButtonDown,LeftButtonUp" passThroughButtons="RightButton" propagateMouseInput="Both" setAllPoints="true">
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>
