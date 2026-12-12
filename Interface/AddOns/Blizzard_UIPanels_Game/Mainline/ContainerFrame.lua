@@ -1000,6 +1000,11 @@ do
 	end
 
 	local function SortItems(item1, item2)
+		local extended1, extended2 = item1:IsExtended(), item2:IsExtended();
+		if extended1 ~= extended2 then
+			return extended2; -- extended slots should come after non-extended slots
+		end
+
 		local bag1, bag2 = GetSortBagID(item1), GetSortBagID(item2);
 		if bag1 ~= bag2 then
 			return bag1 > bag2;
@@ -2736,15 +2741,10 @@ end
 
 do
 	local function FindTargetExtendedItemButton(container)
-		local isCombined = ContainerFrameSettingsManager:IsUsingCombinedBags();
 		local lastExtendedItemButton;
 		for i, itemButton in container:EnumerateValidItems() do
 			if itemButton:IsExtended() then
 				lastExtendedItemButton = itemButton;
-
-				if isCombined then
-					return lastExtendedItemButton;
-				end
 			end
 		end
 
