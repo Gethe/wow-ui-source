@@ -1,6 +1,9 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	
 	<Button name="AuctionHouseItemListLineTemplate" mixin="AuctionHouseItemListLineMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_ItemListLine" type="string"/>
+		</KeyValues>
 		<Size x="0" y="20"/>
 		<Anchors>
 			<Anchor point="LEFT"/>

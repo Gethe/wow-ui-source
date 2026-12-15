@@ -144,6 +144,7 @@ VASCharacterSelectBlockBase = {
 };
 
 function VASCharacterSelectBlockBase:Initialize(results, wasFromRewind)
+	self.previousCharacterID = wasFromRewind and self.results and self.results.characterID;
 	self.results = nil;
 	self:SetResultsShown(false);
 
@@ -185,6 +186,20 @@ function VASCharacterSelectBlockBase:ShowCharacterSelector(fromInitialize)
 	CharacterServicesCharacterSelector:Show();
 	local canShowArrow = not fromInitialize;
 	CharacterServicesCharacterSelector:UpdateDisplay(self, canShowArrow);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		-- Focus the character chosen before rewinding, otherwise the first visible one. Collapsed groups hide their characters.
+		local focusCharacter;
+		CharacterSelectListUtil.ForEachCharacterDo(function(frame)
+			if frame:IsVisible() and (not focusCharacter or frame.characterID == self.previousCharacterID) then
+				focusCharacter = frame;
+			end
+		end);
+
+		if focusCharacter then
+			SmartNavigation:SelectButton(focusCharacter);
+		end
+	end
 end
 
 function VASCharacterSelectBlockBase:OnHide()

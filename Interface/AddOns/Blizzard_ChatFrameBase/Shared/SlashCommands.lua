@@ -170,6 +170,8 @@ SLASH_COMMAND = {
 	COOLDOWN_MANAGER = "COOLDOWNMANAGER",
 	CLICK_CASTING = "CLICKCASTING",
 	MAPPIN = "MAPPIN",
+	STREAMING = "STREAMING",
+	STREAMANON = "STREAMANON",
 };
 
 SLASH_COMMAND_CATEGORY = {
@@ -706,7 +708,7 @@ SlashCommandUtil.CheckAddSecureSlashCommand(SLASH_COMMAND.PET_DEFENSIVEASSIST, S
 end);
 
 SlashCommandUtil.CheckAddSecureSlashCommand(SLASH_COMMAND.PET_AGGRESSIVE, SLASH_COMMAND_CATEGORY.PET_COMMAND, function(msg)
-	if ( SecureCmdOptionParse(msg) ) then
+	if ( C_PetInfo.IsPetAggressiveAvailable() and SecureCmdOptionParse(msg) ) then
 		PetAggressiveMode();
 	end
 end);

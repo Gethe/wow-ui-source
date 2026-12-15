@@ -279,9 +279,7 @@ PanelTopTabButtonMixin = {};
 local TOP_TAB_HEIGHT_PERCENT = 0.75;
 local TOP_TAB_BOTTOM_TEX_COORD = 1 - TOP_TAB_HEIGHT_PERCENT;
 
-function PanelTopTabButtonMixin:OnLoad()
-	PanelTabButtonMixin.OnLoad(self);
-
+function PanelTopTabButtonMixin:InitializeTopTab()
 	for _, tabTexture in ipairs(self.TabTextures) do
 		tabTexture:SetTexCoord(0, 1, 1, TOP_TAB_BOTTOM_TEX_COORD);
 		tabTexture:SetHeight(tabTexture:GetHeight() * TOP_TAB_HEIGHT_PERCENT);
@@ -298,6 +296,11 @@ function PanelTopTabButtonMixin:OnLoad()
 	self.RightActive:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 8, 0);
 
 	self.isTopTab = true;
+end
+
+function PanelTopTabButtonMixin:OnLoad()
+	PanelTabButtonMixin.OnLoad(self);
+	self:InitializeTopTab();
 end
 
 -- functions to manage tab interfaces where only one tab of a group may be selected

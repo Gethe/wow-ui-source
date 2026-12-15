@@ -57,6 +57,24 @@ do
 		return focus and focus.HandlesGlobalMouseEvent and focus:HandlesGlobalMouseEvent(buttonName, event);
 	end
 
+	-- A frame can ask to handle the event for the frames inside of it, so that it does not have to be given the handler
+	-- for each of its children. Other frames only handle clicks on themselves, as their children can be controls that
+	-- are expected to close the menu.
+	local function AncestryHandlesGlobalMouseEvent(focus, buttonName)
+		if HandlesGlobalMouseEvent(focus, buttonName) then
+			return true;
+		end
+
+		local currentFrame = focus and focus:GetParent();
+		while currentFrame do
+			if currentFrame.handlesGlobalMouseEventInDescendants and HandlesGlobalMouseEvent(currentFrame, buttonName) then
+				return true;
+			end
+			currentFrame = currentFrame:GetParent();
+		end
+		return false;
+	end
+
 	EventRegistry:RegisterFrameEventAndCallback(event, function(buttonID, buttonName)
 		local manager = Menu.GetManager();
 		if not manager then
@@ -65,7 +83,7 @@ do
 
 		-- Only interested in the top focus.
 		local foci = GetMouseFoci();
-		if not HandlesGlobalMouseEvent(foci[1], buttonName) then
+		if not AncestryHandlesGlobalMouseEvent(foci[1], buttonName) then
 			manager:HandleGlobalMouseEvent(buttonName, event);
 		end
 	end);

@@ -571,6 +571,64 @@ function AuctionHouseTableCellAllAuctionsBidMixin:ShowTooltip(tooltip)
 	end
 end
 
+local AuctionHouseBidderTooltip = CreateFrame("GameTooltip", "AuctionHouseBidderTooltip", UIParent, "GameTooltipTemplate");
+
+local function GetAuctionHouseBidderTooltipAnchor()
+	local anchorTooltip = GameTooltip;
+	local rightmost = GameTooltip:GetRight() or 0;
+
+	-- Item comparison tooltips may already be displayed beside GameTooltip.
+	-- Anchor after the rightmost visible tooltip to avoid overlapping them.
+	for _, shoppingTooltip in ipairs(GameTooltip.shoppingTooltips) do
+		if shoppingTooltip:IsShown() then
+			local right = shoppingTooltip:GetRight();
+
+			if right and right > rightmost then
+				rightmost = right;
+				anchorTooltip = shoppingTooltip;
+			end
+		end
+	end
+
+	return anchorTooltip;
+end
+
+function AuctionHouseTableCellAllAuctionsBidMixin:ShowGamepadTooltip()
+	self:UpdateBidder();
+
+	local bidder = self.rowData.bidder;
+	if not bidder then
+		return;
+	end
+
+	local tooltip = AuctionHouseBidderTooltip;
+
+	tooltip:SetOwner(self, "ANCHOR_NONE");
+	tooltip:ClearLines();
+
+	local wrap = true;
+	if self.rowData.status == Enum.AuctionStatus.Sold then
+		GameTooltip_AddNormalLine(tooltip, AUCTION_HOUSE_BUYER_FORMAT:format(bidder), wrap);
+	else
+		GameTooltip_AddNormalLine(tooltip, AUCTION_HOUSE_HIGH_BIDDER_FORMAT:format(bidder), wrap);
+	end
+
+	local anchorTooltip = GetAuctionHouseBidderTooltipAnchor();
+	tooltip:SetPoint("TOPLEFT", anchorTooltip, "TOPRIGHT", 0, 0);
+	tooltip:Show();
+end
+
+function AuctionHouseTableCellAllAuctionsBidMixin:OnLineEnter()
+	if InputUtil.IsGamepadUIEnabled() then
+		self:ShowGamepadTooltip();
+	end
+end
+
+function AuctionHouseTableCellAllAuctionsBidMixin:OnLineLeave()
+	AuctionHouseBidderTooltip:Hide();
+	AuctionHouseBidderTooltip:ClearAllPoints();
+	AuctionHouseBidderTooltip:SetOwner(UIParent, "ANCHOR_NONE");
+end
 
 AuctionHouseTableCellAuctionsBuyoutMixin = CreateFromMixins(AuctionHouseTableCellAllAuctionsPriceMixin, AuctionHouseTableCellAuctionsPriceMixin, AuctionHouseTableCellBuyoutMixin);
 

@@ -67,6 +67,16 @@
 					<OnClick method="OnClick"/>
 				</Scripts>
 			</Button>
+			<Frame parentKey="QuantityInputIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_DPAD_VERTICAL" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="22" y="22"/>
+				<Anchors>
+					<Anchor point="LEFT" relativePoint="LEFT" x="-3" y="0"/>
+				</Anchors>
+			</Frame>
 		</Frames>
 	</Frame>
 
@@ -100,6 +110,16 @@
 					<OnEnter method="OnEnter"/>
 					<OnLeave method="OnLeave"/>
 				</Scripts>
+			</Frame>
+			<Frame parentKey="QuantityInputIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_DPAD_VERTICAL" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="22" y="22"/>
+				<Anchors>
+					<Anchor point="LEFT" relativePoint="LEFT" x="-3" y="0"/>
+				</Anchors>
 			</Frame>
 		</Frames>
 		<Layers>
@@ -206,6 +226,7 @@
 		</Layers>
 		<Frames>
 			<Button parentKey="Overlay" inherits="AuctionHouseSellFrameOverlayTemplate" setAllPoints="true"/>
+			<Frame parentKey="GamepadInset" inherits="AuctionHouseGamepadInsetTemplate" hidden="true"/>
 			<Button parentKey="ItemDisplay" inherits="AuctionHouseInteractableItemDisplayTemplate" mixin="AuctionHouseSellFrameItemDisplayMixin" frameLevel="350">
 				<Size x="342" y="72"/>
 				<KeyValues>

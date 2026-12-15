@@ -175,7 +175,9 @@ function AuctionHouseUtil.ConvertCategoryToSearchContext(selectedCategoryIndex)
 	end
 
 	local categoryName = AuctionCategories[selectedCategoryIndex].name;
-	if categoryName == AUCTION_CATEGORY_WEAPONS then
+	if categoryName == FAVORITES then
+		return AuctionHouseSearchContext.AllFavorites;
+	elseif categoryName == AUCTION_CATEGORY_WEAPONS then
 		return AuctionHouseSearchContext.BrowseWeapons;
 	elseif categoryName == AUCTION_CATEGORY_ARMOR then
 		return AuctionHouseSearchContext.BrowseArmor;

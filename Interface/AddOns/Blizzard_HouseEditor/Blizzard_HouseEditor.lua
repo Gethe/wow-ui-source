@@ -35,6 +35,9 @@ function HouseEditorFrameMixin:OnLoad()
 	FrameUtil.RegisterFrameForEvents(self, HouseEditorFrameLifetimeEvents);
 	EventRegistry:RegisterCallback("HouseEditor.HouseStorageSetShown", self.HouseStorageSetShown, self);
 
+	for _, modeFrame in ipairs(self.ModeFrames) do
+		modeFrame:SetEditorContainer(self);
+	end
 end
 
 function HouseEditorFrameMixin:ShowAfterCheckout()

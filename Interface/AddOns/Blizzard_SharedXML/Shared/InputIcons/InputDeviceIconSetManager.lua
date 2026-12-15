@@ -14,6 +14,7 @@ function InputDeviceIconSetManager:Init()
 	InputUtil.RegisterInterfaceTransitionCallback(GenerateClosure(self.UpdateActiveInputDeviceIconSet, self));
 	InputUtil.RegisterGamepadDeviceConnectedCallback(GenerateClosure(self.OnGamepadDeviceConnected, self));
 	CVarCallbackRegistry:RegisterCallback("GamePadSingleActiveID", self.OnGamepadDeviceConnected, self);
+	CVarCallbackRegistry:RegisterCallback("GamePadTouchCursorEnable", self.OnTouchPadCvarChanged, self);
 
 	local interfaceStyle = InputUtil.GetCurrentInterfaceStyle();
 	self:UpdateActiveInputDeviceIconSet(interfaceStyle);
@@ -49,6 +50,12 @@ function InputDeviceIconSetManager:OnGamepadDeviceConnected()
 			self:TriggerEvent(ACTIVE_INPUT_DEVICE_ICON_SET_UPDATED_EVENT);
 		end
 	end
+end
+
+function InputDeviceIconSetManager:OnTouchPadCvarChanged()
+	InputDeviceIconSet_Shapes_SetBackIcons();
+
+	self:TriggerEvent(ACTIVE_INPUT_DEVICE_ICON_SET_UPDATED_EVENT);
 end
 
 function InputDeviceIconSetManager:RegisterActiveInputDeviceIconSetUpdatedCallback(callback, owner, ...)

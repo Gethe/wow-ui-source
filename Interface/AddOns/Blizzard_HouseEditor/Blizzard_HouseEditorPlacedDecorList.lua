@@ -136,10 +136,10 @@ end
 
 function HouseEditorPlacedDecorListMixin:OnEvent(event, ...)
 	if event == "HOUSING_DECOR_PLACE_SUCCESS" then
-		local decorGUID, size, isNew = ...;
-		if isNew then
+		local placementInfo = ...;
+		if placementInfo.isNew then
 			-- Entirely new decor being placed
-			self:OnEntryAdded(decorGUID);
+			self:OnEntryAdded(placementInfo.decorGUID);
 		end
 	elseif event == "HOUSING_DECOR_REMOVED" then
 		local decorGUID = ...;

@@ -689,10 +689,14 @@ end
 function GuildBankFrameMixin:SetUpGamepad()
 	self.bankBindings = {};
 
-	self.bankBindings.dropdownIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:TrySelectButton(self.tabDropdown); end, nil);
+	self.bankBindings.dropdownIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function()
+		SmartNavigation:SelectButton(self.tabDropdown);
+	end, nil);
 	self.bankBindings.dropdownIcon:SetCustomPromptFrame(self.dropdownIcon);
 
-	self.bankBindings.searchIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function() SmartNavigation:TrySelectButton(GuildItemSearchBox); end, nil);
+	self.bankBindings.searchIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function()
+		SmartNavigation:SelectButton(GuildItemSearchBox);
+	end, nil);
 	self.bankBindings.searchIcon:SetCustomPromptFrame(self.searchIcon);
 
 	self.bankBindings.pickUp = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, GenerateFlatClosure(SmartNavigation.Click, SmartNavigation), ACTION_LABEL_SELECT);

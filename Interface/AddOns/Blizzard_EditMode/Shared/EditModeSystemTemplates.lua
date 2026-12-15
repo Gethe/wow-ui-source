@@ -2159,8 +2159,22 @@ function EditModeCastBarSystemMixin:ApplySystemAnchor()
 	else
 		PlayerFrame_DetachCastBar();
 		EditModeSystemMixin.ApplySystemAnchor(self);
+		self:AnchorToManagedFrameContainerWhileHidden();
 	end
 	self:UpdateSystemSettingBarSize();
+end
+
+function EditModeCastBarSystemMixin:AnchorToManagedFrameContainerWhileHidden()
+	local frameContainer = self:GetManagedFrameContainer();
+	local isWaitingForContainerToAnchorUs = frameContainer and self:IsInDefaultPosition() and not self:IsShown();
+	if not isWaitingForContainerToAnchorUs then
+		return;
+	end
+
+	-- The frame container only anchors us while we're showing, so before our first cast we aren't anchored to it yet.
+	-- Let's use the anchor it WOULD give us even while we're hidden, because other elements (like the vehicle cast bar) may be anchored to us.
+	self:ClearAllPoints();
+	self:SetPoint("TOP", frameContainer, "TOP", 0, 0);
 end
 
 function EditModeCastBarSystemMixin:ResetToDefaultPosition()
@@ -2333,7 +2347,7 @@ end
 
 function EditModeAuraFrameSystemMixin:UpdateSystemSettingOrientation(entireSystemUpdate)
 	local isHorizontal = self:DoesSettingValueEqual(Enum.EditModeAuraFrameSetting.Orientation, Enum.AuraFrameOrientation.Horizontal);
-	self.AuraContainer.isHorizontal = isHorizontal;
+	self.AuraContainer:SetIsHorizontal(isHorizontal);
 
 	-- If this is for an entire system update then no need to update icon wrap or direction
 	if entireSystemUpdate then
@@ -2391,15 +2405,15 @@ function EditModeAuraFrameSystemMixin:UpdateSystemSettingIconWrap()
 
 	if self:DoesSettingValueEqual(Enum.EditModeAuraFrameSetting.Orientation, Enum.AuraFrameOrientation.Horizontal) then
 		if iconWrap == Enum.AuraFrameIconWrap.Down then
-			self.AuraContainer.addIconsToTop = false;
+			self.AuraContainer:SetAddIconsToTop(false);
 		else -- Up
-			self.AuraContainer.addIconsToTop = true;
+			self.AuraContainer:SetAddIconsToTop(true);
 		end
 	else -- Vertical Orientation
 		if iconWrap == Enum.AuraFrameIconWrap.Left then
-			self.AuraContainer.addIconsToRight = false;
+			self.AuraContainer:SetAddIconsToRight(false);
 		else -- Right
-			self.AuraContainer.addIconsToRight = true;
+			self.AuraContainer:SetAddIconsToRight(true);
 		end
 	end
 end
@@ -2409,30 +2423,32 @@ function EditModeAuraFrameSystemMixin:UpdateSystemSettingIconDirection()
 
 	if self:DoesSettingValueEqual(Enum.EditModeAuraFrameSetting.Orientation, Enum.AuraFrameOrientation.Horizontal) then
 		if iconDirection == Enum.AuraFrameIconDirection.Left then
-			self.AuraContainer.addIconsToRight = false;
+			self.AuraContainer:SetAddIconsToRight(false);
 		else -- Right
-			self.AuraContainer.addIconsToRight = true;
+			self.AuraContainer:SetAddIconsToRight(true);
 		end
 	else -- Vertical orientation
 		if iconDirection == Enum.AuraFrameIconDirection.Down then
-			self.AuraContainer.addIconsToTop = false;
+			self.AuraContainer:SetAddIconsToTop(false);
 		else -- Up
-			self.AuraContainer.addIconsToTop = true;
+			self.AuraContainer:SetAddIconsToTop(true);
 		end
 	end
 end
 
 function EditModeAuraFrameSystemMixin:UpdateSystemSettingIconLimit()
-	self.AuraContainer.iconStride = self:GetSettingValue(self:GetIconLimitSettingEnum());
+	local iconLimit = self:GetSettingValue(self:GetIconLimitSettingEnum());
+	self.AuraContainer:SetIconStride(iconLimit);
 end
 
 function EditModeAuraFrameSystemMixin:UpdateSystemSettingIconSize()
 	local iconSize = self:GetSettingValue(Enum.EditModeAuraFrameSetting.IconSize);
-	self.AuraContainer.iconScale = iconSize / 100;
+	self.AuraContainer:SetIconScale(iconSize / 100);
 end
 
 function EditModeAuraFrameSystemMixin:UpdateSystemSettingIconPadding()
-	self.AuraContainer.iconPadding = self:GetSettingValue(Enum.EditModeAuraFrameSetting.IconPadding);
+	local iconPadding = self:GetSettingValue(Enum.EditModeAuraFrameSetting.IconPadding);
+	self.AuraContainer:SetIconPadding(iconPadding);
 end
 
 function EditModeAuraFrameSystemMixin:UpdateSystemSettingVisibleSetting()

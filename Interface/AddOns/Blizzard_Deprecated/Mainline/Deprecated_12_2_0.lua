@@ -13,3 +13,5 @@ C_HousingBasicMode.SetGridVisible = C_HousingDecor.SetGridEnabled;
 
 C_HousingExpertMode.IsGridVisible = C_HousingDecor.IsGridEnabled;
 C_HousingExpertMode.SetGridVisible = C_HousingDecor.SetGridEnabled;
+
+PetDefensiveMode = PetDefensiveAssistMode;

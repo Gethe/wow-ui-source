@@ -44,6 +44,16 @@
 					<KeyValue key="labelText" value="AUCTION_HOUSE_QUANTITY_LABEL" type="global"/>
 				</KeyValues>
 			</Frame>
+			<Frame parentKey="QuantityInputIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_DPAD_VERTICAL" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="22" y="22"/>
+				<Anchors>
+					<Anchor point="LEFT" relativePoint="LEFT" x="-3" y="0"/>
+				</Anchors>
+			</Frame>
 			<Frame parentKey="UnitPrice" inherits="AuctionHouseAlignedPriceDisplayTemplate">
 				<KeyValues>
 					<KeyValue key="layoutIndex" value="30" type="number"/>

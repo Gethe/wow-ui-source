@@ -43,6 +43,10 @@ function HouseEditorLayoutModeMixin:OnLoad()
 	end);
 end
 
+function HouseEditorLayoutModeMixin:SetEditorContainer(editorContainer)
+	self.editorContainer = editorContainer;
+end
+
 function HouseEditorLayoutModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_LAYOUT_PIN_FRAME_ADDED" then
 		local pinFrame = ...;
@@ -55,7 +59,7 @@ function HouseEditorLayoutModeMixin:OnEvent(event, ...)
 	elseif event == "HOUSING_LAYOUT_DOOR_SELECTION_CHANGED" then
 		local hasSelection = ...;
 		if hasSelection then
-			self:GetParent():TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Storage);
+			self.editorContainer:TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Storage);
 		end
 		self:UpdateShownInstructions();
 	elseif event == "GLOBAL_MOUSE_UP" or event == "GLOBAL_MOUSE_DOWN" then
@@ -82,7 +86,7 @@ function HouseEditorLayoutModeMixin:OnEvent(event, ...)
 		if anySelected then
 			-- On selecting a floorplan, ensure the Storage UI is open to the proper tab
 			local tabEnum = blueprintCode and HousingFramesUtil.HouseChestTabs.Blueprints or HousingFramesUtil.HouseChestTabs.Storage;
-			self:GetParent():TryShowHouseStorageTab(tabEnum);
+			self.editorContainer:TryShowHouseStorageTab(tabEnum);
 		end
 		self:UpdateShownInstructions();
 	elseif event == "HOUSING_LAYOUT_ROOM_SELECTION_CHANGED" then
@@ -124,14 +128,14 @@ function HouseEditorLayoutModeMixin:OnShow()
 	self:UpdateFloorInstructions();
 	self:UpdateKeybinds();
 	FrameUtil.RegisterFrameForEvents(self, HouseEditorLayoutModeShownEvents);
-	self:GetParent():ShowHouseStorage();
+	self.editorContainer:ShowHouseStorage();
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorLayoutMode);
 	PlaySound(SOUNDKIT.HOUSING_ENTER_LAYOUT_MODE);
 
 	if C_HousingLayout.HasSelectedBlueprintFloorplan() then
-		self:GetParent():TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Blueprints);
+		self.editorContainer:TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Blueprints);
 	elseif C_HousingLayout.HasSelectedDoor() or C_HousingLayout.HasSelectedFloorplan() then
-		self:GetParent():TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Storage);
+		self.editorContainer:TryShowHouseStorageTab(HousingFramesUtil.HouseChestTabs.Storage);
 	end
 end
 

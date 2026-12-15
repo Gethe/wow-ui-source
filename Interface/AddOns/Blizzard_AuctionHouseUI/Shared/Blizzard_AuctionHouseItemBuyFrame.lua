@@ -9,6 +9,7 @@ local AUCTION_HOUSE_ITEM_BUY_FRAME_EVENTS = {
 	"ITEM_SEARCH_RESULTS_ADDED",
 	"BIDS_UPDATED",
 	"AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
+	"AUCTION_HOUSE_FAVORITES_UPDATED",
 };
 
 function AuctionHouseItemBuyFrameMixin:OnLoad()
@@ -77,6 +78,8 @@ function AuctionHouseItemBuyFrameMixin:OnEvent(event, ...)
 		self.ItemList:DirtyScrollFrame();
 	elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
 		self.ItemList:UpdateRefreshFrame();
+	elseif event == "AUCTION_HOUSE_FAVORITES_UPDATED" then
+		self.ItemDisplay.FavoriteButton:UpdateFavoriteState();
 	end
 end
 

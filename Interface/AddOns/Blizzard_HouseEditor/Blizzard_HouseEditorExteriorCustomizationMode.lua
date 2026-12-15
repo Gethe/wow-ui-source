@@ -28,6 +28,10 @@ function HouseEditorExteriorCustomizationModeMixin:OnLoad()
 	self.fixturePointPool = CreateFramePool("BUTTON", self, "HousingExteriorFixturePointTemplate", HousingExteriorFixturePointMixin.Reset);
 end
 
+function HouseEditorExteriorCustomizationModeMixin:SetEditorContainer(editorContainer)
+	self.editorContainer = editorContainer;
+end
+
 function HouseEditorExteriorCustomizationModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_SET_FIXTURE_RESPONSE" then
 		local result = ...;

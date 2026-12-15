@@ -213,6 +213,11 @@ function CharacterSelectListCharacterMixin:OnEnter()
 end
 
 function CharacterSelectListCharacterMixin:OnSmartNavSelect()
+	-- Character services flows pick the character on click, so focusing one must not select it.
+	if CharacterServicesCharacterSelector:IsActive() then
+		return;
+	end
+
 	CharacterSelectUtil.SelectAtIndex(self:GetCharacterIndex());
 end
 
@@ -1146,6 +1151,10 @@ end
 
 CharacterSelectSelfFoundIconMixin = {};
 
+function CharacterSelectSelfFoundIconMixin:OnLoad()
+	-- Overridden in Camelot, the only game with the self-found icon art.
+end
+
 function CharacterSelectSelfFoundIconMixin:OnEnter()
 	GlueTooltip:SetOwner(self, "ANCHOR_LEFT", 0, 0);
 	local wrap = true;
@@ -1255,7 +1264,7 @@ function CharacterSelectListNotificationButtonMixin:UpdateNotificationType()
 	local selfFoundIcon = self:GetParent().selfFoundIcon;
 	if selfFoundIcon then
 		selfFoundIcon:ClearAllPoints();
-		selfFoundIcon:SetPoint("TOPLEFT", -18, currentNotificationType and -40 or -8);
+		selfFoundIcon:SetPoint("TOPLEFT", -22, currentNotificationType and -42 or -4);
 	end
 end
 

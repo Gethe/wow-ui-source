@@ -1,0 +1,4 @@
+## Title: Blizzard Fuzzy Search
+## AllowLoad: both
+## DefaultState: enabled
+Blizzard_FuzzySearch.lua

@@ -90,6 +90,9 @@ local vasErrorData = {
 	[Enum.VasTransactionPurchaseResult.ProxyCharacterTransferredNoBoostInProgress] = {
 		msg = BLIZZARD_STORE_VAS_ERROR_LOCKED_FOR_VAS,
 	},
+	[Enum.VasTransactionPurchaseResult.ProxyRestrictedFactionBalance] = {
+		msg = BLIZZARD_STORE_VAS_ERROR_FACTION_BALANCE,
+	},
 	[Enum.VasTransactionPurchaseResult.DbRealmNotEligible] = {
 		msg = BLIZZARD_STORE_VAS_ERROR_REALM_NOT_ELIGIBLE,
 	},

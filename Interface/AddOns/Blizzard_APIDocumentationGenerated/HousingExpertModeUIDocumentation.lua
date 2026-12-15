@@ -227,6 +227,7 @@ local HousingExpertModeUI =
 			{
 				{ Name = "hasSelectedTarget", Type = "bool", Nilable = false },
 				{ Name = "targetType", Type = "HousingExpertModeTargetType", Nilable = false },
+				{ Name = "isMultiselect", Type = "bool", Nilable = false },
 			},
 		},
 	},

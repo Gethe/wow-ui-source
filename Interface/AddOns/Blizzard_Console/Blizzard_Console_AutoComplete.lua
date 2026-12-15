@@ -371,14 +371,14 @@ function DeveloperConsoleAutoCompleteMixin:StepAutoCompleteSearchCoroutine(searc
 	local lowerSearchText = searchText:lower();
 	for i, commandInfo in ipairs(consoleCommands) do
 		self:CheckYield();
-		commandInfo.score = CommandLineUtil.ScoreStrings(lowerSearchText, commandInfo.command:lower());
+		commandInfo.score = FuzzySearch.ScoreStrings(lowerSearchText, commandInfo.command:lower());
 	end
 
 	for i, commandInfo in ipairs(consoleCommands) do
 		self:CheckYield();
 
 		if commandInfo.score < #searchText / 2 then
-			CommandLineUtil.BinaryInsert(self.bestResults, commandInfo);
+			FuzzySearch.BinaryInsert(self.bestResults, commandInfo);
 			if #self.bestResults > self.maxResults then
 				self.bestResults[#self.bestResults] = nil;
 			end

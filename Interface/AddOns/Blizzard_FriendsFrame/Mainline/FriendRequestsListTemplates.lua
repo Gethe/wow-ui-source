@@ -130,10 +130,21 @@ function FriendRequestsListSocialViewMixin:InitializeFilterBar()
 	self:SetFilterBarShown(false);
 end
 
+local FriendRequestsListSocialViewNameMaskingCVars =
+{
+	"streamerMode",
+	"streamerNameMasking",
+	"realIDNameMasking",
+	"battleTagNameMasking",
+};
+
 function FriendRequestsListSocialViewMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, FriendRequestsListSocialViewDynamicEvents);
 
 	EventRegistry:RegisterCallback("TextSizeManager.OnTextScaleUpdated", self.OnFriendRequestsListTextScaleUpdated, self);
+	for _, cvar in ipairs(FriendRequestsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:RegisterCallback(cvar, self.OnNameMaskingCVarChanged, self);
+	end
 	self:ClearTemplateExtentCache();
 
 	self:Refresh(ScrollBoxConstants.DiscardScrollPosition);
@@ -143,10 +154,17 @@ function FriendRequestsListSocialViewMixin:OnFriendRequestsListTextScaleUpdated(
 	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
 end
 
+function FriendRequestsListSocialViewMixin:OnNameMaskingCVarChanged()
+	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
+end
+
 function FriendRequestsListSocialViewMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, FriendRequestsListSocialViewDynamicEvents);
 
 	EventRegistry:UnregisterCallback("TextSizeManager.OnTextScaleUpdated", self.OnFriendRequestsListTextScaleUpdated, self);
+	for _, cvar in ipairs(FriendRequestsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:UnregisterCallback(cvar, self);
+	end
 
 	ClosePendingFriendRequestDialogs();
 end

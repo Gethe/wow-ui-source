@@ -185,3 +185,23 @@ function AuctionHouseCategoriesListMixin:GetCategoryFilterData()
 
 	return categoryData.filters, categoryData.implicitFilter;
 end
+
+function AuctionHouseCategoriesListMixin:GetSelectedCategoryFrame()
+	local selectedCategoryIndex, selectedSubCategoryIndex, selectedSubSubCategoryIndex = self:GetSelectedCategory();
+
+	local selectedType =
+		selectedSubSubCategoryIndex and "subSubCategory"
+		or selectedSubCategoryIndex and "subCategory"
+		or selectedCategoryIndex and "category";
+
+	if not selectedType then
+		return nil;
+	end
+
+	for _, frame in ipairs(self.ScrollBox:GetFrames()) do
+		local elementData = frame:GetElementData();
+		if elementData and elementData.selected and elementData.type == selectedType then
+			return frame;
+		end
+	end
+end

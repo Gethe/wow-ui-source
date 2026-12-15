@@ -1,30 +1,13 @@
 NameMaskingUtil = {};
 
-local NAME_UNMASKED_CHARACTER_COUNT = 3;
-local NAME_MASK_CHARACTER = "*";
--- Used for names with embedded escape sequences (such as protected Battle.net names), which can't be partially masked safely.
-local NAME_MASK_FALLBACK = "*****";
-
--- Keeps the first characters of the name and replaces the rest with asterisks, preserving the character count.
+-- Replaces the name with a number of 4 to 9 digits. The same name always yields the same number and the name can't be recovered from it.
+-- The name may be a kstring (such as a protected Battle.net name); the raw string is hashed.
 function NameMaskingUtil.MaskName(name)
-	-- Some names contain markup that would disrupt the masking logic (BattleTags kstrings, class color markup, etc.).  In those cases we fallback to a default masking string.
-	if string.find(name, "|", 1, true) then
-		return NAME_MASK_FALLBACK;
+	if name == "" then
+		return "";
 	end
 
-	local maskedName = {};
-	local characterCount = 0;
-	-- Matches one UTF-8 encoded character at a time so multi-byte names keep their character count.
-	for character in string.gmatch(name, "[%z\1-\127\194-\244][\128-\191]*") do
-		characterCount = characterCount + 1;
-		if characterCount <= NAME_UNMASKED_CHARACTER_COUNT then
-			table.insert(maskedName, character);
-		else
-			table.insert(maskedName, NAME_MASK_CHARACTER);
-		end
-	end
-
-	return table.concat(maskedName);
+	return tostring(C_NameUtil.GetMaskedNameNumber(name));
 end
 
 function NameMaskingUtil.IsMaskingEnabled(cvar)

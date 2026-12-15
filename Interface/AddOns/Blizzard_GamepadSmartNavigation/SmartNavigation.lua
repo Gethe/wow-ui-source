@@ -383,8 +383,6 @@ function SmartNavigationMixin:ShowCursor(shouldSelectButton)
 		return;
 	end
 
-	--Disable stick controlling the cursor/character while SmartNavigation is active.
-	SetGamePadCursorControl(false);
 	self:Show();
 	self:SetAlpha(1);
 
@@ -410,9 +408,6 @@ function SmartNavigationMixin:HideCursor(maintainPreviousButton)
 	if (not maintainPreviousButton) then
 		self:SelectButton(nil);
 	end
-
-	--Enable stick controlling the cursor/character while SmartNavigation is not active.
-	SetGamePadCursorControl(false);
 end
 
 SmartNavigationMixin.HideCursor = SecureHelper:WrapFunction(SmartNavigationMixin.HideCursor);
@@ -2009,6 +2004,10 @@ function SmartNavigationMixin:IsInFocusGroup()
 	end
 
 	return inFocusGroup;
+end
+
+function SmartNavigationMixin:GetCurrentFocusGroupKey()
+	return self.activeInfo and self.activeInfo.focusedKey;
 end
 
 function SmartNavigationMixin:SetItemToBeDeleted(cursorType, ...)

@@ -36,6 +36,10 @@ function MultiSelectFrameMixin:OnEvent(event, ...)
 	end
 end
 
+function MultiSelectFrameMixin:IsDragActive()
+	return self:IsShown() and self.isDragging;
+end
+
 function MultiSelectFrameMixin:StartDrag()
 	if self.isDragging then
 		return;

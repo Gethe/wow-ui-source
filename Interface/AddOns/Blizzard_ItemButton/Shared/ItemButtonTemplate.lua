@@ -274,3 +274,8 @@ end
 function ItemButtonMixin:GetItemButtonIconTexture()
 	return GetItemButtonIconTexture(self);
 end
+
+function ItemButtonMixin:IsExtended()
+	-- Base implementation to indicate if this item button is unlocked by attaching an authenticator to the account.
+	return false;
+end

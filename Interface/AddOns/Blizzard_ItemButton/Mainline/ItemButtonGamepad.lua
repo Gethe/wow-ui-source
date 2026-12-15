@@ -99,11 +99,17 @@ local MORE_ACTIONS = {
 		canRun = function(button) return button:GamepadCanSplit(); end,
 		run = function(button) button:GamepadSplit(); end,
 	},
+	{
+		name = "PostAuction", label = CONTEXT_ACTION_LABEL_SELL,
+		canRun = function(button) return button:GamepadCanPostAuction(); end,
+		run = RightClick,
+	},
 };
 
 -- While one of these is shown, right-clicking an owned item replaces the primary action with the screen's action.
 local SCREEN_ITEM_ACTIONS = {
 	{ frameName = "MerchantFrame", label = CONTEXT_ACTION_LABEL_SELL, isActive = function(frame) return frame.selectedTab == 1; end }, -- Condition is essentially CanSellItems, checked the same way MerchantFrame does.
+	{ frameName = "AuctionHouseFrame", label = CONTEXT_ACTION_LABEL_SELL, isActive = function(frame, button) return button:GamepadCanPostAuction()	end },
 	{ frameName = "BankFrame", label = CONTEXT_ACTION_LABEL_EQUIP, isActive = function(bankFrame) return bankFrame:CanEquipFocusedItem(); end },
 	{ frameName = "BankFrame", label = DEPOSIT, isActive = function(bankFrame) return bankFrame:CanDepositItems(); end },
 };
@@ -272,6 +278,19 @@ function ItemButtonGamepadMixin:GamepadCanOpenMoreActions()
 	return self:GamepadIsInteractable() and not InRepairMode();
 end
 
+function ItemButtonGamepadMixin:GamepadCanPostAuction()
+	if not AuctionHouseFrame or not AuctionHouseFrame:IsShown() then
+		return false;
+	end
+
+	local itemLocation = self:GamepadGetItemLocation();
+	if not itemLocation then
+		return false;
+	end
+
+	return AuctionHouseFrame:IsListingAuctions() or C_AuctionHouse.IsSellItemValid(itemLocation, false);
+end
+
 function ItemButtonGamepadMixin:GamepadOpenWithAutoLoot()
 	C_AutoLoot.SetUseAutoLootToggle(true);
 	RightClick(self);
@@ -350,14 +369,14 @@ end
 
 ItemButtonGamepadUtil = {};
 
-local function GetShownScreenItemAction()
+local function GetShownScreenItemAction(button)
 	local foundAction, foundFrame = nil, nil;
 	for _, screenAction in ipairs(SCREEN_ITEM_ACTIONS) do
 		local frame = _G[screenAction.frameName];
 		if frame and frame:IsShown() then
 			foundAction = screenAction
 			foundFrame = frame;
-			if not screenAction.isActive or screenAction.isActive(frame) then
+			if not screenAction.isActive or screenAction.isActive(frame, button) then
 				break;
 			end
 		end
@@ -370,7 +389,7 @@ local function IsActionAvailable(button, action)
 		return false;
 	end
 
-	local blockedByScreen = (action.blockable or action.onlyWhenBlocked) and button:GamepadIsActionEnabled("ScreenAction") and GetShownScreenItemAction() ~= nil;
+	local blockedByScreen = (action.blockable or action.onlyWhenBlocked) and button:GamepadIsActionEnabled("ScreenAction") and GetShownScreenItemAction(button) ~= nil;
 	if (action.blockable and blockedByScreen) or (action.onlyWhenBlocked and not blockedByScreen) then
 		return false;
 	end
@@ -394,9 +413,12 @@ local function CreatePrimaryBinding(action)
 		binding = GamepadSharedUtility.CreatePromptedBinding(action.key, onTap, action.label);
 	end
 
-	if not action.showWhenUnusable then
-		binding:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
-	end
+	-- Only fall back to a greyed prompt on buttons that opt into the action, so it doesn't mask other actions on the same key.
+	binding:SetVisibilityType(function()
+		local button = SmartNavigation:GetCurrentButton();
+		local alwaysShow = action.showWhenUnusable and button ~= nil and button.GamepadIsActionEnabled ~= nil and button:GamepadIsActionEnabled(action.name);
+		return alwaysShow and PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS or PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE;
+	end);
 	binding:AddButtonContext(ITEM_BUTTON_CONTEXT);
 	binding:AddCondition(function()
 		local button = SmartNavigation:GetCurrentButton();
@@ -409,12 +431,16 @@ end
 local function CreateScreenActionBinding()
 	local function GetAvailableScreenAction()
 		local button = SmartNavigation:GetCurrentButton();
-		local screenAction, frame = GetShownScreenItemAction();
-		if not button or not screenAction or not button:GamepadIsActionEnabled("ScreenAction") or not button:GamepadCanUseScreenAction() then
+		if not button or not button:GamepadIsActionEnabled("ScreenAction") or not button:GamepadCanUseScreenAction() then
 			return nil;
 		end
 
-		if screenAction.isActive and not screenAction.isActive(frame) then
+		local screenAction, frame = GetShownScreenItemAction(button);
+		if not screenAction then
+			return nil;
+		end
+
+		if screenAction.isActive and not screenAction.isActive(frame, button) then
 			return nil;
 		end
 

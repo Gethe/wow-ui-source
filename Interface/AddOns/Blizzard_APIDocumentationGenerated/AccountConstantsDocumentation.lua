@@ -100,9 +100,9 @@ local AccountConstants =
 		{
 			Name = "AccountTransType",
 			Type = "Enumeration",
-			NumValues = 67,
+			NumValues = 69,
 			MinValue = 0,
-			MaxValue = 66,
+			MaxValue = 68,
 			Fields =
 			{
 				{ Name = "ProxyForwarder", Type = "AccountTransType", EnumValue = 0 },
@@ -172,6 +172,8 @@ local AccountConstants =
 				{ Name = "HousingItem", Type = "AccountTransType", EnumValue = 64 },
 				{ Name = "TransmogOutfitCollection", Type = "AccountTransType", EnumValue = 65 },
 				{ Name = "HouseInitiativeFavor", Type = "AccountTransType", EnumValue = 66 },
+				{ Name = "RewardsVc", Type = "AccountTransType", EnumValue = 67 },
+				{ Name = "RewardsVcTask", Type = "AccountTransType", EnumValue = 68 },
 			},
 		},
 		{

@@ -247,7 +247,7 @@ local HousingDecorUI =
 			Name = "HousingNumDecorPlacedChanged",
 			Type = "Event",
 			LiteralName = "HOUSING_NUM_DECOR_PLACED_CHANGED",
-			SynchronousEvent = true,
+			UniqueEvent = true,
 		},
 	},
 

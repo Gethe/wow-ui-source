@@ -5,6 +5,8 @@ function GamepadTabIndicatorsMixin:OnLoad()
 	self.tabs = {};
 	self.visibleTabs = {};
 	self.currentIndex = 0;
+	self.tabIndicatorOffsetX = 0;
+	self.tabIndicatorOffsetY = 0;
 
 	self.bindings = GamepadMode.CreateBindingGroup("TabIndicatorBindings");
 	self.bindings:AddButtonBinding(GAMEPAD_SHOULDER_LEFT, self.LeftTabButton:GetName());
@@ -90,12 +92,16 @@ function GamepadTabIndicatorsMixin:UpdateTabVisibility()
 
 		self.LeftTabButton:ClearAllPoints();
 		self.RightTabButton:ClearAllPoints();
+
+		local offsetX = self.tabIndicatorOffsetX or 0;
+		local offsetY = self.tabIndicatorOffsetY or 0;
+
 		if self.isVertical then
-			self.LeftTabButton:SetPoint("BOTTOM", firstTab, "TOP", 0, 0);
-			self.RightTabButton:SetPoint("TOP", lastTab, "BOTTOM", 0, 0);
+			self.LeftTabButton:SetPoint("BOTTOM", firstTab, "TOP", offsetX, offsetY);
+			self.RightTabButton:SetPoint("TOP", lastTab, "BOTTOM", offsetX, offsetY);
 		else
-			self.LeftTabButton:SetPoint("RIGHT", firstTab, "LEFT", 0, 0);
-			self.RightTabButton:SetPoint("LEFT", lastTab, "RIGHT", 0, 0);
+			self.LeftTabButton:SetPoint("RIGHT", firstTab, "LEFT", offsetX, offsetY);
+			self.RightTabButton:SetPoint("LEFT", lastTab, "RIGHT", offsetX, offsetY);
 		end
 		self.LeftTabButton:Show();
 		self.RightTabButton:Show();
@@ -193,6 +199,12 @@ end
 
 function GamepadTabIndicatorsMixin:LockTabs(isLocked)
 	self.isLocked = isLocked;
+	self:UpdateTabVisibility();
+end
+
+function GamepadTabIndicatorsMixin:SetTabIndicatorOffset(x, y)
+	self.tabIndicatorOffsetX = x;
+	self.tabIndicatorOffsetY = y;
 	self:UpdateTabVisibility();
 end
 

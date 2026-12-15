@@ -1,24 +1,78 @@
-function AuctionHouseFavoriteContextMenu(frame, itemKey)
-	MenuUtil.CreateContextMenu(frame, function(owner, rootDescription)
-		rootDescription:SetTag("MENU_AUCTION_HOUSE_FAVORITE");
+function AddFavoriteButton(rootDescription, itemKey)
+	rootDescription:SetTag("MENU_AUCTION_HOUSE_FAVORITE");
 
-		local isFavorite = C_AuctionHouse.IsFavoriteItem(itemKey);
+	local isFavorite = C_AuctionHouse.IsFavoriteItem(itemKey);
 	
-		local function CanChangeFavoriteState()
-			return C_AuctionHouse.FavoritesAreAvailable() and (isFavorite or not C_AuctionHouse.HasMaxFavorites());
+	local function CanChangeFavoriteState()
+		return C_AuctionHouse.FavoritesAreAvailable() and (isFavorite or not C_AuctionHouse.HasMaxFavorites());
+	end
+	
+	local text = isFavorite and AUCTION_HOUSE_DROPDOWN_REMOVE_FAVORITE or AUCTION_HOUSE_DROPDOWN_SET_FAVORITE;
+	local buttonDesc = rootDescription:CreateButton(text, function()
+		if CanChangeFavoriteState() then
+			C_AuctionHouse.SetFavoriteItem(itemKey, not isFavorite);
 		end
+	end);
 	
-		local text = isFavorite and AUCTION_HOUSE_DROPDOWN_REMOVE_FAVORITE or AUCTION_HOUSE_DROPDOWN_SET_FAVORITE;
-		local buttonDesc = rootDescription:CreateButton(text, function()
-			if CanChangeFavoriteState() then
-				C_AuctionHouse.SetFavoriteItem(itemKey, not isFavorite);
-			end
-		end);
-	
-		buttonDesc:SetEnabled(CanChangeFavoriteState);
+	buttonDesc:SetEnabled(CanChangeFavoriteState());
+end
+
+function OpenDressingRoom(itemKey)
+	local itemKeyInfo = C_AuctionHouse.GetItemKeyInfo(itemKey);
+	if itemKeyInfo and itemKeyInfo.battlePetLink then
+		DressUpBattlePetLink(itemKeyInfo.battlePetLink);
+	else
+		if itemKeyInfo.appearanceLink then
+			local _, _, hyperlinkString = ExtractHyperlinkString(itemKeyInfo.appearanceLink);
+			DressUpTransmogLink(hyperlinkString);
+		else
+			local itemLink = C_AuctionHouse.GetItemKeySampleLink(itemKey);
+			DressUpLink(itemLink);
+		end
+	end
+end
+
+function AddViewAppearanceButton(rootDescription, itemKey)
+	local viewButton = rootDescription:CreateButton(CONTEXT_ACTION_LABEL_VIEW_APPEARANCE, function()
+		if itemKey then
+			OpenDressingRoom(itemKey);
+		end
+	end);
+
+	local function CanViewAppearance()
+		if itemKey then
+			local itemLink = C_AuctionHouse.GetItemKeySampleLink(itemKey);
+			return itemLink ~= nil and C_Item.IsDressableItemByID(itemLink);
+		end
+
+		return false;
+	end
+
+	viewButton:SetEnabled(CanViewAppearance());
+end
+
+function AddShowAvailableButton(rootDescription)
+	rootDescription:CreateButton(CONTEXT_ACTION_LABEL_SHOW_AVAILABLE, function()
+		local suspendedButton = GamepadMode.FrameControlsManager:GetSuspendedButton();
+		if (suspendedButton) then
+			suspendedButton:Click();
+		end
 	end);
 end
 
+function AuctionHouseFavoriteContextMenu(frame, itemKey)
+	MenuUtil.CreateContextMenu(frame, function(owner, rootDescription)
+		if InputUtil.IsGamepadUIEnabled() then
+			AddShowAvailableButton(rootDescription);
+		end
+
+		AddFavoriteButton(rootDescription, itemKey);
+
+		if InputUtil.IsGamepadUIEnabled() then
+			AddViewAppearanceButton(rootDescription, itemKey);
+		end
+	end);
+end
 
 AuctionHouseBackgroundMixin = {};
 
@@ -155,17 +209,7 @@ function AuctionHouseItemDisplayMixin:OnClick(button)
 			AuctionHouseFavoriteContextMenu(self, itemKey);
 		elseif button == "LeftButton" then
 			if IsModifiedClick("DRESSUP") then
-				local itemKeyInfo = C_AuctionHouse.GetItemKeyInfo(itemKey);
-				if itemKeyInfo and itemKeyInfo.battlePetLink then
-					DressUpBattlePetLink(itemKeyInfo.battlePetLink);
-				else
-					if itemKeyInfo.appearanceLink then
-						local _, _, hyperlinkString = ExtractHyperlinkString(itemKeyInfo.appearanceLink);
-						DressUpTransmogLink(hyperlinkString);
-					else
-						DressUpLink(self:GetItemLink());
-					end
-				end
+				OpenDressingRoom(itemKey);
 			elseif IsModifiedClick("CHATLINK") then
 				local itemKeyInfo = C_AuctionHouse.GetItemKeyInfo(itemKey);
 				if itemKeyInfo and itemKeyInfo.battlePetLink then

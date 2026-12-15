@@ -64,6 +64,9 @@ AuraContainerMixin = {};
 
 function AuraContainerMixin:OnLoad()
 	self.WarningFader:Init(self.auraWarningFlashPeriod, self.auraWarningMinAlpha, self.auraWarningMaxAlpha);
+
+	self.layoutAuras = {};
+	self.isLayoutDirty = true;
 end
 
 function AuraContainerMixin:GetAuraWarningAlphaForDuration(duration)
@@ -74,98 +77,126 @@ function AuraContainerMixin:GetAuraWarningAlphaForDuration(duration)
 	end
 end
 
+local function IsAuraEnabled(aura)
+	return aura.hasValidInfo or aura.isExample or aura.isAuraAnchor;
+end
+
+local function GetAuraGridAnchorPoint(addIconsToRight, addIconsToTop)
+	if addIconsToTop then
+		return addIconsToRight and "BOTTOMLEFT" or "BOTTOMRIGHT";
+	end
+
+	return addIconsToRight and "TOPLEFT" or "TOPRIGHT";
+end
+
+local function SetAuraContainerLayoutValue(container, key, value)
+	if container[key] ~= value then
+		container[key] = value;
+		container.isLayoutDirty = true;
+	end
+end
+
+function AuraContainerMixin:InvalidateLayout()
+	self.isLayoutDirty = true;
+end
+
+function AuraContainerMixin:SetIsHorizontal(isHorizontal)
+	SetAuraContainerLayoutValue(self, "isHorizontal", isHorizontal);
+end
+
+function AuraContainerMixin:SetIconStride(iconStride)
+	SetAuraContainerLayoutValue(self, "iconStride", iconStride);
+end
+
+function AuraContainerMixin:SetIconPadding(iconPadding)
+	SetAuraContainerLayoutValue(self, "iconPadding", iconPadding);
+end
+
+function AuraContainerMixin:SetIconScale(iconScale)
+	SetAuraContainerLayoutValue(self, "iconScale", iconScale);
+end
+
+function AuraContainerMixin:SetAddIconsToRight(addIconsToRight)
+	SetAuraContainerLayoutValue(self, "addIconsToRight", addIconsToRight);
+end
+
+function AuraContainerMixin:SetAddIconsToTop(addIconsToTop)
+	SetAuraContainerLayoutValue(self, "addIconsToTop", addIconsToTop);
+end
+
+-- Every aura occupies a uniform cell, so only auras from the first changed slot onward need anchoring unless a layout setting changed.
 function AuraContainerMixin:UpdateGridLayout(auras, doNotAnchorDisabledFrames)
-	local newLayoutInfo = {
-		isHorizontal = self.isHorizontal;
-		iconStride = self.iconStride;
-		iconPadding = self.iconPadding;
-		addIconsToRight = self.addIconsToRight;
-		addIconsToTop = self.addIconsToTop;
-	};
+	-- Collect the auras to anchor, noting the first slot that differs from the last layout.
+	local layoutAuras = self.layoutAuras;
+	local numLayoutAuras = 0;
+	local numEnabledAuras = 0;
+	local firstChangedIndex = nil;
+	for auraIndex = 1, #auras do
+		local aura = auras[auraIndex];
+		local isEnabled = IsAuraEnabled(aura);
+		if isEnabled then
+			numEnabledAuras = numEnabledAuras + 1;
+		end
 
-	-- Check whether we need to update the icon's anchor point
-	local updateAnchor = not self.currentGridLayoutInfo
-					or self.currentGridLayoutInfo.addIconsToRight ~= newLayoutInfo.addIconsToRight
-					or self.currentGridLayoutInfo.addIconsToTop ~= newLayoutInfo.addIconsToTop;
-
-	if updateAnchor then
-		-- Need to change where the icons anchor based on how the container grows
-		local anchorPoint = "TOPRIGHT";
-		if newLayoutInfo.addIconsToTop then
-			if newLayoutInfo.addIconsToRight then
-				anchorPoint = "BOTTOMLEFT";
-			else
-				anchorPoint = "BOTTOMRIGHT";
-			end
-		else
-			if newLayoutInfo.addIconsToRight then
-				anchorPoint = "TOPLEFT";
+		if isEnabled or not doNotAnchorDisabledFrames then
+			numLayoutAuras = numLayoutAuras + 1;
+			if layoutAuras[numLayoutAuras] ~= aura then
+				layoutAuras[numLayoutAuras] = aura;
+				firstChangedIndex = firstChangedIndex or numLayoutAuras;
 			end
 		end
-		newLayoutInfo.anchor = AnchorUtil.CreateAnchor(anchorPoint, self, anchorPoint);
-	else
-		-- If we didn't need to update the anchor then use the old one
-		newLayoutInfo.anchor = self.currentGridLayoutInfo.anchor;
 	end
 
-	-- Check whether we need to update the grid's layout
-	local updateLayout = updateAnchor
-					or self.currentGridLayoutInfo.isHorizontal ~= newLayoutInfo.isHorizontal
-					or self.currentGridLayoutInfo.iconStride ~= newLayoutInfo.iconStride
-					or self.currentGridLayoutInfo.iconPadding ~= newLayoutInfo.iconPadding;
-
-	if updateLayout then
-		-- Multipliers determine the direction the bar grows for grid layouts
-		-- Positive means right/up
-		-- Negative means left/down
-		local xMultiplier = newLayoutInfo.addIconsToRight and 1 or -1;
-		local yMultiplier = newLayoutInfo.addIconsToTop and 1 or -1;
-
-		-- Create the grid layout according to whether we are horizontal or vertical
-		if newLayoutInfo.isHorizontal then
-			newLayoutInfo.layout = GridLayoutUtil.CreateStandardGridLayout(
-				newLayoutInfo.iconStride,
-				newLayoutInfo.iconPadding, newLayoutInfo.iconPadding,
-				xMultiplier, yMultiplier);
-		else
-			newLayoutInfo.layout = GridLayoutUtil.CreateVerticalGridLayout(
-				newLayoutInfo.iconStride,
-				newLayoutInfo.iconPadding, newLayoutInfo.iconPadding,
-				xMultiplier, yMultiplier);
-		end
-	else
-		-- If we didn't need to update the layout then use the old one
-		newLayoutInfo.layout = self.currentGridLayoutInfo.layout;
+	-- Dropping trailing auras leaves the remaining auras in their cells, so it does not require re-anchoring.
+	for index = #layoutAuras, numLayoutAuras + 1, -1 do
+		layoutAuras[index] = nil;
 	end
 
-	-- Update aura icon and duration anchors
-	-- Also resize aura accordingly
-	local auraWidth, auraHeight, durationPoint, durationRelativePoint, iconPoint;
-	if newLayoutInfo.isHorizontal then
-		auraWidth = HORIZONTAL_LAYOUT_AURA_WIDTH;
-		auraHeight = HORIZONTAL_LAYOUT_AURA_HEIGHT;
+	local isLayoutDirty = self.isLayoutDirty;
+	local isSizeDirty = isLayoutDirty or numEnabledAuras ~= self.layoutNumEnabledAuras;
+	if not isSizeDirty and not firstChangedIndex then
+		return;
+	end
 
-		durationPoint = newLayoutInfo.addIconsToTop and "BOTTOM" or "TOP";
-		durationRelativePoint = newLayoutInfo.addIconsToTop and "TOP" or "BOTTOM";
+	self.isLayoutDirty = false;
+	self.layoutNumEnabledAuras = numEnabledAuras;
 
-		iconPoint = newLayoutInfo.addIconsToTop and "BOTTOM" or "TOP";
-	else
+	local isHorizontal = self.isHorizontal;
+	local iconStride = math.max(self.iconStride or 1, 1);
+	local iconPadding = self.iconPadding or 0;
+	local iconScale = self.iconScale or 1;
+	local addIconsToRight = self.addIconsToRight;
+	local addIconsToTop = self.addIconsToTop;
+
+	local auraWidth = HORIZONTAL_LAYOUT_AURA_WIDTH;
+	local auraHeight = HORIZONTAL_LAYOUT_AURA_HEIGHT;
+	local durationPoint = addIconsToTop and "BOTTOM" or "TOP";
+	local durationRelativePoint = addIconsToTop and "TOP" or "BOTTOM";
+	if not isHorizontal then
 		auraWidth = VERTICAL_LAYOUT_AURA_WIDTH;
 		auraHeight = VERTICAL_LAYOUT_AURA_HEIGHT;
-
-		durationPoint = newLayoutInfo.addIconsToRight and "LEFT" or "RIGHT";
-		durationRelativePoint = newLayoutInfo.addIconsToRight and "RIGHT" or "LEFT";
-
-		iconPoint = newLayoutInfo.addIconsToRight and "LEFT" or "RIGHT";
+		durationPoint = addIconsToRight and "LEFT" or "RIGHT";
+		durationRelativePoint = addIconsToRight and "RIGHT" or "LEFT";
 	end
 
-	local enabledAuras = tFilter(auras, function(f) return f.hasValidInfo or f.isExample or f.isAuraAnchor; end, true);
-	if doNotAnchorDisabledFrames then
-		auras = enabledAuras;
+	local iconPoint = durationPoint;
+
+	if isSizeDirty then
+		self:GetParent():UpdateSize(auraWidth, auraHeight, iconStride, iconPadding, iconScale, isHorizontal, numEnabledAuras);
 	end
 
-	for index, aura in ipairs(auras) do
-		aura:SetScale(self.iconScale or 1);
+	local startIndex = isLayoutDirty and 1 or firstChangedIndex;
+	if not startIndex then
+		return;
+	end
+
+	-- Icons fill a line along the primary axis (rows when horizontal, columns when vertical) and wrap after iconStride icons.
+	local anchorPoint = GetAuraGridAnchorPoint(addIconsToRight, addIconsToTop);
+	local xStep = (auraWidth + iconPadding) * (addIconsToRight and 1 or -1);
+	local yStep = (auraHeight + iconPadding) * (addIconsToTop and 1 or -1);
+	for index = startIndex, numLayoutAuras do
+		local aura = layoutAuras[index];
+		aura:SetScale(iconScale);
 		aura:SetSize(auraWidth, auraHeight);
 
 		aura.Icon:ClearAllPoints();
@@ -173,17 +204,14 @@ function AuraContainerMixin:UpdateGridLayout(auras, doNotAnchorDisabledFrames)
 
 		aura.Duration:ClearAllPoints();
 		aura.Duration:SetPoint(durationPoint, aura.Icon, durationRelativePoint);
+
+		local primaryIndex = (index - 1) % iconStride;
+		local secondaryIndex = math.floor((index - 1) / iconStride);
+		local column = isHorizontal and primaryIndex or secondaryIndex;
+		local row = isHorizontal and secondaryIndex or primaryIndex;
+		aura:ClearAllPoints();
+		aura:SetPoint(anchorPoint, self, anchorPoint, column * xStep, row * yStep);
 	end
-	self:GetParent():UpdateSize(auraWidth, auraHeight, newLayoutInfo.iconStride or 1, newLayoutInfo.iconPadding or 0, self.iconScale or 1, newLayoutInfo.isHorizontal, #enabledAuras)
-
-    -- Apply the layout and then update our size
-	GridLayoutUtil.ApplyGridLayout(
-		auras,
-		newLayoutInfo.anchor,
-		newLayoutInfo.layout);
-
-	-- Cache the new grid layout info so we know what needs to be update in future calls
-	self.currentGridLayoutInfo = newLayoutInfo;
 end
 
 AuraFrameMixin = {};
@@ -277,8 +305,9 @@ function AuraFrameMixin:ShouldShowAura(potentialAuraInfo)
 end
 
 function AuraFrameMixin:UpdateGridLayout()
-	self.AuraContainer:UpdateGridLayout(self.auraFrames, self.doNotAnchorDisabledFrames);
+	-- Anchor first, since that can resize the collapse button that the container's size calculation reads.
 	self:UpdateAuraContainerAnchor();
+	self.AuraContainer:UpdateGridLayout(self.auraFrames, self.doNotAnchorDisabledFrames);
 end
 
 function AuraFrameMixin:UpdateAuraContainerAnchor()
@@ -434,6 +463,10 @@ function AuraFrameEditModeMixin:TryEditModeUpdateAuraButtons()
 				end
 			end
 
+			-- Example auras reuse the live aura buttons, whose duration anchors can differ from the grid layout.
+			self.AuraContainer:InvalidateLayout();
+			self:UpdateGridLayout();
+
 			self.hasInitializedForEditMode = true;
 		end
 
@@ -507,8 +540,8 @@ end
 
 function BaseAuraFrameMixin:UpdateGridLayout(icons)
 	icons = icons or self.auraFrames;
-	self.AuraContainer:UpdateGridLayout(icons, self.doNotAnchorDisabledFrames);
 	self:UpdateAuraContainerAnchor();
+	self.AuraContainer:UpdateGridLayout(icons, self.doNotAnchorDisabledFrames);
 end
 
 BuffFrameMixin = CreateFromMixins(BaseAuraFrameMixin);
@@ -1589,6 +1622,7 @@ function ConsolidatedBuffsMixin:OnHide()
 end
 
 function ConsolidatedBuffsMixin:UpdateConsolidatedAuraCount(numConsolidatedAuras)
+	local prevShownStatus = self:ShouldShow();
 	self.consolidatedAuraCount = numConsolidatedAuras;
 	self.Count:SetText(self.consolidatedAuraCount);
 
@@ -1600,7 +1634,6 @@ function ConsolidatedBuffsMixin:UpdateConsolidatedAuraCount(numConsolidatedAuras
 end
 
 function ConsolidatedBuffsMixin:UpdateConsolidatedAuras(auraInfo)
-	local prevShownStatus = self:ShouldShow();
 	self.Tooltip.Auras.auraInfo = auraInfo;
 	self.Tooltip:UpdateAurasAndLayout();
 end
@@ -1639,8 +1672,8 @@ end
 ConsolidatedBuffsTooltipAurasMixin = {};
 
 function ConsolidatedBuffsTooltipAurasMixin:OnLoad()
-	self.AuraContainer.addIconsToRight = true;
-	self.AuraContainer.iconStride = 5;
+	self.AuraContainer:SetAddIconsToRight(true);
+	self.AuraContainer:SetIconStride(5);
 	self.AuraContainer:ClearAllPoints();
 	self.AuraContainer:SetPoint("TOPLEFT");
 

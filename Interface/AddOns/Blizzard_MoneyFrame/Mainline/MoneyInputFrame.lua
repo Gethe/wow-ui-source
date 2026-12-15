@@ -514,22 +514,7 @@ function MoneyInputFrameMixin:OnShow()
 	end
 end
 
-function MoneyInputFrameMixin:OnUpdate(elapsed)
-	if self.heldButtons then
-		for k,v in pairs(self.heldButtons) do
-			v = v - elapsed;
-			if v < 0 then
-				self:ModifyIncrement(k);
-				self.heldButtons[k] = nil;
-			else
-				self.heldButtons[k] = v;
-			end
-		end
-	end
-end
-
 function MoneyInputFrameMixin:SetupGamepad()
-	self.heldButtons = {};
 	self.increment = 1;
 	ConfigureEditBox(self.gold);
 	ConfigureEditBox(self.silver);
@@ -538,24 +523,32 @@ function MoneyInputFrameMixin:SetupGamepad()
 	self.dpadBindings = GamepadMode.CreateBindingGroup("navigationBindings");
 	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_LEFT, GenerateClosure(self.NavigateLeft, self, GAMEPAD_DPAD_LEFT));
 	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, GenerateClosure(self.NavigateRight, self, GAMEPAD_DPAD_RIGHT));
-	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_BOTTOM), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
-	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_TOP), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_BOTTOM));
+	self.dpadBindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, GenerateClosure(self.ProcessDpad, self, GAMEPAD_DPAD_TOP));
 end
 
 function MoneyInputFrameMixin:NavigateLeft()
-	if (self.currentFocus.previousFocus) then
+	local currentDigit = math.max(floor(log10(self.increment)+1), 1);
+	if currentDigit < self.currentFocus:GetMaxLetters() then
+		self.increment = self.increment * 10;
+	elseif (self.currentFocus.previousFocus) then
 		self.currentFocus = self.currentFocus.previousFocus;
 		self.currentFocus:SetFocus();
 		self.increment = 1;
 	end
+	self.currentFocus:UpdateHighlight(self.increment);
 end
 
 function MoneyInputFrameMixin:NavigateRight()
-	if (self.currentFocus.nextFocus) then
+	local currentDigit = math.max(floor(log10(self.increment)+1), 1);
+	if currentDigit > 1 then
+		self.increment = math.max(self.increment / 10, 1);
+	elseif (self.currentFocus.nextFocus) then
 		self.currentFocus = self.currentFocus.nextFocus;
 		self.currentFocus:SetFocus();
-		self.increment = 1;
+		self.increment = 10 ^ (self.currentFocus:GetMaxLetters() - 1);
 	end
+	self.currentFocus:UpdateHighlight(self.increment);
 end
 
 function MoneyInputFrameMixin:ModifyIncrement(button)
@@ -567,16 +560,11 @@ function MoneyInputFrameMixin:ModifyIncrement(button)
 	self.currentFocus:UpdateHighlight(self.increment);
 end
 
-function MoneyInputFrameMixin:ProcessDpad(button, down)
-	if down then
-		self.heldButtons[button] = 1.0;
-	elseif (self.heldButtons[button]) then
-		self.heldButtons[button] = nil;
-		if button == GAMEPAD_DPAD_BOTTOM and (self.currentFocus) then
-			self.currentFocus:ChangeValue(-self.increment, true);
-		elseif button == GAMEPAD_DPAD_TOP and (self.currentFocus) then
-			self.currentFocus:ChangeValue(self.increment, true);
-		end
+function MoneyInputFrameMixin:ProcessDpad(button)
+	if button == GAMEPAD_DPAD_BOTTOM and (self.currentFocus) then
+		self.currentFocus:ChangeValue(-self.increment, true);
+	elseif button == GAMEPAD_DPAD_TOP and (self.currentFocus) then
+		self.currentFocus:ChangeValue(self.increment, true);
 	end
 end
 

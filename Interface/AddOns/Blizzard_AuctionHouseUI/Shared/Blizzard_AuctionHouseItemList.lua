@@ -34,6 +34,10 @@ function AuctionHouseItemListLineMixin:GetRowData()
 	return self.rowData;
 end
 
+function AuctionHouseItemListLineMixin:OnSmartNavSelect()
+	self:Click();
+	self.HighlightTexture:Hide();
+end
 
 AuctionHouseFavoritableLineMixin = {};
 
@@ -44,6 +48,10 @@ function AuctionHouseFavoritableLineMixin:OnClick(buttonName, ...)
 		local rowData = self:GetRowData();
 		AuctionHouseFavoriteContextMenu(self, rowData.itemKey);
 	end
+end
+
+function AuctionHouseFavoritableLineMixin:OnSmartNavSelect()
+	-- Override of AuctionHouseItemListLineMixin behavior
 end
 
 

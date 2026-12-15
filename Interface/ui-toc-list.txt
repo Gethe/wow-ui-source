@@ -69,7 +69,6 @@ Interface/AddOns/Blizzard_CombatLog/Blizzard_CombatLog.toc
 Interface/AddOns/Blizzard_CombatLogBase/Blizzard_CombatLogBase.toc
 Interface/AddOns/Blizzard_CombatLogProcessor/Blizzard_CombatLogProcessor.toc
 Interface/AddOns/Blizzard_CombatText/Blizzard_CombatText.toc
-Interface/AddOns/Blizzard_CommandLineUtil/Blizzard_CommandLineUtil.toc
 Interface/AddOns/Blizzard_Commentator/Blizzard_Commentator.toc
 Interface/AddOns/Blizzard_Communities/Blizzard_Communities.toc
 Interface/AddOns/Blizzard_CommunitiesSecure/Blizzard_CommunitiesSecure.toc
@@ -133,6 +132,7 @@ Interface/AddOns/Blizzard_FrameXMLUtil/Blizzard_FrameXMLUtil.toc
 Interface/AddOns/Blizzard_FramerateFrame/Blizzard_FramerateFrame.toc
 Interface/AddOns/Blizzard_FriendsFrame/Blizzard_FriendsFrame.toc
 Interface/AddOns/Blizzard_FullscreenBrowser/Blizzard_FullscreenBrowser.toc
+Interface/AddOns/Blizzard_FuzzySearch/Blizzard_FuzzySearch.toc
 Interface/AddOns/Blizzard_GMChatUI/Blizzard_GMChatUI.toc
 Interface/AddOns/Blizzard_Game/Blizzard_Game.toc
 Interface/AddOns/Blizzard_GameMenu/Blizzard_GameMenu.toc

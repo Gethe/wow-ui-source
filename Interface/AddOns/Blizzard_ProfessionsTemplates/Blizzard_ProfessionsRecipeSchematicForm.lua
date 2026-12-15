@@ -83,7 +83,8 @@ local ProfessionsRecipeFormEvents =
 	"TRADE_SKILL_ITEM_UPDATE",
 	"CRAFTING_DETAILS_UPDATE",
 	"TRADE_SKILL_FAVORITES_CHANGED",
-	"PLAYER_TALENT_UPDATE"
+	"PLAYER_TALENT_UPDATE",
+	"PLAYER_EQUIPMENT_CHANGED",
 };
 
 function ProfessionsRecipeSchematicFormMixin:OnLoad()
@@ -204,6 +205,8 @@ function ProfessionsRecipeSchematicFormMixin:OnHide()
 
 	self.QualityDialog:Close();
 
+	self:CancelEquippedToolsLoad();
+
 	FrameUtil.UnregisterUpdateFunction(self);
 end
 
@@ -249,6 +252,11 @@ function ProfessionsRecipeSchematicFormMixin:OnEvent(event, ...)
 		self:Init(self.currentRecipeInfo);
 
 		EventRegistry:TriggerEvent("ProfessionsRecipeListMixin.Event.RefreshCraftableCount");
+	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+		-- The pending load may no longer match the equipped tools.
+		if self:CancelEquippedToolsLoad() then
+			self:Refresh();
+		end
 	end
 end
 
@@ -283,7 +291,69 @@ function ProfessionsRecipeSchematicFormMixin:Refresh()
 	end
 end
 
+-- Refresh bonuses in case tool items were evicted
+function ProfessionsRecipeSchematicFormMixin:EnsureEquippedToolsLoaded()
+	local professionInfo = Professions.GetProfessionInfo();
+	local slots = professionInfo.profession and C_TradeSkillUI.GetProfessionSlots(professionInfo.profession);
+	if not slots then
+		return true;
+	end
+
+	local missingItemIDs = {};
+	for _, slot in ipairs(slots) do
+		local itemID = GetInventoryItemID("player", slot);
+		if itemID and not C_Item.IsItemDataCachedByID(itemID) then
+			table.insert(missingItemIDs, itemID);
+		end
+	end
+
+	if #missingItemIDs == 0 then
+		return true;
+	end
+
+	if not self.equippedToolsContainer then
+		local container = ContinuableContainer:Create();
+		self.equippedToolsContainer = container;
+		for _, itemID in ipairs(missingItemIDs) do
+			container:AddContinuable(Item:CreateFromItemID(itemID));
+		end
+		container:ContinueOnLoad(function()
+			self.equippedToolsContainer = nil;
+			self:Refresh();
+		end);
+	end
+	return false;
+end
+
+function ProfessionsRecipeSchematicFormMixin:CancelEquippedToolsLoad()
+	if self.equippedToolsContainer then
+		self.equippedToolsContainer:Cancel();
+		self.equippedToolsContainer = nil;
+		return true;
+	end
+	return false;
+end
+
 function ProfessionsRecipeSchematicFormMixin:GetRecipeOperationInfo()
+	local recipeInfo = self.currentRecipeInfo;
+	if not recipeInfo then
+		return nil;
+	end
+
+	local toolsLoaded = self:EnsureEquippedToolsLoaded();
+	if not toolsLoaded and self.lastOperationRecipeID == recipeInfo.recipeID then
+		return self.lastOperationInfo;
+	end
+
+	local operationInfo = self:CalculateRecipeOperationInfo();
+	if toolsLoaded then
+		self.lastOperationInfo = operationInfo;
+		self.lastOperationRecipeID = recipeInfo.recipeID;
+	end
+	return operationInfo;
+end
+
+function ProfessionsRecipeSchematicFormMixin:CalculateRecipeOperationInfo()
 	local recipeInfo = self.currentRecipeInfo;
 	if recipeInfo then
 		if self.recipeSchematic.recipeType == Enum.TradeskillRecipeType.Gathering then

@@ -50,6 +50,9 @@ Shared\Blizzard_AuctionHouseBuyDialog.lua
 Shared\Blizzard_AuctionHouseBuyDialog.xml
 Shared\Blizzard_AuctionHouseMultisell.lua
 [Family]\Blizzard_AuctionHouseMultisell.xml
+Shared\Blizzard_AuctionHouseItemPickerFrame.lua
+Shared\Blizzard_AuctionHouseItemPickerFrame.xml
 Shared\Blizzard_AuctionHouseFrame.lua
+Shared\Blizzard_AuctionHouseGamepad.lua
 Shared\Blizzard_AuctionHouseFrame.xml
 Localization.lua

@@ -38,6 +38,7 @@ end
 function AuctionHouseCommoditiesBuyDisplayMixin:OnShow()
 	self:RegisterEvent("COMMODITY_PURCHASE_SUCCEEDED");
 	self:RegisterEvent("COMMODITY_SEARCH_RESULTS_RECEIVED");
+	self:RegisterEvent("AUCTION_HOUSE_FAVORITES_UPDATED");
 
 	self.resultsLoaded = false;
 
@@ -87,6 +88,7 @@ end
 function AuctionHouseCommoditiesBuyDisplayMixin:OnHide()
 	self:UnregisterEvent("COMMODITY_PURCHASE_SUCCEEDED");
 	self:UnregisterEvent("COMMODITY_SEARCH_RESULTS_RECEIVED");
+	self:UnregisterEvent("AUCTION_HOUSE_FAVORITES_UPDATED");
 
 	self:GetAuctionHouseFrame():UnregisterCallback(AuctionHouseFrameMixin.Event.CommoditiesQuantitySelectionChanged, self);
 end
@@ -97,6 +99,8 @@ function AuctionHouseCommoditiesBuyDisplayMixin:OnEvent(event, ...)
 		self:GetAuctionHouseFrame():TriggerEvent(AuctionHouseFrameMixin.Event.CommoditiesQuantitySelectionChanged, self.QuantityInput:GetQuantity());
 	elseif event == "COMMODITY_SEARCH_RESULTS_RECEIVED" then
 		self.resultsLoaded = true;
+	elseif event == "AUCTION_HOUSE_FAVORITES_UPDATED" then
+		self.ItemDisplay.FavoriteButton:UpdateFavoriteState();
 	end
 end
 
@@ -123,6 +127,17 @@ function AuctionHouseCommoditiesBuyDisplayMixin:SetQuantitySelected(quantity)
 	
 	local unitPrice = AuctionHouseUtil.SanitizeAuctionHousePrice(totalPrice / totalQuantity);
 	self:SetPrice(unitPrice, totalPrice);
+end
+
+function AuctionHouseCommoditiesBuyDisplayMixin:GetMaxQuantity()
+	if not self.resultsLoaded then
+		return 1;
+	end
+
+	local maxQuantity = math.huge;
+	local totalQuantity = AuctionHouseUtil.AggregateSearchResultsByQuantity(self:GetItemID(), maxQuantity);
+
+	return totalQuantity;
 end
 
 function AuctionHouseCommoditiesBuyDisplayMixin:GetQuantitySelected()

@@ -12,6 +12,8 @@ local ExpertDecorModeShownEvents =
 	"HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED",
 	"HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED",
 	"HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED",
+	"HOUSING_DECOR_MULTISELECT_ADDED",
+	"HOUSING_DECOR_MULTISELECT_RELEASED",
 };
 
 HouseEditorExpertDecorModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
@@ -37,6 +39,10 @@ function HouseEditorExpertDecorModeMixin:TryHandleEscape()
 	return false;
 end
 
+function HouseEditorExpertDecorModeMixin:SetEditorContainer(editorContainer)
+	self.editorContainer = editorContainer;
+end
+
 function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_DECOR_PRECISION_SUBMODE_CHANGED" then
 		self:StopLoopingSound();
@@ -60,7 +66,9 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 	elseif event == "HOUSING_EXPERT_MODE_HOVERED_TARGET_CHANGED" then
 		local isHovering, targetType = ...;
 		if isHovering then
-			PlaySound(SOUNDKIT.HOUSING_HOVER_PLACED_DECOR);
+			if not self.editorContainer.MultiSelectFrame:IsDragActive() then
+				PlaySound(SOUNDKIT.HOUSING_HOVER_PLACED_DECOR);
+			end
 			if targetType == Enum.HousingExpertModeTargetType.Decor then
 				self:OnDecorHovered();
 			end
@@ -90,6 +98,9 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		-- Can't use C_HousingDecor.IsSelectionGrouped because it won't return true until after the grouping processes on the server
 		-- So have to have the UI be predictive about it, like for every other kind of moving/placing
 		self.Instructions.GroupInstruction:SetActive(isGrouped);
+
+		local groupSound = isGrouped and SOUNDKIT.HOUSING_DECOR_GROUP or SOUNDKIT.HOUSING_DECOR_UNGROUP;
+		PlaySound(groupSound);
 	elseif event == "HOUSING_DECOR_COPY_RESPONSE" then
 		self:UpdateShownInstructions();
 	elseif event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED"
@@ -99,11 +110,15 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		if event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED" then
 			self:UpdateMultiSelectVisibility();
 		end
+	elseif event == "HOUSING_DECOR_MULTISELECT_ADDED" then
+		PlaySound(SOUNDKIT.HOUSING_DECOR_MULTISELECT_ADD);
+	elseif event == "HOUSING_DECOR_MULTISELECT_RELEASED" then
+		PlaySound(SOUNDKIT.HOUSING_DECOR_MULTISELECT_RELEASE);
 	end
 end
 
 function HouseEditorExpertDecorModeMixin:UpdateMultiSelectVisibility()
-	self:GetParent().MultiSelectFrame:SetShown(not self.isManipulating and C_HousingDecor.IsDecorMultiselectAvailable());
+	self.editorContainer.MultiSelectFrame:SetShown(not self.isManipulating and C_HousingDecor.IsDecorMultiselectAvailable());
 end
 
 function HouseEditorExpertDecorModeMixin:OnShow()
@@ -129,7 +144,7 @@ function HouseEditorExpertDecorModeMixin:OnHide()
 	self:StopLoopingSound();
 	self.PlacedDecorListButton:Hide();
 	self.PlacedDecorList:Hide();
-	self:GetParent().MultiSelectFrame:Hide();
+	self.editorContainer.MultiSelectFrame:Hide();
 end
 
 function HouseEditorExpertDecorModeMixin:HandleManipulatorEvent(manipulatorEvent)

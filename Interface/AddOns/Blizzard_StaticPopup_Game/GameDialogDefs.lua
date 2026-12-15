@@ -584,8 +584,6 @@ StaticPopupDialogs["GUILDBANK_WITHDRAW"] = {
 	end,
 	OnHide = function(dialog, data)
 		MoneyInputFrame_ResetMoney(dialog.MoneyInputFrame);
-	end,	OnUpdate = function(dialog, elapsed)
-		dialog.MoneyInputFrame:OnUpdate(elapsed);
 	end,
 	EditBoxOnEnterPressed = function(editBox, data)
 		local dialog = editBox:GetParent():GetParent();
@@ -608,8 +606,6 @@ StaticPopupDialogs["GUILDBANK_DEPOSIT"] = {
 	end,
 	OnHide = function(dialog, data)
 		MoneyInputFrame_ResetMoney(dialog.MoneyInputFrame);
-	end,	OnUpdate = function(dialog, elapsed)
-		dialog.MoneyInputFrame:OnUpdate(elapsed);
 	end,
 	EditBoxOnEnterPressed = function(editBox, data)
 		local dialog = editBox:GetParent():GetParent();

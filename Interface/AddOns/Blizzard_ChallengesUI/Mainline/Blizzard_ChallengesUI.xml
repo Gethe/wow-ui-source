@@ -920,7 +920,7 @@
 								</Anchors>
 								<Layers>
 									<Layer level="ARTWORK">
-										<FontString parentKey="Title" justifyV="TOP" inherits="GameFontHighlightMedium" text="DUNGEON_SCORE_HIGHEST">
+										<FontString parentKey="Title" justifyV="TOP" inherits="GameFontHighlightMedium" text="DUNGEON_SCORE">
 											<Size x="200" y="0"/>
 											<Anchors>
 												<Anchor point="TOP"/>

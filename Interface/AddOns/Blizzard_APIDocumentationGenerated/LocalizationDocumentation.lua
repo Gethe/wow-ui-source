@@ -9,6 +9,7 @@ local Localization =
 		{
 			Name = "AbbreviateLargeNumbers",
 			Type = "Function",
+			RequiresRestrictedAbbreviationBreakpoints = true,
 			SecretArguments = "AllowedWhenTainted",
 
 			Arguments =
@@ -25,6 +26,7 @@ local Localization =
 		{
 			Name = "AbbreviateNumbers",
 			Type = "Function",
+			RequiresRestrictedAbbreviationBreakpoints = true,
 			SecretArguments = "AllowedWhenTainted",
 
 			Arguments =
@@ -73,7 +75,7 @@ local Localization =
 			Name = "CreateAbbreviateConfig",
 			Type = "Function",
 			RequiresRestrictedAbbreviationBreakpoints = true,
-			SecretArguments = "NotAllowed",
+			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
 			{

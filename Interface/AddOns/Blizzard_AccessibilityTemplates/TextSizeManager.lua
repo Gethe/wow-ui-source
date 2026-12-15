@@ -13,7 +13,24 @@ function TextSizeManagerBase:Init()
 	end
 
 	CVarCallbackRegistry:RegisterCallback(self:GetReadCVarName(), CVarChangedCB);
-	EventUtil.ContinueAfterAllEvents(function() self:UpdateFonts() end, self:GetInitialUpdateEvents());
+
+	Mixin(self, DirtiableMixin);
+	self:SetDirtyMethod(function() self:UpdateFonts(); end);
+
+	local function OnDisplayChanged()
+		-- Resizing the window spams these events, and an early one must not apply the scale before the initial update.
+		if self.initialUpdateComplete then
+			self:MarkDirty();
+		end
+	end
+
+	EventRegistry:RegisterFrameEventAndCallback("UI_SCALE_CHANGED", OnDisplayChanged, self);
+	EventRegistry:RegisterFrameEventAndCallback("DISPLAY_SIZE_CHANGED", OnDisplayChanged, self);
+
+	EventUtil.ContinueAfterAllEvents(function()
+		self:UpdateFonts();
+		self.initialUpdateComplete = true;
+	end, self:GetInitialUpdateEvents());
 end
 
 function TextSizeManagerBase:BuildFonts()

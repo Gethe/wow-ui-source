@@ -28,37 +28,37 @@
 				</Anchors>
 			</Frame>
 
-			<Frame parentKey="BasicDecorModeFrame" inherits="HouseEditorBasicDecorModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="BasicDecorModeFrame" inherits="HouseEditorBasicDecorModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.BasicDecor" type="global" />
 				</KeyValues>
 			</Frame>
 
-			<Frame parentKey="LayoutModeFrame" inherits="HouseEditorLayoutModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="LayoutModeFrame" inherits="HouseEditorLayoutModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.Layout" type="global" />
 				</KeyValues>
 			</Frame>
 
-			<Frame parentKey="CustomizeModeFrame" inherits="HouseEditorCustomizeModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="CustomizeModeFrame" inherits="HouseEditorCustomizeModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.Customize" type="global" />
 				</KeyValues>
 			</Frame>
 
-			<Frame parentKey="CleanupModeFrame" inherits="HouseEditorCleanupModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="CleanupModeFrame" inherits="HouseEditorCleanupModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.Cleanup" type="global" />
 				</KeyValues>
 			</Frame>
 
-			<Frame parentKey="ExpertDecorModeFrame" inherits="HouseEditorExpertDecorModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="ExpertDecorModeFrame" inherits="HouseEditorExpertDecorModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.ExpertDecor" type="global" />
 				</KeyValues>
 			</Frame>
 
-			<Frame parentKey="ExteriorCustomizationModeFrame" inherits="HouseEditorExteriorCustomizationModeTemplate" setAllPoints="true" hidden="true">
+			<Frame parentKey="ExteriorCustomizationModeFrame" inherits="HouseEditorExteriorCustomizationModeTemplate" setAllPoints="true" parentArray="ModeFrames" hidden="true">
 				<KeyValues>
 					<KeyValue key="modeType" value="Enum.HouseEditorMode.ExteriorCustomization" type="global" />
 				</KeyValues>

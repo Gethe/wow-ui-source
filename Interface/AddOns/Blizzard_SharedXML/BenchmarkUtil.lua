@@ -33,10 +33,16 @@ end
 
 BenchmarkUtil = {};
 
-function BenchmarkUtil.RunBenchmark(benchmark, iterationCount, ...)
+local function RunBenchmarkInternal(benchmark, warmupCount, iterationCount, ...)
 	local benchmarkResults = table.create(iterationCount);
 
 	benchmark:OnStart(iterationCount);
+
+	for warmupIteration = 1, (warmupCount or 0) do
+		benchmark:OnIterationStart(warmupIteration, warmupCount);
+		benchmark:RunIteration(...);
+		benchmark:OnIterationFinish(warmupIteration, warmupCount, nil);
+	end
 
 	for iteration = 1, iterationCount do
 		benchmark:OnIterationStart(iteration, iterationCount);
@@ -47,6 +53,14 @@ function BenchmarkUtil.RunBenchmark(benchmark, iterationCount, ...)
 
 	benchmark:OnFinish(iterationCount, benchmarkResults);
 	return benchmarkResults;
+end
+
+function BenchmarkUtil.RunBenchmark(benchmark, iterationCount, ...)
+	return RunBenchmarkInternal(benchmark, 0, iterationCount, ...);
+end
+
+function BenchmarkUtil.RunBenchmarkWithWarmup(benchmark, warmupCount, iterationCount, ...)
+	return RunBenchmarkInternal(benchmark, warmupCount, iterationCount, ...);
 end
 
 function BenchmarkUtil.SummarizeResults(benchmarkResults)

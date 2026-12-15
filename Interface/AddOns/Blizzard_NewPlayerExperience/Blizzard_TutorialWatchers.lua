@@ -991,3 +991,73 @@ function Class_TabTargetingWatcher:OnComplete()
 		QuestEventListener:ClearCallbacks(TutorialData.TabTargetingQuestID);
 	end
 end
+
+-- ============================================================================================================
+-- Walk Distance Watch - checks distance from a start position instead of TutorialRangeManager's unit or object proximity
+-- ============================================================================================================
+local WALK_CHECK_INTERVAL_SECONDS = 0.5;
+
+Class_WalkDistanceWatcher = class("WalkDistanceWatcher", Class_TutorialBase);
+function Class_WalkDistanceWatcher:OnBegin()
+end
+
+-- distance is the number of yards the player must move from the start position before onDistanceReached is called.
+-- The start position is optional. If not set, the first successful position read becomes the baseline.
+function Class_WalkDistanceWatcher:Setup(distance, onDistanceReached, startX, startY, startInstanceID)
+	self.dismissDistance = distance;
+	self.onDistanceReached = onDistanceReached;
+	self.startX = startX;
+	self.startY = startY;
+	self.startInstanceID = startInstanceID;
+end
+
+function Class_WalkDistanceWatcher:StartWatching()
+	if not self.dismissDistance then
+		return;
+	end
+
+	if self.ticker then
+		self.ticker:Cancel();
+	end
+	self:CheckDistance();
+
+	-- CheckDistance may have already met the threshold and stopped watching.
+	if self.dismissDistance then
+		self.ticker = C_Timer.NewTicker(WALK_CHECK_INTERVAL_SECONDS, function() self:CheckDistance(); end);
+	end
+end
+
+function Class_WalkDistanceWatcher:StopWatching()
+	if self.ticker then
+		self.ticker:Cancel();
+		self.ticker = nil;
+	end
+	self:Setup(nil, nil, nil, nil, nil);
+end
+
+function Class_WalkDistanceWatcher:CheckDistance()
+	if not self.dismissDistance then
+		return;
+	end
+
+	local x, y, _, instanceID = UnitPosition("player");
+	if not x then
+		return;
+	end
+
+	-- Coordinates are only comparable within the same instance, so reset the start position if they change instance.
+	if not self.startX or not self.startY or self.startInstanceID ~= instanceID then
+		self.startX = x;
+		self.startY = y;
+		self.startInstanceID = instanceID;
+		return;
+	end
+
+	if CalculateDistance(self.startX, self.startY, x, y) >= self.dismissDistance then
+		local onDistanceReached = self.onDistanceReached;
+		self:StopWatching();
+		if onDistanceReached then
+			onDistanceReached();
+		end
+	end
+end

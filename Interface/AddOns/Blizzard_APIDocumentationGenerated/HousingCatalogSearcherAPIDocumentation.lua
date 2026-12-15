@@ -184,6 +184,19 @@ local HousingCatalogSearcherAPI =
 			},
 		},
 		{
+			Name = "IsBuyFromUIOnlyActive",
+			Type = "Function",
+
+			Arguments =
+			{
+			},
+
+			Returns =
+			{
+				{ Name = "isActive", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsCollectedActive",
 			Type = "Function",
 
@@ -320,6 +333,17 @@ local HousingCatalogSearcherAPI =
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Search parameter; If true, only the base variant of each decor entry will be included" },
+
+			Arguments =
+			{
+				{ Name = "isActive", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "SetBuyFromUIOnly",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Search parameter; If true, catalog entries that cannot be purchased directly from the second tab of the House Chest will be excluded from the search" },
 
 			Arguments =
 			{
@@ -476,6 +500,14 @@ local HousingCatalogSearcherAPI =
 		},
 		{
 			Name = "ToggleBaseVariantOnly",
+			Type = "Function",
+
+			Arguments =
+			{
+			},
+		},
+		{
+			Name = "ToggleBuyFromUIOnly",
 			Type = "Function",
 
 			Arguments =

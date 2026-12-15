@@ -1114,13 +1114,19 @@ function ChatFrameUtil.GetMaskedMessageDisplayText(chatType, message, senderGUID
 	return maskedMessage;
 end
 
+-- The Battle.net toast chat types that display a BattleTag or Real ID name.
+local BNET_TOAST_CHAT_TYPES = {
+	BN_INLINE_TOAST_ALERT = true,
+	BN_INLINE_TOAST_BROADCAST = true,
+};
+
 local function IsReformattableMessage(message, r, g, b, infoID, accessID, typeID, event, eventArgs, MessageFormatter)
 	if not event or not eventArgs or not MessageFormatter then
 		return false;
 	end
 
 	local chatType = string.sub(event, 10);
-	if not BNET_WHISPER_CHAT_TYPES[chatType] and not MASKED_MESSAGE_CVARS[chatType] then
+	if not BNET_WHISPER_CHAT_TYPES[chatType] and not MASKED_MESSAGE_CVARS[chatType] and not BNET_TOAST_CHAT_TYPES[chatType] then
 		return false;
 	end
 
@@ -1131,7 +1137,7 @@ end
 
 -- Rebuilds the masked chat of one chat window: existing whisper and group chat lines, the whisper tab title and the edit box header.
 function ChatFrameUtil.RefreshMaskedChatFrame(chatFrame)
-	-- Docking can happen while chat frames are still being created.
+	-- Chat frames may still be being created.
 	if not chatFrame.historyBuffer then
 		return;
 	end
@@ -1170,21 +1176,21 @@ CVarCallbackRegistry:RegisterCallback("realIDNameMasking", function() ChatFrameU
 CVarCallbackRegistry:RegisterCallback("groupMessageMasking", function() ChatFrameUtil.RefreshMaskedChat(); end);
 CVarCallbackRegistry:RegisterCallback("streamerNameMasking", function() ChatFrameUtil.RefreshMaskedChat(); end);
 CVarCallbackRegistry:RegisterCallback("streamerMode", function() ChatFrameUtil.RefreshMaskedChat(); end);
-CVarCallbackRegistry:RegisterCallback("streamerModeDockedChat", function() ChatFrameUtil.RefreshMaskedChat(); end);
+CVarCallbackRegistry:RegisterCallback("streamerModeChatUnchanged", function() ChatFrameUtil.RefreshMaskedChat(); end);
 
 function ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame)
 	if not NameMaskingUtil.IsMaskingEnabled(cvar) then
 		return false;
 	end
 
-	if chatFrame and chatFrame.isDocked and CVarCallbackRegistry:GetCVarValueBool("streamerModeDockedChat") then
+	if chatFrame and CVarCallbackRegistry:GetCVarValueBool("streamerModeChatUnchanged") then
 		return false;
 	end
 
 	return true;
 end
 
--- Calls GetDecoratedSenderName for a message displayed in the given chat window, so docked windows can be excluded from masking.
+-- Calls GetDecoratedSenderName for a message displayed in the given chat window, so chat windows can be excluded from masking.
 function ChatFrameUtil.GetDecoratedSenderNameForFrame(chatFrame, event, ...)
 	return ChatFrameUtil.GetDecoratedSenderNameInternal(chatFrame, event, ...);
 end

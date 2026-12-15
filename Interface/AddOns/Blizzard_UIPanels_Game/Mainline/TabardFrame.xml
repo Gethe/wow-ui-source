@@ -3,60 +3,56 @@
 		<Size x="164" y="20"/>
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture name="$parentMiddle" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
+				<Texture name="$parentMiddle" parentKey="Middle" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
 					<Size x="95" y="64"/>
 					<Anchors>
 						<Anchor point="TOP" x="0" y="17"/>
 					</Anchors>
 					<TexCoords left="0.1953125" right="0.8046875" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="$parentLeft" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
+				<Texture name="$parentLeft" parentKey="Left" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
 					<Size x="25" y="64"/>
 					<Anchors>
-						<Anchor point="RIGHT" relativeTo="$parentMiddle" relativePoint="LEFT"/>
+						<Anchor point="RIGHT" relativeKey="$parent.Middle" relativePoint="LEFT"/>
 					</Anchors>
 					<TexCoords left="0" right="0.1953125" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="$parentRight" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
+				<Texture name="$parentRight" parentKey="Right" file="Interface\Glues\CharacterCreate\CharacterCreate-LabelFrame">
 					<Size x="25" y="64"/>
 					<Anchors>
-						<Anchor point="LEFT" relativeTo="$parentMiddle" relativePoint="RIGHT"/>
+						<Anchor point="LEFT" relativeKey="$parent.Middle" relativePoint="RIGHT"/>
 					</Anchors>
 					<TexCoords left="0.8046875" right="1" top="0" bottom="1"/>
 				</Texture>
-				<FontString name="$parentText" inherits="GameFontHighlightSmall">
+				<FontString name="$parentText" parentKey="Text" inherits="GameFontHighlightSmall">
 					<Size x="85" y="10"/>
 					<Anchors>
-						<Anchor point="CENTER" relativeTo="$parentMiddle" x="0" y="2"/>
+						<Anchor point="CENTER" relativeKey="$parent.Middle" x="0" y="2"/>
 					</Anchors>
 				</FontString>
 			</Layer>
 		</Layers>
 		<Frames>
-			<Button name="$parentLeftButton">
+			<Button name="$parentLeftButton" parentKey="LeftButton" mixin="TabardCustomizationLeftMixin">
 				<Size x="32" y="32"/>
 				<Anchors>
-					<Anchor point="RIGHT" relativeTo="$parentLeft" relativePoint="LEFT" x="21" y="2"/>
+					<Anchor point="RIGHT" relativeKey="$parent.Left" relativePoint="LEFT" x="21" y="2"/>
 				</Anchors>
 				<Scripts>
-					<OnClick>
-						TabardCustomization_Left(self:GetParent():GetID());
-					</OnClick>
+					<OnClick method="OnClick"/>
 				</Scripts>
 				<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Up"/>
 				<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Down"/>
 				<DisabledTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Disabled"/>
 				<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
 			</Button>
-			<Button name="$parentRightButton">
+			<Button name="$parentRightButton" parentKey="RightButton" mixin="TabardCustomizationRightMixin">
 				<Size x="32" y="32"/>
 				<Anchors>
-					<Anchor point="LEFT" relativeTo="$parentRight" relativePoint="RIGHT" x="-19" y="2"/>
+					<Anchor point="LEFT" relativeKey="$parent.Right" relativePoint="RIGHT" x="-19" y="2"/>
 				</Anchors>
 				<Scripts>
-					<OnClick>
-						TabardCustomization_Right(self:GetParent():GetID());
-					</OnClick>
+					<OnClick method="OnClick"/>
 				</Scripts>
 				<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Up"/>
 				<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Down"/>
@@ -66,11 +62,11 @@
 		</Frames>
 	</Frame>
 
-	<Frame name="TabardFrame" toplevel="true" parent="UIParent" movable="true" enableMouse="true" hidden="true" inherits="ButtonFrameTemplate">
+	<Frame name="TabardFrame" mixin="TabardFrameMixin" toplevel="true" parent="UIParent" movable="true" enableMouse="true" hidden="true" inherits="ButtonFrameTemplate">
 		<!--<Size x="384" y="512"/>-->
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture name="TabardFramePortrait">
+				<Texture name="TabardFramePortrait" parentKey="Portrait">
 					<Size x="60" y="60"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="7" y="-6"/>
@@ -78,111 +74,111 @@
 				</Texture>
 			</Layer>
 			<Layer level="OVERLAY">
-				<Texture name="TabardFrameOuterFrameTopLeft" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameTopLeft" parentKey="OuterFrameTopLeft" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="20" y="39"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="8" y="-63"/>
 					</Anchors>
 					<TexCoords left="0.109375" right="0.1875" top="0" bottom="0.3046875"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameTop" parentKey="OuterFrameTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="280" y="6"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameTopLeft" relativePoint="TOPRIGHT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameTopLeft" relativePoint="TOPRIGHT"/>
 					</Anchors>
 					<TexCoords left="0.1875" right="0.8828125" top="0" bottom="0.046875"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameTopRight" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameTopRight" parentKey="OuterFrameTopRight" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="20" y="39"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameTop" relativePoint="TOPRIGHT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameTop" relativePoint="TOPRIGHT"/>
 					</Anchors>
 					<TexCoords left="0.8828125" right="0.9609375" top="0" bottom="0.3046875"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameLeftTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameLeftTop" parentKey="OuterFrameLeftTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="7" y="128"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameTopLeft" relativePoint="BOTTOMLEFT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameTopLeft" relativePoint="BOTTOMLEFT"/>
 					</Anchors>
 					<TexCoords left="0" right="0.02734375" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameLeftBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameLeftBottom" parentKey="OuterFrameLeftBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="7" y="128"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameLeftTop" relativePoint="BOTTOMLEFT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameLeftTop" relativePoint="BOTTOMLEFT"/>
 					</Anchors>
 					<TexCoords left="0.02734375" right="0.0546875" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameRightTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameRightTop" parentKey="OuterFrameRightTop" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="7" y="128"/>
 					<Anchors>
-						<Anchor point="TOPRIGHT" relativeTo="TabardFrameOuterFrameTopRight" relativePoint="BOTTOMRIGHT"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.OuterFrameTopRight" relativePoint="BOTTOMRIGHT"/>
 					</Anchors>
 					<TexCoords left="0.0546875" right="0.08203125" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameRightBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameRightBottom" parentKey="OuterFrameRightBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="7" y="128"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameRightTop" relativePoint="BOTTOMLEFT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameRightTop" relativePoint="BOTTOMLEFT"/>
 					</Anchors>
 					<TexCoords left="0.08203125" right="0.109375" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameBottomLeft" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameBottomLeft" parentKey="OuterFrameBottomLeft" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="20" y="39"/>
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeTo="TabardFrameOuterFrameLeftBottom" relativePoint="BOTTOMLEFT"/>
+						<Anchor point="TOPLEFT" relativeKey="$parent.OuterFrameLeftBottom" relativePoint="BOTTOMLEFT"/>
 					</Anchors>
 					<TexCoords left="0.109375" right="0.1875" top="0.3046875" bottom="0.6171875"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameBottom" parentKey="OuterFrameBottom" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="280" y="8"/>
 					<Anchors>
-						<Anchor point="BOTTOMLEFT" relativeTo="TabardFrameOuterFrameBottomLeft" relativePoint="BOTTOMRIGHT"/>
+						<Anchor point="BOTTOMLEFT" relativeKey="$parent.OuterFrameBottomLeft" relativePoint="BOTTOMRIGHT"/>
 					</Anchors>
 					<TexCoords left="0.1875" right="0.8828125" top="0.5546875" bottom="0.6171875"/>
 				</Texture>
-				<Texture name="TabardFrameOuterFrameBottomRight" file="Interface\TabardFrame\TabardFrameOuterFrame">
+				<Texture name="TabardFrameOuterFrameBottomRight" parentKey="OuterFrameBottomRight" file="Interface\TabardFrame\TabardFrameOuterFrame">
 					<Size x="20" y="39"/>
 					<Anchors>
-						<Anchor point="BOTTOMLEFT" relativeTo="TabardFrameOuterFrameBottom" relativePoint="BOTTOMRIGHT"/>
+						<Anchor point="BOTTOMLEFT" relativeKey="$parent.OuterFrameBottom" relativePoint="BOTTOMRIGHT"/>
 					</Anchors>
 					<TexCoords left="0.8828125" right="0.9609375" top="0.3046875" bottom="0.6171875"/>
 				</Texture>
-				<Texture name="TabardFrameEmblemTopRight" alphaMode="ADD">
+				<Texture name="TabardFrameEmblemTopRight" parentKey="EmblemTopRight" alphaMode="ADD">
 					<Size x="100" y="119"/>
 					<Anchors>
-						<Anchor point="TOPRIGHT" relativeTo="TabardFrameOuterFrameTopRight" x="9" y="6"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.OuterFrameTopRight" x="9" y="6"/>
 					</Anchors>
 					<TexCoords left="0" right="0.5" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameEmblemBottomRight" alphaMode="ADD">
+				<Texture name="TabardFrameEmblemBottomRight" parentKey="EmblemBottomRight" alphaMode="ADD">
 					<Size x="100" y="74"/>
 					<Anchors>
-						<Anchor point="TOP" relativeTo="TabardFrameEmblemTopRight" relativePoint="BOTTOM"/>
+						<Anchor point="TOP" relativeKey="$parent.EmblemTopRight" relativePoint="BOTTOM"/>
 					</Anchors>
 					<TexCoords left="0" right="0.5" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameEmblemTopLeft" alphaMode="ADD">
+				<Texture name="TabardFrameEmblemTopLeft" parentKey="EmblemTopLeft" alphaMode="ADD">
 					<Size x="100" y="119"/>
 					<Anchors>
-						<Anchor point="RIGHT" relativeTo="TabardFrameEmblemTopRight" relativePoint="LEFT" x="0" y="0"/>
+						<Anchor point="RIGHT" relativeKey="$parent.EmblemTopRight" relativePoint="LEFT" x="0" y="0"/>
 					</Anchors>
 					<TexCoords left="0.5" right="0" top="0" bottom="1"/>
 				</Texture>
-				<Texture name="TabardFrameEmblemBottomLeft" alphaMode="ADD">
+				<Texture name="TabardFrameEmblemBottomLeft" parentKey="EmblemBottomLeft" alphaMode="ADD">
 					<Size x="100" y="74"/>
 					<Anchors>
-						<Anchor point="TOP" relativeTo="TabardFrameEmblemTopLeft" relativePoint="BOTTOM"/>
+						<Anchor point="TOP" relativeKey="$parent.EmblemTopLeft" relativePoint="BOTTOM"/>
 					</Anchors>
 					<TexCoords left="0.5" right="0" top="0" bottom="1"/>
 				</Texture>
-				<FontString name="TabardFrameNameText" inherits="GameFontNormal">
+				<FontString name="TabardFrameNameText" parentKey="NameText" inherits="GameFontNormal">
 					<Size x="109" y="16"/>
 					<Anchors>
 						 <Anchor point="CENTER" x="6" y="202"/>
 					</Anchors>
 				</FontString>
-				<FontString name="TabardFrameGreetingText" inherits="GameFontHighlight" text="TABARDVENDORGREETING">
+				<FontString name="TabardFrameGreetingText" parentKey="GreetingText" inherits="GameFontHighlight" text="TABARDVENDORGREETING">
 					<Size x="250" y="0"/>
 					<Anchors>
 						<Anchor point="TOP" relativeTo="TabardFrame" x="15" y="-28"/>
@@ -197,7 +193,7 @@
 					<Anchor point="BOTTOM" relativeTo="TabardFrame" relativePoint="BOTTOM" x="0" y="38"/>
 				</Anchors>
 				<Frames>
-					<Button name="TabardCharacterModelRotateLeftButton" mixin="TabardModelControlRotateButtonMixin">
+					<Button name="TabardCharacterModelRotateLeftButton" parentKey="RotateLeftButton" mixin="TabardModelControlRotateButtonMixin">
 						<Size x="35" y="35"/>
 						<Anchors>
 							<Anchor point="BOTTOMLEFT" relativeTo="TabardFrame" x="14" y="33"/>
@@ -210,10 +206,10 @@
 						<HighlightTexture file="Interface\Buttons\ButtonHilight-Round" alphaMode="ADD"/>
 					</Button>
 
-					<Button name="TabardCharacterModelRotateRightButton" mixin="TabardModelControlRotateButtonMixin">
+					<Button name="TabardCharacterModelRotateRightButton" parentKey="RotateRightButton" mixin="TabardModelControlRotateButtonMixin">
 						<Size x="35" y="35"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardCharacterModelRotateLeftButton" relativePoint="TOPRIGHT" x="-5" y="0"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.RotateLeftButton" relativePoint="TOPRIGHT" x="-5" y="0"/>
 						</Anchors>
 						<KeyValues>
 							<KeyValue key="rotateDirection" value="right" type="string"/>
@@ -229,10 +225,10 @@
 				</Scripts>
 			</TabardModel>
 
-			<Frame name="TabardFrameCostFrame" inherits="TooltipBackdropTemplate">
+			<Frame name="TabardFrameCostFrame" parentKey="CostFrame" inherits="TooltipBackdropTemplate">
 				<Size x="170" y="23"/>
 				<Anchors>
-					<Anchor point="TOPRIGHT" relativeTo="TabardFrameOuterFrameTopRight" x="-7" y="-5"/>
+					<Anchor point="TOPRIGHT" relativeKey="$parent.OuterFrameTopRight" x="-7" y="-5"/>
 				</Anchors>
 				<KeyValues>
 					<KeyValue key="backdropBorderColor" value="DARKGRAY_COLOR" type="global"/>
@@ -244,9 +240,9 @@
 						</Anchors>
 						<Layers>
 							<Layer level="BACKGROUND">
-								<FontString name="TabardFrameCostLabel" inherits="GameFontHighlight" text="TABARDVENDORCOST">
+								<FontString name="TabardFrameCostLabel" parentKey="CostLabel" inherits="GameFontHighlight" text="TABARDVENDORCOST">
 									<Anchors>
-										<Anchor point="RIGHT" relativeTo="TabardFrameCostMoneyFrame" relativePoint="LEFT" x="-5" y="1"/>
+										<Anchor point="RIGHT" relativeKey="$parent" relativePoint="LEFT" x="-5" y="1"/>
 									</Anchors>
 								</FontString>
 							</Layer>
@@ -262,10 +258,10 @@
 				</Frames>
 			</Frame>
 
-			<Frame name="TabardFrameCustomizationFrame">
+			<Frame name="TabardFrameCustomizationFrame" parentKey="CustomizationFrame">
 				<Layers>
 					<Layer level="BACKGROUND">
-						<Texture name="TabardFrameCustomizationBorder" file="Interface\TabardFrame\TabardFrameCustomizationFrame">
+						<Texture name="TabardFrameCustomizationBorder" parentKey="CustomizationBorder" file="Interface\TabardFrame\TabardFrameCustomizationFrame">
 							<Size x="256" y="256"/>
 							<Anchors>
 								<Anchor point="BOTTOMRIGHT" relativeTo="TabardFrame" x="26" y="-28"/>
@@ -274,53 +270,53 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<Frame name="TabardFrameCustomization1" inherits="TabardFrameCustomizeTemplate" id="1">
+					<Frame name="TabardFrameCustomization1" parentKey="Customization1" inherits="TabardFrameCustomizeTemplate" id="1">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardFrameCustomizationBorder" relativePoint="TOPLEFT" x="48" y="-65"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.CustomizationBorder" relativePoint="TOPLEFT" x="48" y="-65"/>
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								TabardFrameCustomization1Text:SetText(EMBLEM_SYMBOL);
+								self.Text:SetText(EMBLEM_SYMBOL);
 							</OnLoad>
 						</Scripts>
 					</Frame>
-					<Frame name="TabardFrameCustomization2" inherits="TabardFrameCustomizeTemplate" id="2">
+					<Frame name="TabardFrameCustomization2" parentKey="Customization2" inherits="TabardFrameCustomizeTemplate" id="2">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardFrameCustomization1" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.Customization1" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								TabardFrameCustomization2Text:SetText(EMBLEM_SYMBOL_COLOR);
+								self.Text:SetText(EMBLEM_SYMBOL_COLOR);
 							</OnLoad>
 						</Scripts>
 					</Frame>
-					<Frame name="TabardFrameCustomization3" inherits="TabardFrameCustomizeTemplate" id="3">
+					<Frame name="TabardFrameCustomization3" parentKey="Customization3" inherits="TabardFrameCustomizeTemplate" id="3">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardFrameCustomization2" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.Customization2" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								TabardFrameCustomization3Text:SetText(EMBLEM_BORDER);
+								self.Text:SetText(EMBLEM_BORDER);
 							</OnLoad>
 						</Scripts>
 					</Frame>
-					<Frame name="TabardFrameCustomization4" inherits="TabardFrameCustomizeTemplate" id="4">
+					<Frame name="TabardFrameCustomization4" parentKey="Customization4" inherits="TabardFrameCustomizeTemplate" id="4">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardFrameCustomization3" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.Customization3" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								TabardFrameCustomization4Text:SetText(EMBLEM_BORDER_COLOR);
+								self.Text:SetText(EMBLEM_BORDER_COLOR);
 							</OnLoad>
 						</Scripts>
 					</Frame>
-					<Frame name="TabardFrameCustomization5" inherits="TabardFrameCustomizeTemplate" id="5">
+					<Frame name="TabardFrameCustomization5" parentKey="Customization5" inherits="TabardFrameCustomizeTemplate" id="5">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="TabardFrameCustomization4" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+							<Anchor point="TOPLEFT" relativeKey="$parent.Customization4" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								TabardFrameCustomization5Text:SetText(EMBLEM_BACKGROUND);
+								self.Text:SetText(EMBLEM_BACKGROUND);
 							</OnLoad>
 						</Scripts>
 					</Frame>
@@ -330,26 +326,26 @@
 				</Scripts>
 			</Frame>
 
-			<Frame name="TabardFrameMoneyInset" inherits="InsetFrameTemplate" useParentLevel="true">
+			<Frame name="TabardFrameMoneyInset" parentKey="MoneyInset" inherits="InsetFrameTemplate" useParentLevel="true">
 				<Anchors>
 					<Anchor point="BOTTOMLEFT" x="4" y="4"/>
 					<Anchor point="TOPRIGHT" relativePoint="BOTTOMLEFT" x="170" y="25"/>
 				</Anchors>
 			</Frame>
-			<Frame name="TabardFrameMoneyBg" inherits="ThinGoldEdgeTemplate" >
+			<Frame name="TabardFrameMoneyBg" parentKey="MoneyBg" inherits="ThinGoldEdgeTemplate" >
 				<Size x="120" y="30"/>
 				<Anchors>
 					<Anchor point="TOPRIGHT" relativePoint="BOTTOMLEFT" x="166" y="24"/>
 					<Anchor point="BOTTOMLEFT" x="7" y="6"/>
 				</Anchors>
 			</Frame>
-			<Frame name="TabardFrameMoneyFrame" inherits="SmallMoneyFrameTemplate">
+			<Frame name="TabardFrameMoneyFrame" parentKey="MoneyFrame" inherits="SmallMoneyFrameTemplate">
 				<Anchors>
 					<Anchor point="BOTTOMRIGHT" relativeTo="TabardFrame" relativePoint="BOTTOMLEFT" x="175" y="8"/>
 				</Anchors>
 			</Frame>
 
-			<Button name="TabardFrameAcceptButton" inherits="UIPanelButtonTemplate" text="ACCEPT">
+			<Button name="TabardFrameAcceptButton" parentKey="AcceptButton" inherits="UIPanelButtonTemplate" text="ACCEPT">
 				<Size x="80" y="22"/>
 				<Anchors>
 					<Anchor point="CENTER" relativeTo="TabardFrame" relativePoint="TOPLEFT" x="213" y="-409"/>
@@ -361,7 +357,7 @@
 				</Scripts>
 			</Button>
 
-			<Button name="TabardFrameCancelButton" inherits="UIPanelButtonTemplate" text="CANCEL">
+			<Button name="TabardFrameCancelButton" parentKey="CancelButton" inherits="UIPanelButtonTemplate" text="CANCEL">
 				<Size x="80" y="22"/>
 				<Anchors>
 					<Anchor point="CENTER" relativeTo="TabardFrame" relativePoint="TOPLEFT" x="294" y="-409"/>
@@ -372,15 +368,10 @@
 			</Button>
 		</Frames>
 		<Scripts>
-			<OnLoad function="TabardFrame_OnLoad"/>
-			<OnShow>
-				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN);
-			</OnShow>
-			<OnEvent function="TabardFrame_OnEvent"/>
-			<OnHide>
-				PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE);
-				CloseTabardCreation();
-			</OnHide>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnEvent method="OnEvent"/>
+			<OnHide method="OnHide"/>
 		</Scripts>
 	</Frame>
 </Ui>

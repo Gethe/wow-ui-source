@@ -94,9 +94,14 @@
 									<KeyValue key="layoutIndex" value="3" type="number"/>
 								</KeyValues>
 							</Button>
-							<Button parentKey="VisitorExitButton" inherits="HousingExitButtonTemplate">
+							<Button parentKey="VisitorGuestbookButton" inherits="HouseGuestbookButtonTemplate">
 								<KeyValues>
 									<KeyValue key="layoutIndex" value="4" type="number"/>
+								</KeyValues>
+							</Button>
+							<Button parentKey="VisitorExitButton" inherits="HousingExitButtonTemplate">
+								<KeyValues>
+									<KeyValue key="layoutIndex" value="5" type="number"/>
 								</KeyValues>
 							</Button>
 						</Frames>

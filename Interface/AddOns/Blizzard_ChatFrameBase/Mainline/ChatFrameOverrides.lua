@@ -508,44 +508,63 @@ function ChatFrameMixin:MessageEventHandler(event, ...)
 				GMError(("Missing global string for %q"):format("BN_INLINE_TOAST_"..arg1));
 				return;
 			end
-			local message;
+			local eventArgs = SafePack(...);
+			local texture;
+			local accountInfo;
+
+			-- Rebuilt from the event args whenever the streamer masking settings change, so it must not capture any masked values.
+			local function MessageFormatter(msg, refreshSenderName, maskFrame)
+				local displayName = BNet_GetAccountNameForDisplay(arg2, arg13, maskFrame or self);
+				if ( arg1 == "FRIEND_REMOVED" or arg1 == "BATTLETAG_FRIEND_REMOVED" ) then
+					return format(globalstring, displayName);
+				end
+
+				local linkDisplayText = ("[%s]"):format(displayName);
+				if texture then
+					local characterName = BNet_GetValidatedCharacterNameWithClientEmbeddedTexture(accountInfo.gameAccountInfo.characterName, accountInfo.battleTag, texture, 32, 32, 10);
+					linkDisplayText = ("[%s] (%s)"):format(displayName, characterName);
+				end
+				local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
+				return format(globalstring, playerLink);
+			end
+
+			local function AddToastMessage()
+				self:AddMessage(MessageFormatter(), info.r, info.g, info.b, info.id, nil, nil, event, eventArgs, MessageFormatter);
+			end
+
 			if ( arg1 == "FRIEND_REQUEST" ) then
-				message = globalstring;
+				self:AddMessage(globalstring, info.r, info.g, info.b, info.id);
 			elseif ( arg1 == "FRIEND_PENDING" ) then
-				message = format(BN_INLINE_TOAST_FRIEND_PENDING, BNGetNumFriendInvites());
-			elseif ( arg1 == "FRIEND_REMOVED" or arg1 == "BATTLETAG_FRIEND_REMOVED" ) then
-				message = format(globalstring, arg2);
+				self:AddMessage(format(BN_INLINE_TOAST_FRIEND_PENDING, BNGetNumFriendInvites()), info.r, info.g, info.b, info.id);
 			elseif ( arg1 == "FRIEND_ONLINE" or arg1 == "FRIEND_OFFLINE") then
-				local accountInfo = C_BattleNet.GetAccountInfoByID(arg13);
+				accountInfo = C_BattleNet.GetAccountInfoByID(arg13);
 				if accountInfo and accountInfo.gameAccountInfo.clientProgram ~= "" then
-					C_Texture.GetTitleIconTexture(accountInfo.gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, function(success, texture)
+					C_Texture.GetTitleIconTexture(accountInfo.gameAccountInfo.clientProgram, Enum.TitleIconVersion.Small, function(success, resolvedTexture)
 						if success then
-							local characterName = BNet_GetValidatedCharacterNameWithClientEmbeddedTexture(accountInfo.gameAccountInfo.characterName, accountInfo.battleTag, texture, 32, 32, 10);
-							local linkDisplayText = ("[%s] (%s)"):format(arg2, characterName);
-							local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
-							local message = format(globalstring, playerLink);
-							self:AddMessage(message, info.r, info.g, info.b, info.id);
+							texture = resolvedTexture;
+							AddToastMessage();
 							ChatFrameUtil.FlashTabIfNotShown(self, info, type, chatGroup, chatTarget);
 						end
 					end, accountInfo.gameAccountInfo.subIcon);
 					return;
 				else
-					local linkDisplayText = ("[%s]"):format(arg2);
-					local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
-					message = format(globalstring, playerLink);
+					AddToastMessage();
 				end
 			else
-				local linkDisplayText = ("[%s]"):format(arg2);
-				local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
-				message = format(globalstring, playerLink);
+				AddToastMessage();
 			end
-			self:AddMessage(message, info.r, info.g, info.b, info.id);
 		elseif ( type == "BN_INLINE_TOAST_BROADCAST" ) then
 			if ( arg1 ~= "" ) then
 				arg1 = RemoveNewlines(RemoveExtraSpaces(arg1));
-				local linkDisplayText = ("[%s]"):format(arg2);
-				local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
-				self:AddMessage(format(BN_INLINE_TOAST_BROADCAST, playerLink, arg1), info.r, info.g, info.b, info.id);
+				local eventArgs = SafePack(...);
+
+				local function MessageFormatter(msg, refreshSenderName, maskFrame)
+					local linkDisplayText = ("[%s]"):format(BNet_GetAccountNameForDisplay(arg2, arg13, maskFrame or self));
+					local playerLink = GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, ChatFrameUtil.GetChatCategory(type), 0);
+					return format(BN_INLINE_TOAST_BROADCAST, playerLink, arg1);
+				end
+
+				self:AddMessage(MessageFormatter(), info.r, info.g, info.b, info.id, nil, nil, event, eventArgs, MessageFormatter);
 			end
 		elseif ( type == "BN_INLINE_TOAST_BROADCAST_INFORM" ) then
 			if ( arg1 ~= "" ) then

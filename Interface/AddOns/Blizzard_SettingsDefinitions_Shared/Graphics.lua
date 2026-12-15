@@ -1295,23 +1295,6 @@ local function Register()
 		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
 	end
 
-	-- Ray Traced Shadows
-	if not C_VideoOptions.IsSecondaryLightingSupported() and not IsMacClient() then
-		local cvar = "shadowrt";
-
-		local function GetOptions()
-			local container = Settings.CreateControlTextContainer();
-			AddValidatedCVarOption(container, cvar, 0, VIDEO_OPTIONS_DISABLED);
-			AddValidatedCVarOption(container, cvar, 1, VIDEO_OPTIONS_FAIR, VIDEO_OPTIONS_RT_SHADOW_QUALITY_FAIR);
-			AddValidatedCVarOption(container, cvar, 2, VIDEO_OPTIONS_MEDIUM, VIDEO_OPTIONS_RT_SHADOW_QUALITY_MEDIUM);
-			AddValidatedCVarOption(container, cvar, 3, VIDEO_OPTIONS_HIGH, VIDEO_OPTIONS_RT_SHADOW_QUALITY_HIGH);
-			return container:GetData();
-		end
-
-		local setting = Settings.SetupCVarDropdown(category, cvar, Settings.VarType.Number, GetOptions, RT_SHADOW_QUALITY, OPTION_TOOLTIP_RT_SHADOW_QUALITY);
-		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
-	end
-
 	-- Resample Quality
 	do
 		local cvar = "ResampleQuality";

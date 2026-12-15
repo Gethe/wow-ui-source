@@ -24,7 +24,7 @@ local AbbreviateConfigAPI =
 			Name = "SetAbbreviateNumberData",
 			Type = "Function",
 			RequiresRestrictedAbbreviationBreakpoints = true,
-			SecretArguments = "NotAllowed",
+			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
 			{

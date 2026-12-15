@@ -80,6 +80,22 @@ local HousingCatalogUI =
 			},
 		},
 		{
+			Name = "GetBuyFromUIInfoForDecor",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns info for buying a decor straight from the Housing UI, if available" },
+
+			Arguments =
+			{
+				{ Name = "decorID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "buyFromUIInfo", Type = "HousingBuyFromUIInfo", Nilable = true },
+			},
+		},
+		{
 			Name = "GetCartSizeLimit",
 			Type = "Function",
 
@@ -438,6 +454,16 @@ local HousingCatalogUI =
 	Events =
 	{
 		{
+			Name = "HousingBuyFromUIResponse",
+			Type = "Event",
+			LiteralName = "HOUSING_BUY_FROM_UI_RESPONSE",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "result", Type = "HousingResult", Nilable = false },
+			},
+		},
+		{
 			Name = "HousingCatalogCategoryUpdated",
 			Type = "Event",
 			LiteralName = "HOUSING_CATALOG_CATEGORY_UPDATED",
@@ -607,7 +633,6 @@ local HousingCatalogUI =
 				{ Name = "quality", Type = "ItemQuality", Nilable = true },
 				{ Name = "firstAcquisitionBonus", Type = "number", Nilable = false, Documentation = { "House XP that can be gained upon acquiring this entry for the first time" } },
 				{ Name = "sourceText", Type = "cstring", Nilable = false, Documentation = { "Describes specific sources this entry may be gained from; Faction-specific sources may or may not be included based on the current player's faction" } },
-				{ Name = "buyFromUIInfo", Type = "HousingBuyFromUIInfo", Nilable = true, Documentation = { "Present only for entries available directly from the UI rather than the catalog shop, when included in the current decor vendor inventory" } },
 				{ Name = "earliestAcquiredDateTime", Type = "time_t", Nilable = true },
 				{ Name = "latestAcquiredDateTime", Type = "time_t", Nilable = true },
 			},

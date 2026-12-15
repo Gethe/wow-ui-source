@@ -272,6 +272,25 @@ for _, key in ipairs({"Generic", "Letters"}) do
 end
 
 local shapes = INPUT_DEVICE_INPUT_ICON_TEXTURE_SETS.Shapes;
+
+function InputDeviceIconSet_Shapes_SetBackIcons()
+	local mode = CVarCallbackRegistry:GetCVarNumberOrDefault("GamePadTouchCursorEnable");
+	local isCreateButton = (mode == 2);
+	if isCreateButton then
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Normal, "gamepad-ps-create-normal");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Hover, "gamepad-ps-create-over");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Pressed, "gamepad-ps-create-down");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Active, "gamepad-ps-create-focus");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Disabled, "gamepad-ps-create-disabled");
+	else
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Normal, "gamepad-ps-touchpad-normal");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Hover, "gamepad-ps-touchpad-over");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Pressed, "gamepad-ps-touchpad-down");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Active, "gamepad-ps-touchpad-focus");
+		shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Disabled, "gamepad-ps-touchpad-disabled");
+	end
+end
+
 do
 	shapes:SetInputIconTextureForKey(GAMEPAD_TRIGGER_LEFT, InputIconTextureState.Normal, "gamepad-ps-triggerl2-normal");
 	shapes:SetInputIconTextureForKey(GAMEPAD_TRIGGER_LEFT, InputIconTextureState.Hover, "gamepad-ps-triggerl2-over");
@@ -423,11 +442,7 @@ do
 	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_CENTER, InputIconTextureState.Active, "gamepad-ps-pslogo-focus");
 	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_CENTER, InputIconTextureState.Disabled, "gamepad-ps-pslogo-disabled");
 
-	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Normal, "gamepad-ps-touchpad-normal");
-	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Hover, "gamepad-ps-touchpad-over");
-	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Pressed, "gamepad-ps-touchpad-down");
-	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Active, "gamepad-ps-touchpad-focus");
-	shapes:SetInputIconTextureForKey(GAMEPAD_MENU_LEFT, InputIconTextureState.Disabled, "gamepad-ps-touchpad-disabled");
+	InputDeviceIconSet_Shapes_SetBackIcons();
 end
 
 local reverse = INPUT_DEVICE_INPUT_ICON_TEXTURE_SETS.Reverse;

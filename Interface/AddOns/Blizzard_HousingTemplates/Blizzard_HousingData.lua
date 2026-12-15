@@ -69,6 +69,7 @@ HousingResultToErrorText = {
 	[Enum.HousingResult.MissingExpansionAccess] = ERR_HOUSING_RESULT_MISSING_EXPANSION_ACCESS,
 	[Enum.HousingResult.MissingFactionMap] = ERR_HOUSING_RESULT_MISSING_FACTION_MAP,
 	[Enum.HousingResult.MissingPrivateNeighborhoodInvite] = ERR_HOUSING_RESULT_MISSING_PRIVATE_NEIGHBORHOOD_INVITE,
+	[Enum.HousingResult.MissingTarget] = ERR_HOUSING_RESULT_MISSING_TARGET,
 	[Enum.HousingResult.MoreHouseSlotsNeeded] = ERR_HOUSING_RESULT_MORE_HOUSE_SLOTS_NEEDED,
 	[Enum.HousingResult.MoreSignaturesNeeded] = ERR_HOUSING_RESULT_MORE_SIGNATURES_NEEDED,
 	[Enum.HousingResult.NeighborhoodNotFound] = ERR_HOUSING_RESULT_NEIGHBORHOOD_NOT_FOUND,

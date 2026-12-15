@@ -3,9 +3,18 @@ local ActorTag = "decor";
 local QuestionMarkIconFileDataID = 134400;
 
 -- This is decor-only for now but should be extended to support entry type and recordID generically
-local function GetMarketInfoIfDecor(entryVariantID)
+local function GetMarketInfoForDecor(entryVariantID)
 	if entryVariantID.entryType == Enum.HousingCatalogEntryType.Decor then
 		return C_HousingCatalog.GetMarketInfoForDecor(entryVariantID.recordID);
+	end
+
+	return nil;
+end
+
+-- This is decor-only for now but should be extended to support entry type and recordID generically
+local function GetBuyFromUIInfoForDecor(entryVariantID)
+	if entryVariantID.entryType == Enum.HousingCatalogEntryType.Decor then
+		return C_HousingCatalog.GetBuyFromUIInfoForDecor(entryVariantID.recordID);
 	end
 
 	return nil;
@@ -273,7 +282,7 @@ function HousingCatalogEntryMixin:UpdateVisuals()
 			self.InfoText:SetTextColor(DISABLED_FONT_COLOR:GetRGB());
 		end
 	elseif displayContext.showMarketInfo then
-		local marketInfo = GetMarketInfoIfDecor(self.entryVariantID);
+		local marketInfo = GetMarketInfoForDecor(self.entryVariantID);
 		local price = marketInfo and marketInfo.price or 0;
 		self.InfoText:SetText(Blizzard_HousingCatalogUtil.FormatPrice(price));
 		self.InfoText:SetShown(price > 0);
@@ -509,11 +518,11 @@ end
 -- Decor that isn't sold in the catalog shop (hearthsteel) can be purchased from the UI once it has been collected.
 -- Purchase info is only enabled in the house editor catalog tab.
 function HousingCatalogDecorEntryMixin:GetBuyFromUIInfo()
-	if self:IsBundleItem() or not self:GetDisplayContext().showBuyFromUIInfo or GetMarketInfoIfDecor(self.entryVariantID) then
+	if self:IsBundleItem() or not self:GetDisplayContext().showBuyFromUIInfo or GetMarketInfoForDecor(self.entryVariantID) then
 		return nil;
 	end
 
-	return self.entryInfo and self.entryInfo.buyFromUIInfo or nil;
+	return GetBuyFromUIInfoForDecor(self.entryVariantID);
 end
 
 function HousingCatalogDecorEntryMixin:AddTooltipTitle(tooltip)
@@ -585,7 +594,7 @@ function HousingCatalogDecorEntryMixin:AddTooltipLines(tooltip)
 			GameTooltip_AddInstructionLine(tooltip, HOUSING_BUNDLE_CLICK_TO_PLACE_DECOR);
 		end
 	elseif displayContext.showMarketInfo then
-		local marketInfo = GetMarketInfoIfDecor(self.entryVariantID);
+		local marketInfo = GetMarketInfoForDecor(self.entryVariantID);
 		if marketInfo and marketInfo.price then
 			local priceText = Blizzard_HousingCatalogUtil.FormatPrice(marketInfo.price);
 			GameTooltip_AddHighlightLine(tooltip, HOUSING_DECOR_PRICE_FORMAT:format(priceText));
@@ -861,7 +870,7 @@ function HousingCatalogDecorEntryMixin:ShowContextMenu()
 		end
 
 		if displayContext.showMarketInfo then
-			local marketInfo = GetMarketInfoIfDecor(self.entryVariantID);
+			local marketInfo = GetMarketInfoForDecor(self.entryVariantID);
 			if marketInfo then
 				rootDescription:CreateButton(HOUSING_MARKET_ADD_TO_CART, function()
 					local elementData = {

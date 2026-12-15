@@ -18,6 +18,8 @@ local BasicDecorModeShownEvents =
 	"HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED",
 	"HOUSING_DECOR_GROUPING_AVAILABILITY_CHANGED",
 	"HOUSING_DECOR_COPY_PASTE_AVAILABILITY_CHANGED",
+	"HOUSING_DECOR_MULTISELECT_ADDED",
+	"HOUSING_DECOR_MULTISELECT_RELEASED",
 };
 
 HouseEditorBasicDecorModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
@@ -40,12 +42,17 @@ function HouseEditorBasicDecorModeMixin:OnLoad()
 	EventRegistry:RegisterCallback("HousingMarketEvents.SetCartFrameShown", self.OnCartFrameSetShown, self);
 end
 
+function HouseEditorBasicDecorModeMixin:SetEditorContainer(editorContainer)
+	self.editorContainer = editorContainer;
+end
+
 function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_BASIC_MODE_SELECTED_TARGET_CHANGED" then
-		local selected, targetType, isPreview = ...;
+		local selected, targetType, isPreview, isMultiselect = ...;
 		if selected then
 			self:OnTargetSelected();
-			if targetType == Enum.HousingBasicModeTargetType.Decor then
+			if targetType == Enum.HousingBasicModeTargetType.Decor and not isMultiselect then
+				-- If initial selection for a multiselect then sound will be covered by HOUSING_DECOR_MULTISELECT_ADDED
 				self:PlaySelectedSoundForDecorInfo(C_HousingBasicMode.GetSelectedDecorInfo(), isPreview);
 			elseif targetType == Enum.HousingBasicModeTargetType.House then
 				self:PlaySelectedSoundForHouse();
@@ -56,7 +63,9 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 	elseif event == "HOUSING_BASIC_MODE_HOVERED_TARGET_CHANGED" then
 		local isHovering, targetType = ...;
 		if isHovering then
-			PlaySound(SOUNDKIT.HOUSING_HOVER_PLACED_DECOR);
+			if not self.editorContainer.MultiSelectFrame:IsDragActive() then
+				PlaySound(SOUNDKIT.HOUSING_HOVER_PLACED_DECOR);
+			end
 			if targetType == Enum.HousingBasicModeTargetType.Decor then
 				self:OnDecorHovered();
 			end
@@ -104,8 +113,12 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 
 		PlaySound(SOUNDKIT.HOUSING_INVALID_PLACEMENT);
 	elseif event == "HOUSING_DECOR_PLACE_SUCCESS" then
-		local _, size, _, isPreview = ...;
-		self:PlayPlacedSoundForSize(size, isPreview);
+		local placementInfo = ...;
+		if placementInfo.isMultiple then
+			PlaySound(SOUNDKIT.HOUSING_PLACE_ITEM_MULTIPLE);
+		else
+			self:PlayPlacedSoundForSize(placementInfo.size, placementInfo.isPreview);
+		end
 	elseif event == "HOUSE_EXTERIOR_POSITION_SUCCESS" then
 		self:PlayPlacementSoundForHouse();
 	elseif event == "UPDATE_BINDINGS" then
@@ -123,6 +136,9 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 		-- Can't use C_HousingDecor.IsSelectionGrouped because it won't return true until after the grouping processes on the server
 		-- So have to have the UI be predictive about it, like for every other kind of moving/placing
 		self.Instructions.GroupInstruction:SetActive(isGrouped);
+		
+		local groupSound = isGrouped and SOUNDKIT.HOUSING_DECOR_GROUP or SOUNDKIT.HOUSING_DECOR_UNGROUP;
+		PlaySound(groupSound);
 	elseif event == "HOUSING_DECOR_COPY_RESPONSE" then
 		self:UpdateShownInstructions();
 	elseif event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED"
@@ -131,8 +147,12 @@ function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 		self:UpdateShownInstructions();
 		if event == "HOUSING_DECOR_MULTISELECT_AVAILABILITY_CHANGED" then
 			local isEnabled = ...;
-			self:GetParent().MultiSelectFrame:SetShown(isEnabled);
+			self.editorContainer.MultiSelectFrame:SetShown(isEnabled);
 		end
+	elseif event == "HOUSING_DECOR_MULTISELECT_ADDED" then
+		PlaySound(SOUNDKIT.HOUSING_DECOR_MULTISELECT_ADD);
+	elseif event == "HOUSING_DECOR_MULTISELECT_RELEASED" then
+		PlaySound(SOUNDKIT.HOUSING_DECOR_MULTISELECT_RELEASE);
 	end
 end
 
@@ -148,7 +168,7 @@ function HouseEditorBasicDecorModeMixin:OnShow()
 		self:OnTargetUnselected();
 	end
 
-	self:GetParent().MultiSelectFrame:SetShown(C_HousingDecor.IsDecorMultiselectAvailable());
+	self.editorContainer.MultiSelectFrame:SetShown(C_HousingDecor.IsDecorMultiselectAvailable());
 
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorBasicDecorMode);
 	C_KeyBindings.ActivateBindingContext(Enum.BindingContext.HousingEditorBasicAndExpertDecorMode);
@@ -157,7 +177,7 @@ end
 function HouseEditorBasicDecorModeMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, BasicDecorModeShownEvents);
 
-	self:GetParent().MultiSelectFrame:Hide();
+	self.editorContainer.MultiSelectFrame:Hide();
 
 	C_KeyBindings.DeactivateBindingContext(Enum.BindingContext.HousingEditorBasicDecorMode);
 	C_KeyBindings.DeactivateBindingContext(Enum.BindingContext.HousingEditorBasicAndExpertDecorMode);
@@ -171,13 +191,13 @@ function HouseEditorBasicDecorModeMixin:OnTargetSelected()
 	self:UpdateShownInstructions();
 
 	self.DecorMoveOverlay:Show();
-	self:GetParent():HideHouseStorage();
+	self.editorContainer:HideHouseStorage();
 end
 
 function HouseEditorBasicDecorModeMixin:OnTargetUnselected()
 	self:UpdateShownInstructions();
 	self.DecorMoveOverlay:Hide();
-	self:GetParent():ShowHouseStorage();
+	self.editorContainer:ShowHouseStorage();
 end
 
 function HouseEditorBasicDecorModeMixin:UpdateKeybinds()

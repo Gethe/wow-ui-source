@@ -162,7 +162,13 @@ function HousingFramesUtil.ToggleGroupSelectedDecor()
 	C_HousingDecor.ToggleGroupSelectedDecor();
 end
 
-StaticPopupDialogs["CONFIRM_COPY_DYED_DECOR"] = {
+function HousingFramesUtil.CopyTargetDecor()
+	if C_HousingDecor.CanCopyTargetDecor() then
+		C_HousingDecor.CopyTargetDecor();
+	end
+end
+
+StaticPopupDialogs["CONFIRM_PASTE_DYED_DECOR"] = {
 	text = "%s",
 	button1 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CONFIRM,
 	button2 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CANCEL,
@@ -170,8 +176,8 @@ StaticPopupDialogs["CONFIRM_COPY_DYED_DECOR"] = {
 	selectCallbackByIndex = true,
 	OnButton1 = function(self, data)
 		-- Confirm
-		if C_HousingDecor.CanCopyTargetDecor() then
-			C_HousingDecor.CopyTargetDecor();
+		if C_HousingDecor.HasCopiedDecor() then
+			C_HousingDecor.PasteCopiedDecor();
 		end
 	end,
 	OnButton2 = function(self, data)
@@ -208,15 +214,16 @@ function HousingFramesUtil.MakeDecorItemCountString(dyeItemCounts)
 	return nil;
 end
 
-function HousingFramesUtil.CopyTargetDecor()
-	if not C_HousingDecor.CanCopyTargetDecor() then
+function HousingFramesUtil.PasteCopiedDecor()
+	if not C_HousingDecor.HasCopiedDecor() then
 		return;
 	end
+
 	local dyeConfirmationStr = nil;
 
 	local shouldShowDyeConfirmation = GetCVarBool("housingDecorDyeCopyConfirmationEnabled") and (not GetCVarBool("housingDecorDyeCopyConfirmationShown"));
 	if shouldShowDyeConfirmation then
-		local targetDyeItems = C_HousingDecor.GetCopyTargetDecorDyeItems();
+		local targetDyeItems = C_HousingDecor.GetCopiedDecorDyeItems();
 		local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(targetDyeItems);
 		if allDyesStr then
 			dyeConfirmationStr = HOUSING_DECOR_COPY_DYE_CONFIRMATION_TEXT:format(allDyesStr);
@@ -225,14 +232,8 @@ function HousingFramesUtil.CopyTargetDecor()
 
 	if dyeConfirmationStr then
 		SetCVar("housingDecorDyeCopyConfirmationShown", true);
-		StaticPopup_Show("CONFIRM_COPY_DYED_DECOR", dyeConfirmationStr, nil);
+		StaticPopup_Show("CONFIRM_PASTE_DYED_DECOR", dyeConfirmationStr, nil);
 	else
-		C_HousingDecor.CopyTargetDecor();
-	end
-end
-
-function HousingFramesUtil.PasteCopiedDecor()
-	if C_HousingDecor.HasCopiedDecor() then
 		C_HousingDecor.PasteCopiedDecor();
 	end
 end
@@ -643,7 +644,7 @@ end
 
 function HousingEventHandlerMixin:OnDecorCopyResponse(result)
 	if result == Enum.HousingResult.Success then
-		UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_SUCCESS);
+		PlaySound(SOUNDKIT.HOUSING_COPY_SUCCESS);
 	else
 		local errorMessage = ERR_HOUSING_DECOR_COPY_FAILED;
 		local resultText = HousingResultToErrorText[result];
@@ -651,31 +652,37 @@ function HousingEventHandlerMixin:OnDecorCopyResponse(result)
 			errorMessage = ERR_HOUSING_DECOR_COPY_FAILED_FMT:format(resultText);
 		end
 
+		PlaySound(SOUNDKIT.HOUSING_COPYPASTE_FAILURE);
+		ChatFrameUtil.DisplaySystemMessageInPrimary(errorMessage);
 		UIErrorsFrame:AddExternalErrorMessage(errorMessage);
 	end
 end
 
-function HousingEventHandlerMixin:OnDecorPasteResponse(result, wasMultipleTargets, consumedDyeItemCounts, numSkippedDyes)
-	if result == Enum.HousingResult.Success then
-		local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(consumedDyeItemCounts);
-		if allDyesStr then
-			ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE:format(allDyesStr));
-		end
-		if numSkippedDyes and numSkippedDyes > 0 then
-			ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE);
-			UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COUNT:format(numSkippedDyes));
-		end
-	elseif result == Enum.HousingResult.DecorNotFoundInStorage then
-		UIErrorsFrame:AddExternalErrorMessage(wasMultipleTargets and ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE_MULTIPLE or ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE);
+function HousingEventHandlerMixin:OnDecorPasteSuccess(wasMultipleTargets, consumedDyeItemCounts, numSkippedDyes)
+	local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(consumedDyeItemCounts);
+	if allDyesStr then
+		ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE:format(allDyesStr));
+	end
+	if numSkippedDyes and numSkippedDyes > 0 then
+		ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE);
+		UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COUNT:format(numSkippedDyes));
+	end
+end
+
+function HousingEventHandlerMixin:OnDecorPasteFailure(result)
+	local errorMessage = ERR_HOUSING_DECOR_PASTE_FAILED;
+	if result == Enum.HousingResult.DecorNotFoundInStorage then
+		errorMessage = wasMultipleTargets and ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE_MULTIPLE or ERR_HOUSING_DECOR_PASTE_FAILED_STORAGE;
 	else
-		local errorMessage = ERR_HOUSING_DECOR_PASTE_FAILED;
 		local resultText = HousingResultToErrorText[result];
 		if resultText and resultText ~= "" then
 			errorMessage = ERR_HOUSING_DECOR_PASTE_FAILED_FMT:format(resultText);
 		end
-
-		UIErrorsFrame:AddExternalErrorMessage(errorMessage);
 	end
+
+	PlaySound(SOUNDKIT.HOUSING_COPYPASTE_FAILURE);
+	ChatFrameUtil.DisplaySystemMessageInPrimary(errorMessage);
+	UIErrorsFrame:AddExternalErrorMessage(errorMessage);
 end
 
 local HousingEventHandler = CreateAndInitFromMixin(HousingEventHandlerMixin);
@@ -695,4 +702,5 @@ EventRegistry:RegisterFrameEventAndCallback("NEW_HOUSING_ITEM_ACQUIRED", Housing
 EventRegistry:RegisterFrameEventAndCallback("HOUSE_RESET_FAILED", HousingEventHandler.OnResetHouseFailed, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("SHOWCASE_SHOW_PENDING_VOTE_DIALOG", HousingEventHandler.ShowShowcasePendingVoteConfirmation, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_COPY_RESPONSE", HousingEventHandler.OnDecorCopyResponse, HousingEventHandler);
-EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_RESPONSE", HousingEventHandler.OnDecorPasteResponse, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_SUCCESS", HousingEventHandler.OnDecorPasteSuccess, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_FAILURE", HousingEventHandler.OnDecorPasteFailure, HousingEventHandler);

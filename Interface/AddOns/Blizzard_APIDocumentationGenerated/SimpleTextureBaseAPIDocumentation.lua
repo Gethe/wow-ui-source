@@ -555,7 +555,7 @@ local SimpleTextureBaseAPI =
 		{
 			Name = "SetSVG",
 			Type = "Function",
-			SecretArguments = "AllowedWhenTainted",
+			SecretArguments = "AllowedWhenUntainted",
 			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.SetTexture } },
 
 			Arguments =

@@ -128,6 +128,15 @@ local PetInfo =
 			},
 		},
 		{
+			Name = "IsPetAggressiveAvailable",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "isAvailable", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsPetOrderMoveToPending",
 			Type = "Function",
 

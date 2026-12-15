@@ -29,6 +29,18 @@ local MultiSelectUI =
 				{ Name = "isDragActive", Type = "bool", Nilable = false },
 			},
 		},
+		{
+			Name = "MultiSelectTargetAdded",
+			Type = "Event",
+			LiteralName = "MULTI_SELECT_TARGET_ADDED",
+			UniqueEvent = true,
+		},
+		{
+			Name = "MultiSelectTargetRemoved",
+			Type = "Event",
+			LiteralName = "MULTI_SELECT_TARGET_REMOVED",
+			UniqueEvent = true,
+		},
 	},
 
 	Tables =

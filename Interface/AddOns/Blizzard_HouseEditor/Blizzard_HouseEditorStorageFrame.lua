@@ -50,6 +50,7 @@ local StorageWhileVisibleEvents = {
 	"HOUSING_STORAGE_ENTRY_UPDATED",
 	"HOUSING_MARKET_AVAILABILITY_UPDATED",
 	"CATALOG_SHOP_FETCH_SUCCESS",
+	"HOUSING_BUY_FROM_UI_RESPONSE",
 
 	-- We're not going to respond to failures for now. There's a CVar for retries: "shop2ClientRetriesEnabled"
 	-- "CATALOG_SHOP_FETCH_FAILURE",
@@ -209,6 +210,11 @@ function HouseEditorStorageFrameMixin:OnEvent(event, ...)
 	elseif event == "HOUSING_REFUND_LIST_UPDATED" then
 		if self.hasRequestedRefundInfo and self:IsShown() then
 			C_HousingCatalog.RequestHousingMarketRefundInfo();
+		end
+	elseif event == "HOUSING_BUY_FROM_UI_RESPONSE" then
+		local result = ...;
+		if result == Enum.HousingResult.Success then
+			PlaySound(SOUNDKIT.HOUSING_BUY_FROM_UI_SUCCESS);
 		end
 	end
 end
@@ -378,6 +384,7 @@ function HouseEditorStorageFrameMixin:OnStorageTabSelected(_isUserAction)
 	self.Categories:SetCategoriesBackground("house-chest-nav-bg_primary");
 	self.Categories:SetManualFocusState(false);
 	self.Filters:SetCollectionFiltersAvailable(false);
+	self.Filters:SetMarketFiltersAvailable(false);
 	C_HousingDecor.ExitPreviewState();
 	self:OnTabChanged();
 end
@@ -395,6 +402,7 @@ function HouseEditorStorageFrameMixin:OnMarketTabSelected(isUserAction)
 	self.Categories:SetCategorySearchParams(categorySearchParams);
 	self.Categories:SetCategoriesBackground("house-chest-nav-bg_market");
 	self.Filters:SetCollectionFiltersAvailable(true);
+	self.Filters:SetMarketFiltersAvailable(true);
 	self:CheckStartMarketInteraction();
 	C_HousingDecor.EnterPreviewState();
 

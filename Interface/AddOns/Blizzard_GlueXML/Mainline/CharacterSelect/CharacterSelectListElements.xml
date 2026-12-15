@@ -292,29 +292,28 @@
 						</Layers>
 					</Frame> 
 					<Frame name="SelfFoundIcon" parentKey="selfFoundIcon" mixin="CharacterSelectSelfFoundIconMixin" enableMouseMotion="true" hidden="true">
-						<Size x="44" y="44"/>
+						<Size x="40" y="40"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" x="-18" y="-8"/>
+							<Anchor point="TOPLEFT" x="-22" y="-4"/>
 						</Anchors>
 						<Layers>
-							<Layer level="ARTWORK">
-								<Texture file="Interface\ICONS\UI_SelfFound">
-									<Size x="19" y="19"/>
+							<Layer level="BACKGROUND">
+								<Texture parentKey="Background">
 									<Anchors>
-										<Anchor point="TOPLEFT" x="6" y="-5"/>
+										<Anchor point="CENTER"/>
 									</Anchors>
 								</Texture>
 							</Layer>
-							<Layer level="OVERLAY">
-								<Texture file="Interface\Minimap\MiniMap-TrackingBorder">
-									<Size x="50" y="50"/>
+							<Layer level="ARTWORK">
+								<Texture parentKey="Icon">
 									<Anchors>
-										<Anchor point="TOPLEFT"/>
+										<Anchor point="CENTER"/>
 									</Anchors>
 								</Texture>
 							</Layer>
 						</Layers>
 						<Scripts>
+							<OnLoad method="OnLoad"/>
 							<OnEnter method="OnEnter"/>
 							<OnLeave method="HideTooltip"/>
 							<OnHide method="HideTooltip"/>

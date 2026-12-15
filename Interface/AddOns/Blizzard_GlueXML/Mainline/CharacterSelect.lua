@@ -353,6 +353,14 @@ function CharacterSelectFrameMixin:OnUpdate(elapsed)
 	StaticPopup_CheckQueuedDialogs();
 end
 
+function CharacterSelectFrameMixin:CloseServicesFlow()
+	if CharSelectServicesFlowFrame.MinimizedFrame then
+		CharSelectServicesFlow_Minimize();
+	else
+		EndCharacterServicesFlow(false);
+	end
+end
+
 function CharacterSelectFrameMixin:OnKeyDown(key)
 	local handled = false;
 	if key == "ESCAPE" then
@@ -366,11 +374,7 @@ function CharacterSelectFrameMixin:OnKeyDown(key)
 			GlueMenuFrameUtil.ToggleMenu();
 			return false;
 		elseif CharSelectServicesFlowFrame:IsShown() then
-			if CharSelectServicesFlowFrame.MinimizedFrame then
-				CharSelectServicesFlow_Minimize();
-			else
-				EndCharacterServicesFlow(false);
-			end
+			self:CloseServicesFlow();
 			return false;
 		elseif CopyCharacterFrame:IsShown() then
 			CopyCharacterFrame:Hide();
@@ -2868,6 +2872,13 @@ end
 
 function CharacterSelectFrameMixin:SelectElement()
 	local element = SmartNavigation:GetCurrentButton();
+
+	-- Dropdowns open on mouse down, which Click() doesn't send.
+	if element and element.OpenMenu then
+		SmartNavigation:Click();
+		return;
+	end
+
 	if element and element.Click then
 		element:Click();
 	end
@@ -2879,7 +2890,8 @@ end
 
 function CharacterSelectFrameMixin:IsSelectContextActionValid()
 	local element = SmartNavigation:GetCurrentButton();
-	return element and element.buttonContext ~= "ButtonContext_CharacterSelectListCharacterButton"
+	-- Character buttons enter the world instead, except during a character services flow where they're picked by click.
+	return element and (element.buttonContext ~= "ButtonContext_CharacterSelectListCharacterButton" or CharacterServicesCharacterSelector:IsActive());
 end
 
 function CharacterSelectFrameMixin:IsCreateCharacterContextActionValid()
@@ -2909,8 +2921,7 @@ function CharacterSelectFrameMixin:IsPickupCharacterContextActionValid()
 end
 
 function CharacterSelectFrameMixin:IsMoveCharacterContextActionValid() 
-	local isSorting = GetCVarBool("sortCharListByLastActive");
-	return not self.isMovingCharacter and not isSorting;
+	return not self.isMovingCharacter and CharacterSelectListUtil.CanReorder();
 end
 
 function CharacterSelectFrameMixin:IsInSelectCharacterMode()
@@ -2981,6 +2992,16 @@ end
 function CharacterSelectFrameMixin:OnGamepadCloseButton()
 	if self:IsMovingOrUndeleting() then
 		self:CancelCurrentMode();
+		return;
+	end
+
+	if CharSelectServicesFlowFrame:IsShown() then
+		-- Step back like the flow's Back button when it's available, otherwise close the flow like Escape does.
+		if CharSelectServicesFlowFrame.BackButton:IsShown() then
+			CharacterServicesMasterBackButton_OnClick();
+		else
+			self:CloseServicesFlow();
+		end
 		return;
 	end
 
@@ -3064,15 +3085,20 @@ function CharacterSelectFrameMixin:NavigateFromSearchBox(down)
 	searchBox:ClearFocus();
 
 	if down then
+		-- A services flow has no selected character, so fall back to normal navigation to reach the list.
+		if focusedButton == searchBox and CharacterServicesCharacterSelector:IsActive() then
+			return;
+		end
+
 		if focusedButton.InnerContent ~= nil then
-		focusedButton.InnerContent.Selected:Show();
-		return self:GetSelectedCharacterButton();
-	else
+			focusedButton.InnerContent.Selected:Show();
+			return self:GetSelectedCharacterButton();
+		else
 			return searchBox;
 		end
 	else
 		if focusedButton.InnerContent ~= nil then
-		focusedButton.InnerContent.Selected:Hide();
+			focusedButton.InnerContent.Selected:Hide();
 		end
 		return navBar.rightmostButton;
 	end
@@ -3257,6 +3283,11 @@ function CharacterSelectFrameMixin:InitializeGamepad()
 
 	EventRegistry:RegisterCallback("CharacterSelectList.OnCharacterSelectionUpdated",
 	function()
+		-- A services flow clears the selection, so don't pull focus back to the search box.
+		if CharacterServicesCharacterSelector:IsActive() then
+			return;
+		end
+
 		if SmartNavigation:GetActiveFrame() ~= CharacterSelect then
 			-- The character list equates focus with selection, but the two can be updated
 			-- independently. If the selection is updated while CharacterSelect is out of focus,
@@ -3294,7 +3325,7 @@ function CharacterSelectFrameMixin:UninitializeGamepad()
 	CharacterSelectCharacterFrame.DeleteCharacterButton:Show();
 
 	CharacterSelectUI.VisibilityFramesContainer.CharacterList.SearchBox.FocusIcon:Hide();
-	CharacterSelectUI.VisibilityFramesContainer.CharacterList.SearchBox:SetPoint("TOPLEFT", 19, -25);
+	CharacterSelectUI.VisibilityFramesContainer.CharacterList:AdjustSearchBox();
 	CharacterSelectUI.VisibilityFramesContainer.ToolTray:SetPoint("RIGHT", CharSelectEnterWorldButton, "BOTTOMLEFT", -40, 0);
 	CharacterSelectUI.VisibilityFramesContainer.ConfigurationWarnings:SetPoint("LEFT", CharSelectEnterWorldButton, "RIGHT", 10, 0);
 	CharSelectCharacterName:SetPoint("BOTTOM", 0, 114);

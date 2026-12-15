@@ -17,9 +17,9 @@ local PowerTypeConstants =
 		{
 			Name = "PowerType",
 			Type = "Enumeration",
-			NumValues = 30,
+			NumValues = 32,
 			MinValue = 0,
-			MaxValue = 29,
+			MaxValue = 31,
 			Fields =
 			{
 				{ Name = "Mana", Type = "PowerType", EnumValue = 0 },
@@ -52,6 +52,8 @@ local PowerTypeConstants =
 				{ Name = "Happiness", Type = "PowerType", EnumValue = 27 },
 				{ Name = "ShadowOrbs", Type = "PowerType", EnumValue = 28 },
 				{ Name = "RuneChromatic", Type = "PowerType", EnumValue = 29 },
+				{ Name = "ReservedFuturePatch_1", Type = "PowerType", EnumValue = 30 },
+				{ Name = "ReservedFuturePatch_2", Type = "PowerType", EnumValue = 31 },
 			},
 		},
 		{

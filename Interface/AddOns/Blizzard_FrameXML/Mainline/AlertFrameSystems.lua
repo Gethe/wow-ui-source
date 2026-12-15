@@ -1375,16 +1375,21 @@ end
 -- [[ NewCosmeticAlertFrameSystem ]] --
 
 function NewCosmeticAlertFrameSystem_SetUp(frame, itemModifiedAppearanceID)
-	frame:SetUp(itemModifiedAppearanceID);
+	return frame:SetUp(itemModifiedAppearanceID);
 end
 
 NewCosmeticAlertFrameMixin = CreateFromMixins(ItemAlertFrameMixin);
 
 function NewCosmeticAlertFrameMixin:SetUp(itemModifiedAppearanceID)
-	PlaySound(SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW);
-	self.itemModifiedAppearanceID = itemModifiedAppearanceID;
 	local info = C_TransmogCollection.GetSourceInfo(itemModifiedAppearanceID);
 	local icon = C_TransmogCollection.GetSourceIcon(itemModifiedAppearanceID);
+	local hasValidItem = info and info.itemID and info.itemID ~= 0;
+	if not hasValidItem or not icon then
+		return false;
+	end
+
+	PlaySound(SOUNDKIT.UI_COSMETIC_ITEM_TOAST_SHOW);
+	self.itemModifiedAppearanceID = itemModifiedAppearanceID;
 	local name = "";
 	local quality = Enum.ItemQuality.Epic;	-- most cosmetics are epic
 	self:SetUpDisplay(icon, quality, name, YOU_COLLECTED_LABEL, "CosmeticIconFrame");

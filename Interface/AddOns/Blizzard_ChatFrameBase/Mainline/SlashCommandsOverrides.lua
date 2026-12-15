@@ -1,3 +1,9 @@
+SlashCommandUtil.CheckAddSecureSlashCommand(SLASH_COMMAND.PET_DEFENSIVE, SLASH_COMMAND_CATEGORY.PET_COMMAND, function(msg)
+	if ( SecureCmdOptionParse(msg) ) then
+		PetDefensiveAssistMode();
+	end
+end);
+
 SlashCommandUtil.CheckAddSecureSlashCommand(SLASH_COMMAND.PET_ASSIST, SLASH_COMMAND_CATEGORY.PET_COMMAND, function(msg)
 	if ( SecureCmdOptionParse(msg) ) then
 		C_PetInfo.PetAssistMode();
@@ -367,4 +373,12 @@ end);
 
 SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.CLICK_CASTING, SLASH_COMMAND_CATEGORY.EDIT_MODE, function(msg)
 	ToggleClickBindingFrame();
+end);
+
+SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.STREAMING, SLASH_COMMAND_CATEGORY.CHAT_COMMAND, function(msg)
+	SetCVar("streamerMode", not GetCVarBool("streamerMode"));
+end);
+
+SlashCommandUtil.CheckAddSlashCommand(SLASH_COMMAND.STREAMANON, SLASH_COMMAND_CATEGORY.CHAT_COMMAND, function(msg)
+	SetCVar("streamerNameMasking", not GetCVarBool("streamerNameMasking"));
 end);

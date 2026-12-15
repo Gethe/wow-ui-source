@@ -467,6 +467,9 @@
 	</Frame>
 
 	<Frame name="EventToastManagerNormalBlockTextTemplate" mixin="EventToastManagerNormalBlockTextMixin" inherits="EventToastManagerFrameTemplateNormal" virtual="true">
+		<KeyValues>
+			<KeyValue key="heightPadding" value="10" type="number"/>
+		</KeyValues>
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Title" justifyV="MIDDLE" justifyH="CENTER" inherits="GameFontNormalHuge">

@@ -78,7 +78,7 @@
 	<ItemButton name="ContainerFrameItemButtonTemplate" mixin="ContainerFrameItemButtonMixin" inherits="EnchantingItemButtonAnimTemplate, ItemSlotDropStateTemplate, ItemButtonGamepadTemplate" hidden="true" frameLevel="10" virtual="true">
 		<Size x="37" y="37"/>
 		<KeyValues>
-			<KeyValue key="gamepadItemActions" value="Select, Repair, ScreenAction, Read, Open, Use, Equip, EquipFromMenu, FeedPet, BindToActionBar, Destroy, Split" type="string"/>
+			<KeyValue key="gamepadItemActions" value="Select, Repair, ScreenAction, Read, Open, Use, Equip, EquipFromMenu, FeedPet, BindToActionBar, Destroy, Split, PostAuction" type="string"/>
 		</KeyValues>
 		<Anchors>
 			<Anchor point="BOTTOMRIGHT" x="0" y="0"/>

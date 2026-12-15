@@ -6,20 +6,40 @@
 	</Frame>
 
 	<!-- Player has enough tokens or gold. -->
-	<Frame name="ReactivateAccountDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="HIGH" hidden="true" inherits="ReactivateDialogBackground">
+	<Frame name="ReactivateAccountDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="HIGH" hidden="true" inherits="ResizeLayoutFrame, ReactivateDialogBackground">
+		<KeyValues>
+			<KeyValue key="ignoreAllChildren" value="true" type="boolean"/>
+			<KeyValue key="fixedWidth" value="450" type="number"/>
+			<KeyValue key="heightPadding" value="18" type="number"/>
+		</KeyValues>
 		<Size x="450" y="64"/>
 		<Anchors>
 			<Anchor point="BOTTOM" x="0" y="167"/>
 		</Anchors>
 		<Layers>
 			<Layer level="ARTWORK">
+				<Texture parentKey="Spacer" alpha="0">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
+					<Size x="1" y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</Texture>
 				<FontString parentKey="Title" inherits="GlueFontNormalLarge" text="ACCOUNT_REACTIVATE_GOLD_TITLE">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
+					<Size x="386" y="16"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="32" y="-24"/>
-						<Anchor point="BOTTOMRIGHT" x="-32" y="-40" relativePoint="TOPRIGHT"/>
 					</Anchors>
 				</FontString>
 				<FontString parentKey="Description" inherits="GlueFontNormal" text="ACCOUNT_REACTIVATE_GOLD_DESC" justifyV="TOP">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
 					<Anchors>
 						<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" x="0" y="-20"/>
 						<Anchor point="TOPRIGHT" relativeKey="$parent.Title" relativePoint="BOTTOMRIGHT" x="0" y="-20"/>
@@ -29,12 +49,16 @@
 			</Layer>
 		</Layers>
 		<Frames>
-			<Button parentKey="Accept" inherits="GlueDialogButtonTemplate" text="ACCOUNT_REACTIVATE_ACCEPT" motionScriptsWhileDisabled="true">
+			<Button parentKey="Accept" inherits="GlueButtonTemplate" mixin="AccountReactivateButtonMixin" registerForClicks="LeftButtonUp" text="ACCOUNT_REACTIVATE_ACCEPT" motionScriptsWhileDisabled="true">
+				<KeyValues>
+					<KeyValue key="includeInLayout" value="true" type="boolean"/>
+				</KeyValues>
 				<Size x="320" y="48"/>
 				<Anchors>
 					<Anchor point="TOP" relativeKey="$parent.Description" relativePoint="BOTTOM" x="0" y="-4"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad method="OnLoad"/>
 					<OnClick function="ReactivateAccountDialog_OnReactivate"/>
 					<OnEnter>
 						if (self.tooltip) then
@@ -266,9 +290,11 @@
 	</Frame>
 
 	<!-- Not Enough Gold and no tokens. Display if attempt to login with a greater than level 20 character/ -->
-	<Frame name="SubscriptionRequestDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="DIALOG" hidden="true" inherits="ReactivateDialogBackground, FocusFramesInterfaceTemplate" mixin="SubscriptionRequestDialogMixin">
+	<Frame name="SubscriptionRequestDialog" toplevel="true" parent="VisibilityFramesContainer" enableMouse="true" frameStrata="DIALOG" hidden="true" inherits="ResizeLayoutFrame, ReactivateDialogBackground, FocusFramesInterfaceTemplate" mixin="SubscriptionRequestDialogMixin">
 		<KeyValues>
 			<KeyValue key="layoutType" value="DialogFrameTemplate" type="string"/>
+			<KeyValue key="ignoreAllChildren" value="true" type="boolean"/>
+			<KeyValue key="fixedWidth" value="450" type="number"/>
 		</KeyValues>
 		<Size x="450" y="64"/>
 		<Anchors>
@@ -276,13 +302,28 @@
 		</Anchors>
 		<Layers>
 			<Layer level="ARTWORK">
+				<Texture parentKey="Spacer" alpha="0">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
+					<Size x="1" y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</Texture>
 				<FontString parentKey="Text" inherits="GlueFontNormalLarge" text="ACCOUNT_REACTIVATE_TEXT">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
+					<Size x="386" y="0"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="32" y="-24"/>
-						<Anchor point="TOPRIGHT" x="-32" y="-24"/>
 					</Anchors>
 				</FontString>
 				<FontString parentKey="ButtonDivider" inherits="GlueFontNormal" text="ACCOUNT_REACTIVATE_BUTTON_DIVIDER">
+					<KeyValues>
+						<KeyValue key="includeInLayout" value="true" type="boolean"/>
+					</KeyValues>
 					<Size x="400" y="12"/>
 					<Anchors>
 						<Anchor point="TOP" relativeKey="$parent.Text" relativePoint="BOTTOM" x="0" y="-62"/>
@@ -292,21 +333,29 @@
 			</Layer>
 		</Layers>
 		<Frames>
-			<Button parentKey="Accept" inherits="GlueDialogButtonTemplate" text="REACTIVATE_ACCOUNT_NOW">
+			<Button parentKey="Accept" inherits="GlueButtonTemplate" mixin="AccountReactivateButtonMixin" registerForClicks="LeftButtonUp" text="REACTIVATE_ACCOUNT_NOW">
+				<KeyValues>
+					<KeyValue key="includeInLayout" value="true" type="boolean"/>
+				</KeyValues>
 				<Size x="250" y="44"/>
 				<Anchors>
 					<Anchor point="TOP" relativeKey="$parent.Text"  relativePoint="BOTTOM" x="0" y="-16"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad method="OnLoad"/>
 					<OnClick function="AccountReactivate_ReactivateNow"/>
 				</Scripts>
 			</Button>
-			<Button parentKey="Reactivate" inherits="GlueDialogButtonTemplate" motionScriptsWhileDisabled="true">
+			<Button parentKey="Reactivate" inherits="GlueButtonTemplate" mixin="AccountReactivateButtonMixin" registerForClicks="LeftButtonUp" motionScriptsWhileDisabled="true">
+				<KeyValues>
+					<KeyValue key="includeInLayout" value="true" type="boolean"/>
+				</KeyValues>
 				<Size x="250" y="44"/>
 				<Anchors>
 					<Anchor point="TOP" relativeKey="$parent.ButtonDivider" relativePoint="BOTTOM" x="0" y="-4"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad method="OnLoad"/>
 					<OnClick function="ReactivateAccountDialog_OnReactivate"/>
 					<OnEnter>
 						if (self.tooltip) then

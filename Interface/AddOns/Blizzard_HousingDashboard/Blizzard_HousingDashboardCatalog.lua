@@ -45,6 +45,7 @@ function HousingCatalogFrameMixin:OneTimeInit()
 
 	self.Filters:Initialize(self.catalogSearcher);
 	self.Filters:SetCollectionFiltersAvailable(true);
+	self.Filters:SetMarketFiltersAvailable(false);
 	self.Categories:Initialize(GenerateClosure(self.OnCategoryFocusChanged, self), { withStoredEntriesOnly = false, editorModeContext = displayContext });
 	self.SearchBox:Initialize(GenerateClosure(self.OnSearchTextUpdated, self));
 end

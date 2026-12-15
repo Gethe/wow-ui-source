@@ -1129,7 +1129,7 @@ end
 
 function DungeonScoreInfoMixin:OnEnter()
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
-	GameTooltip_SetTitle(GameTooltip, DUNGEON_SCORE);
+	GameTooltip_SetTitle(GameTooltip, DUNGEON_SCORE_SPECIALIZATION);
 
 	local currentSpecID = PlayerUtil.GetCurrentSpecID();
 	for _, specRating in ipairs(self:GetSpecRatings()) do

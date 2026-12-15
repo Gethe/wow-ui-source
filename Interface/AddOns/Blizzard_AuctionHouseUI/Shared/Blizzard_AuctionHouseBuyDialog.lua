@@ -102,9 +102,17 @@ local BuyState = EnumUtil.MakeEnum(
 	"PriceUnavailableSelfFound"
 );
 
+function AuctionHouseBuyDialogMixin:OnLoad()
+	self:RegisterForTransitions();
+end
+
 function AuctionHouseBuyDialogMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, AUCTION_HOUSE_BUY_DIALOG_EVENTS);
 	self:GetAuctionHouseFrame():SetDialogOverlayShown(true);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
 end
 
 function AuctionHouseBuyDialogMixin:OnHide()
@@ -117,6 +125,10 @@ function AuctionHouseBuyDialogMixin:OnHide()
 
 	if self.purchaseTimer then
 		self.purchaseTimer:Cancel();
+	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameHidden(self);
 	end
 end
 
@@ -285,4 +297,44 @@ end
 
 function AuctionHouseBuyDialogMixin:Cancel()
 	self:Hide();
+end
+
+function AuctionHouseBuyDialogMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetUpGamepad, self));
+end
+
+function AuctionHouseBuyDialogMixin:SetUpGamepad()
+	self.useCustomNavigation = true;
+
+	local function Accept()
+		if self.BuyNowButton:IsShown() and self.BuyNowButton:IsEnabled() then
+			self.BuyNowButton:Click();
+		elseif self.OkayButton:IsShown() and self.OkayButton:IsEnabled() then
+			self.OkayButton:Click();
+		end
+	end
+
+	self.binding = GamepadMode.CreateBindingGroup("AuctionHouseBuyDialogBindings");
+	self.binding:BlockEverything();
+	self.binding:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, Accept);
+	self.binding:AddFunctionBinding(GAMEPAD_FACE_RIGHT, function() self.CancelButton:Click() end);
+
+	self.buyNowIcon = GamepadMode.AddGamepadIconToButton(self.BuyNowButton, GAMEPAD_FACE_BOTTOM);
+	self.okayIcon = GamepadMode.AddGamepadIconToButton(self.OkayButton, GAMEPAD_FACE_BOTTOM);
+	self.cancelIcon = GamepadMode.AddGamepadIconToButton(self.CancelButton, GAMEPAD_FACE_RIGHT);
+end
+
+function AuctionHouseBuyDialogMixin:FocusGamepad()
+	GamepadMode.ActivateBindingGroup(self.binding);
+	GamepadMode.SetGamepadIconShown(self.buyNowIcon, true);
+	GamepadMode.SetGamepadIconShown(self.okayIcon, true);
+	GamepadMode.SetGamepadIconShown(self.cancelIcon, true);
+end
+
+function AuctionHouseBuyDialogMixin:UnfocusGamepad()
+	GamepadMode.DeactivateBindingGroup(self.binding);
+	GamepadMode.SetGamepadIconShown(self.buyNowIcon, false);
+	GamepadMode.SetGamepadIconShown(self.okayIcon, false);
+	GamepadMode.SetGamepadIconShown(self.cancelIcon, false);
 end

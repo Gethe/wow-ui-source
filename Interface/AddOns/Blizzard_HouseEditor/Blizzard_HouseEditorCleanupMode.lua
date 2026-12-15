@@ -6,6 +6,10 @@ local CleanupModeShownEvents = {
 
 HouseEditorCleanupModeMixin = CreateFromMixins(BaseHouseEditorModeMixin);
 
+function HouseEditorCleanupModeMixin:SetEditorContainer(editorContainer)
+	self.editorContainer = editorContainer;
+end
+
 function HouseEditorCleanupModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_CLEANUP_MODE_TARGET_SELECTED" then
 		C_HousingDecor.RemoveSelectedDecor();

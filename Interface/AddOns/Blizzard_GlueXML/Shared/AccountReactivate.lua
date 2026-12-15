@@ -1,3 +1,48 @@
+local DIALOG_MAX_BUTTON_WIDTH = 386; -- Dialog width (450) minus 32 border padding per side.
+local BUTTON_TEXT_PADDING = 30;
+local GAMEPAD_ICON_GAP = 3; -- Mirrors the icon/label gap in GamepadMode.UpdateGamepadIconAnchor.
+
+AccountReactivateButtonMixin = {};
+
+function AccountReactivateButtonMixin:OnLoad()
+	self.minWidth = self:GetWidth();
+end
+
+function AccountReactivateButtonMixin:SetGamepadIcon(icon)
+	self.gamepadIcon = icon;
+end
+
+function AccountReactivateButtonMixin:GetGlyphReserve()
+	if self.gamepadIcon and InputUtil.IsGamepadUIEnabled() then
+		return self.gamepadIcon:GetWidth() + GAMEPAD_ICON_GAP;
+	end
+
+	return 0;
+end
+
+-- Resets the label's text scale so the measurement is unscaled; uncapped, never below the XML width.
+function AccountReactivateButtonMixin:MeasureDesiredWidth()
+	local label = self:GetFontString();
+	label:SetTextScale(1);
+	return math.max(self.minWidth, math.ceil(label:GetUnboundedStringWidth()) + BUTTON_TEXT_PADDING + self:GetGlyphReserve());
+end
+
+function AccountReactivateButtonMixin:SetFitWidth(width)
+	width = math.min(width, DIALOG_MAX_BUTTON_WIDTH);
+	self:SetWidth(width);
+
+	local label = self:GetFontString();
+	local textWidth = math.ceil(label:GetUnboundedStringWidth() / label:GetTextScale());
+	local maxLabelWidth = width - BUTTON_TEXT_PADDING - self:GetGlyphReserve();
+	label:SetMaxLines(1);
+	label:SetWidth(math.min(textWidth, maxLabelWidth));
+	AutoScalingFontStringMixin.ScaleTextToFit(label);
+end
+
+function AccountReactivateButtonMixin:FitToLabel()
+	self:SetFitWidth(self:MeasureDesiredWidth());
+end
+
 function AccountReactivate_ReactivateNow()
 	StoreInterfaceUtil.OpenToSubscriptionProduct();
 end
@@ -227,7 +272,8 @@ function ReactivateAccountDialog_Open()
 	else
 		self:Hide();
 	end
-	self:SetHeight( 60 + self.Description:GetHeight() + 70 );
+	self.Accept:FitToLabel();
+	self:Layout();
 	CharacterSelect_UpdateButtonState();
 end
 
@@ -253,28 +299,24 @@ function SubscriptionRequestDialog_Open()
 		self.ButtonDivider:Show();
 		self.Reactivate:Show();
 		self.Reactivate:Enable();
-		self:SetHeight(self.Text:GetHeight() + 16 + self.ButtonDivider:GetHeight() + self.Accept:GetHeight() + 50 + self.Reactivate:GetHeight());
 	elseif (C_WowTokenGlue.CanVeteranBuy() and marketPrice and enabled) then
 		self.redeem = false;
 		self.Reactivate:SetText(ACCOUNT_REACTIVATE_ACCEPT:format(GetMoneyString(marketPrice, true)));
 		self.ButtonDivider:Show();
 		self.Reactivate:Show();
 		self.Reactivate:SetEnabled(marketPrice > 0);
-		self:SetHeight(self.Text:GetHeight() + 16 + self.ButtonDivider:GetHeight() + self.Accept:GetHeight() + 50 + self.Reactivate:GetHeight());
 	elseif (CAN_BUY_RESULT_FOUND == LE_TOKEN_RESULT_SUCCESS_NO and enabled and marketPrice) then
 		self.Reactivate.tooltip = ACCOUNT_REACTIVATE_ERR_NOT_ENOUGH_GOLD_TOOLTIP;
 		self.Reactivate:SetText(ACCOUNT_REACTIVATE_ACCEPT:format(GetMoneyString(marketPrice, true)));
 		self.ButtonDivider:Show();
 		self.Reactivate:Show();
 		self.Reactivate:Disable();
-		self:SetHeight(self.Text:GetHeight() + 16 + self.ButtonDivider:GetHeight() + self.Accept:GetHeight() + 50 + self.Reactivate:GetHeight());
 	else
 		self.ButtonDivider:Hide();
 		self.Reactivate:Hide();
-		self:SetHeight(self.Text:GetHeight() + 16 + self.Accept:GetHeight() + 50);
 	end
 
-
+	self:UpdateLayout();
 	self:Show();
 	if (not marketPrice) then
 		ReactivateAccount_UpdateMarketPrice();
@@ -344,8 +386,31 @@ function SubscriptionRequestDialogMixin:OnLoad()
 	self:RegisterForTransitions();
 end
 
+-- Bottom padding under the last visible button, matching the previous fixed dialog heights.
+local SUBSCRIPTION_PADDING_ONE_BUTTON = 26;
+local SUBSCRIPTION_PADDING_TWO_BUTTONS = 20;
+
+function SubscriptionRequestDialogMixin:UpdateLayout()
+	local showReactivate = self.Reactivate:IsShown();
+	self.Accept:SetFitWidth(self.Accept.minWidth);
+	if showReactivate then
+		self.Reactivate:FitToLabel();
+	end
+	self:SetHeightPadding(showReactivate and SUBSCRIPTION_PADDING_TWO_BUTTONS or SUBSCRIPTION_PADDING_ONE_BUTTON);
+	self:Layout();
+end
+
 function SubscriptionRequestDialogMixin:RegisterForTransitions()
 	InputUtil.RegisterForInterfaceTransitions(self, nil);
+
+	-- Init callbacks run immediately when the current style matches, so skip while hidden.
+	local function RelayoutIfShown()
+		if self:IsShown() then
+			self:UpdateLayout();
+		end
+	end
+	InputUtil.RegisterGamepadInit(self, RelayoutIfShown);
+	InputUtil.RegisterMKBInit(self, RelayoutIfShown);
 	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
 end
 
@@ -390,6 +455,7 @@ function SubscriptionRequestDialogMixin:SetupGamepad()
 
 	self.activateButtonIcon = GamepadMode.AddGamepadIconToButton(self.Accept, GAMEPAD_FACE_BOTTOM);
 	GamepadMode.SetGamepadIconShown(self.activateButtonIcon, false);
+	self.Accept:SetGamepadIcon(self.activateButtonIcon);
 
 	self.useCustomNavigation = true;
 end

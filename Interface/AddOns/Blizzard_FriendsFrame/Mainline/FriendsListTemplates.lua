@@ -53,6 +53,14 @@ local FriendsListSocialViewDynamicEvents =
 	"BN_FRIEND_INFO_CHANGED",
 };
 
+local FriendsListSocialViewNameMaskingCVars =
+{
+	"streamerMode",
+	"streamerNameMasking",
+	"realIDNameMasking",
+	"battleTagNameMasking",
+};
+
 function FriendsListSocialViewMixin:OnLoad()
 	-- Keep track of this even when hidden so we can tell the Social UI to refresh our tab if it is visible
 	self:RegisterEvent("SOCIAL_UI_FRIENDS_LIST_SYSTEM_STATUS_UPDATED");
@@ -244,6 +252,9 @@ function FriendsListSocialViewMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, FriendsListSocialViewDynamicEvents);
 
 	EventRegistry:RegisterCallback("TextSizeManager.OnTextScaleUpdated", self.OnFriendsListTextScaleUpdated, self);
+	for _, cvar in ipairs(FriendsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:RegisterCallback(cvar, self.OnNameMaskingCVarChanged, self);
+	end
 	self:ClearTemplateExtentCache();
 
 	self:TryRegisterScrollBoxForCrossFactionInviteTutorial();
@@ -303,6 +314,9 @@ function FriendsListSocialViewMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, FriendsListSocialViewDynamicEvents);
 
 	EventRegistry:UnregisterCallback("TextSizeManager.OnTextScaleUpdated", self);
+	for _, cvar in ipairs(FriendsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:UnregisterCallback(cvar, self);
+	end
 
 	self:UnregisterScrollBoxForCrossFactionInviteTutorial();
 
@@ -327,6 +341,10 @@ function FriendsListSocialViewMixin:OnEvent(event, ...)
 end
 
 function FriendsListSocialViewMixin:OnFriendsListTextScaleUpdated()
+	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
+end
+
+function FriendsListSocialViewMixin:OnNameMaskingCVarChanged()
 	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
 end
 

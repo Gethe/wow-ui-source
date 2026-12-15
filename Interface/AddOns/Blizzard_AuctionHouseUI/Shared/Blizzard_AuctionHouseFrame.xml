@@ -64,6 +64,16 @@
 					<Anchor point="LEFT" relativeKey="$parent.SellTab" relativePoint="RIGHT" x="-15" y="0"/>
 				</Anchors>
 			</Button>
+			<!-- Gamepad specific tab -->
+			<Button name="$parentBidsTab" parentKey="BidsTab" inherits="AuctionHouseFrameDisplayModeTabTemplate" text="AUCTION_HOUSE_BIDS_SUB_TAB" hidden="true">
+				<KeyValues>
+					<KeyValue key="displayMode" value="AuctionHouseFrameDisplayMode.Bids" type="global"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.AuctionsTab" relativePoint="RIGHT" x="-15" y="0"/>
+				</Anchors>
+			</Button>
+			<Frame parentKey="TabIndicators" inherits="GamepadTabIndicatorsTemplate" hidden="true"/>
 			<!-- Tabs -->
 
 			<!-- Browsing frames -->
@@ -196,6 +206,11 @@
 				</KeyValues>
 			</Frame>
 			<!-- Required for measuring max widths. This should always be hidden. -->
+			<Frame parentKey="ItemPicker" inherits="AuctionHouseItemPickerTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.ItemSellFrame.ItemDisplay.ItemButton" relativePoint="TOPRIGHT" x="8" y="4"/>
+				</Anchors>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
@@ -203,5 +218,5 @@
 			<OnEvent method="OnEvent"/>
 			<OnHide method="OnHide"/>
 		</Scripts>
-	</Frame>
+	</Frame>	
 </Ui>
