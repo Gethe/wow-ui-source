@@ -3560,6 +3560,7 @@ Interface\AddOns\Blizzard_SharedXML\Blizzard_SharedXML.toc
 Interface\AddOns\Blizzard_SharedXML\BulletPoint.lua
 Interface\AddOns\Blizzard_SharedXML\BulletPoint.xml
 Interface\AddOns\Blizzard_SharedXML\ButtonGroup.lua
+Interface\AddOns\Blizzard_SharedXML\Camelot\InterfaceUtilOverrides.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\NineSliceLayoutOverrides.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\ProgressBars\ColoredProgressBar.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\ProgressBars\ColoredProgressBar.xml
