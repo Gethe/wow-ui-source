@@ -268,13 +268,9 @@ function EquipmentFlyout_UpdateItems()
 		navFrame:Show();
 		local enablePrev = currentPage > 1;
 		navFrame.PrevButton:SetEnabled(enablePrev);
-		navFrame.PageTurnIndicatorLeft:SetEnabled(enablePrev);
-		navFrame.PrevPagePrompt:SetEnabled(enablePrev);
 
 		local enableNext = currentPage < maxPage;
 		navFrame.NextButton:SetEnabled(enableNext);
-		navFrame.PageTurnIndicatorRight:SetEnabled(enableNext);
-		navFrame.NextPagePrompt:SetEnabled(enableNext);
 	end
 
 	for i, button in ipairs(buttons) do

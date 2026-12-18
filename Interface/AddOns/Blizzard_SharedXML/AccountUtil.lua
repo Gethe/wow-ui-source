@@ -67,7 +67,7 @@ function BNet_GetNameForDisplayByFriendLevel(accountName, friendLevel, chatFrame
 		return accountName;
 	end
 
-	local isPlayer = bnetIDAccount and BNIsSelf(bnetIDAccount);
+	local isPlayer = bnetIDAccount and C_BattleNet.IsSelf(bnetIDAccount);
 	local cvar = NameMaskingUtil.GetNameMaskingCVar(friendLevel, isPlayer);
 	if cvar and ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) then
 		return NameMaskingUtil.MaskName(accountName);
@@ -78,7 +78,7 @@ end
 
 function BNet_GetAccountNameForDisplay(accountName, bnetIDAccount, chatFrame)
 	-- The player's own account needs no friend level lookup.
-	if bnetIDAccount and BNIsSelf(bnetIDAccount) then
+	if bnetIDAccount and C_BattleNet.IsSelf(bnetIDAccount) then
 		return BNet_GetNameForDisplayByFriendLevel(accountName, nil, chatFrame, bnetIDAccount);
 	end
 
@@ -99,7 +99,7 @@ function BNet_GetBNetAccountName(accountInfo)
 
 	local name = accountInfo.accountName;
 	if name == "" then
-		name = BNet_GetTruncatedBattleTag(accountInfo.battleTag, BNIsSelf(accountInfo.bnetAccountID));
+		name = BNet_GetTruncatedBattleTag(accountInfo.battleTag, C_BattleNet.IsSelf(accountInfo.bnetAccountID));
 	else
 		name = BNet_GetNameForDisplayByFriendLevel(name, accountInfo.friendLevel, nil, accountInfo.bnetAccountID);
 	end

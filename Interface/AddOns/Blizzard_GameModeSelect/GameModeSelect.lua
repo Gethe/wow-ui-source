@@ -201,6 +201,25 @@ end
 -- GAME MODE FRAME MIXIN
 GameModeFrameMixin = {};
 
+local PLUNDERSTORM_RECORD_ID = 9;
+local WOWHACK_RECORD_ID = 10;
+local DEFAULT_OPEN_CONFIG = {
+	[PLUNDERSTORM_RECORD_ID] = { acknowledgeable = true, requiresEventRealmQueues = true },
+	[WOWHACK_RECORD_ID] = { acknowledgeable = false },
+};
+
+function GameModeFrameMixin:GetDefaultOpenConfig(recordID)
+	return DEFAULT_OPEN_CONFIG[recordID];
+end
+
+function GameModeFrameMixin:IsDefaultOpenAcknowledged(recordID)
+	if type(g_newGameModeAvailableAcknowledged) == "table" then
+		return g_newGameModeAvailableAcknowledged[recordID];
+	end
+	-- Before acknowledgments were keyed by mode, the saved flag represented Plunderstorm.
+	return recordID == PLUNDERSTORM_RECORD_ID and g_newGameModeAvailableAcknowledged;
+end
+
 function GameModeFrameMixin:SetDisabledForMode(gameModeRecordID, disabled)
 	for i, button in ipairs(self.buttonGroup:GetButtons()) do
 		if button.gameModeRecordID == gameModeRecordID then
@@ -234,7 +253,6 @@ function GameModeFrameMixin:OnShow()
 	CallbackRegistrantMixin.OnShow(self);	
 	ResizeLayoutMixin.OnShow(self);
 
-	self:SelectRadioButtonForGameMode(C_GameRules.GetCurrentGameModeRecordID());
 	self:TryShowGameModeButtons();
 end
 
@@ -281,9 +299,7 @@ function GameModeFrameMixin:OnAvailableGameModesUpdated()
 
 		gameModeButton:SetGameMode(gameModeRecordID);
 
-		if isDisabled then
-			gameModeButton:SetDisabled(true);
-		end
+		gameModeButton:SetDisabled(isDisabled);
 
 		if i == 1 then
 			gameModeButton:SetPoint("TOPLEFT");
@@ -306,8 +322,13 @@ function GameModeFrameMixin:OnGameModeSelected(requestedGameModeRecordID)
 	end
 
 	if C_GameRules.GetCurrentGameModeRecordID() ~= requestedGameModeRecordID then
-		if C_GameRules.DoesGameModeHavePromo(requestedGameModeRecordID) then
-			g_newGameModeAvailableAcknowledged = 1;
+		local config = self:GetDefaultOpenConfig(requestedGameModeRecordID);
+		if config and config.acknowledgeable and not self:IsDefaultOpenAcknowledged(requestedGameModeRecordID) then
+			if type(g_newGameModeAvailableAcknowledged) ~= "table" then
+				-- Preserve the legacy Plunderstorm flag when first writing the per-mode table.
+				g_newGameModeAvailableAcknowledged = { [PLUNDERSTORM_RECORD_ID] = g_newGameModeAvailableAcknowledged };
+			end
+			g_newGameModeAvailableAcknowledged[requestedGameModeRecordID] = true;
 		end
 
 		self:ChangeGameMode(requestedGameModeRecordID);
@@ -322,6 +343,9 @@ function GameModeFrameMixin:TryShowGameModeButtons()
 	self.shouldShowButtons = (C_GameRules.GetNumDisplayedGameModes() > 1);
 
 	self.buttonGroup:SetShown(self.shouldShowButtons);
+	if self.shouldShowButtons and self:IsVisible() then
+		self:SelectRadioButtonForGameMode(C_GameRules.GetCurrentGameModeRecordID());
+	end
 	self.NoGameModesText:SetShown(not self.shouldShowButtons);
 	self.widthPadding = not self.shouldShowButtons and 20 or 0;
 	self.fixedHeight = GameModeSelectFixedHeight;

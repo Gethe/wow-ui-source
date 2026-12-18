@@ -9,7 +9,7 @@ local function HandleBNPlayerLink(link, text, linkData, contextData)
 		if ( IsModifiedClick("CHATLINK") ) then
 			-- Disable SHIFT-CLICK for battlenet friends, so we don't put an encoded bnetIDAccount in chat
 		elseif ( contextData.button == "RightButton" ) then
-			if ( isCommunityLink or not BNIsSelf(bnetIDAccount) ) then
+			if ( isCommunityLink or not C_BattleNet.IsSelf(bnetIDAccount) ) then
 				FriendsFrame_ShowBNDropdown(name, 1, nil, chatType, contextData.frame, nil, bnetIDAccount, communityClubID, communityStreamID, communityEpoch, communityPosition);
 			end
 		else

@@ -1547,6 +1547,7 @@ Interface\AddOns\Blizzard_Deprecated\Mainline\Deprecated_12_0_5.lua
 Interface\AddOns\Blizzard_Deprecated\Mainline\Deprecated_12_0_7.lua
 Interface\AddOns\Blizzard_Deprecated\Mainline\Deprecated_12_1_0.lua
 Interface\AddOns\Blizzard_Deprecated\Shared\Deprecated_12_1_0.lua
+Interface\AddOns\Blizzard_Deprecated\Shared\Deprecated_12_1_7.lua
 Interface\AddOns\Blizzard_Deprecated_ArenaUI\Blizzard_Deprecated_ArenaUI.toc
 Interface\AddOns\Blizzard_Deprecated_ArenaUI\Deprecated_ArenaUI.lua
 Interface\AddOns\Blizzard_Deprecated_ArenaUI\Deprecated_ArenaUI.xml

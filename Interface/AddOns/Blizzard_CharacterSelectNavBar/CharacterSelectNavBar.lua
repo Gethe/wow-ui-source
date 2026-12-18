@@ -118,13 +118,28 @@ function CharacterSelectNavBarMixin:OnLoad()
 	end
 end
 
+local GAME_MODE_AVAILABILITY_EVENTS = {
+	"AVAILABLE_GAME_MODES_UPDATED",
+	"GAME_MODE_DISPLAY_MODE_TOGGLE_DISABLED",
+};
+
 function CharacterSelectNavBarMixin:OnShow()
 	CallbackRegistrantMixin.OnShow(self);
 
 	if self.GameModeButton then
+		FrameUtil.RegisterFrameForEvents(self, GAME_MODE_AVAILABILITY_EVENTS);
 		self.GameModeButton.TutorialBadge:Hide();
 	end
-	self.tryForceShowModes = not g_newGameModeAvailableAcknowledged and C_GameRules.GetCurrentEventRealmQueues() ~= Enum.EventRealmQueues.None;
+	-- Give the drawer one chance to open per visit, even if mode data arrives after OnShow.
+	self.tryForceShowModes = true;
+	self:UpdateGameModeSelectionTutorial();
+end
+
+function CharacterSelectNavBarMixin:OnHide()
+	if self.GameModeButton then
+		FrameUtil.UnregisterFrameForEvents(self, GAME_MODE_AVAILABILITY_EVENTS);
+	end
+	CallbackRegistrantMixin.OnHide(self);
 end
 
 function CharacterSelectNavBarMixin:OnEvent(event, ...)
@@ -134,17 +149,17 @@ function CharacterSelectNavBarMixin:OnEvent(event, ...)
 			not self.GameModeButton.SelectionDrawer:IsMouseOver() then
 			self:ToggleGameModeDrawer();
 		end
+	elseif event == "AVAILABLE_GAME_MODES_UPDATED" or event == "GAME_MODE_DISPLAY_MODE_TOGGLE_DISABLED" then
+		self:UpdateGameModeSelectionTutorial();
 	elseif event == "STORE_FRONT_STATE_UPDATED" then
 		if self.PlunderstoreButton then
 			self.PlunderstoreButton:SetEnabled(C_AccountStore.GetStoreFrontState(Constants.AccountStoreConsts.PlunderstormStoreFrontID) == Enum.AccountStoreState.Available);
 		end
 	elseif event == "EVENT_REALM_QUEUES_UPDATED" then
 		local eventRealmQueues = ...;
-		if self.GameModeButton then
+		if self.GameModeButton and eventRealmQueues == Enum.EventRealmQueues.None then
 			self.GameModeButton.TutorialBadge:Hide();
 		end
-		self.tryForceShowModes = not g_newGameModeAvailableAcknowledged and eventRealmQueues ~= Enum.EventRealmQueues.None;
-
 		self:UpdateGameModeSelectionTutorial();
 	elseif event == "SHOW_NEW_PRODUCT_NOTIFICATION" then
 		if self.StoreButton and C_CatalogShop.HasNewProducts() then
@@ -313,6 +328,7 @@ function CharacterSelectNavBarMixin:ToggleGameModeDrawer()
 	end
 
 	local selectionDrawer = self.GameModeButton.SelectionDrawer;
+	self.tryForceShowModes = false;
 	selectionDrawer:SetShown(not selectionDrawer:IsShown());
 
 	local enabled = true;
@@ -391,19 +407,55 @@ function CharacterSelectNavBarMixin:UpdateButtonDividerState(button)
 	button.Bar:SetAtlas(isDividerBarEnabled and "glues-characterselect-tophud-bg-divider" or "glues-characterselect-tophud-bg-divider-dis", TextureKitConstants.UseAtlasSize);
 end
 
+local function ShouldOpenForGameMode(drawer, recordID, config)
+	if not config then
+		return false;
+	end
+
+	-- Plunderstorm's tutorial needs active queues and stops after acknowledgment.
+	-- Talebound opens whenever offered and enabled, even on a Talebound realm, without a tutorial badge.
+	if config.requiresEventRealmQueues and C_GameRules.GetCurrentEventRealmQueues() == Enum.EventRealmQueues.None then
+		return false;
+	end
+
+	if config.acknowledgeable and drawer:IsDefaultOpenAcknowledged(recordID) then
+		return false;
+	end
+
+	return C_GameRules.IsGameModeEnabled(recordID);
+end
+
 function CharacterSelectNavBarMixin:UpdateGameModeSelectionTutorial()
-	if not self.GameModeButton then
+	if not self.tryForceShowModes or not self:IsVisible() or not self.GameModeButton or not self.GameModeButton:IsEnabled() then
 		return;
 	end
 
-	-- When a new mode is available we want to make sure the player knows
-	if self.GameModeButton:IsEnabled() and self.tryForceShowModes then
-		if not self.GameModeButton.SelectionDrawer:IsShown() then
+	local numModes = C_GameRules.GetNumDisplayedGameModes();
+	if numModes <= 1 then
+		return;
+	end
+
+	local drawer = self.GameModeButton.SelectionDrawer;
+	local shouldOpen = false;
+	local showBadge = false;
+	for index = 1, numModes do
+		local recordID = C_GameRules.GetDisplayedGameModeRecordIDAtIndex(index);
+		local config = drawer:GetDefaultOpenConfig(recordID);
+		if ShouldOpenForGameMode(drawer, recordID, config) then
+			shouldOpen = true;
+			if config.acknowledgeable then
+				showBadge = true;
+				break;
+			end
+		end
+	end
+
+	if shouldOpen then
+		self.tryForceShowModes = false;
+		if not drawer:IsShown() then
 			self:ToggleGameModeDrawer();
 		end
-
-		self.tryForceShowModes = false;
-		self.GameModeButton.TutorialBadge:Show();
+		self.GameModeButton.TutorialBadge:SetShown(showBadge);
 	end
 end
 

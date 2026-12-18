@@ -315,6 +315,21 @@ local BattleNet =
 			},
 		},
 		{
+			Name = "IsSelf",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "bnetAccountID", Type = "number", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isSelf", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "SearchFriends",
 			Type = "Function",
 			HasRestrictions = true,

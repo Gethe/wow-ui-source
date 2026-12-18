@@ -298,9 +298,8 @@ end
 function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalOnShow(tabID)
 	if self.step == DragonridingTutorialStep.OpenMountJournal then
 		-- Select Mounts tab
-		local mountsTabID = CollectionsJournal.MountsTab:GetID();
-		if tabID ~= mountsTabID then
-			CollectionsJournal_SetTab(CollectionsJournal, mountsTabID);
+		if tabID ~= COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS then
+			CollectionsJournal_SetTab(CollectionsJournal, COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS);
 		end
 		-- Change filter to only Collected and Flying, and reset to all sources.
 		-- DefaultFilters will do most of the work, turn off what's unwanted afterwards.
@@ -327,12 +326,9 @@ function Class_Dragonriding_RPE_Watcher:OnMountJournalOnHide()
 	self:HidePointerTutorials();
 end
 
-function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalTabSet(journal, tabID)
-	if self.step == DragonridingTutorialStep.DragMount then
-		local mountsTabID = CollectionsJournal.MountsTab:GetID();
-		if tabID == mountsTabID and self.step == DragonridingTutorialStep.DragMount then
-			self:ShowDragMountTutorial();
-		end
+function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalTabSet(_tabContainer, tabID)
+	if self.step == DragonridingTutorialStep.DragMount and tabID == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS then
+		self:ShowDragMountTutorial();
 	end
 end
 
