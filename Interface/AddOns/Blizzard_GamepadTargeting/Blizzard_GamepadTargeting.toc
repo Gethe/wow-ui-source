@@ -1,6 +1,11 @@
 ## Title: Blizzard_GamepadTargeting
 ## Author: Blizzard Entertainment
-## Dependencies: Blizzard_SharedXML, Blizzard_GamepadSmartNavigation, Blizzard_GamepadSharedUtility, Blizzard_Gamepad, Blizzard_GamepadActionBars
+## Dep: Blizzard_Gamepad
+## Dep: Blizzard_GamepadActionBars
+## Dep: Blizzard_GamepadInputStack
+## Dep: Blizzard_GamepadSharedUtility
+## Dep: Blizzard_GamepadSmartNavigation
+## Dep: Blizzard_SharedXML
 ## DefaultState: enabled
 ## AllowLoadGameType: camelot
 
@@ -9,4 +14,3 @@ GroupTargeting.lua
 RaidPartyTargeting\RaidTargeting.lua
 RaidPartyTargeting\RaidTargetDPAD.lua
 RaidPartyTargeting\RaidTargeting.xml
-

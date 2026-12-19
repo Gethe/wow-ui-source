@@ -350,7 +350,7 @@ function GamepadFlyoutMixin:UpdateSelection(inX, inY)
 	local newSelection = nil;
 
 	for _, button in ipairs(self.buttons) do
-		if button.layoutIndex == segmentIndex then
+		if button:IsShown() and (button.layoutIndex == segmentIndex) then
 			newSelection = button;
 			break;
 		end

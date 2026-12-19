@@ -21,12 +21,12 @@ function DoesClientThinkTheCharacterIsEligibleForHCT(characterID)
 	local errors = {};
 
 	if characterInfo then
-		if characterInfo.mailSenders then
-			CheckAddVASErrorCode(errors, Enum.VasTransactionPurchaseResult.DbHasMail, #characterInfo.mailSenders == 0);
-		end
+		local superDistrictInfos = C_CharacterServices.GetHardcoreTransferSuperDistrictDestinations(characterInfo.guid);
+		CheckAddVASErrorString(errors, BLIZZARD_STORE_VAS_ERROR_CHARACTER_INELIGIBLE_FOR_THIS_SERVICE, not TableIsEmpty(superDistrictInfos));
 
-		CheckAddVASErrorCode(errors, Enum.VasTransactionPurchaseResult.DbCharLocked, not characterInfo.hasVasRevoked);
-		CheckAddVASErrorCode(errors, Enum.VasTransactionPurchaseResult.DbUnderMinLevelReq, characterInfo.experienceLevel >= 10);
+		local isLocked = characterInfo.hasVasRevoked or characterInfo.vasServiceInProgress or IsCharacterVASLocked(characterInfo.guid);
+		CheckAddVASErrorCode(errors, Enum.VasTransactionPurchaseResult.DbCharLocked, not isLocked);
+
 		CheckAddVASErrorCode(errors, Enum.VasTransactionPurchaseResult.DbHasNewPlayerExperienceRestriction, not IsCharacterNPERestricted(characterInfo.guid));
 		CheckAddVASErrorString(errors, BLIZZARD_STORE_VAS_ERROR_CHARACTER_INELIGIBLE_FOR_THIS_SERVICE, not IsCharacterVASRestricted(characterInfo.guid, Enum.ValueAddedServiceType.HardcoreCharacterTransfer));
 
@@ -68,6 +68,10 @@ function HCTDestinationSelectBlock:Initialize(results, wasFromRewind)
 
 	controlsFrame.TransferSuperDistrictHCTContainer:Initialize(results, wasFromRewind);
 
+	--Automatically select the super district option to make navigation feel better.
+	if InputUtil.IsGamepadUIEnabled() then
+		SmartNavigation:SelectButton(controlsFrame.TransferSuperDistrictHCTContainer.SuperDistrictDropdown);
+	end
 	local basicInfo = GetBasicCharacterInfo(results.selectedCharacterGUID);
 	self.selectedCharacterSuperDistrictID = basicInfo.superDistrictID;
 end
@@ -184,7 +188,7 @@ function HCTEndStep:OnStoreVASPurchaseError()
 	local displayMsg = VASErrorData_GetCombinedMessage(self.results.selectedCharacterGUID);
 
 	CharSelectServicesFlowFrame:SetErrorMessage(displayMsg);
-	CharSelectServicesFlowFrame.CloseButton:Show();
+	CharSelectServicesFlowFrame:SetCloseButtonShown(true);
 	CharacterServicesMaster_Update();
 end
 
@@ -211,16 +215,21 @@ function HCTEndStep:UnregisterHandlers()
 	EventRegistry:UnregisterCallback("ASSIGN_VAS_RESPONSE", self);
 end
 
+function HCTEndStep:CleanUp()
+	self:CancelTimer();
+	self:UnregisterHandlers();
+end
+
 function HCTEndStep:OnAdvance()
 	self:UnregisterHandlers();
 end
 
 function HCTEndStep:OnHide()
-	self:UnregisterHandlers();
+	self:CleanUp();
 end
 
 function HCTEndStep:OnRewind()
-	self:UnregisterHandlers();
+	self:CleanUp();
 end
 
 function HCTEndStep:IsFinished()
@@ -253,17 +262,27 @@ function HardcoreCharacterTransferFlow:Initialize(controller)
 
 	CharacterServicesCharacterSelector:Hide();
 
-	EventRegistry:RegisterFrameEvent("STORE_CHARACTER_LIST_RECEIVED");
-	EventRegistry:RegisterCallback("STORE_CHARACTER_LIST_RECEIVED", self.OnStoreCharacterListReceived, self);
+	self.storeCharacterListHandle = EventRegistry:RegisterFrameEventAndCallbackWithHandle("STORE_CHARACTER_LIST_RECEIVED", self.OnStoreCharacterListReceived, self);
 
 	C_StoreGlue.RequestStoreCharacterListForVasType(Enum.ValueAddedServiceType.HardcoreCharacterTransfer);
+end
+
+function HardcoreCharacterTransferFlow:UnregisterStoreCharacterListHandle()
+	if self.storeCharacterListHandle then
+		self.storeCharacterListHandle:Unregister();
+		self.storeCharacterListHandle = nil;
+	end
 end
 
 function HardcoreCharacterTransferFlow:OnStoreCharacterListReceived()
 	local fromInitialize = false;
 	self:GetStep(1):CheckEnable(fromInitialize);
-	EventRegistry:UnregisterFrameEvent("STORE_CHARACTER_LIST_RECEIVED");
-	EventRegistry:UnregisterCallback("STORE_CHARACTER_LIST_RECEIVED", self);
+	self:UnregisterStoreCharacterListHandle();
+end
+
+function HardcoreCharacterTransferFlow:OnHide()
+	CharacterServicesFlowMixin.OnHide(self);
+	self:UnregisterStoreCharacterListHandle();
 end
 
 function HardcoreCharacterTransferFlow:ShouldFinishBehaveLikeNext()

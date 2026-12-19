@@ -9,7 +9,6 @@ local SHARED_EVENTS = {
 };
 local SHARED_UNIT_EVENTS = {
 	"UNIT_ATTACK_SPEED",
-	"UNIT_INVENTORY_CHANGED",
 };
 CVarCallbackRegistry:SetCVarCachable(SHOW_SWING_TIMER_CVAR);
 
@@ -154,9 +153,7 @@ function SwingTimerMixin:OnEvent(event, ...)
 		self:ResetSwingTimerForEquippedWeapon();
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		self:UpdateFrameState();
-	elseif event == "UNIT_INVENTORY_CHANGED" or event == "UNIT_ATTACK_SPEED" then
-		-- We should be using `WEAPON_SLOT_CHANGED` but that doesn't trigger reliably on enter world
-		-- so using `UNIT_INVENTORY_CHANGED` as a workaround.
+	elseif event == "UNIT_ATTACK_SPEED" then
 		local unitToken = ...;
 		if unitToken == "player" then
 			self:UpdateFrameState();

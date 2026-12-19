@@ -1223,7 +1223,7 @@ local Unit =
 		{
 			Name = "UnitFullName",
 			Type = "Function",
-			SecretWhenUnitIdentityRestricted = true,
+			SecretWhenUnitNameIdentityRestricted = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2522,7 +2522,7 @@ local Unit =
 		{
 			Name = "UnitNameUnmodified",
 			Type = "Function",
-			SecretWhenUnitIdentityRestricted = true,
+			SecretWhenUnitNameIdentityRestricted = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =

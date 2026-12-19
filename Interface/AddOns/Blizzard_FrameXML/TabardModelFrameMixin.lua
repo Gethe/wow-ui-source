@@ -9,6 +9,6 @@ function TabardModelFrameMixin:OnLoad()
 end
 
 function TabardModelFrameMixin:OnUpdate(elapsedTime)
-	self:UpdateRotation(TabardCharacterModelRotateLeftButton, TabardCharacterModelRotateRightButton, elapsedTime);
+	self:UpdateRotation(TabardModel.RotateLeftButton, TabardModel.RotateRightButton, elapsedTime);
 end
 

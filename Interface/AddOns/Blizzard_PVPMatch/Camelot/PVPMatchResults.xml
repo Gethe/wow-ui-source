@@ -38,7 +38,7 @@
 				</Anchors>
 				<Layers>
 					<Layer level="BACKGROUND">
-						<Texture atlas="UI-Character-Info-Stat-BG" useAtlasSize="true">
+						<Texture parentKey="BackgroundArt" atlas="UI-Character-Info-Stat-BG" useAtlasSize="true">
 							<Anchors>
 								<Anchor point="TOPLEFT" x="0" y="0"/>
 								<Anchor point="BOTTOMRIGHT" x="0" y="-50"/>
@@ -58,7 +58,7 @@
 					<Frame parentKey="scrollCategories">
 						<Size y="50"/>
 						<Anchors>
-							<Anchor point="TOPLEFT" x="3" y="-3"/>
+							<Anchor point="TOPLEFT" x="3" y="-33"/>
 							<Anchor point="TOPRIGHT" x="-30" y="-3"/>
 						</Anchors>
 						<Layers>
@@ -83,7 +83,7 @@
 					</Frame>
 					<EventFrame parentKey="scrollBar" inherits="MinimalScrollBar">
 						<Anchors>
-							<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="-20" y="-60"/>
+							<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" x="-20" y="-90"/>
 							<Anchor point="BOTTOMLEFT" relativePoint="BOTTOMRIGHT" x="-20" y="5"/>
 						</Anchors>
 					</EventFrame>
@@ -91,35 +91,40 @@
 					<Frame parentKey="tabContainer">
 						<Size y="45"/>
 						<Anchors>
-							<Anchor point="TOP" relativePoint="BOTTOM"/>
-							<Anchor point="LEFT" relativePoint="BOTTOMLEFT"/>
-							<Anchor point="TOPRIGHT"/>
+							<Anchor point="TOP" relativePoint="TOP"/>
+							<Anchor point="LEFT" relativePoint="TOPLEFT"/>
+							<Anchor point="BOTTOMRIGHT"/>
 						</Anchors>
 						<Frames>
 							<Frame parentKey="tabGroup">
 								<Size x="1" y="1"/>
 								<Anchors>
-									<Anchor point="TOPLEFT" x="10" y="-100"/>
+									<Anchor point="TOPLEFT" x="10" y="0"/>
 								</Anchors>
 								<Frames>
-									<Button name="PVPScoreFrameTab1" parentKey="tab1" inherits="PanelTabButtonTemplate" id="1">
+									<Button name="PVPScoreFrameTab1" parentKey="tab1" inherits="PanelTopTabButtonTemplate" id="1">
 										<KeyValues>
 											<KeyValue key="factionEnum" value="-1" type="number"/>
 										</KeyValues>
 											<Anchors>
-											<Anchor point="TOPLEFT" y="46"/>
+											<Anchor point="TOPLEFT" x="20" y="0"/>
 										</Anchors>
 									</Button>
-									<Button name="PVPScoreFrameTab2"  parentKey="tab2" inherits="PanelTabButtonTemplate" id="2">
+									<Button name="PVPScoreFrameTab2"  parentKey="tab2" inherits="PanelTopTabButtonTemplate" id="2">
 										<KeyValues>
 											<KeyValue key="factionEnum" value="1" type="number"/>
 										</KeyValues>
 									</Button>
-									<Button name="PVPScoreFrameTab3"  parentKey="tab3" inherits="PanelTabButtonTemplate" id="3">
+									<Button name="PVPScoreFrameTab3"  parentKey="tab3" inherits="PanelTopTabButtonTemplate" id="3">
 										<KeyValues>
 											<KeyValue key="factionEnum" value="0" type="number"/>
 										</KeyValues>
 									</Button>
+									<Frame parentKey="TabIndicators" inherits="GamepadTabIndicatorsTemplate" hidden="true">
+										<KeyValues>
+											<KeyValue key="isVertical" value="false" type="boolean"/>
+										</KeyValues>
+									</Frame>
 								</Frames>
 							</Frame>
 						</Frames>

@@ -44,6 +44,9 @@
 				<Anchors>
 					<Anchor point="BOTTOMLEFT" x="-5" y="-5"/>
 				</Anchors>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Scripts>
 					<OnClick>
 						if ( self:GetChecked() ) then
@@ -171,6 +174,9 @@
 			</CheckButton>
 			<Button name="$parentNameButton" parentKey="NameButton">
 				<Size x="0" y="22"/>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="LEFT" relativeKey="$parent.CheckButton" relativePoint="RIGHT" x="0" y="0"/>
 				</Anchors>
@@ -318,6 +324,9 @@
 			</Button>
 			<Button name="$parentPostButton" parentKey="PostButton" inherits="UIPanelButtonTemplate" text="LFG_POST_GROUP" motionScriptsWhileDisabled="true" frameLevel="4">
 				<Size x="109" y="28"/>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="BOTTOMRIGHT" x="-21" y="16"/>
 				</Anchors>
@@ -472,6 +481,9 @@
 						<Anchors>
 							<Anchor point="BOTTOMLEFT" x="6" y="5"/>
 						</Anchors>
+						<KeyValues>
+							<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+						</KeyValues>
 						<Scripts>
 							<OnShow function="LFGListingNewPlayerFriendlyButtonCheckButton_OnShow"/>
 							<OnClick function="LFGListingNewPlayerFriendlyButtonCheckButton_OnClick"/>
@@ -556,12 +568,25 @@
 				</Layers>
 				<Frames>
 					<DropdownButton parentKey="PlayStyleDropdown" inherits="WowStyle1DropdownTemplate">
-						<Size x="210" y="25"/>						
+						<Size x="210" y="25"/>
 						<Anchors>
 							<Anchor point="TOPLEFT"  x="28" y="-10"/>
 						</Anchors>
 					</DropdownButton>
+					<Frame parentKey="DropdownIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="18" y="18"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.PlayStyleDropdown" relativePoint="LEFT" x="-7" y="0" />
+						</Anchors>
+					</Frame>
 					<Frame parentKey="LevelRangesCheckbox" inherits="ResizeLayoutFrame">
+						<KeyValues>
+							<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+						</KeyValues>
 						<Anchors>
 							<Anchor point="TOPRIGHT"  x="-42" y="-5"/>
 						</Anchors>
@@ -569,6 +594,9 @@
 							<Layer level="ARTWORK">
 								<FontString parentKey="Text" inherits="GameFontNormalSmall" text="LFG_LIST_IGNORE_SUGGESTED_LEVEL" justifyH="RIGHT" justifyV="MIDDLE" maxLines="2" wordwrap="true">
 									<Size x="120" y="30"/>
+									<KeyValues>
+										<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+									</KeyValues>
 									<Anchors>
 										<Anchor point="RIGHT"/>
 									</Anchors>
@@ -586,7 +614,17 @@
 								</Scripts>
 							</CheckButton>
 						</Frames>
-					</Frame>					
+					</Frame>
+					<Frame parentKey="RangesIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_STICK_RIGHT_PRESS" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="18" y="18"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.LevelRangesCheckbox.Text" relativePoint="LEFT" x="-7" y="0" />
+						</Anchors>
+					</Frame>
 					<Frame name="$parentScrollBox" parentKey="ScrollBox" inherits="WowScrollBoxList">
 						<KeyValues>
 							<KeyValue key="TopAnchorY" value="-45" type="number"/>

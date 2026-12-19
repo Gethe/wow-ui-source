@@ -20,7 +20,7 @@ local function CreateAura(name, dispelName, sourceUnit, isHelpful, isHarmful, is
 	{
 		auraInstanceID = nextInstanceID, name = name, icon = GetSampleAuraIcon(), applications = 1, dispelName = dispelName, duration = 0, expirationTime = 0, sourceUnit = sourceUnit,
 		isStealable = false, nameplateShowPersonal = false, spellId = nextSpellID, canApplyAura = true, isBossAura = isBoss, isHarmful = isHarmful, isHelpful = isHelpful, isRaid = isRaid,
-		isFromPlayerOrPlayerPet = true, nameplateShowAll = false, timeMod = 1, points = {}, canActivePlayerDispel = canActivePlayerDispel,
+		isFromPlayerOrPlayerPet = true, nameplateShowAll = false, timeMod = 1, points = {}, canActivePlayerDispel = canActivePlayerDispel, hideOnPartyFrames = false,
 	};
 
 	nextInstanceID = nextInstanceID + 1;

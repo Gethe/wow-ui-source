@@ -174,7 +174,7 @@ local BattlepayConstants =
 		{
 			Name = "VasTransactionPurchaseResult",
 			Type = "Enumeration",
-			NumValues = 146,
+			NumValues = 147,
 			MinValue = 0,
 			MaxValue = 20097,
 			Fields =
@@ -236,7 +236,8 @@ local BattlepayConstants =
 				{ Name = "ProxyTooBusyBackOff", Type = "VasTransactionPurchaseResult", EnumValue = 54 },
 				{ Name = "ProxyAccountDataTooBig", Type = "VasTransactionPurchaseResult", EnumValue = 55 },
 				{ Name = "ProxyNoMixedAlliance", Type = "VasTransactionPurchaseResult", EnumValue = 56 },
-				{ Name = "EndProxyErrors", Type = "VasTransactionPurchaseResult", EnumValue = 57 },
+				{ Name = "ProxyRestrictedFactionBalance", Type = "VasTransactionPurchaseResult", EnumValue = 57 },
+				{ Name = "EndProxyErrors", Type = "VasTransactionPurchaseResult", EnumValue = 58 },
 				{ Name = "BeginDbErrors", Type = "VasTransactionPurchaseResult", EnumValue = 20010 },
 				{ Name = "DbRealmNotEligible", Type = "VasTransactionPurchaseResult", EnumValue = 20011 },
 				{ Name = "DbCannotMoveGuildmaster", Type = "VasTransactionPurchaseResult", EnumValue = 20012 },

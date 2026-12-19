@@ -88,7 +88,6 @@ function GamepadReticleSwingTimerMixin:RefreshEnabled()
 			self:RegisterEvent("PLAYER_ENTERING_WORLD");
 			self:RegisterEvent("PLAYER_SWING");
 			self:RegisterEvent("WEAPON_SLOT_CHANGED");
-			self:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player");
 			self:RefreshOffHand();
 		end
 	elseif self.initialized then
@@ -96,7 +95,6 @@ function GamepadReticleSwingTimerMixin:RefreshEnabled()
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		self:UnregisterEvent("PLAYER_SWING");
 		self:UnregisterEvent("WEAPON_SLOT_CHANGED");
-		self:UnregisterEvent("UNIT_INVENTORY_CHANGED");
 		self:RefreshVisibility();
 	end
 end
@@ -115,13 +113,6 @@ function GamepadReticleSwingTimerMixin:OnEvent(event, ...)
 		self:PlaySwingAnim(anim, duration);
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		self:RefreshOffHand();
-	elseif event == "UNIT_INVENTORY_CHANGED" then
-		-- We should be using `WEAPON_SLOT_CHANGED` but that doesn't trigger reliably on enter world
-		-- so using `UNIT_INVENTORY_CHANGED` as a workaround.
-		local unitToken = ...;
-		if unitToken == "player" then
-			self:RefreshOffHand();
-		end
 	elseif event == "WEAPON_SLOT_CHANGED" then
 		self:RefreshOffHand();
 	end

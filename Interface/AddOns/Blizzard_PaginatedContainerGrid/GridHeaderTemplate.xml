@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\Blizzard_SharedXML\UI.xsd">
+	<ItemButton name="ContainerGridHeaderTemplate" inherits="ContainerGridBaseTemplate" mixin="PaginatedContainerGridHeaderMixin" virtual="true">
+		<Scripts>
+			<OnEnter method="Grid_OnEnter" inherit="append" />
+			<OnLeave method="Grid_OnLeave" inherit="append" />
+		</Scripts>
+	</ItemButton>
+</Ui>

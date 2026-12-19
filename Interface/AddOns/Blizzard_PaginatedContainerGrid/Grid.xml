@@ -1,0 +1,44 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\Blizzard_SharedXML\UI.xsd">
+	<Frame name="PaginatedContainerGridTemplate" inherits="PagedCellSizeGridContentFrameTemplate, CallbackRegistrantTemplate" mixin="PaginatedContainerGridLayoutMixin, PaginatedContainerGridMixin" virtual="true">
+		<!--
+		Supported KeyValues:
+			<KeyValue key="xPadding" value="0" type="number"/>
+			<KeyValue key="yPadding" value="0" type="number"/>
+			<KeyValue key="columnsPerRow" value="3" type="number"/>
+			<KeyValue key="LayoutStyle" value="HeadersInline" type="string"/>
+			<KeyValue key="CanCollapseFromHeaders" value="true" type="boolean"/>
+			<KeyValue key="CanCollapseFromEntries" value="true" type="boolean"/>
+			<KeyValue key="EntryTemplateName" value="ContainerGridEntryTemplate" type="string"/>
+			<KeyValue key="HeaderTemplateName" value="ContainerGridHeaderTemplate" type="string"/>
+			<KeyValue key="BagDividerTemplateName" value="BagEndDividerTemplate" type="string"/>
+		-->
+		<KeyValues>
+			<KeyValue key="cellsPerRow" value="8" type="number"/>
+		</KeyValues>
+		<Frames>
+			<Frame parentKey="View1" parentArray="ViewFrames" inherits="StaticGridLayoutFrame">
+				<Anchors>
+					<Anchor point="TOPLEFT" />
+					<Anchor point="BOTTOMRIGHT" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="PagingControls" inherits="PagingControlsHorizontalTemplate">
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" x="-2" y="0" />
+				</Anchors>
+				<KeyValues>
+					<KeyValue key="layoutIndex" value="2" type="number"/>
+					<KeyValue key="prevPageSound" value="SOUNDKIT.IG_ABILITY_PAGE_TURN" type="global"/>
+					<KeyValue key="nextPageSound" value="SOUNDKIT.IG_ABILITY_PAGE_TURN" type="global"/>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnShow method="Grid_OnShow" inherit="append" />
+			<OnHide method="Grid_OnHide" inherit="append" />
+			<OnEvent method="Grid_OnEvent" inherit="append" />
+		</Scripts>
+	</Frame>
+</Ui>

@@ -61,6 +61,7 @@ local eventHandlers = {
 	["PLAYER_CONTROL_LOST"] = function(...) GameEvent.HandlePlayerControlLost(...) end,
 	["PLAYER_LOGIN"] = function(...) GameEvent.HandlePlayerLogin(...) end,
 	["PLAYER_ENTERING_WORLD"] = function(...) GameEvent.HandlePlayerEnteringWorld(...) end,
+	["PLAYER_LEAVING_WORLD"] = function() GameEvent.HandlePlayerLeavingWorld() end,
 	["PLAYER_SKINNED"] = function(...) GameEvent.HandlePlayerSkinned(...) end,
 	["PLAYER_QUITING"] = function(...) GameEvent.HandlePlayerQuiting(...) end,
 	["QUEST_LOG_UPDATE"] = function(...) GameEvent.HandleQuestLogUpdate(...) end,

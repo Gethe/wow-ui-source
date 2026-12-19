@@ -23,13 +23,21 @@ function DressUpItemLink(link, forcedFrame)
 	return false;
 end
 
-function DressUpItemLocation(itemLocation, forcedFrame)
-	if( itemLocation and itemLocation:IsValid() ) then 
+function DressUpItemLocationValid(itemLocation)
+	if( itemLocation and itemLocation:IsValid() ) then
 		local itemTransmogInfo = C_Item.GetCurrentItemTransmogInfo(itemLocation);
 		-- non-equippable items won't have an appearanceID
-		if itemTransmogInfo.appearanceID ~= Constants.Transmog.NoTransmogID then
-			return DressUpItemTransmogInfo(itemTransmogInfo, forcedFrame);
+		if itemTransmogInfo and (itemTransmogInfo.appearanceID ~= Constants.Transmog.NoTransmogID) then
+			return true, itemTransmogInfo;
 		end
+	end
+	return false, nil;
+end
+
+function DressUpItemLocation(itemLocation, forcedFrame)
+	local valid, itemTransmogInfo = DressUpItemLocationValid(itemLocation);
+	if valid then
+		return DressUpItemTransmogInfo(itemTransmogInfo, forcedFrame);
 	end
 	return false;
 end
@@ -430,6 +438,15 @@ end
 function DressUpCustomSetMixin:LoadCustomSet(customSetID)
 	if customSetID then
 		DressUpItemTransmogInfoList(C_TransmogCollection.GetCustomSetItemTransmogInfoList(customSetID));
+	end
+end
+
+function DressUpCustomSetMixin:UpdateSaveButton()
+	WardrobeCustomSetDropdownMixin.UpdateSaveButton(self);
+
+	local parent = self:GetParent();
+	if parent and parent.footer then
+		parent.footer:Refresh();
 	end
 end
 

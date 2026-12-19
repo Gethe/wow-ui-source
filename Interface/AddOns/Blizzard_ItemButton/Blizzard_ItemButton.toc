@@ -5,4 +5,5 @@ Shared\ItemButtonTemplate.lua
 [Family]\ItemButtonTemplate.lua [AllowLoadGameType classic]
 Shared\ItemButtonTemplate.xml
 [Family]\ItemButtonTemplate.lua [AllowLoadGameType mainline]
+Mainline\ItemButtonGamepad.lua [AllowLoadGameType mainline]
 [Family]\ItemButtonTemplate.xml

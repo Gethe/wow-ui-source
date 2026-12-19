@@ -355,6 +355,21 @@ local PlayerInfo =
 			},
 		},
 		{
+			Name = "IsUnitSelfFound",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "unitToken", Type = "UnitToken", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "isSelfFound", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "ShouldDisplaySurname",
 			Type = "Function",
 

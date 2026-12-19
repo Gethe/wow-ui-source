@@ -315,14 +315,7 @@ end
 function GamepadPopupHandler:ClearFocus()
 	if self.activePopup then
 		self.activePopup.gamepadFocused = false;
-
-		-- "hideOnEscape" implies the popup must be actioned on immediately or dismissed; if we try to unfocus it, treat that as an escape.
-		if self.activePopup.hideOnEscape then
-			StaticPopup_EscapePressed();
-		end
-
-		-- Closing successfully will clear our active popup, if still present we can unfocus it.
-		if self.activePopup and not InGlue() then
+		if not InGlue() then
 			self.activePopup:OnLoseGamepadFocus();
 		end
 		self.activePopup = nil;

@@ -26,14 +26,6 @@ function GameDialogBaseMixin:OnLoad()
 	self.BG.Bottom:SetAtlas("UI-DialogBox-Background-Dark", TextureKitConstants.UseAtlasSize);
 	self.BG.Bottom:SetPoint("TOPLEFT", 7, -7);
 	self.BG.Bottom:SetPoint("BOTTOMRIGHT", -7, 7);
-
-	self.GamepadSequence:SetSequence({GAMEPAD_FACE_TOP, GAMEPAD_SHOULDER_LEFT, GAMEPAD_FACE_BOTTOM, GAMEPAD_FACE_LEFT, GAMEPAD_SHOULDER_RIGHT});
-
-	local function OnSequenceComplete()
-		self:GetButton1():Enable();
-	end
-
-	self.GamepadSequence:RegisterOnSequenceComplete(OnSequenceComplete);
 end
 
 function GameDialogBaseMixin:SetCloseButtonToMinimize()
@@ -59,6 +51,19 @@ do
 
 	function GameDialogMixin:OnLoad()
 		GameDialogBaseMixin.OnLoad(self);
+
+		self.GamepadSequence:SetSequence({
+			GAMEPAD_FACE_TOP,
+			GAMEPAD_SHOULDER_LEFT,
+			GAMEPAD_FACE_BOTTOM,
+			GAMEPAD_FACE_LEFT,
+			GAMEPAD_SHOULDER_RIGHT
+		});
+
+		local function OnSequenceComplete()
+			self:GetButton1():Enable();
+		end
+		self.GamepadSequence:RegisterOnSequenceComplete(OnSequenceComplete);
 
 		for buttonIndex, button in ipairs(self:GetButtons()) do
 			SetupButton(self, button);
@@ -223,6 +228,7 @@ function GameDialogMixin:SetupConfirmation(dialogInfo)
 
 	self.ConfirmText:SetText("");
 	self.GamepadSequence:Hide();
+	self.GamepadSequence:ResetButtons();
 
 	if dialogInfo.requiresConfirmation then
 		if InputUtil.IsGamepadUIEnabled() then
@@ -288,6 +294,13 @@ function GameDialogMixin:SetupMoneyFrame(dialogInfo)
 			self.MoneyInputFrame.gold:SetScript("OnEnterPressed", nil);
 			self.MoneyInputFrame.silver:SetScript("OnEnterPressed", nil);
 			self.MoneyInputFrame.copper:SetScript("OnEnterPressed", nil);
+		end
+
+		if InputUtil.IsGamepadUIEnabled() then
+			self.MoneyInputFrame.gold.nextFocus = self.MoneyInputFrame.silver;
+			self.MoneyInputFrame.silver.nextFocus = self.MoneyInputFrame.copper;
+			self.MoneyInputFrame.silver.previousFocus = self.MoneyInputFrame.gold;
+			self.MoneyInputFrame.copper.previousFocus = self.MoneyInputFrame.silver;
 		end
 	end
 end
@@ -424,7 +437,7 @@ function GameDialogMixin:Init(which, text_arg1, text_arg2, data, insertedFrame)
 	self:SetupConfirmation(dialogInfo);
 	self:SetupEditBox(dialogInfo);
 	self:SetupDropdown(dialogInfo);
-	self:SetupMoneyFrame(dialogInfo);
+	self:SetupMoneyFrame(dialogInfo, data);
 	self:SetupItemFrame(dialogInfo, data);
 	self:SetupButtons(dialogInfo);
 	self:SetupAlertIcon(dialogInfo, data);
@@ -438,10 +451,14 @@ function GameDialogMixin:OnGainGamepadFocus()
 	if self.dialogInfo.requiresConfirmation then
 		self.GamepadSequence:EnableBindings();
 	end
+	if self.dialogInfo.hasMoneyInputFrame then
+		self.MoneyInputFrame:EnableBindings();
+	end
 end
 
 function GameDialogMixin:OnLoseGamepadFocus()
 	self.GamepadSequence:DisableBindings();
+	self.MoneyInputFrame:DisableBindings();
 end
 
 local function GetSubTextVerticalOffset(_previous, _current, dialog, dialogInfo)
@@ -759,7 +776,8 @@ function GameDialogMixin:OnShow()
 
 	local dialogInfo = StaticPopupDialogs[self.which];
 	if dialogInfo.hasMoneyInputFrame then
-		self.MoneyInputFrame.gold:SetFocus();
+		self.MoneyInputFrame.currentFocus = self.MoneyInputFrame.gold;
+		self.MoneyInputFrame.currentFocus:SetFocus();
 	end
 end
 

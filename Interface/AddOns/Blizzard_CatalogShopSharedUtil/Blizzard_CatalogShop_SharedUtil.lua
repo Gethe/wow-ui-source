@@ -1086,10 +1086,12 @@ function CatalogShopUtil.UpdateModelSceneWithDisplayData(modelScene, displayData
 		actorDisplayData = actorDisplayBucket[1];
 	elseif modelSceneTag ~= nil then
 		actor = modelScene:GetActorByTag(modelSceneTag);
-		for i, actorDisplayDataFromBucket in ipairs(actorDisplayBucket) do
-			if actorDisplayDataFromBucket.scriptTag == modelSceneTag then
-				actorDisplayData = actorDisplayDataFromBucket;
-				break;
+		if actorDisplayBucket then
+			for i, actorDisplayDataFromBucket in ipairs(actorDisplayBucket) do
+				if actorDisplayDataFromBucket.scriptTag == modelSceneTag then
+					actorDisplayData = actorDisplayDataFromBucket;
+					break;
+				end
 			end
 		end
 	end
@@ -1388,7 +1390,7 @@ function CatalogShopUtil.GetCardTemplate(useWideCard, productType)
 		return CatalogShopConstants.CardTemplate.SmallAccess;
 	elseif productType == CatalogShopConstants.ProductType.Room then
 		return CatalogShopConstants.CardTemplate.SmallRoom;
-	elseif productType == CatalogShopConstants.ProductType.ExteriorRoom then
+	elseif productType == CatalogShopConstants.ProductType.HousingExteriorType then
 		return CatalogShopConstants.CardTemplate.SmallExteriorType;
 	end
 

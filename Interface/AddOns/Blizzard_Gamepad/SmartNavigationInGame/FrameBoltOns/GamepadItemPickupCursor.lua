@@ -2,10 +2,9 @@ GamepadItemPickupCursorMixin = {};
 
 local cursorHandlers = {};
 
-function cursorHandlers.item(self)
-	local itemLocation = C_Cursor.GetCursorItem();
-	if itemLocation then
-		local icon = C_Item.GetItemIcon(itemLocation);
+function cursorHandlers.item(self, itemID)
+	local icon = C_Item.GetItemIconByID(itemID);
+	if icon then
 		self.ItemIcon:SetTexture(icon);
 		return true;
 	end

@@ -5,6 +5,10 @@ function CooldownViewerSettingsEditAlertMixin:OnLoad()
 	self.PrimaryLabel:SetText(COOLDOWN_VIEWER_SETTINGS_ALERT_DIALOG_LABEL_TYPE);
 end
 
+function CooldownViewerSettingsEditAlertMixin:GetInitialGamepadButton()
+	return self.TypeDropdown;
+end
+
 function CooldownViewerSettingsEditAlertMixin:SetCooldown(cooldownItem)
 	-- NOTE: Cannot save the item here, it comes from a pool that could be refreshed.
 	-- TODO: When the alert is added to the cooldown after clicking the "Add Alert" button

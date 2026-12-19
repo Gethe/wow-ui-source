@@ -169,6 +169,10 @@ function AuraContainerUtil.DoesAuraPassCandidateFilters(unitToken, auraData, can
 		return false;
 	end
 
+	if (candidateFilters.hideOnPartyFrames ~= nil) and (auraData.hideOnPartyFrames ~= candidateFilters.hideOnPartyFrames) then
+		return false;
+	end
+
 	return true;
 end
 

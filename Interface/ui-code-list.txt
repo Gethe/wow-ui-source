@@ -284,6 +284,7 @@ Interface\AddOns\Blizzard_APIDocumentationGenerated\LFGInfoDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LFGListInfoDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LFGListRolesDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LegacyConstantsDocumentation.lua
+Interface\AddOns\Blizzard_APIDocumentationGenerated\LegacySystemDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LegendaryCraftingDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LegendaryCraftingTypesDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\LevelConstantsDocumentation.lua
@@ -330,6 +331,7 @@ Interface\AddOns\Blizzard_APIDocumentationGenerated\MapConstantsDocumentation.lu
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MapDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MapExplorationDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MatrixSharedDocumentation.lua
+Interface\AddOns\Blizzard_APIDocumentationGenerated\MawBuffsDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MerchantFrameDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MinimapConstantsDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\MinimapDocumentation.lua
@@ -610,6 +612,7 @@ Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitConstantsDocumentation.l
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitHealPredictionCalculatorAPIDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitHealPredictionCalculatorSharedDocumentation.lua
+Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitPredicatesDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitRoleDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitSexConstantsDocumentation.lua
 Interface\AddOns\Blizzard_APIDocumentationGenerated\UnitSharedDocumentation.lua
@@ -839,9 +842,12 @@ Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseCommodities
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseCommoditiesSellFrame.xml
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseFrame.lua
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseFrame.xml
+Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseGamepad.lua
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemBuyFrame.lua
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemBuyFrame.xml
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemList.lua
+Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemPickerFrame.lua
+Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemPickerFrame.xml
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemSellFrame.lua
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseItemSellFrame.xml
 Interface\AddOns\Blizzard_AuctionHouseUI\Shared\Blizzard_AuctionHouseMultisell.lua
@@ -1544,6 +1550,7 @@ Interface\AddOns\Blizzard_DurabilityFrame\DurabilityFrame.xml
 Interface\AddOns\Blizzard_EditMode\Blizzard_EditMode.toc
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeManagerOverrides.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModePresetLayoutConstants.lua
+Interface\AddOns\Blizzard_EditMode\Camelot\EditModeSettingDisplayInfoOverrides.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeSystemTemplates.lua
 Interface\AddOns\Blizzard_EditMode\Camelot\EditModeUtil.lua
 Interface\AddOns\Blizzard_EditMode\Cata\EditModeManagerOverrides.lua
@@ -1991,6 +1998,21 @@ Interface\AddOns\Blizzard_GamepadActionBars\TargetActionBars\HostileTargetingAct
 Interface\AddOns\Blizzard_GamepadActionBars\TargetActionBars\Shared.lua
 Interface\AddOns\Blizzard_GamepadActionBars\TargetActionBars\ShortcutsActionBar.lua
 Interface\AddOns\Blizzard_GamepadActionBars\TargetActionBars\StaticOverrideActionBar.lua
+Interface\AddOns\Blizzard_GamepadInfoHUD\Blizzard_GamepadInfoHUD.toc
+Interface\AddOns\Blizzard_GamepadInfoHUD\InfoHUD.lua
+Interface\AddOns\Blizzard_GamepadInfoHUD\InfoHUD.xml
+Interface\AddOns\Blizzard_GamepadInputStack\Blizzard_GamepadInputStack.toc
+Interface\AddOns\Blizzard_GamepadInputStack\Common.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputAxisBinding.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputBindingGroup.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputBindingManager.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputBindingSet.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputButtonBinding.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputFunctionBinding.lua
+Interface\AddOns\Blizzard_GamepadInputStack\InputSignalBinding.lua
+Interface\AddOns\Blizzard_GamepadInputStack\Meta.d.lua
+Interface\AddOns\Blizzard_GamepadInputStack\Secure.lua
+Interface\AddOns\Blizzard_GamepadInputStack\init.lua
 Interface\AddOns\Blizzard_GamepadSharedUtilitySecure\Blizzard_GamepadSharedUtilitySecure.toc
 Interface\AddOns\Blizzard_GamepadSharedUtilitySecure\SecureBaseDialog.lua
 Interface\AddOns\Blizzard_GamepadSharedUtilitySecure\SecureBaseDialog.xml
@@ -1998,13 +2020,6 @@ Interface\AddOns\Blizzard_GamepadSharedUtility\Blizzard_GamepadSharedUtility.toc
 Interface\AddOns\Blizzard_GamepadSharedUtility\FrameControlsManager.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\FrameReformUtility.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\GamepadSharedUtility.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\BindingSetFactory.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputActionBinding.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputAxisBinding.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputBindingManager.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputBindingSet.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputButtonBinding.lua
-Interface\AddOns\Blizzard_GamepadSharedUtility\InputBindingStack\InputFunctionBinding.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\InputHandlers\InputButtonUtility.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\InputPrompts\InputLegendPromptGroup.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\InputPrompts\InputPrompts.lua
@@ -2019,6 +2034,8 @@ Interface\AddOns\Blizzard_GamepadSharedUtility\PromptedBindings\PromptedBinding.
 Interface\AddOns\Blizzard_GamepadSharedUtility\PromptedBindings\PromptedBindingFooter.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\Tab\TabIndicators.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\Tab\TabIndicators.xml
+Interface\AddOns\Blizzard_GamepadSharedUtility\Tab\TabStrip.lua
+Interface\AddOns\Blizzard_GamepadSharedUtility\Tab\TabStrip.xml
 Interface\AddOns\Blizzard_GamepadSharedUtility\Templates\BaseDialog.lua
 Interface\AddOns\Blizzard_GamepadSharedUtility\Templates\BaseDialog.xml
 Interface\AddOns\Blizzard_GamepadSmartNavigation\Blizzard_GamepadSmartNavigation.toc
@@ -2042,7 +2059,6 @@ Interface\AddOns\Blizzard_Gamepad\Blizzard_Gamepad.toc
 Interface\AddOns\Blizzard_Gamepad\Core.lua
 Interface\AddOns\Blizzard_Gamepad\SmartNavigationInGame\FrameBoltOns\GamepadItemPickupCursor.lua
 Interface\AddOns\Blizzard_Gamepad\SmartNavigationInGame\FrameBoltOns\GamepadItemPickupCursor.xml
-Interface\AddOns\Blizzard_Gamepad\UI\CinematicMovie.lua
 Interface\AddOns\Blizzard_Gamepad\UI\ConsoleHUD\ConsoleTemplates.lua
 Interface\AddOns\Blizzard_Gamepad\UI\ConsoleHUD\ConsoleTemplates.xml
 Interface\AddOns\Blizzard_Gamepad\UI\FrameReforms\StackSplitFrame.lua
@@ -2156,6 +2172,8 @@ Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterSelect\CharacterSelectList.lu
 Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterSelect\CharacterSelectListBackground.xml
 Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterSelect\CharacterSelectTemplates.lua
 Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterSelect\CharacterSelectUtil.lua
+Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterServicesDatacenterLocalityMigration.lua
+Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterServicesDatacenterLocalityMigration.xml
 Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterServicesHardcoreCharacterTransfer.lua
 Interface\AddOns\Blizzard_GlueXML\Camelot\CharacterServicesHardcoreCharacterTransfer.xml
 Interface\AddOns\Blizzard_GlueXML\Camelot\StarterEditionPopUpTemplates.xml
@@ -2503,6 +2521,7 @@ Interface\AddOns\Blizzard_ItemBeltFrame\Blizzard_ItemBeltFrame.toc
 Interface\AddOns\Blizzard_ItemBeltFrame\ItemBeltFrame.lua
 Interface\AddOns\Blizzard_ItemBeltFrame\ItemBeltFrame.xml
 Interface\AddOns\Blizzard_ItemButton\Blizzard_ItemButton.toc
+Interface\AddOns\Blizzard_ItemButton\Mainline\ItemButtonGamepad.lua
 Interface\AddOns\Blizzard_ItemButton\Mainline\ItemButtonTemplate.lua
 Interface\AddOns\Blizzard_ItemButton\Mainline\ItemButtonTemplate.xml
 Interface\AddOns\Blizzard_ItemButton\Shared\ItemButtonTemplate.lua
@@ -2746,6 +2765,7 @@ Interface\AddOns\Blizzard_NamePlates\Blizzard_NamePlateUnitFrame.lua
 Interface\AddOns\Blizzard_NamePlates\Blizzard_NamePlates.lua
 Interface\AddOns\Blizzard_NamePlates\Blizzard_NamePlates.toc
 Interface\AddOns\Blizzard_NamePlates\Blizzard_NamePlates.xml
+Interface\AddOns\Blizzard_NamePlates\Camelot\Blizzard_NamePlateClassificationFrameOverrides.lua
 Interface\AddOns\Blizzard_NamePlates\Camelot\Blizzard_NamePlateConstants.lua
 Interface\AddOns\Blizzard_NamePlates\Camelot\Blizzard_NamePlateFrameOptionsOverrides.lua
 Interface\AddOns\Blizzard_NamePlates\Camelot\Blizzard_NamePlateLevelFrame.lua
@@ -2917,6 +2937,25 @@ Interface\AddOns\Blizzard_PagedContent\Blizzard_PagedListContentFrame.lua
 Interface\AddOns\Blizzard_PagedContent\Blizzard_PagedListContentFrame.xml
 Interface\AddOns\Blizzard_PagedContent\Blizzard_PagingControls.lua
 Interface\AddOns\Blizzard_PagedContent\Blizzard_PagingControls.xml
+Interface\AddOns\Blizzard_PaginatedContainerGrid\Blizzard_PaginatedContainerGrid.toc
+Interface\AddOns\Blizzard_PaginatedContainerGrid\Grid.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\Grid.xml
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridBaseData.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridBaseMixin.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridBaseTemplate.xml
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridContainerData.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridEntryData.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridEntryMixin.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridEntryTemplate.xml
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridFrameLayout.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridGlobals.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridHeaderData.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridHeaderFlyoutAnchorMixin.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridHeaderMixin.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridHeaderTemplate.xml
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridHeaderVisualState.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridLayoutStyle.lua
+Interface\AddOns\Blizzard_PaginatedContainerGrid\GridParams.lua
 Interface\AddOns\Blizzard_PartyPoseUI\Blizzard_PartyPoseUI.lua
 Interface\AddOns\Blizzard_PartyPoseUI\Blizzard_PartyPoseUI.toc
 Interface\AddOns\Blizzard_PartyPoseUI\Blizzard_PartyPoseUI.xml
@@ -3149,6 +3188,8 @@ Interface\AddOns\Blizzard_ProjectConstants\WoWLabs\ProjectConstants.lua
 Interface\AddOns\Blizzard_QuestNavigation\Blizzard_QuestNavigation.toc
 Interface\AddOns\Blizzard_QuestNavigation\SuperTrackedFrame.lua
 Interface\AddOns\Blizzard_QuestNavigation\SuperTrackedFrame.xml
+Interface\AddOns\Blizzard_QuestNavigation\SuperTrackedFrameCallbacks.lua
+Interface\AddOns\Blizzard_QuestNavigation\SuperTrackedFrameOutbound.lua
 Interface\AddOns\Blizzard_QuestTimer\Blizzard_QuestTimer.lua
 Interface\AddOns\Blizzard_QuestTimer\Blizzard_QuestTimer.toc
 Interface\AddOns\Blizzard_QuestTimer\Classic\Blizzard_QuestTimer.xml
@@ -3269,6 +3310,7 @@ Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Blizzard_SettingsDefinitions
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\AccessibilityOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\AudioOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\ColorblindOverrides.lua
+Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\CombatOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\ControlsOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\InterfaceOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Frame\Camelot\KeybindingsOverrides.lua
@@ -3306,6 +3348,7 @@ Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Audio.xml
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\AudioAssist.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\AudioAssist.xml
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Blizzard_SettingsDefinitions_Shared.toc
+Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Camelot\TextOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Gamepad.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Graphics.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Graphics.xml
@@ -3316,6 +3359,7 @@ Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mac.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\QuestTextPreview.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\QuestTextPreview.xml
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\Text.lua
+Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\TextOverrides.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\TextSizePreview.lua
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Mainline\TextSizePreview.xml
 Interface\AddOns\Blizzard_SettingsDefinitions_Shared\Network.lua
@@ -3558,6 +3602,7 @@ Interface\AddOns\Blizzard_SharedXML\Blizzard_SharedXML.toc
 Interface\AddOns\Blizzard_SharedXML\BulletPoint.lua
 Interface\AddOns\Blizzard_SharedXML\BulletPoint.xml
 Interface\AddOns\Blizzard_SharedXML\ButtonGroup.lua
+Interface\AddOns\Blizzard_SharedXML\Camelot\InterfaceUtilOverrides.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\NineSliceLayoutOverrides.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\ProgressBars\ColoredProgressBar.lua
 Interface\AddOns\Blizzard_SharedXML\Camelot\ProgressBars\ColoredProgressBar.xml
@@ -3639,6 +3684,7 @@ Interface\AddOns\Blizzard_SharedXML\ModelSceneMixin.xml
 Interface\AddOns\Blizzard_SharedXML\ModelSceneTemplates.lua
 Interface\AddOns\Blizzard_SharedXML\ModelSceneTemplates.xml
 Interface\AddOns\Blizzard_SharedXML\MoneyFormatter.lua
+Interface\AddOns\Blizzard_SharedXML\NameMaskingUtil.lua
 Interface\AddOns\Blizzard_SharedXML\NewFeatureLabel.lua
 Interface\AddOns\Blizzard_SharedXML\NewFeatureLabel.xml
 Interface\AddOns\Blizzard_SharedXML\NineSlice.lua
@@ -3799,6 +3845,7 @@ Interface\AddOns\Blizzard_SocialUIShared\SocialUISharedTemplates.xml
 Interface\AddOns\Blizzard_SocialUIShared\SocialUISystemMixin.lua
 Interface\AddOns\Blizzard_SocialUIShared\SocialUIUtil.lua
 Interface\AddOns\Blizzard_SocialUI\Blizzard_SocialUI.toc
+Interface\AddOns\Blizzard_SocialUI\Camelot\SocialUITemplatesOverrides.lua
 Interface\AddOns\Blizzard_SocialUI\Mainline\Localization.lua
 Interface\AddOns\Blizzard_SocialUI\Mainline\SocialUI.lua
 Interface\AddOns\Blizzard_SocialUI\Mainline\SocialUI.xml
@@ -3871,6 +3918,7 @@ Interface\AddOns\Blizzard_StaticPopup_Game\Mainline\GameDialog.lua
 Interface\AddOns\Blizzard_StaticPopup_Game\Mainline\GameDialogDefs.lua
 Interface\AddOns\Blizzard_StaticPopup_Game\Mainline\StaticPopupSpecial.xml
 Interface\AddOns\Blizzard_StaticPopup_Game\Mists\StaticPopupGlyphs.lua
+Interface\AddOns\Blizzard_StaticPopup_Game\Vanilla\GameDialogDefs.lua
 Interface\AddOns\Blizzard_StaticPopup_Game\Wrath\StaticPopupGlyphs.lua
 Interface\AddOns\Blizzard_StaticPopup_Glue\Blizzard_StaticPopup_Glue.toc
 Interface\AddOns\Blizzard_StaticPopup_Glue\Camelot\GlueDialogDefs.lua
@@ -4038,9 +4086,9 @@ Interface\AddOns\Blizzard_Tutorials\Camelot\Blizzard_TutorialsOverrides.lua
 Interface\AddOns\Blizzard_Tutorials\StateMachineTutorialUtil.lua
 Interface\AddOns\Blizzard_Tutorials\StateMachineUtil.lua
 Interface\AddOns\Blizzard_UIErrorsFrame\Blizzard_UIErrorsFrame.toc
-Interface\AddOns\Blizzard_UIErrorsFrame\Camelot\UIErrorsFrameOverrides.lua
-Interface\AddOns\Blizzard_UIErrorsFrame\Mainline\UIErrorsFrame.lua
-Interface\AddOns\Blizzard_UIErrorsFrame\Mainline\UIErrorsFrame.xml
+Interface\AddOns\Blizzard_UIErrorsFrame\UIErrorsFrame.lua
+Interface\AddOns\Blizzard_UIErrorsFrame\UIErrorsFrame.xml
+Interface\AddOns\Blizzard_UIErrorsFrame\UIErrorsFrameOverrides.lua
 Interface\AddOns\Blizzard_UIFrameManager\Blizzard_UIFrameManager.lua
 Interface\AddOns\Blizzard_UIFrameManager\Blizzard_UIFrameManager.toc
 Interface\AddOns\Blizzard_UIFrameManager\Blizzard_UIFrameManager.xml
@@ -4061,6 +4109,7 @@ Interface\AddOns\Blizzard_UIPanels_Game\BankFrameRegistration.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Blizzard_UIPanels_Game.toc
 Interface\AddOns\Blizzard_UIPanels_Game\Camelot\BankFrame.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Camelot\BankFrame.xml
+Interface\AddOns\Blizzard_UIPanels_Game\Camelot\BankPanel.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Camelot\CharacterFrame.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Camelot\CharacterFrame.xml
 Interface\AddOns\Blizzard_UIPanels_Game\Camelot\CharacterFrameConstants.lua
@@ -4097,9 +4146,11 @@ Interface\AddOns\Blizzard_UIPanels_Game\Cata\SpellBookFrame.xml
 Interface\AddOns\Blizzard_UIPanels_Game\Cata\SpellBookProfessions.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\AzeritePaperDollItemOverlay.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\AzeritePaperDollItemOverlay.xml
+Interface\AddOns\Blizzard_UIPanels_Game\Mainline\BankFrame.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\BankFrame.xml
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\BankFrameTemplates.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\BankFrameTemplates.xml
+Interface\AddOns\Blizzard_UIPanels_Game\Mainline\BankPanel.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\CampaignOverview.lua
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\CampaignOverview.xml
 Interface\AddOns\Blizzard_UIPanels_Game\Mainline\CastingBarFrame.xml
@@ -4495,5 +4546,7 @@ Interface\AddOns\Deprecated_PaperDoll\Deprecated_PaperDoll.lua
 Interface\AddOns\Deprecated_PaperDoll\Deprecated_PaperDoll.toc
 Interface\AddOns\middleclass\middleclass.lua
 Interface\AddOns\middleclass\middleclass.toc
+Interface\WorldMap\Azeroth.zmp
+Interface\WorldMap\Kalimdor.zmp
 Interface\ui-gen-addon-list.txt
 Interface\ui-toc-list.txt

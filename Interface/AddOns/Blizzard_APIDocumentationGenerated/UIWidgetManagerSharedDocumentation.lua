@@ -127,9 +127,9 @@ local UIWidgetManagerShared =
 		{
 			Name = "UIWidgetVisualizationType",
 			Type = "Enumeration",
-			NumValues = 32,
+			NumValues = 33,
 			MinValue = 0,
-			MaxValue = 31,
+			MaxValue = 32,
 			Fields =
 			{
 				{ Name = "IconAndText", Type = "UIWidgetVisualizationType", EnumValue = 0 },
@@ -164,6 +164,7 @@ local UIWidgetManagerShared =
 				{ Name = "ScenarioHeaderDelves", Type = "UIWidgetVisualizationType", EnumValue = 29 },
 				{ Name = "ButtonHeader", Type = "UIWidgetVisualizationType", EnumValue = 30 },
 				{ Name = "PreyHuntProgress", Type = "UIWidgetVisualizationType", EnumValue = 31 },
+				{ Name = "Reserved1", Type = "UIWidgetVisualizationType", EnumValue = 32 },
 			},
 		},
 	},

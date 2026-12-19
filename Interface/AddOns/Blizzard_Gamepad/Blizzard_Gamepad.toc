@@ -1,6 +1,10 @@
 ## Title: Blizzard_Gamepad
 ## Author: Blizzard Entertainment
-## Dependencies: Blizzard_SharedXML, Blizzard_GamepadSmartNavigation, Blizzard_GamepadSharedUtility, Blizzard_MicroMenu
+## Dep: Blizzard_GamepadInputStack
+## Dep: Blizzard_GamepadSharedUtility
+## Dep: Blizzard_GamepadSmartNavigation
+## Dep: Blizzard_MicroMenu
+## Dep: Blizzard_SharedXML
 ## DefaultState: enabled
 ## AllowLoadGameType: camelot
 
@@ -14,8 +18,6 @@ Utility\Bindings\HoldBindings.lua
 
 UI\ConsoleHUD\ConsoleTemplates.lua
 UI\ConsoleHUD\ConsoleTemplates.xml
-
-UI\CinematicMovie.lua
 
 UI\Reticle\GamepadReticle.lua
 UI\Reticle\GamepadReticle.xml

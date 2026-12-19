@@ -51,7 +51,8 @@ function LegacyChallengesPageMixin:OnShow()
 
 	LegacyChallengeObjectives.clearOnClose = false;
 
-	self:GetParent():SetTitle(LEGACY_CHALLENGE_FRAME_TITLE);
+	local title = C_GameRules.IsHardcoreActive() and HARDCORE_LEGACY_CHALLENGE_FRAME_TITLE or LEGACY_CHALLENGE_FRAME_TITLE;
+	self:GetParent():SetTitle(title);
 end
 
 function LegacyChallengesPageMixin:OnHide()

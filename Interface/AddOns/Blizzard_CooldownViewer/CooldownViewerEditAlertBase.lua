@@ -17,6 +17,28 @@ function CooldownViewerEditAlertBaseMixin:OnLoad()
 		self:AddCurrentAlert();
 		self:Hide();
 	end);
+
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+end
+
+function CooldownViewerEditAlertBaseMixin:SetupGamepad()
+	self.gamepadFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, self:GetName() .. "Footer");
+	self.gamepadFooter:AddStandardSelectPrompt();
+	self.gamepadFooter:AddStandardBackPrompt();
+	self.gamepadFooter:Finalize();
+
+	SmartNavigation:SetSmartNavPanelInfoAddedCallback(self, function()
+		SmartNavigation:SetTargetButtonForFrame(self, self:GetInitialGamepadButton());
+	end);
+end
+
+function CooldownViewerEditAlertBaseMixin:FocusGamepad()
+	self.gamepadFooter:ShowAndActivateBindings();
+end
+
+function CooldownViewerEditAlertBaseMixin:UnfocusGamepad()
+	self.gamepadFooter:HideAndDeactivateBindings();
 end
 
 function CooldownViewerEditAlertBaseMixin:SetOwner(owner)
@@ -25,14 +47,27 @@ function CooldownViewerEditAlertBaseMixin:SetOwner(owner)
 	self:SetPoint("TOPLEFT", owner, "TOPRIGHT", owner:GetExtraPanelWidth(), 0);
 end
 
+function CooldownViewerEditAlertBaseMixin:GetInitialGamepadButton()
+	return self:GetAddButton();
+end
+
 function CooldownViewerEditAlertBaseMixin:OnShow()
 	SetUIPanelAttribute(self.owner, "extraWidth", self:GetWidth() + (2 * self.owner:GetExtraPanelWidth()));
 	UpdateUIPanelPositions(self.owner);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
 end
 
 function CooldownViewerEditAlertBaseMixin:OnHide()
 	SetUIPanelAttribute(self.owner, "extraWidth", self.owner:GetExtraPanelWidth());
 	UpdateUIPanelPositions(self.owner);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:UnsuspendFrame();
+		GamepadMode.FrameControlsManager:FrameHidden(self);
+	end
 end
 
 function CooldownViewerEditAlertBaseMixin:Display(isNewAlert)

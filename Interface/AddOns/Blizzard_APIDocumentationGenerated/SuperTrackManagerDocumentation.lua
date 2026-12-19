@@ -136,6 +136,7 @@ local SuperTrackManager =
 		{
 			Name = "SetSuperTrackedContent",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -147,6 +148,7 @@ local SuperTrackManager =
 		{
 			Name = "SetSuperTrackedMapPin",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -178,6 +180,7 @@ local SuperTrackManager =
 		{
 			Name = "SetSuperTrackedVignette",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =

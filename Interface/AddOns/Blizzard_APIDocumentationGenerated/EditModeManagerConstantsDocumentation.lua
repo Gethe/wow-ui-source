@@ -424,7 +424,7 @@ local EditModeManagerConstants =
 				{ Name = "FrameHeight", Type = "EditModeDamageMeterSetting", EnumValue = 4 },
 				{ Name = "Padding", Type = "EditModeDamageMeterSetting", EnumValue = 5 },
 				{ Name = "Transparency", Type = "EditModeDamageMeterSetting", EnumValue = 6 },
-				{ Name = "ObsoleteReuse1", Type = "EditModeDamageMeterSetting", EnumValue = 7 },
+				{ Name = "ObsoleteDeprecated", Type = "EditModeDamageMeterSetting", EnumValue = 7 },
 				{ Name = "ShowSpecIcon", Type = "EditModeDamageMeterSetting", EnumValue = 8 },
 				{ Name = "ShowClassColor", Type = "EditModeDamageMeterSetting", EnumValue = 9 },
 				{ Name = "BarHeight", Type = "EditModeDamageMeterSetting", EnumValue = 10 },
@@ -730,9 +730,9 @@ local EditModeManagerConstants =
 		{
 			Name = "EditModeSystem",
 			Type = "Enumeration",
-			NumValues = 31,
+			NumValues = 32,
 			MinValue = 0,
-			MaxValue = 30,
+			MaxValue = 31,
 			Fields =
 			{
 				{ Name = "ActionBar", Type = "EditModeSystem", EnumValue = 0 },
@@ -766,6 +766,7 @@ local EditModeManagerConstants =
 				{ Name = "LossOfControl", Type = "EditModeSystem", EnumValue = 28 },
 				{ Name = "SwingTimer", Type = "EditModeSystem", EnumValue = 29 },
 				{ Name = "GamepadMainActionBar", Type = "EditModeSystem", EnumValue = 30 },
+				{ Name = "GamepadInfoHud", Type = "EditModeSystem", EnumValue = 31 },
 			},
 		},
 		{
@@ -1023,14 +1024,15 @@ local EditModeManagerConstants =
 		{
 			Name = "ViewRaidSize",
 			Type = "Enumeration",
-			NumValues = 3,
+			NumValues = 4,
 			MinValue = 0,
-			MaxValue = 2,
+			MaxValue = 3,
 			Fields =
 			{
 				{ Name = "Ten", Type = "ViewRaidSize", EnumValue = 0 },
 				{ Name = "TwentyFive", Type = "ViewRaidSize", EnumValue = 1 },
 				{ Name = "Forty", Type = "ViewRaidSize", EnumValue = 2 },
+				{ Name = "Twenty", Type = "ViewRaidSize", EnumValue = 3 },
 			},
 		},
 		{

@@ -1,125 +1,176 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
 ..\..\Blizzard_SharedXML\UI.xsd">
 
-	<ItemButton name="BankItemButtonBagTemplate" mixin="BankItemButtonBagMixin" virtual="true" scale=".75">
-		<NormalTexture atlas="bank-frame-bag-slotframe"/>
+	<ItemButton name="BankItemButtonBagTemplate" inherits="ContainerGridHeaderTemplate" mixin="BankItemButtonBagMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="gamepadItemActions" value="Select" type="string"/>
+		</KeyValues>
 		<Layers>
-			<Layer>
-				<Texture name="$parentTexture" parentKey="HighlightTexture" alphaMode="ADD" file="Interface\Buttons\CheckButtonHilight" setAllPoints="true" hidden="true"/>
-			</Layer>
 			<Layer level="ARTWORK" textureSubLevel="1">
-				<Texture parentKey="DisabledOverlay" setAllPoints="true" hidden="true" atlas="bankslot-icon-lock"/>
+				<Texture parentKey="DisabledOverlay" hidden="true" atlas="bankslot-icon-lock">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="3" y="-3" />
+						<Anchor point="BOTTOMRIGHT" x="-3" y="3" />
+					</Anchors>
+				</Texture>
 			</Layer>
 			<Layer level="BACKGROUND">
-				<Texture parentKey="Background" setAllPoints="true" atlas="bank-frame-bag-slot-bg"/>
+				<Texture parentKey="Background" setAllPoints="true" atlas="bags-item-slot-bag-default"/>
 			</Layer>
 		</Layers>
 		<Frames>
 			<Cooldown name="$parentCooldown" parentKey="Cooldown" inherits="CooldownFrameTemplate"/>
 		</Frames>
 		<Scripts>
-			<OnLoad method="OnLoad"/>
-			<OnShow method="OnShow"/>
-			<OnHide method="OnHide"/>
-			<OnEvent method="OnEvent"/>
-			<OnEnter method="OnEnter"/>
-			<OnLeave method="OnLeave"/>
+			<OnLoad method="OnLoad" inherit="append"/>
+			<OnEnter method="OnEnter" inherit="append"/>
+			<OnLeave method="OnLeave" inherit="append"/>
 			<OnClick method="OnClick"/>
 			<OnDragStart method="Pickup"/>
 			<OnReceiveDrag method="OnClickInternal"/>
 		</Scripts>
 	</ItemButton>
 
-	<ItemButton name="CamelotBankItemButtonTemplate" inherits="BankItemButtonTemplate" mixin="CamelotBankPanelItemButtonMixin" virtual="true">
+	<ItemButton name="CamelotBankItemButtonTemplate" inherits="ContainerGridEntryTemplate, BankItemButtonTemplate" mixin="CamelotBankPanelItemButtonMixin" virtual="true">
 		<NormalTexture atlas="bank-frame-item-slotframe"/>
 		<KeyValues>
-			<KeyValue key="characterBankBackgroundAtlas" value="bags-item-bankslot64" type="string"/>
+			<KeyValue key="characterBankBackgroundAtlas" value="bank-frame-item-slotframe" type="string"/>
+			<KeyValue key="gamepadItemActions" value="Select, Withdraw, EquipFromMenu, Repair, FeedPet, BindToActionBar, Destroy, Split" type="string"/>
 		</KeyValues>
 	</ItemButton>
 
-	<Frame name="BankPageTabTemplate" inherits="LargeSideTabButtonTemplate" mixin="BankPageTabMixin" virtual="true">
+	<Frame name="CamelotBankPanelTemplate" inherits="CallbackRegistrantTemplate" mixin="BankPanelMixin" virtual="true">
 		<KeyValues>
-			<KeyValue key="fillToInterior" value="true" type="boolean"/>
-			<KeyValue key="iconTexture" value="Interface/ICONS/INV_SideTab_Bank_c60" type="string"/>
-			<KeyValue key="iconTexture1" value="Interface/ICONS/INV_SideTab_Bank_c60" type="string"/>
-			<KeyValue key="iconTexture2" value="Interface/ICONS/ACHIEVEMENT_GUILDPERK_MOBILEBANKING" type="string"/>
-			<KeyValue key="iconTexture3" value="Interface/ICONS/TRADE_ARCHAEOLOGY_CHESTOFTINYGLASSANIMALS" type="string"/>
-			<KeyValue key="iconTexture4" value="Interface/ICONS/Ability_Racial_PackHobgoblin" type="string"/>
-			
-			<KeyValue key="accountBankIconTexture1" value="Interface/ICONS/UI_Warbands" type="string"/>
-			<KeyValue key="accountBankIconTexture2" value="Interface/ICONS/UI_Warbands" type="string"/>
-			<KeyValue key="accountBankIconTexture3" value="Interface/ICONS/UI_Warbands" type="string"/>
-			<KeyValue key="accountBankIconTexture4" value="Interface/ICONS/UI_Warbands" type="string"/>
+			<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
 		</KeyValues>
+		<Frames>
+			<Frame parentKey="TopBackgroundStripHost" useParentLevel="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="0" y="-20" />
+					<Anchor point="TOPRIGHT" x="0" y="-20" />
+				</Anchors>
+				<Size y="44" />
+				<Layers>
+					<Layer level="BACKGROUND" textureSubLevel="1">
+						<Texture parentKey="TopBackgroundStrip" file="Interface\FrameGeneral\UI-Background-Rock" horizTile="true" vertTile="true" setAllPoints="true"/>
+						<Texture parentKey="TopBackgroundStripBottomEdge" atlas="_UI-Frame-InnerTopTile" useAtlasSize="true" horizTile="true">
+							<Anchors>
+								<Anchor point="BOTTOMLEFT" relativeKey="$parent.TopBackgroundStrip" relativePoint="BOTTOMLEFT"/>
+								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.TopBackgroundStrip" relativePoint="BOTTOMRIGHT"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Frame>
+
+			<Frame parentKey="EdgeShadows" inherits="BankPanelEdgeShadowTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" y="-42" />
+					<Anchor point="BOTTOMRIGHT" y="0"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="PaginatedContainerGrid" inherits="PaginatedContainerGridTemplate">
+				<!-- This element will resize according to available space. This size is a default
+					value which serves as a "maximum size allowed" at which it will start paging
+					elements. -->
+				<Size y="460" />
+				<KeyValues>
+					<KeyValue key="xPadding" value="10" type="number"/>
+					<KeyValue key="yPadding" value="10" type="number"/>
+					<KeyValue key="HeadersBelow_Offset" value="58" type="number"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.TopBackgroundStripHost" relativePoint="BOTTOMLEFT" x="50" y="-26" />
+					<Anchor point="TOPRIGHT" relativeKey="$parent.TopBackgroundStripHost" relativePoint="BOTTOMRIGHT" x="-50" y="-26" />
+				</Anchors>
+			</Frame>
+			<EditBox name="BankItemSearchBox" parentKey="BankItemSearchBox" inherits="BankItemSearchBoxTemplate">
+				<Size x="180" y="20"/>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent.PaginatedContainerGrid" relativePoint="TOPLEFT" x="60" y="36" />
+				</Anchors>
+			</EditBox>
+			<Button parentKey="AutoSortButton" inherits="BankAutoSortButtonTemplate">
+				<KeyValues>
+					<KeyValue key="skipAutoSortConfirmation" value="true" type="boolean" />
+				</KeyValues>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.BankItemSearchBox" relativePoint="RIGHT" x="6" />
+				</Anchors>
+			</Button>
+			<Frame parentKey="LayoutHeadersBelowSpacer">
+				<!-- Size set by BankPanel.lua -->
+				<Size y="1" />
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.PaginatedContainerGrid" relativePoint="BOTTOMLEFT" />
+					<Anchor point="TOPRIGHT" relativeKey="$parent.PaginatedContainerGrid" relativePoint="BOTTOMRIGHT" />
+				</Anchors>
+			</Frame>
+			<Button parentKey="PurchaseButton" name="BankFramePurchaseButton" inherits="UIPanelButtonTemplate" virtual="true" text="BANKSLOTPURCHASE" mixin="BankFramePurchaseButtonMixin">
+				<Size x="124" y="21"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT"  relativeKey="$parent.LayoutHeadersBelowSpacer" relativePoint="BOTTOMRIGHT" y="-33" />
+				</Anchors>
+				<Scripts>
+					<OnClick method="OnClick"/>
+				</Scripts>
+			</Button>
+			<Frame parentKey="MoneyDisplay" inherits="SmallMoneyFrameTemplate" mixin="BankBagCostMoneyDisplayMixin">
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.PurchaseButton" relativePoint="LEFT" x="-2" />
+				</Anchors>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+					<OnShow method="OnShow"/>
+					<OnHide method="OnHide"/>
+					<OnEvent method="OnEvent"/>
+				</Scripts>
+			</Frame>
+		</Frames>
+		<Layers>
+			<Layer>
+				<Texture parentKey="BankDivider" atlas="bank-divider" useAtlasSize="true" scale="0.42">
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.PaginatedContainerGrid" relativePoint="BOTTOM" y="-20" />
+					</Anchors>
+				</Texture>
+				<FontString parentKey="BagCost" inherits="GameFontNormalMed3" text="BANK_SLOT_COST_LABEL" justifyH="RIGHT" justifyV="MIDDLE">
+					<Size y="40"/>
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.MoneyDisplay" relativePoint="LEFT" x="-8" />
+					</Anchors>
+				</FontString>
+				<FontString parentKey="PageText" inherits="GameFontNormalMed3" text="PAGED_LIST_PAGING_FORMAT" justifyH="LEFT" justifyV="MIDDLE" hidden="true">
+					<Size y="40"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.LayoutHeadersBelowSpacer" relativePoint="BOTTOMLEFT" y="-20" />
+					</Anchors>
+				</FontString>
+				<FontString parentKey="BagText" inherits="GameFontNormalLarge" text="BAGSLOTTEXT_COLON" justifyH="LEFT" justifyV="MIDDLE" maxLines="2" wordwrap="true">
+					<Size x="120" y="40"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.LayoutHeadersBelowSpacer" relativePoint="TOPLEFT" y="-20" x="2" />
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
 		</Scripts>
 	</Frame>
 	
 	<Frame name="BankFrame" inherits="BankFrameTemplate" mixin="BankFrameMixin">
-		<Layers>
-			<Layer level="ARTWORK">
-				<FontString parentKey="BagCost" inherits="GameFontNormalMed3" text="COSTS_LABEL" justifyH="RIGHT">
-					<Size y="12"/>
-					<Anchors>
-						<Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" x="101" y="45"/>
-					</Anchors>
-				</FontString>
-				<FontString parentKey="BagText" inherits="GameFontNormalLarge" text="BAGSLOTTEXT_COLON" justifyH="RIGHT" justifyV="MIDDLE" maxLines="2" wordwrap="true">
-					<Size x="120" y="40"/>
-					<Anchors>
-						<Anchor point="BOTTOMLEFT">
-							<Offset>
-								<AbsDimension x="15" y="67"/>
-							</Offset>
-						</Anchor>
-					</Anchors>
-				</FontString>
-				<Texture atlas="bank-divider" useAtlasSize="true" scale="0.48">
-					<Anchors>
-						<Anchor point="BOTTOM" y="220"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-		</Layers>
+		<Size x="480" y="600" />
 		<Frames>
-			<Frame name="BankPanel" parentKey="BankPanel" useParentLevel="true" inherits="BankPanelTemplate">
-				<KeyValues>
-					<KeyValue key="itemButtonTemplate" value="CamelotBankItemButtonTemplate" type="string"/>
-					<KeyValue key="maximumTotalSlotsPerPage" value="88" type="number"/>
-					<KeyValue key="useUniformItemSlotSpacing" value="true" type="boolean"/>
-				</KeyValues>
-				<Size x="480" y="460"/>
+			<Frame name="BankPanel" parentKey="BankPanel" useParentLevel="true" inherits="CamelotBankPanelTemplate">
+				<Size x="480" y="600"/>
 				<Anchors>
-					<Anchor point="LEFT"/>
+					<Anchor point="TOPLEFT"/>
 				</Anchors>
-				<Frames>
-					<Frame parentKey="MoneyDisplay" inherits="SmallMoneyFrameTemplate" mixin="BankBagCostMoneyDisplayMixin">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeKey="$parent.$parent.BagCost" relativePoint="TOPRIGHT" x="8"/>
-						</Anchors>
-						<Scripts>
-							<OnLoad method="OnLoad"/>
-							<OnShow method="OnShow"/>
-							<OnHide method="OnHide"/>
-							<OnEvent method="OnEvent"/>
-						</Scripts>
-					</Frame>
-					
-					<Button parentKey="PurchaseButton" name="BankFramePurchaseButton" inherits="UIPanelButtonTemplate" virtual="true" text="BANKSLOTPURCHASE" mixin="BankFramePurchaseButtonMixin">
-						<Size x="124" y="21"/>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeKey="$parent.MoneyDisplay" relativePoint="TOPRIGHT" x="8" y="4"/>
-						</Anchors>
-						<Scripts>
-							<OnClick method="OnClick"/>
-						</Scripts>
-					</Button>
-				</Frames>
 			</Frame>
 		</Frames>
-		<Scripts>
-			<OnEvent method="OnEvent"/>
-		</Scripts>
 	</Frame>
 </Ui>

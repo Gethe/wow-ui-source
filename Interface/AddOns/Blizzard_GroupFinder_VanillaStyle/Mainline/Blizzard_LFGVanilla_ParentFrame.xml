@@ -36,7 +36,7 @@
 			<AbsInset left="0" right="30" top="0" bottom="74"/>
 		</HitRectInsets>
 		<Frames>
-			<Button name="$parentCloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
+			<Button name="$parentCloseButton" parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
 
 			<Button name="$parentTab1" parentKey="Tab1" inherits="LFGVanillaTabButtonTemplate" mixin="LFGVanillaListTabButtonMixin" id="1" text="LFG_LIST_TAB_1">
 				<KeyValues>
@@ -83,6 +83,9 @@
 				<Anchors>
 					<Anchor point="CENTER" relativePoint="TOPLEFT" x="25" y="-22"/>
 				</Anchors>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Scripts>
 					<OnLoad method="OnLoad"/>
 					<OnEnter method="OnEnter"/>
@@ -91,7 +94,7 @@
 					<OnUpdate method="OnUpdate"/>
 				</Scripts>
 			</Button>
-			<Frame parentKey="ListingTab" inherits="LFGVanillaRightTabTemplate" id="1">
+			<Frame parentKey="ListingTab" parentArray="Tabs" inherits="LFGVanillaRightTabTemplate" id="1">
 				<KeyValues>
 					<KeyValue key="tooltipText" value="LFG_LIST_TAB_1" type="global"/>
 					<KeyValue key="iconTexture" value="Interface\ICONS\INV_SideTab_GroupFinder_c60" type="string"/>
@@ -100,7 +103,7 @@
 					<Anchor point="TOPLEFT" relativePoint="TOPRIGHT" y="-60"/>
 				</Anchors>
 			</Frame>
-			<Frame parentKey="BrowsingTab" inherits="LFGVanillaRightTabTemplate" id="2">
+			<Frame parentKey="BrowsingTab" parentArray="Tabs" inherits="LFGVanillaRightTabTemplate" id="2">
 				<KeyValues>
 					<KeyValue key="tooltipText" value="LFG_LIST_TAB_2" type="global"/>
 					<KeyValue key="iconTexture" value="Interface\ICONS\INV_SideTab_GroupBrowsing_c60" type="string"/>
@@ -110,7 +113,7 @@
 				</Anchors>
 			</Frame>
 
-			<Frame parentKey="WhoListingTab" inherits="LFGVanillaRightTabTemplate" id="3">
+			<Frame parentKey="WhoListingTab" parentArray="Tabs" inherits="LFGVanillaRightTabTemplate" id="3">
 				<KeyValues>
 					<KeyValue key="tooltipText" value="LFG_LIST_TAB_3" type="global"/>
 					<KeyValue key="iconTexture" value="Interface\ICONS\INV_SideTab_WhoList_c60" type="string"/>
@@ -118,6 +121,11 @@
 				<Anchors>
 					<Anchor point="TOPLEFT" relativeKey="$parent.BrowsingTab" relativePoint="BOTTOMLEFT" x="0" y="-2"/>
 				</Anchors>
+			</Frame>
+			<Frame parentKey="TabIndicators" inherits="GamepadTabIndicatorsTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="isVertical" value="true" type="boolean"/>
+				</KeyValues>
 			</Frame>
 			
 		</Frames>

@@ -10,6 +10,7 @@
 [Family]\KeybindingsOverrides.lua
 [Family]\AccessibilityOverrides.lua [ExcludeLoadGameType classic]
 [Family]\NameplatesOverrides.lua [ExcludeLoadGameType classic]
+[Game]\CombatOverrides.lua [AllowLoadGameType camelot]
 [Game]\NameplatesOverrides.lua [AllowLoadGameType camelot]
 [Game]\ColorblindOverrides.lua [AllowLoadGameType camelot]
 [Game]\ControlsOverrides.lua [AllowLoadGameType camelot]

@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack");
+
 --[[
 	Allows the player to go into a DPAD selection
 	mode over the raid groups
@@ -45,7 +47,7 @@ function RaidTargetingFreeSelectionMixin:UpdateVisibility()
 end
 
 function RaidTargetingFreeSelectionMixin:CanUseFocusButton()
-	return GamepadMode.FrameControlsManager:GetShownFrameCount() == 0 and GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive();
+	return GamepadMode.FrameControlsManager:GetShownFrameCount() == 0 and GamepadInputStack.IsOnlyCoreBindingSetActive();
 end
 
 function RaidTargetingFreeSelectionMixin:SetupFooter()
@@ -59,7 +61,7 @@ function RaidTargetingFreeSelectionMixin:SetupFooter()
 	self.raidTargetingFooter:AddPromptedBinding(open);
 	self.raidTargetingFooter:Finalize();
 
-	GamepadSharedUtility.BindingStack.InputBindingManager:BindToCoreBindingActive(GenerateClosure(self.UpdateFooter, self));
+	GamepadInputStack.RegisterCoreBindingsActiveCallback(self.UpdateFooter, self);
 end
 
 function RaidTargetingFreeSelectionMixin:UpdateFooter()

@@ -53,7 +53,7 @@ function PlayerSpellsFrameMixin:OnShow()
 	MultiActionBar_ShowAllGrids(ACTION_BUTTON_SHOW_GRID_REASON_SPELLCOLLECTION);
 	UpdateMicroButtons();
 	EventRegistry:TriggerEvent("PlayerSpellsFrame.OpenFrame");
-	PlaySound(SOUNDKIT.UI_CLASS_TALENT_OPEN_WINDOW);
+	PlaySound(self:GetOpenSoundKit());
 
 	-- This flag is intended for single-use only so reset it once the frame has been shown.
 	self.minimizedOnNextShow = false;
@@ -78,7 +78,7 @@ function PlayerSpellsFrameMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, PlayerSpellsFrameEvents);
 	FrameUtil.UnregisterFrameForEvents(self, PlayerSpellsFrameUnitEvents);
 
-	PlaySound(SOUNDKIT.UI_CLASS_TALENT_CLOSE_WINDOW);
+	PlaySound(self:GetCloseSoundKit());
 
 	self:ClearInspectUnit();
 
@@ -662,6 +662,16 @@ function PlayerSpellsFrameMixin:IsAutoCastDropdownContextActionValid()
 		end
 	end
 	return false;
+end
+
+function PlayerSpellsFrameMixin:GetOpenSoundKit()
+	-- overriden in other game types
+	return SOUNDKIT.UI_CLASS_TALENT_OPEN_WINDOW;
+end
+
+function PlayerSpellsFrameMixin:GetCloseSoundKit()
+	-- overriden in other game types
+	return SOUNDKIT.UI_CLASS_TALENT_CLOSE_WINDOW;
 end
 
 local function IsPassiveFlyout(spellBookItemInfo)

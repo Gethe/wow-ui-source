@@ -8,6 +8,12 @@ function LegacySystemFrameMixin:OnLoad()
 	portrait:SetSize(45, 62);
 	portrait:SetPoint("TOPLEFT", self, "TOPLEFT", 2, 10);
 
+	-- If hardcore mode is active, override the tooltips.
+	if C_GameRules.IsHardcoreActive() then
+		self.LegacyRewardTrackTab.tooltipText = HARDCORE_LEGACY_REWARD_TRACK_TAB_TOOLTIP;
+		self.LegacyChallengeTab.tooltipText = HARDCORE_LEGACY_CHALLENGE_TAB_TOOLTIP;
+		self.LegacyTreeTab.tooltipText = HARDCORE_LEGACY_TREE_TAB_TOOLTIP;
+	end
 
 	EventRegistry:RegisterCallback("Legacy.SelectPage", function(_, id)
 		self:SelectPage(id);
@@ -15,6 +21,8 @@ function LegacySystemFrameMixin:OnLoad()
 	 end, self);
 
 	self:RegisterForTransitions();
+
+	self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
 
 	 self:SelectPage(1);
 end
@@ -25,44 +33,22 @@ function LegacySystemFrameMixin:OnShow()
 
 	-- Currency and renown may have changed while the frame was closed.
 	LegacySystem.UpdateCurrencyInfo();
-
-	if InputUtil.IsGamepadUIEnabled() then
-		local LegacyTreeTalentPanel = self.TreePage.LegacyTreeTraitPanel;
-		LegacyTreeTalentPanel:RegisterCallback("TalentButtonReleased", function(_, button, forReinstantiation)
-			self:TalentButtonReleased_TreePage(button, forReinstantiation);
-		end, self);
-
-		LegacyTreeTalentPanel:RegisterCallback("TalentButtonAcquired", function(_, button, forReinstantiation)
-			self:TalentButtonAcquired_TreePage(button);
-		end, self);
-
-		EventRegistry:RegisterCallback("TalentFrameBase.ButtonsUpdated", function(_, treeId)
-			self:TalentButtonsUpdated_TreePage();
-		end, self);
-
-		EventRegistry:RegisterCallback("Legacy.RefreshChallenges", function(_)
-			self:OnChallengeRefresh();
-		end, self);
-
-		SmartNavigation:RegisterCallback("SelectedButtonUpdated", function()
-			self:SmartNavSelectedButtonUpdated();
-		end, self);
-	end
 end
 
 function LegacySystemFrameMixin:OnHide()
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE);
 	UpdateMicroButtons();
+end
 
-	if InputUtil.IsGamepadUIEnabled() then
-		local LegacyTreeTalentPanel = self.TreePage.LegacyTreeTraitPanel;
-		LegacyTreeTalentPanel:UnregisterCallback("TalentButtonReleased", self);
-		LegacyTreeTalentPanel:UnregisterCallback("TalentButtonAcquired", self);
-
-		EventRegistry:UnregisterCallback("TalentFrameBase.ButtonsUpdated", self);
-		EventRegistry:UnregisterCallback("Legacy.RefreshChallenges", self);
-
-		SmartNavigation:UnregisterCallback("SelectedButtonUpdated", self);
+function LegacySystemFrameMixin:OnEvent(event, ...)
+	if ( event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" ) then
+		local treeID = ...;
+		-- Test whether the treeID passed in a TRAIT_TREE_CURRENCY_INFO_UPDATED event is for the
+		-- Legacy System's TraitCurrency. Just check for one of the Trees that depend on the
+		-- LEGACY_POINTS_TRAIT_CURRENCY_ID TraitCurrency.
+		if treeID and (treeID == Constants.LegacyConsts.LEGACY_TREE_PROFESSIONS_ID) then
+			LegacySystem.UpdateCurrencyInfo();
+		end
 	end
 end
 
@@ -610,6 +596,27 @@ function LegacySystemFrameMixin:TalentButtonsUpdated_TreePage()
 end
 
 function LegacySystemFrameMixin:FocusGamepad()
+	local LegacyTreeTalentPanel = self.TreePage.LegacyTreeTraitPanel;
+	LegacyTreeTalentPanel:RegisterCallback("TalentButtonReleased", function(_, button, forReinstantiation)
+		self:TalentButtonReleased_TreePage(button, forReinstantiation);
+	end, self);
+
+	LegacyTreeTalentPanel:RegisterCallback("TalentButtonAcquired", function(_, button, forReinstantiation)
+		self:TalentButtonAcquired_TreePage(button);
+	end, self);
+
+	EventRegistry:RegisterCallback("TalentFrameBase.ButtonsUpdated", function(_, treeId)
+		self:TalentButtonsUpdated_TreePage();
+	end, self);
+
+	EventRegistry:RegisterCallback("Legacy.RefreshChallenges", function(_)
+		self:OnChallengeRefresh();
+	end, self);
+
+	SmartNavigation:RegisterCallback("SelectedButtonUpdated", function()
+		self:SmartNavSelectedButtonUpdated();
+	end, self);
+
 	self.TabIndicators:Show();
 
 	self.TabIndicators:SetCurrentIndex(self.currentPage);
@@ -623,6 +630,15 @@ function LegacySystemFrameMixin:UnfocusGamepad()
 		footer:HideAndDeactivateBindings();
 	end
 	self.TabIndicators:Hide();
+
+	local LegacyTreeTalentPanel = self.TreePage.LegacyTreeTraitPanel;
+	LegacyTreeTalentPanel:UnregisterCallback("TalentButtonReleased", self);
+	LegacyTreeTalentPanel:UnregisterCallback("TalentButtonAcquired", self);
+
+	EventRegistry:UnregisterCallback("TalentFrameBase.ButtonsUpdated", self);
+	EventRegistry:UnregisterCallback("Legacy.RefreshChallenges", self);
+
+	SmartNavigation:UnregisterCallback("SelectedButtonUpdated", self);
 end
 
 function LegacySystemFrameMixin:UpdateSmartNavFocus(pageId)

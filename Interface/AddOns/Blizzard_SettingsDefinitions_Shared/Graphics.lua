@@ -1561,6 +1561,23 @@ local function Register()
 		Settings.CreateSlider(category, setting, options, OPTION_TOOLTIP_SHARPNESS);
 	end
 
+	if ALWAYS_SHARPEN then
+		local cvar = "ResampleAlwaysSharpen";			
+		local getValue, setValue, getDefaultValue = Settings.CreateCVarAccessorClosures(cvar, Settings.VarType.Boolean);
+		local setting = Settings.RegisterProxySetting(category, "PROXY_ALWAYS_SHARPEN",
+			Settings.VarType.Boolean, ALWAYS_SHARPEN, getDefaultValue(), getValue, setValue);
+		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected, Settings.CommitFlag.Apply);
+
+		local function GetOptions()
+			local container = Settings.CreateControlTextContainer();
+			AddValidatedCVarOption(container, cvar, 0, VIDEO_OPTIONS_DISABLED);
+			AddValidatedCVarOption(container, cvar, 1, VIDEO_OPTIONS_ENABLED);
+			return container:GetData();
+		end
+
+		Settings.CreateCheckboxWithOptions(category, setting, GetOptions, OPTION_TOOLTIP_ALWAYS_SHARPEN);
+	end
+
 	-- Contrast
 	do
 		local minValue, maxValue, step = 0, 100, 1;

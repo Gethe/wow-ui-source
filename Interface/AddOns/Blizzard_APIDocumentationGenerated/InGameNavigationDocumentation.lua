@@ -3,13 +3,14 @@ local InGameNavigation =
 	Name = "InGameNavigation",
 	Type = "System",
 	Namespace = "C_Navigation",
-	Environment = "All",
+	Environment = "SecureOnly",
 
 	Functions =
 	{
 		{
 			Name = "GetDistance",
 			Type = "Function",
+			RequiresPlayerPositionAccess = true,
 
 			Returns =
 			{
@@ -28,7 +29,6 @@ local InGameNavigation =
 		{
 			Name = "GetNearestPartyMemberToken",
 			Type = "Function",
-			HasRestrictions = true,
 
 			Returns =
 			{
@@ -39,6 +39,7 @@ local InGameNavigation =
 			Name = "GetNextWaypointForMap",
 			Type = "Function",
 			MayReturnNothing = true,
+			Environment = "All",
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -98,16 +99,6 @@ local InGameNavigation =
 			Name = "NavigationFrameCreated",
 			Type = "Event",
 			LiteralName = "NAVIGATION_FRAME_CREATED",
-			SynchronousEvent = true,
-			Payload =
-			{
-				{ Name = "region", Type = "ScriptRegion", Nilable = false },
-			},
-		},
-		{
-			Name = "NavigationFrameDestroyed",
-			Type = "Event",
-			LiteralName = "NAVIGATION_FRAME_DESTROYED",
 			SynchronousEvent = true,
 		},
 	},

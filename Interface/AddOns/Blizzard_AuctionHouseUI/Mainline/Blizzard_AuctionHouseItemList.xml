@@ -2,6 +2,9 @@
 ..\..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
 	
 	<Button name="AuctionHouseItemListLineTemplate" mixin="AuctionHouseItemListLineMixin" virtual="true">
+		<KeyValues>
+			<KeyValue key="buttonContext" value="ButtonContext_ItemListLine" type="string"/>
+		</KeyValues>
 		<Size x="0" y="20"/>
 		<Anchors>
 			<Anchor point="LEFT"/>

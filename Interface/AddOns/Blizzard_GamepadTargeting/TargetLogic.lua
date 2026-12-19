@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack");
+
 --[[
 	Handles logic and controls for targeting
 ]]
@@ -168,7 +170,7 @@ function GamepadTargetLogicMixin:EndTargeting()
 end
 
 function GamepadTargetLogicMixin:OnTargetModifierChanged(_, active)
-	if active ~= GamepadTargetingState.NONE and GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() then
+	if active ~= GamepadTargetingState.NONE and GamepadInputStack.IsOnlyCoreBindingSetActive() then
 		local filter = (active == GamepadTargetingState.FRIENDLY)
 			and Enum.GamepadTargetingFilters.Friendly
 			or Enum.GamepadTargetingFilters.Hostile;

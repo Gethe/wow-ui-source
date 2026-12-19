@@ -1,0 +1,14 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\Blizzard_SharedXML\UI.xsd">
+	<ItemButton name="ContainerGridBaseTemplate" inherits="CallbackRegistrantTemplate, ItemButtonGamepadTemplate" mixin="PaginatedContainerGridBaseMixin" virtual="true">
+		<Size x="38" y="38" />
+		<Layers>
+			<Layer level="HIGHLIGHT">
+				<Texture parentKey="Highlight" atlas="ItemSlotState_Focused" setAllPoints="true" hidden="true" alphaMode="ADD"/>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad method="Grid_OnLoad" inherit="append" />
+		</Scripts>
+	</ItemButton>
+</Ui>

@@ -21,6 +21,7 @@ end
 
 function GamepadPetActionFlyoutMixin:UpdateButtons()
 	for _, button in ipairs(self.buttons) do
+		button:SetPetActionID(nil);
 		button:Hide();
 	end
 

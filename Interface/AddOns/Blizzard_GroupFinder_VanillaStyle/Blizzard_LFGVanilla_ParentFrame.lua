@@ -21,6 +21,23 @@ local function LFGParentFrame_SetActiveTab(tabIndex)
 	LFGBrowseFrame:SetShown(tabIndex == BROWSING_TAB_INDEX);
 	LFGWhoListFrame:SetShown(tabIndex == WHO_LIST_TAB_INDEX);
 
+	if tabIndex == LISTING_TAB_INDEX then
+		-- lua considers an unassigned 'and' to be a compilation error
+		local discard = LFGParentFrame.listingFooter and LFGParentFrame.listingFooter:ShowAndActivateBindings();
+	else
+		local discard = LFGParentFrame.listingFooter and LFGParentFrame.listingFooter:HideAndDeactivateBindings();
+	end
+	if tabIndex == BROWSING_TAB_INDEX then
+		local discard = LFGParentFrame.browseFooter and LFGParentFrame.browseFooter:ShowAndActivateBindings();
+	else
+		local discard = LFGParentFrame.browseFooter and LFGParentFrame.browseFooter:HideAndDeactivateBindings();
+	end
+	if tabIndex == WHO_LIST_TAB_INDEX then
+		local discard = LFGParentFrame.wholistFooter and LFGParentFrame.wholistFooter:ShowAndActivateBindings();
+	else
+		local discard = LFGParentFrame.wholistFooter and LFGParentFrame.wholistFooter:HideAndDeactivateBindings();
+	end
+
 	LFGParentFrame:UpdateTabs();
 end
 
@@ -32,6 +49,7 @@ function LFGParentFrameMixin:OnLoad()
 	PanelTemplates_SetNumTabs(self, 2);
 	LFGParentFrame.selectedTab = 1;
 	PanelTemplates_UpdateTabs(self);
+	self:RegisterForTransitions();
 end
 
 function LFGParentFrameMixin:OnShow()
@@ -86,6 +104,65 @@ function LFGParentFrameMixin:UpdateEyePortrait()
 	else
 		LFGParentFramePortrait:StopAnimating();
 	end
+end
+
+function LFGParentFrameMixin:FocusGamepad()
+	self.TabIndicators:Show();
+
+	if LFGListingFrame:IsShown() then LFGListingFrame:FocusGamepad(); self.listingFooter:ShowAndActivateBindings();end
+	if LFGBrowseFrame:IsShown() then self.browseFooter:ShowAndActivateBindings() end
+	if LFGWhoListFrame:IsShown() then LFGWhoListFrame:FocusGamepad(); self.wholistFooter:ShowAndActivateBindings() end
+end
+
+function LFGParentFrameMixin:UnfocusGamepad()
+	self.TabIndicators:Hide();
+	self.listingFooter:HideAndDeactivateBindings();
+	self.browseFooter:HideAndDeactivateBindings();
+	self.wholistFooter:HideAndDeactivateBindings();
+
+	if LFGListingFrame:IsShown() then LFGListingFrame:UnfocusGamepad();end
+	if LFGWhoListFrame:IsShown() then LFGWhoListFrame:UnfocusGamepad(); end
+end
+
+function LFGParentFrameMixin:SetupGamepad()
+	self.TabIndicators:SetUpTabs(self.Tabs);
+
+	local function PostLoadSetup()
+		self.listingFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "listingFooter");
+		LFGListingFrame:ConfigureBindings(self.listingFooter);
+		self.listingFooter:Finalize();
+
+		self.browseFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "browseFooter");
+		LFGBrowseFrame:ConfigureBindings(self.browseFooter);
+		self.browseFooter:Finalize();
+
+		self.wholistFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "wholistFooter");
+		LFGWhoListFrame:ConfigureBindings(self.wholistFooter);
+		self.wholistFooter:Finalize();
+	end
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_GroupFinder_VanillaStyle", PostLoadSetup);
+end
+
+function LFGParentFrameMixin:SmartNavigationCloseHandler()
+	if LFGListingFrame:IsShown() then
+		return LFGListingFrame:HandleBack();
+	end
+	return false;
+end
+
+function LFGParentFrameMixin:InitializeGamepad()
+	LFGParentFrameCloseButton:Hide();
+end
+
+function LFGParentFrameMixin:UninitializeGamepad()
+	LFGParentFrameCloseButton:Show();
+end
+
+function LFGParentFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
 end
 
 

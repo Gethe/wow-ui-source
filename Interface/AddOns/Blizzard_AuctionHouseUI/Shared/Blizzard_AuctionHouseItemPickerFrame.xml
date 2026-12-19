@@ -1,0 +1,134 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\..\Blizzard_SharedXML\UI.xsd">
+
+	<ItemButton name="AuctionHouseItemPickerButtonTemplate" mixin="AuctionHouseItemPickerButtonMixin" virtual="true">
+		<Size x="37" y="37"/>
+		<Layers>
+			<Layer level="BORDER">
+				<MaskTexture parentKey="Mask" file="Interface\Common\common-iconmask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" setAllPoints="true"/>
+				<Texture parentKey="icon"/>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Count" inherits="NumberFontNormal" justifyH="RIGHT" hidden="true">
+					<Anchors>
+						<Anchor point="BOTTOMRIGHT" x="-5" y="2"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="OVERLAY">
+				<Texture parentKey="IconBorder" file="Interface\Common\WhiteIconFrame" hidden="true">
+					<Size x="37" y="37"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY" textureSubLevel="1">
+				<Texture parentKey="IconOverlay" hidden="true" setAllPoints="true"/>
+			</Layer>
+			<Layer level="OVERLAY" textureSubLevel="2">
+				<Texture parentKey="IconOverlay2" hidden="true" setAllPoints="true"/>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+			<OnClick method="OnClick"/>
+		</Scripts>
+		<NormalTexture parentKey="NormalTexture" file="Interface\Buttons\UI-Quickslot2">
+			<Size x="64" y="64"/>
+			<Anchors>
+				<Anchor point="CENTER" x="0" y="-1"/>
+			</Anchors>
+		</NormalTexture>
+		<PushedTexture parentKey="PushedTexture" file="Interface\Buttons\UI-Quickslot-Depress"/>
+		<HighlightTexture parentKey="HighlightTexture" atlas="ItemSlotState_Focused"/>
+	</ItemButton>
+
+	<Frame name="AuctionHouseItemPickerTemplate" inherits="FlatPanelBackgroundTemplate, InsetFrameTemplate3, FocusFramesInterfaceTemplate" mixin="AuctionHouseItemPickerMixin" virtual="true" hidden="true" enableMouse="true" frameStrata="HIGH">
+		<Size x="221" y="218"/>
+		<KeyValues>
+			<KeyValue key="columns" value="5" type="number"/>
+			<KeyValue key="rows" value="4" type="number"/>
+			<KeyValue key="itemsPerPage" value="20" type="number"/>
+			<KeyValue key="disableFrameFocusPagingWhenFocused" value="true" type="boolean"/>
+			<KeyValue key="layoutType" type="string" value="AuctionHouseItemPicker"/>
+		</KeyValues>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Title" inherits="GameFontNormal" text="AUCTION_HOUSE_ITEM_PICKER_SELECT_ITEM">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="10" y="-10"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="EmptyText" inherits="GameFontDisableSmall" text="AUCTION_HOUSE_ITEM_PICKER_NO_ITEMS" justifyH="CENTER" justifyV="MIDDLE" hidden="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.ButtonContainer" x="0" y="0"/>
+						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.ButtonContainer" x="0" y="0"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="ButtonContainer">
+				<Size x="201" y="160"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="10" y="-31"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="NavigationFrame">
+				<Size x="201" y="30"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.ButtonContainer" relativePoint="BOTTOMLEFT" x="0" y="3"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="PageText" inherits="GameFontHighlightSmall" justifyH="CENTER">
+							<Anchors>
+								<Anchor point="CENTER"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button parentKey="PreviousPage" inherits="GamepadPrevPageButtonTemplate">
+						<Anchors>
+							<Anchor point="LEFT"/>
+						</Anchors>
+					</Button>
+					<Frame parentKey="GamepadPrevPageIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_SHOULDER_LEFT" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="20" y="20"/>
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.PreviousPage" relativePoint="RIGHT"/>
+						</Anchors>
+					</Frame>
+					<Button parentKey="NextPage" inherits="GamepadNextPageButtonTemplate">
+						<Anchors>
+							<Anchor point="RIGHT"/>
+						</Anchors>
+					</Button>
+					<Frame parentKey="GamepadNextPageIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+						<KeyValues>
+							<KeyValue key="mappedButtonKey" value="GAMEPAD_SHOULDER_RIGHT" type="global"/>
+							<KeyValue key="useDropShadow" value="true" type="boolean"/>
+						</KeyValues>
+						<Size x="20" y="20"/>
+						<Anchors>
+							<Anchor point="RIGHT" relativeKey="$parent.NextPage" relativePoint="LEFT"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+	</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+			<OnEvent method="OnEvent"/>
+		</Scripts>
+	</Frame>
+</Ui>

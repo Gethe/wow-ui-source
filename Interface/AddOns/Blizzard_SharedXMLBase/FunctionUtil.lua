@@ -111,14 +111,20 @@ local function GenerateClosureInternal(generatorArray, f, ...)
 	return nil;
 end
 
--- Syntactic sugar for function(...) return f(a, b, c, ...); end
+--- Syntactic sugar for function(...) return f(a, b, c, ...); end
+--- @generic A1, A2, A3, A4, A5, A6, R1, R2, R3, R4, R5, R6
+--- @param f fun(a1?: A1, a2?: A2, a3?: A3, a4?: A4, a5?: A5, a6?: A6): R1?, R2?, R3?, R4?, R5?, R6?
+--- @return R1, R2, R3, R4, R5, R6
 function GenerateClosure(f, ...)
 	return GenerateClosureInternal(s_passThroughClosureGenerators, f, ...);
 end
 
--- Generates a closure with the specified arguments that will ignore extra arguments when called later. Useful for passing
--- through callbacks to APIs where we don't want extra arguments to be passed through, i.e. simple OnClick scripts.
--- This is equivalent to: function() return f(a, b, c); end INSTEAD OF function(...) return f(a, b, c, ...); end
+--- Generates a closure with the specified arguments that will ignore extra arguments when called later. Useful for passing
+--- through callbacks to APIs where we don't want extra arguments to be passed through, i.e. simple OnClick scripts.
+--- This is equivalent to: function() return f(a, b, c); end INSTEAD OF function(...) return f(a, b, c, ...); end
+--- @generic A1, A2, A3, A4, A5, A6, R1, R2, R3, R4, R5, R6
+--- @param f fun(a1?: A1, a2?: A2, a3?: A3, a4?: A4, a5?: A5, a6?: A6): R1?, R2?, R3?, R4?, R5?, R6?
+--- @return R1, R2, R3, R4, R5, R6
 function GenerateFlatClosure(f, ...)
 	return GenerateClosureInternal(s_flatClosureGenerators, f, ...);
 end

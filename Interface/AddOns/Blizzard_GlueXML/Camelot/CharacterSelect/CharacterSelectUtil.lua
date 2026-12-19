@@ -33,26 +33,31 @@ function CharacterSelectUtil.SetTooltipForCharacterInfo(characterInfo, character
 	-- Block 5
 	local catchupAvailable = characterID and IsRPEBoostEligible(characterID);
 
+	local displayedUsefulInfoForGamepad = false;
+
 	GameTooltip_AddColoredLine(GlueTooltip, name, WHITE_FONT_COLOR);
 	if showDebugTooltipInfo then
 		GameTooltip_AddColoredLine(GlueTooltip, CHARACTER_SELECT_REALM_TOOLTIP:format(realmName), GRAY_FONT_COLOR);
 		GameTooltip_AddColoredLine(GlueTooltip, characterInfo.guid, GRAY_FONT_COLOR);
 	end
 
-	GameTooltip_AddBlankLineToTooltip(GlueTooltip);
-	if className then
-		local color = CreateColor(GetClassColor(characterInfo.classFilename));
-		GameTooltip_AddColoredLine(GlueTooltip, color:WrapTextInColorCode(className), BLUE_FONT_COLOR);
-	end
+	if InputUtil.IsMKBUIEnabled() then
+		GameTooltip_AddBlankLineToTooltip(GlueTooltip);
+		if className then
+			local color = CreateColor(GetClassColor(characterInfo.classFilename));
+			GameTooltip_AddColoredLine(GlueTooltip, color:WrapTextInColorCode(className), BLUE_FONT_COLOR);
+		end
 
-	GameTooltip_AddColoredLine(GlueTooltip, CHARACTER_SELECT_LEVEL_TOOLTIP:format(level), WHITE_FONT_COLOR);
+		GameTooltip_AddColoredLine(GlueTooltip, CHARACTER_SELECT_LEVEL_TOOLTIP:format(level), WHITE_FONT_COLOR);
 
-	if areaName then
-		GameTooltip_AddColoredLine(GlueTooltip, areaName, GRAY_FONT_COLOR);
+		if areaName then
+			GameTooltip_AddColoredLine(GlueTooltip, areaName, GRAY_FONT_COLOR);
+		end
 	end
 
 	-- Add a blank line only if we have populated fields for the next section.
 	if professionName0 or professionName1 then
+		displayedUsefulInfoForGamepad = true;
 		GameTooltip_AddBlankLineToTooltip(GlueTooltip);
 
 		if professionName0 and professionName1 then
@@ -66,15 +71,21 @@ function CharacterSelectUtil.SetTooltipForCharacterInfo(characterInfo, character
 
 	-- Add a blank line only if we have populated fields for the next section.
 	if money and money > 0 then
+		displayedUsefulInfoForGamepad = true;
 		GameTooltip_AddBlankLineToTooltip(GlueTooltip);
 		GameTooltip_AddColoredLine(GlueTooltip, MoneyFormatterUtil.FormatMoney(money, MoneyFormatterPresets.Compact), WHITE_FONT_COLOR);
 	end
-	
+
 	-- Add a blank line only if we have populated fields for the next section.
 	if catchupAvailable then
+		displayedUsefulInfoForGamepad = true;
 		GameTooltip_AddBlankLineToTooltip(GlueTooltip);
 
 		GameTooltip_AddNormalLine(GlueTooltip, RPE_CATCH_UP_AVAILABLE);
+	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		return displayedUsefulInfoForGamepad;
 	end
 
 	return true;

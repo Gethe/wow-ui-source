@@ -22,21 +22,83 @@ function HardcorePopUpFrameMixin:OnLoad()
 	ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, CreateScrollBoxLinearView());
     self.screen = nil;
     self.realmInfo = nil;
+	self:RegisterForTransitions();
+end
+
+function HardcorePopUpFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitGamepad, self));
+end
+
+function HardcorePopUpFrameMixin:NarrationShouldIgnoreFocus()
+	-- The warning text is announced when the popup opens and shouldn't restart on mouse over.
+	return true;
+end
+
+function HardcorePopUpFrameMixin:NarrationGetName()
+	return self.ScrollBox.Text:NarrationGetName();
 end
 
 function HardcorePopUpFrameMixin:OnShow()
+	-- A visible fraction of 1 means all of the warning text fits without scrolling.
+	self.ScrollBar:SetShown(self.ScrollBar:GetVisibleExtentPercentage() ~= 1);
+
 	GlueParent_AddModalFrame(self);
-    if (self.ScrollBar:GetVisibleExtentPercentage() == 1) then
-        -- Text is completely visible
-        self.ScrollBar:Hide();
-    else 
-        self.ScrollBar:Show();
-    end
+
+	-- Wait a frame so the HTML text data is laid out and the popup focus change doesn't interrupt the announcement.
+	RunNextFrame(function()
+		if not self:IsShown() then
+			return;
+		end
+
+		local narrationInfo = NarrationUtil.RegionToNarrationInfo(self, NarrationUtil.TriggerType.Notification);
+		if narrationInfo then
+			EventRegistry:TriggerEvent("Narration.Speak", narrationInfo);
+		end
+	end);
 end
 
 function HardcorePopUpFrameMixin:OnHide()
 	GlueParent_RemoveModalFrame(self);
     self:Reset();
+end
+
+function HardcorePopUpFrameMixin:InitGamepad()
+	-- Use Smart Navigation for scrolling, but not for selecting buttons.
+	SmartNavigation_MarkFrameIgnored(self);
+end
+
+function HardcorePopUpFrameMixin:SetupGamepad()
+	self.gamepadBindings = GamepadMode.CreateBindingGroup("HardcoreWarningBindings");
+	self.gamepadBindings:BlockDpadAndFaceButtons();
+	self.gamepadBindings:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, function()
+		self.AcceptButton:Click();
+	end);
+	self.gamepadBindings:AddFunctionBinding(GAMEPAD_FACE_RIGHT, function()
+		self.DeclineButton:Click();
+	end);
+
+	self.acceptIcon = GamepadMode.AddGamepadIconToButton(self.AcceptButton, GAMEPAD_FACE_BOTTOM);
+	self.declineIcon = GamepadMode.AddGamepadIconToButton(self.DeclineButton, GAMEPAD_FACE_RIGHT);
+end
+
+function HardcorePopUpFrameMixin:FocusGamepad()
+	GamepadMode.ActivateBindingGroup(self.gamepadBindings);
+	GamepadMode.SetGamepadIconShown(self.acceptIcon, true);
+	GamepadMode.SetGamepadIconShown(self.declineIcon, true);
+
+	SmartNavigation:SetScrollFrameForFrame(self, self.ScrollBox);
+	GamepadScrollBarHint:SetOwner(self.ScrollBar.Track.Thumb, "CENTER");
+	GamepadScrollBarHint:Show();
+end
+
+function HardcorePopUpFrameMixin:UnfocusGamepad()
+	GamepadMode.DeactivateBindingGroup(self.gamepadBindings);
+	GamepadMode.SetGamepadIconShown(self.acceptIcon, false);
+	GamepadMode.SetGamepadIconShown(self.declineIcon, false);
+	SmartNavigation:SetScrollFrameForFrame(self, nil);
+	GamepadScrollBarHint:Hide();
 end
 
 function HardcorePopUpFrameMixin:SetRealmInfo(realmInfo)
@@ -52,11 +114,11 @@ function HardcorePopUpFrameMixin:ShowRealmSelectionWarning()
 end
 
 function HardcorePopUpFrameMixin:ShowCharacterCreationWarning()
-    self:SetBodyText(HTML_START .. HARDCORE_CHARACTER_CREATE_WARNING .. HARDCORE_CHARACTER_CREATE_WARNING_TWO .. HTML_END);
-    self:SetSize(510, 580);
-    self.screen = HARDCORE_POPUP_SCREEN.CHARACTER_SELECT;
-    self.ScrollBox:SetSize(430,470);
-    self:Show();
+	self:SetSize(510, 580);
+	self.ScrollBox:SetSize(430, 470);
+	self:SetBodyText(HTML_START .. HARDCORE_CHARACTER_CREATE_WARNING .. HARDCORE_CHARACTER_CREATE_WARNING_TWO .. HTML_END);
+	self.screen = HARDCORE_POPUP_SCREEN.CHARACTER_SELECT;
+	self:Show();
 end
 
 HardcorePopUpDeclineButtonMixin = {};

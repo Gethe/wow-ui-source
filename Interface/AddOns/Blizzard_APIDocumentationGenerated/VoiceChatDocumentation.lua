@@ -30,6 +30,7 @@ local VoiceChat =
 		{
 			Name = "BeginLocalCapture",
 			Type = "Function",
+			HasRestrictions = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -550,6 +551,15 @@ local VoiceChat =
 			},
 		},
 		{
+			Name = "IsPartyLeaderInVoiceChat",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "isPartyLeaderInVoiceChat", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsPlayerUsingVoice",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -896,6 +906,15 @@ local VoiceChat =
 		{
 			Name = "ToggleMuted",
 			Type = "Function",
+		},
+		{
+			Name = "TryUseHeadsetIcon",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "canUse", Type = "bool", Nilable = false },
+			},
 		},
 	},
 

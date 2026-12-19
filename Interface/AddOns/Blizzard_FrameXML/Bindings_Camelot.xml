@@ -1279,7 +1279,14 @@
 		ToggleCollectionsJournal(COLLECTIONS_JOURNAL_TAB_INDEX_APPEARANCES);
 	</Binding>
 
-  <!-- Misc header="MISC" -->
+	<Binding name="TOGGLESTREAMERMODE" ignoreInKioskMode="true" category="BINDING_HEADER_INTERFACE">
+		SetCVar("streamerMode", not GetCVarBool("streamerMode"));
+	</Binding>
+	<Binding name="TOGGLESTREAMERNAMEMASKING" ignoreInKioskMode="true" category="BINDING_HEADER_INTERFACE">
+		SetCVar("streamerNameMasking", not GetCVarBool("streamerNameMasking"));
+	</Binding>
+
+	<!-- Misc header="MISC" -->
 	<Binding name="STOPCASTING" category="BINDING_HEADER_MISC">
 		SpellStopCasting();
 	</Binding>

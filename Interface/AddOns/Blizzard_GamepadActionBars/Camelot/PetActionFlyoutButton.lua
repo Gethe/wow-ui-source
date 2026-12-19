@@ -44,7 +44,12 @@ function GamepadPetActionFlyoutButtonMixin:GetPetActionID()
 end
 
 function GamepadPetActionFlyoutButtonMixin:SetTooltip(tooltip)
-	tooltip:SetPetAction(self:GetPetActionID());
+	local petActionID = self:GetPetActionID();
+	if not petActionID then
+		return;
+	end
+
+	tooltip:SetPetAction(petActionID);
 end
 
 function GamepadPetActionFlyoutButtonMixin:OnShow()
@@ -71,7 +76,7 @@ function GamepadPetActionFlyoutButtonMixin:OnEvent(event, ...)
 		self:UpdateState();
 	elseif event == "PET_BAR_UPDATE_COOLDOWN" then
 		self:UpdateCooldown();
-	elseif event == "PET_PET_BAR_UPDATE_USABLE" then
+	elseif event == "PET_BAR_UPDATE_USABLE" then
 		self:UpdateUsable();
 	elseif event == "UNIT_FLAGS" then
 		self:UpdateState();
@@ -83,17 +88,32 @@ function GamepadPetActionFlyoutButtonMixin:UpdateArrowShown()
 end
 
 function GamepadPetActionFlyoutButtonMixin:UpdateCooldown()
-	local start, duration, enable = GetPetActionCooldown(self:GetPetActionID());
+	local petActionID = self:GetPetActionID();
+	if not petActionID then
+		return;
+	end
+
+	local start, duration, enable = GetPetActionCooldown(petActionID);
 	CooldownFrame_Set(self.cooldown, start, duration, enable);
 end
 
 function GamepadPetActionFlyoutButtonMixin:UpdateRange()
-	local _, _, _, _, _, _, _, checksRange, inRange = GetPetActionInfo(self:GetPetActionID());
+	local petActionID = self:GetPetActionID();
+	if not petActionID then
+		return;
+	end
+
+	local _, _, _, _, _, _, _, checksRange, inRange = GetPetActionInfo(petActionID);
 	ActionButton_UpdateRangeIndicator(self, checksRange, inRange);
 end
 
 function GamepadPetActionFlyoutButtonMixin:UpdateState()
-	local _, _, _, isActive, autoCastAvailable, autoCastEnabled = GetPetActionInfo(self:GetPetActionID());
+	local petActionID = self:GetPetActionID();
+	if not petActionID then
+		return;
+	end
+
+	local _, _, _, isActive, autoCastAvailable, autoCastEnabled = GetPetActionInfo(petActionID);
 	self:SetChecked(isActive);
 	self.CheckedOverlayTexture:SetShown(isActive);
 	self.AutoCastOverlay:SetShown(autoCastAvailable);
@@ -101,7 +121,12 @@ function GamepadPetActionFlyoutButtonMixin:UpdateState()
 end
 
 function GamepadPetActionFlyoutButtonMixin:UpdateUsable()
-	if GetPetActionSlotUsable(self:GetPetActionID()) then
+	local petActionID = self:GetPetActionID();
+	if not petActionID then
+		return;
+	end
+
+	if GetPetActionSlotUsable(petActionID) then
 		self.icon:SetVertexColor(1, 1, 1);
 	else
 		self.icon:SetVertexColor(0.4, 0.4, 0.4);

@@ -94,11 +94,11 @@ function LFGBrowseMixin:OnLoad()
 			end);
 		elseif data.category then
 			factory("LFGBrowseNestedSearchEntryTemplate", function(frame, elementNode)
-				LFGBrowseSearchEntry_Init(frame, elementNode.data, self);
+				frame:Init(elementNode.data, self);
 			end);
 		else
 			factory("LFGBrowseSearchEntryTemplate", function(frame, elementNode)
-				LFGBrowseSearchEntry_Init(frame, elementNode.data, self);
+				frame:Init(elementNode.data, self);
 			end);
 		end
 	end);
@@ -117,7 +117,7 @@ function LFGBrowseMixin:OnLoad()
 	local function OnSelectionChanged(o, elementData, selected)
 		local frame = self.ScrollBox:FindFrame(elementData);
 		if frame then
-			LFGBrowseSearchEntry_SetSelection(frame, selected);
+			frame:SetSelection(selected);
 		end
 		self:UpdateButtonState();
 	end;
@@ -134,6 +134,8 @@ function LFGBrowseMixin:OnLoad()
 	if LFGVANILLA_SETTING_MODERN_STYLE then
 		self.TitleContainer.TitleText:SetText(LFG_TITLE);
 	end
+
+	self:RegisterForTransitions();
 end
 
 function LFGBrowseMixin:OnEvent(event, ...)
@@ -173,6 +175,14 @@ function LFGBrowseMixin:OnShow()
 	-- Baby hack... the selected tab texture doesn't blend well with the LFG texture, so move it down a hair when it's selected.
 	LFGParentFrameTab1:SetPoint("BOTTOMLEFT", 16, 45);
 	LFGParentFrameTab2:SetPoint("LEFT", LFGParentFrameTab1, "RIGHT", -14, -2);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		if self.ScrollBox:GetFrameCount() > 0 then
+			SmartNavigation:SelectButton(self.ScrollBox:GetFrames()[1]);
+		else
+			SmartNavigation:SelectButton(self.CategoryDropdown);
+		end
+	end
 end
 
 function LFGBrowseMixin:UpdateResultList()
@@ -354,14 +364,16 @@ end
 -------------------------------------------------------
 ----------Search Entry
 -------------------------------------------------------
-function LFGBrowseSearchEntry_Init(self, elementData, browseFrame)
+LFGBrowseSearchEntryMixin = {};
+
+function LFGBrowseSearchEntryMixin:Init(elementData, browseFrame)
 	self.resultID = elementData.resultID;
 	self.isDelisted = false;
-	LFGBrowseSearchEntry_SetSelection(self, browseFrame.selectionBehavior:IsSelected(self));
-	LFGBrowseSearchEntry_Update(self);
+	self:SetSelection(browseFrame.selectionBehavior:IsSelected(self));
+	self:Update();
 end
 
-function LFGBrowseSearchEntry_Update(self)
+function LFGBrowseSearchEntryMixin:Update()
 	local searchResultInfo = C_LFGList.GetSearchResultInfo(self.resultID);
 	if not searchResultInfo then
 		self:Hide();
@@ -497,28 +509,28 @@ function LFGBrowseSearchEntry_Update(self)
 	local mouseFoci = GetMouseFoci();
 	for _, mouseFocus in ipairs(mouseFoci) do
 		if ( mouseFocus == self ) then
-			LFGBrowseSearchEntry_OnEnter(self);
+			self:OnEnter();
 			break;
 		end
 	end
 end
 
-function LFGBrowseSearchEntry_OnLoad(self)
+function LFGBrowseSearchEntryMixin:OnLoad()
 	self:RegisterEvent("LFG_LIST_SEARCH_RESULT_UPDATED");
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 end
 
-function LFGBrowseSearchEntry_OnEvent(self, event, ...)
+function LFGBrowseSearchEntryMixin:OnEvent(event, ...)
 	if ( event == "LFG_LIST_SEARCH_RESULT_UPDATED" ) then
 		local id = ...;
 		if ( id == self.resultID ) then
 			LFGBrowseFrame:ValidateSelection();
-			LFGBrowseSearchEntry_Update(self);
+			self:Update();
 		end
 	end
 end
 
-function LFGBrowseSearchEntry_OnClick(self, button)
+function LFGBrowseSearchEntryMixin:OnClick(button)
 	if (self.isDelisted or self.hasSelf) then
 		return;
 	end
@@ -531,7 +543,7 @@ function LFGBrowseSearchEntry_OnClick(self, button)
 	end
 end
 
-function LFGBrowseSearchEntry_OnEnter(self)
+function LFGBrowseSearchEntryMixin:OnEnter()
 	LFGBrowseSearchEntryTooltip_UpdateAndShow(LFGBrowseSearchEntryTooltip, self.resultID)
 	LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 8, 38);
 
@@ -540,18 +552,53 @@ function LFGBrowseSearchEntry_OnEnter(self)
 	end
 end
 
-function LFGBrowseSearchEntry_OnLeave(self)
+function LFGBrowseSearchEntryMixin:OnLeave()
 	LFGBrowseSearchEntryTooltip:Hide();
 	self.Highlight:Hide();
 end
 
-function LFGBrowseSearchEntry_SetSelection(self, selected)
+function LFGBrowseSearchEntryMixin:SetSelection(selected)
 	self.Selected:SetShown(selected);
 	if (selected) then
 		self.Highlight:Hide();
 	elseif (InputUtil.IsMouseOver(self)) then
 		self.Highlight:Show();
 	end
+end
+
+function LFGBrowseSearchEntryMixin:OnSmartNavSelect()
+	if (self.isDelisted or self.hasSelf) then
+		return;
+	end
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+	LFGBrowseFrame.selectionBehavior:Select(self);
+end
+
+function LFGBrowseSearchEntryMixin:OnSmartNavDeselect()
+	if (self.isDelisted or self.hasSelf) then
+		return;
+	end
+	LFGBrowseFrame.selectionBehavior:Deselect(self);
+end
+
+function LFGBrowseSearchEntry_OnLoad(self)
+	self:OnLoad();
+end
+
+function LFGBrowseSearchEntry_OnEvent(self, event, ...)
+	self:OnEvent(event, ...);
+end
+
+function LFGBrowseSearchEntry_OnClick(self, button)
+	self:OnClick(button);
+end
+
+function LFGBrowseSearchEntry_OnEnter(self)
+	self:OnEnter();
+end
+
+function LFGBrowseSearchEntry_OnLeave(self)
+	self:OnLeave();
 end
 
 -------------------------------------------------------
@@ -1053,6 +1100,74 @@ function LFGBrowseCategoryDropdownMixin:OnLoad()
 	self:Reset();
 end
 
+function LFGBrowseCategoryDropdownMixin:SetupDoubleDropdown(rootDescription, selectedType, categoryFunc)
+	rootDescription:SetTag("MENU_LFG_BROWSE_ACTIVITY");
+
+	local function IsActivitySelected(value)
+		return LFGBrowseFrameActivityDropdown and LFGBrowseFrameActivityDropdown:ValueIsSelected(value);
+	end
+	local function IsActivityGroupSelected(value)
+		return LFGBrowseFrameActivityDropdown and LFGBrowseFrameActivityDropdown:IsAnyValueSelectedForActivityGroup(value, selectedType);
+	end
+	local function SelectActivity(value)
+		categoryFunc(selectedType);
+		LFGBrowseFrameActivityDropdown:ValueToggleSelected(value);
+	end
+	local function SelectActivityGroup(value)
+		categoryFunc(selectedType);
+		LFGBrowseFrameActivityDropdown:SetAllValuesForActivityGroup(value, not LFGBrowseFrameActivityDropdown:IsAnyValueSelectedForActivityGroup(value, selectedType), selectedType);
+		LFGBrowse_DoSearch();
+	end
+
+	if ( selectedType > 0 ) then
+		self:SetEnabled(true);
+
+		local activities = LFGUtil_GetFilteredActivities(selectedType);
+
+		if (#activities > 0) then
+			local organizedActivities = LFGUtil_OrganizeActivitiesByActivityGroup(activities);
+			local activityGroupIDs = GetKeysArray(organizedActivities);
+			LFGUtil_SortActivityGroupIDs(activityGroupIDs);
+
+			for _, activityGroupID in ipairs(activityGroupIDs) do
+				local activityIDs = organizedActivities[activityGroupID];
+				if (activityGroupID == 0) then
+					-- Free-floating activities (no group)
+					for _, activityID in pairs(activityIDs) do
+						local activityInfo = C_LFGList.GetActivityInfoTable(activityID);
+						local activityText = LFGUtil_GetActivityInfoName(activityInfo);
+
+						rootDescription:CreateCheckbox(activityText, IsActivitySelected, SelectActivity, activityID);
+					end
+				else
+					-- Grouped activities.
+					local activityGroupText = C_LFGList.GetActivityGroupInfo(activityGroupID);
+					local activityGroupCheckbox = rootDescription:CreateCheckbox(activityGroupText, IsActivityGroupSelected, SelectActivityGroup, activityGroupID);
+
+					-- Determine the menu formatting based on how many groups we have.
+					local parentMenu = rootDescription; -- If we only have one activityGroup, do everything in one menu (rootDescription) with indents for the individual activities.
+					local textIndent = LFG_LIST_INDENT;
+					if (#activityGroupIDs > 1) then
+						--parentMenu = activityGroupCheckbox; -- If we have more than one activityGroup, then group the activities into sub-menus based on the groups.
+						textIndent = "%s";
+					end
+
+					for _, activityID in pairs(activityIDs) do
+						local activityInfo = C_LFGList.GetActivityInfoTable(activityID);
+						local activityText = string.format(textIndent, LFGUtil_GetActivityInfoName(activityInfo));
+
+						parentMenu:CreateCheckbox(activityText, IsActivitySelected, SelectActivity, activityID);
+					end
+				end
+			end
+		end
+	else
+		-- If we have no category selected, disable this dropdown.
+		self:SetEnabled(false);
+		self:ValueReset();
+	end
+end
+
 function LFGBrowseCategoryDropdownMixin:SetupDropdown()
 	self:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_LFG_BROWSE_CATEGORY");
@@ -1068,18 +1183,37 @@ function LFGBrowseCategoryDropdownMixin:SetupDropdown()
 		local hasActiveEntry = C_LFGList.HasActiveEntryInfo();
 		local categories = C_LFGList.GetAvailableCategories();
 
-		if (#categories == 0 and not hasActiveEntry) then
-			rootDescription:CreateRadio(LFG_TYPE_NONE);
-		else
-			if (hasActiveEntry) then
-				rootDescription:CreateRadio(LFG_SELF_LISTING, function() return false; end, function() LFGBrowseFrame:SearchActiveEntry(); end);
-			end
+		if InputUtil.IsGamepadUIEnabled() then
+			if (#categories == 0 and not hasActiveEntry) then
+				rootDescription:CreateRadio(LFG_TYPE_NONE);
+			else
+				if (hasActiveEntry) then
+					rootDescription:CreateButton(LFG_SELF_LISTING);
+				end
 
-			for i=1, #categories do
-				local activities = LFGUtil_GetFilteredActivities(categories[i]);
-				if (#activities ~= 0) then
-					local categoryInfo = C_LFGList.GetLfgCategoryInfo(categories[i]);
-					rootDescription:CreateRadio(categoryInfo.name, IsSelected, SetSelected, categories[i]);
+				for i=1, #categories do
+					local activities = LFGUtil_GetFilteredActivities(categories[i]);
+					if (#activities ~= 0) then
+						local categoryInfo = C_LFGList.GetLfgCategoryInfo(categories[i]);
+						local button = rootDescription:CreateButton(categoryInfo.name)
+						self:SetupDoubleDropdown(button, categories[i], SetSelected);
+					end
+				end
+			end
+		else
+			if (#categories == 0 and not hasActiveEntry) then
+				rootDescription:CreateRadio(LFG_TYPE_NONE);
+			else
+				if (hasActiveEntry) then
+					rootDescription:CreateRadio(LFG_SELF_LISTING, function() return false; end, function() LFGBrowseFrame:SearchActiveEntry(); end);
+				end
+
+				for i=1, #categories do
+					local activities = LFGUtil_GetFilteredActivities(categories[i]);
+					if (#activities ~= 0) then
+						local categoryInfo = C_LFGList.GetLfgCategoryInfo(categories[i]);
+						rootDescription:CreateRadio(categoryInfo.name, IsSelected, SetSelected, categories[i]);
+					end
 				end
 			end
 		end
@@ -1191,8 +1325,8 @@ function LFGBrowseActivityDropdownMixin:Reset()
 	self:SetupDropdown();
 end
 
-function LFGBrowseActivityDropdownMixin:SetAllValuesForActivityGroup(activityGroupID, selected)
-	local selectedType = LFGBrowseFrame.CategoryDropdown:GetValue();
+function LFGBrowseActivityDropdownMixin:SetAllValuesForActivityGroup(activityGroupID, selected, inSelectedType)
+	local selectedType = inSelectedType or LFGBrowseFrame.CategoryDropdown:GetValue();
 
 	if ( selectedType > 0 ) then
 		local activities = LFGUtil_GetFilteredActivities(selectedType);
@@ -1204,8 +1338,8 @@ function LFGBrowseActivityDropdownMixin:SetAllValuesForActivityGroup(activityGro
 	end
 end
 
-function LFGBrowseActivityDropdownMixin:IsAnyValueSelectedForActivityGroup(activityGroupID)
-	local selectedType = LFGBrowseFrame.CategoryDropdown:GetValue();
+function LFGBrowseActivityDropdownMixin:IsAnyValueSelectedForActivityGroup(activityGroupID, inSelectedType)
+	local selectedType = inSelectedType or LFGBrowseFrame.CategoryDropdown:GetValue();
 
 	if ( selectedType > 0 ) then
 		local activities = LFGUtil_GetFilteredActivities(selectedType);
@@ -1535,4 +1669,79 @@ function LFGBrowseUtil_GetBestDisplayTypeForActivityIDs(activityIDs)
 
 
 	return bestDisplayType, maxNumPlayers;
+end
+
+-------------------------------------------------------
+----------Gamepad UI
+-------------------------------------------------------
+
+function LFGBrowseMixin:ConfigureBindings(footer)
+	local categoryIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:SelectButton(self.CategoryDropdown); end, nil);
+	categoryIcon:SetCustomPromptFrame(self.CategoryIcon);
+	local refreshSearch = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, function() self.RefreshButton:Click(); end, nil);
+	refreshSearch:SetCustomPromptFrame(self.RefreshIcon);
+
+	local delistAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function()
+		local button = SmartNavigation:GetCurrentButton();
+		if button and button.DataDisplay.DelistButton and button.DataDisplay.DelistButton:IsShown() and button.DataDisplay.DelistButton:IsEnabled() then
+			button.DataDisplay.DelistButton:Click();
+		end
+		return;
+	end, LFG_LIST_UNLIST);
+	delistAction:AddCondition(function()
+		local button = SmartNavigation:GetCurrentButton();
+		return button and button.DataDisplay and button.DataDisplay.DelistButton and button.DataDisplay.DelistButton:IsShown();
+	end);
+	delistAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+
+	local groupInviteAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, function() self.GroupInviteButton:Click(); end, GROUP_INVITE);
+	groupInviteAction:AddButtonContext("LFGBrowseSearchEntryContext");
+	groupInviteAction:AddCondition(function()
+		return self.GroupInviteButton:IsEnabled();
+	end);
+	groupInviteAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+
+	local sendMessageAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_TOP, function() self.SendMessageButton:Click(); end, SEND_MESSAGE);
+	sendMessageAction:AddCondition(function() return self.SendMessageButton:IsEnabled(); end);
+	sendMessageAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+
+	footer:AddPromptedBinding(delistAction);
+	footer:AddPromptedBinding(groupInviteAction);
+	footer:AddStandardSelectPrompt();
+	footer:AddPromptedBinding(sendMessageAction);
+	footer:AddPromptedBinding(categoryIcon);
+	footer:AddPromptedBinding(refreshSearch);
+	footer:AddStandardBackPrompt();
+end
+
+function LFGBrowseMixin:InitializeGamepad()
+	self.ActivityDropdown:Hide();
+	self.CategoryDropdown.oldWidth = self.CategoryDropdown:GetWidth();
+	self.CategoryDropdown:SetWidth(self.CategoryDropdown:GetWidth() * 2.5);
+	self.RefreshButton:ClearAllPoints();
+	self.RefreshButton:SetPoint("LEFT", self.CategoryDropdown, "RIGHT", 32, 0);
+	self.OptionsButton:Hide();
+	self.SendMessageButton:Hide();
+	self.GroupInviteButton:ClearAllPoints();
+	self.GroupInviteButton:SetPoint("BOTTOM", -21, 16);
+end
+
+function LFGBrowseMixin:UninitializeGamepad()
+	self.ActivityDropdown:Show();
+	if self.CategoryDropdown.oldWidth then
+		self.CategoryDropdown:SetWidth(self.CategoryDropdown.oldWidth);
+		self.CategoryDropdown.oldWidth = nil;
+	end
+	self.RefreshButton:ClearAllPoints();
+	self.RefreshButton:SetPoint("LEFT", self.ActivityDropdown, "RIGHT", 9, 0);
+	self.OptionsButton:Show();
+	self.SendMessageButton:Show();
+	self.GroupInviteButton:ClearAllPoints();
+	self.GroupInviteButton:SetPoint("BOTTOMRIGHT", -21, 16);
+end
+
+function LFGBrowseMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
 end

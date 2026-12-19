@@ -46,6 +46,12 @@
 	<Frame name="AuctionHouseSearchBarTemplate" mixin="AuctionHouseSearchBarMixin" virtual="true">
 		<Size x="618" y="40"/>
 		<Frames>
+			<Frame parentKey="GamepadInset" inherits="AuctionHouseGamepadInsetTemplate" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
 			<Button parentKey="FavoritesSearchButton" inherits="AuctionHouseFavoritesSearchButtonTemplate">
 				<Anchors>
 					<Anchor point="LEFT" x="0" y="0"/>
@@ -56,6 +62,16 @@
 					<Anchor point="LEFT" relativeKey="$parent.FavoritesSearchButton" relativePoint="RIGHT" x="9" y="0"/>
 				</Anchors>
 			</EditBox>
+			<Frame parentKey="SearchBoxIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="25" y="25"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.SearchBox" relativePoint="LEFT" x="-9" y="0" />
+				</Anchors>
+			</Frame>
 			<Button parentKey="SearchButton" inherits="AuctionHouseSearchButtonTemplate">
 				<Anchors>
 					<Anchor point="RIGHT" relativeKey="$parent" relativePoint="RIGHT" x="0" y="0"/>
@@ -66,6 +82,16 @@
 					<Anchor point="RIGHT" relativeKey="$parent.SearchButton" relativePoint="LEFT" x="-10" y="0"/>
 				</Anchors>
 			</DropdownButton>
+			<Frame parentKey="DropdownIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="25" y="25"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.FilterButton" relativePoint="LEFT" x="-6" y="0" />
+				</Anchors>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>

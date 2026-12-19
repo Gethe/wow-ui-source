@@ -1,4 +1,6 @@
-## Title: Blizzard Quest Navigation
-## Author: Blizzard Entertainment
-## Version: 1.0
-SuperTrackedFrame.xml
+## Title: Blizzard_QuestNavigation
+## UseSecureEnvironment: 1
+SuperTrackedFrame.lua
+SuperTrackedFrame.xml [LoadIntoEnvironment global]
+SuperTrackedFrameCallbacks.lua [LoadIntoEnvironment global]
+SuperTrackedFrameOutbound.lua

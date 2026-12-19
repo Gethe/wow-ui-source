@@ -138,6 +138,8 @@ Interface\AddOns\Blizzard_GameModeSelect\Blizzard_GameModeSelect.toc
 Interface\AddOns\Blizzard_GameTooltip\Blizzard_GameTooltip.toc
 Interface\AddOns\Blizzard_Game\Blizzard_Game.toc
 Interface\AddOns\Blizzard_GamepadActionBars\Blizzard_GamepadActionBars.toc
+Interface\AddOns\Blizzard_GamepadInfoHUD\Blizzard_GamepadInfoHUD.toc
+Interface\AddOns\Blizzard_GamepadInputStack\Blizzard_GamepadInputStack.toc
 Interface\AddOns\Blizzard_GamepadSharedUtilitySecure\Blizzard_GamepadSharedUtilitySecure.toc
 Interface\AddOns\Blizzard_GamepadSharedUtility\Blizzard_GamepadSharedUtility.toc
 Interface\AddOns\Blizzard_GamepadSmartNavigation\Blizzard_GamepadSmartNavigation.toc
@@ -233,6 +235,7 @@ Interface\AddOns\Blizzard_PTRFeedback\Blizzard_PTRFeedback.toc
 Interface\AddOns\Blizzard_PVPMatch\Blizzard_PVPMatch.toc
 Interface\AddOns\Blizzard_PVPUI\Blizzard_PVPUI.toc
 Interface\AddOns\Blizzard_PagedContent\Blizzard_PagedContent.toc
+Interface\AddOns\Blizzard_PaginatedContainerGrid\Blizzard_PaginatedContainerGrid.toc
 Interface\AddOns\Blizzard_PartyPoseUI\Blizzard_PartyPoseUI.toc
 Interface\AddOns\Blizzard_PerformanceBar\Blizzard_PerformanceBar.toc
 Interface\AddOns\Blizzard_PerksProgram\Blizzard_PerksProgram.toc

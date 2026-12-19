@@ -139,6 +139,13 @@ function AuctionHouseSearchBarMixin:OnLoad()
 	self.FilterButton:SetWidth(93);
 	self.FilterButton:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_AUCTION_HOUSE_SEARCH_FILTER");
+		rootDescription:AddMenuReleasedCallback(function(menu)
+			if menu.resetFiltersBinding then
+				menu.footer:RemovePromptedBinding(menu.resetFiltersBinding);
+				menu.footer:Finalize();
+				menu.resetFiltersBinding = nil;
+			end
+		end);
 
 		rootDescription:CreateTitle(AUCTION_HOUSE_FILTER_DROP_DOWN_LEVEL_RANGE);
 
@@ -160,6 +167,10 @@ function AuctionHouseSearchBarMixin:OnLoad()
 				g_auctionHouseFilters.minLevel, g_auctionHouseFilters.maxLevel = minLevel, maxLevel;
 				self:UpdateClearFiltersButton();
 			end);
+
+			if InputUtil.IsGamepadUIEnabled() then
+				self:GetAuctionHouseFrame():SetupGamepadLevelRangeInput(frame, menu);
+			end
 		end);
 
 		for index, filterGroup in ipairs(C_AuctionHouse.GetFilterGroups()) do
@@ -189,6 +200,11 @@ function AuctionHouseSearchBarMixin:UpdateClearFiltersButton()
 	local areFiltersDefault = tCompare(self.FilterButton:GetFilters(), AUCTION_HOUSE_DEFAULT_FILTERS);
 	g_auctionHouseFilters.minLevel, g_auctionHouseFilters.maxLevel = self.FilterButton:GetLevelRange();
 	self.FilterButton.ClearFiltersButton:SetShown(not areFiltersDefault or g_auctionHouseFilters.minLevel ~= 0 or g_auctionHouseFilters.maxLevel ~= 0);
+
+	local menu = self.FilterButton.menu;
+	if menu and menu.footer then
+		menu.footer:Refresh();
+	end
 end
 
 function AuctionHouseSearchBarMixin:SetSearchText(searchText)

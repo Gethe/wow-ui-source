@@ -90,6 +90,9 @@ local vasErrorData = {
 	[Enum.VasTransactionPurchaseResult.ProxyCharacterTransferredNoBoostInProgress] = {
 		msg = BLIZZARD_STORE_VAS_ERROR_LOCKED_FOR_VAS,
 	},
+	[Enum.VasTransactionPurchaseResult.ProxyRestrictedFactionBalance] = {
+		msg = BLIZZARD_STORE_VAS_ERROR_FACTION_BALANCE,
+	},
 	[Enum.VasTransactionPurchaseResult.DbRealmNotEligible] = {
 		msg = BLIZZARD_STORE_VAS_ERROR_REALM_NOT_ELIGIBLE,
 	},
@@ -100,7 +103,7 @@ local vasErrorData = {
 		msg = BLIZZARD_STORE_VAS_ERROR_MAX_CHARACTERS_ON_SERVER,
 	},
 	[Enum.VasTransactionPurchaseResult.DbNoMixedAlliance] = {
-		msg = CHAR_CREATE_PVP_TEAMS_VIOLATION,
+		msg = BLIZZARD_STORE_VAS_ERROR_PVP_TEAMS_VIOLATION,
 	},
 	[Enum.VasTransactionPurchaseResult.DbDuplicateCharacterName] = {
 		msg = BLIZZARD_STORE_VAS_ERROR_DUPLICATE_CHARACTER_NAME,

@@ -14,7 +14,9 @@ ClassColors.lua
 SharedColorConstants.lua [AllowLoadGameType mainline]
 LinkUtil.lua
 InterfaceUtil.lua
+[Game]\InterfaceUtilOverrides.lua [AllowLoadGameType camelot]
 UnitUtil.lua
+NameMaskingUtil.lua
 AccountUtil.lua
 GameRulesUtil.lua
 Mainline\GameRulesUtil.lua [AllowLoadGameType mainline]

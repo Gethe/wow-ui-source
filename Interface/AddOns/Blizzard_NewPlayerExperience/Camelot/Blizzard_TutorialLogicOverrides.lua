@@ -47,6 +47,34 @@ function Class_Death_ReleaseCorpse:OnBegin()
 end
 
 -- ------------------------------------------------------------------------------------------------------------
+-- Sequence: Approach Quest Giver - the walk prompt is dismissed early by Class_WalkDistanceWatcher
+-- ------------------------------------------------------------------------------------------------------------
+
+local WALK_DISMISS_DISTANCE_YARDS = 8;
+
+-- The watcher only runs while the walk prompt is up
+local oldApproachQuestGiverOnBegin = Class_Intro_ApproachQuestGiver.OnBegin;
+function Class_Intro_ApproachQuestGiver:OnBegin()
+	oldApproachQuestGiverOnBegin(self);
+	local x, y, _, instanceID = UnitPosition("player");
+	local watcher = TutorialManager:GetWatcher(Class_WalkDistanceWatcher.name);
+	if watcher then
+		watcher:Setup(WALK_DISMISS_DISTANCE_YARDS, GenerateClosure(self.OnWalkDistanceReached, self), x, y, instanceID);
+	end
+	TutorialManager:StartWatcher(Class_WalkDistanceWatcher.name);
+end
+
+function Class_Intro_ApproachQuestGiver:OnWalkDistanceReached()
+	self:HideWalkTutorial();
+end
+
+local oldApproachQuestGiverOnComplete = Class_Intro_ApproachQuestGiver.OnComplete;
+function Class_Intro_ApproachQuestGiver:OnComplete()
+	TutorialManager:StopWatcher(Class_WalkDistanceWatcher.name);
+	oldApproachQuestGiverOnComplete(self);
+end
+
+-- ------------------------------------------------------------------------------------------------------------
 -- Sequence: Release Corpse - Map Prompt - [Resurrect Prompt]
 -- ------------------------------------------------------------------------------------------------------------
 
@@ -302,6 +330,7 @@ function TutorialLogic:AddTutorials()
 	TutorialManager:AddWatcher(Class_GossipFrameWatcher:new(), autoStart);
 	TutorialManager:AddWatcher(Class_AcceptQuestWatcher:new(), autoStart);
 	TutorialManager:AddWatcher(Class_InventoryWatcher:new(), autoStart);
+	TutorialManager:AddWatcher(Class_WalkDistanceWatcher:new(), autoStart);
 
 	-- start NPE
 	TutorialManager:Queue(Class_Intro_KeyboardMouse.name);

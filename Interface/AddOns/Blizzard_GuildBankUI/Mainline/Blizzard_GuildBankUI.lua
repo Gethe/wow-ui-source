@@ -38,14 +38,15 @@ function GuildBankFrameMixin:OnLoad()
 		button:SetID(i);
 	end
 	self.mode = "bank";
-	PanelTemplates_SetNumTabs(self, 4);
 	self.maxTabWidth = 128;
 	self:UpdateTabs();
 	self:UpdateTabard();
 	self.TopTileStreaks:Hide();
 	self.Bg:Hide();
+	self.TabIndicators:SetUpTabs(self.BankTabs);
 
 	ScrollUtil.InitScrollingMessageFrameWithScrollBar(self.Log.MessageFrame, self.Log.ScrollBar);
+	self:RegisterForTransitions();
 end
 
 function GuildBankFrameMixin:OnEvent(event, ...)
@@ -73,6 +74,10 @@ function GuildBankFrameMixin:OnEvent(event, ...)
 		else
 			self.Info.SaveButton:Hide();
 		end
+		self.TabIndicators:SetUpTabs(self.BankTabs);
+		self.TabIndicators:SetCurrentIndex(tab);
+		self.TabIndicators:UpdateTabIndicators();
+		SmartNavigation:SelectFirstButton();
 	elseif ( event == "GUILDBANKLOG_UPDATE" ) then
 		if ( self.mode == "log" ) then
 			GuildBankFrame_UpdateLog();
@@ -115,11 +120,70 @@ function GuildBankFrameMixin:SelectAvailableTab()
 end
 
 function GuildBankFrameMixin:OnShow()
-	self.Tabs[1]:OnClick();
+	--always start on bank screen
+	self.mode = "bank";
+	QueryGuildBankTab(GetCurrentGuildBankTab());
+
 	self:UpdateTabard();
 	self:SelectAvailableTab();
 	PlaySound(SOUNDKIT.GUILD_VAULT_OPEN);
 	ItemButtonUtil.TriggerEvent(ItemButtonUtil.Event.ItemContextChanged);
+
+	local tabNames =
+	{
+		GUILD_BANK,
+		GUILD_BANK_LOG,
+		GUILD_BANK_MONEY_LOG,
+		GUILD_BANK_TAB_INFO,
+	};
+	local function IsSelected(id)
+		if id == 1 then
+			return self.mode == "bank";
+		elseif id == 2 then
+			return self.mode == "log";
+		elseif id == 3 then
+			return self.mode == "moneylog";
+		else
+			return self.mode == "tabinfo";
+		end
+	end
+	local function Select(id)
+		local messageFrame = self.Log.MessageFrame;
+		if ( id == 1 ) then
+			--Bank
+			self.mode = "bank";
+			QueryGuildBankTab(GetCurrentGuildBankTab());
+		elseif ( id == 2 ) then
+			--Log
+			messageFrame:Clear();
+			self.mode = "log";
+			QueryGuildBankLog(GetCurrentGuildBankTab());
+		elseif ( id == 3 ) then
+			--Money log
+			messageFrame:Clear();
+			self.mode = "moneylog";
+			QueryGuildBankLog(MAX_GUILDBANK_TABS + 1);
+		else
+			--Tab Info
+			self.mode = "tabinfo";
+			QueryGuildBankText(GetCurrentGuildBankTab());
+		end
+		--Call this to gray out tabs or activate them
+		self:UpdateTabs();
+		self:Update();
+		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB);
+	end
+
+	self.tabDropdown:SetupMenu(function(dropdown, rootDescription)
+		for k,v in ipairs(tabNames) do
+			rootDescription:CreateRadio(v, IsSelected, Select, k);
+		end
+	end);
+
+	self.packWasOpen = IsAnyBagOpen();
+	if not self.packWasOpen then
+		OpenBackpack();
+	end
 end
 
 function GuildBankFrameMixin:OnHide()
@@ -134,6 +198,10 @@ function GuildBankFrameMixin:OnHide()
 	if self.iconDataProvider ~= nil then
 		self.iconDataProvider:Release();
 		self.iconDataProvider = nil;
+	end
+
+	if not self.packWasOpen then
+		CloseBackpack();
 	end
 end
 
@@ -367,6 +435,14 @@ function GuildBankFrameMixin:UpdateTabs()
 			self:UpdateTabs();
 		end
 	end
+	local finalWidth = 25;
+	for i=1, #self.BankTabs do
+		if self.BankTabs[i]:IsShown() then
+			finalWidth = finalWidth + self.BankTabs[i]:GetWidth() + 7;
+		end
+	end
+	self.BankTabs[1]:ClearAllPoints();
+	self.BankTabs[1]:SetPoint("BOTTOMLEFT", self.TabTitleBG, "TOPRIGHT", -finalWidth, -6);
 
 	-- Set Title
 	if ( self.mode == "moneylog" ) then
@@ -422,14 +498,6 @@ function GuildBankFrameMixin:UpdateTabs()
 		end
 		self.LimitLabel:SetText(format(GUILDBANK_REMAINING_MONEY, withdrawalText, stackString));
 		self.TabLimitBG:SetWidth(self.LimitLabel:GetWidth()+20);
-		-- If the tab name is too long then reanchor the withdraw box so it's not longer centered
-		if ( self.LimitLabel:GetWidth() > 298 ) then
-			self.TabLimitBG:ClearAllPoints();
-			self.TabLimitBG:SetPoint("RIGHT", self.WithdrawButton, "LEFT", -14, -1);
-		else
-			self.TabLimitBG:ClearAllPoints();
-			self.TabLimitBG:SetPoint("TOP", "GuildBankFrame", "TOP", 6, -378);
-		end
 
 		self.LimitLabel:Show();
 		self.TabLimitBG:Show();
@@ -542,6 +610,65 @@ function GuildBankFrameMixin:IsTabViewable(tab)
 	return view;
 end
 
+function GuildBankFrameMixin:FocusGamepad()
+	self.TabIndicators:Show();
+	self.gamepadFooter:ShowAndActivateBindings();
+
+	if self.currentTabIndex then
+		self.TabIndicators:SetCurrentIndex(self.currentTabIndex);
+		self.TabIndicators:UpdateTabIndicators();
+		self.currentTabIndex = nil;
+	end
+end
+
+function GuildBankFrameMixin:UnfocusGamepad()
+	self.currentTabIndex = self.TabIndicators.currentIndex;
+	self.TabIndicators:Hide();
+	self.gamepadFooter:HideAndDeactivateBindings();
+end
+
+function GuildBankFrameMixin:SetUpGamepad()
+	local dropdownPrompt = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:TrySelectButton(self.tabDropdown); end, nil);
+	dropdownPrompt:SetCustomPromptFrame(self.dropdownIcon);
+
+	local searchPrompt = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function() SmartNavigation:TrySelectButton(GuildItemSearchBox); end, nil);
+	searchPrompt:SetCustomPromptFrame(self.searchIcon);
+
+	self.gamepadFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "GuildBankFooter");
+	self.gamepadFooter:AddPromptedBinding(dropdownPrompt);
+	self.gamepadFooter:AddPromptedBinding(searchPrompt);
+	self.gamepadFooter:AddPromptedBindings(ItemButtonGamepadUtil.CreatePromptedBindings());
+	self.gamepadFooter:AddStandardSelectPrompt();
+	self.gamepadFooter:AddStandardBackPrompt();
+	self.gamepadFooter:Finalize();
+end
+
+function GuildBankFrameMixin:InitializeGamepad()
+	-- hide close button
+	self.CloseButton:Hide();
+	self.TopRightCorner:SetAtlas("UI-Frame-TopLeftCornerNoPortrait");
+	self.TopRightCorner:SetTexCoord(1, 0, 0, 1);
+	self.TitleBg:ClearAllPoints();
+	self.TitleBg:SetPoint("TOPLEFT", self, 2, -1);
+	self.TitleBg:SetPoint("TOPRIGHT", self, -2, -1);
+	-- finished hiding close button (consequence of close button framing being built into UI frame)
+end
+
+function GuildBankFrameMixin:UninitializeGamepad()
+	self.CloseButton:Show();
+	self.TopRightCorner:SetAtlas("UI-Frame-TopCornerRight");
+	self.TopRightCorner:SetTexCoord(0, 1, 0, 1);
+	self.TitleBg:ClearAllPoints();
+	self.TitleBg:SetPoint("TOPLEFT", self, 2, -1);
+	self.TitleBg:SetPoint("TOPRIGHT", self, -25, -1);
+end
+
+function GuildBankFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetUpGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
+end
 
 GuildBankTabButtonMixin = {};
 
@@ -619,7 +746,12 @@ end
 
 GuildBankTabMixin = {};
 
+function GuildBankTabMixin:Click()
+	self:OnClick("Left Button");
+end
+
 function GuildBankTabMixin:OnClick(button, down)
+	local oldTab = GetCurrentGuildBankTab();
 	local guildBankFrame = self:GetParent();
 	local currentTab = self:GetID();
 	if ( guildBankFrame.Info:IsShown() ) then
@@ -645,6 +777,13 @@ function GuildBankTabMixin:OnClick(button, down)
 		QueryGuildBankText(currentTab);
 	else
 		QueryGuildBankTab(currentTab);
+	end
+	if currentTab ~= oldTab then
+		RunNextFrame(function()
+			if guildBankFrame:IsShown() then
+				SmartNavigation:SelectFirstButton();
+			end
+		end);
 	end
 end
 
@@ -676,6 +815,33 @@ end
 
 
 GuildBankItemButtonMixin = {};
+
+function GuildBankItemButtonMixin:GamepadGetItemLocation()
+	return nil;
+end
+
+function GuildBankItemButtonMixin:GamepadGetItemLink()
+	return GetGuildBankItemLink(GetCurrentGuildBankTab(), self:GetID());
+end
+
+function GuildBankItemButtonMixin:GamepadCanSplit()
+	local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+	return GetCursorInfo() ~= "item" and not locked and count and count > 1;
+end
+
+function GuildBankItemButtonMixin:GamepadSplit()
+	if ( not CursorHasItem() and GetCursorInfo() ~= "item") then
+		local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+		if ( not locked and count and count > 1) then
+			StackSplitFrame:OpenStackSplitFrame(count, self, "BOTTOMLEFT", "TOPLEFT");
+		end
+	end
+end
+
+function GuildBankItemButtonMixin:GamepadCanWithdraw()
+	local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+	return GetCursorInfo() ~= "item" and not locked and count and count > 0;
+end
 
 function GuildBankItemButtonMixin:OnLoad()
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp");

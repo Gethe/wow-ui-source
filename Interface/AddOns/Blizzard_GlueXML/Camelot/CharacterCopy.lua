@@ -117,8 +117,7 @@ function CopyCharacterCopy_OnClick(self)
 			end
 		elseif ( IsGMClient() ) then
 			local fullName = GetFullNameWithoutRealm(CopyCharacterFrame.CharacterName:GetText(), CopyCharacterFrame.Surname:GetText());
-			-- TODO(CAM-49947): replace with new COPY_CHARACTER_MANUAL
-			StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM, fullName, ""));
+			StaticPopup_Show("COPY_CHARACTER", format(COPY_CHARACTER_CONFIRM_SHORT, fullName, ""));
 		end
 	end
 end

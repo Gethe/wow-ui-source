@@ -334,6 +334,16 @@ function ModelSceneMixin:OnUpdate(elapsed)
 			self.activeCamera:AdjustYaw(1, 1, increment);
 		end
 
+		if self.gamepadRotSpeed and (self.gamepadRotSpeed ~= 0) then
+			local delta = math.pi * self.gamepadRotSpeed * elapsed;
+			self.activeCamera:AdjustYaw(delta, delta, 1);
+		end
+
+		if self.gamepadZoomSpeed and (self.gamepadZoomSpeed ~= 0) then
+			local PER_TICK_ZOOM = 10;
+			self.activeCamera:OnMouseWheel(PER_TICK_ZOOM * self.gamepadZoomSpeed * elapsed);
+		end
+
 		self.activeCamera:OnUpdate(elapsed);
 	end
 end
@@ -392,6 +402,17 @@ function ModelSceneMixin:AdjustCameraYaw(direction, increment)
 	if self.activeCamera then
 		self.yawDirection = direction;
 		self.increment = increment;
+	end
+end
+
+function ModelSceneMixin:AdjustCameraGamepad(rotationSpeed, zoomSpeed)
+	if self.activeCamera then
+		local canZoom = self.activeCamera:GetZoomAvailable();
+		if canZoom then
+			self.gamepadZoomSpeed = zoomSpeed;
+		end
+
+		self.gamepadRotSpeed = rotationSpeed;
 	end
 end
 

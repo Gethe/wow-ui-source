@@ -154,3 +154,7 @@ end
 function SpellBookFrameMixin:OnPagingButtonLeave()
 	-- no-op in Camelot
 end
+
+function SpellBookItemMixin:CanPickupSpellBookItem()
+	return self:HasValidData() and not self.spellBookItemInfo.isPassive;
+end

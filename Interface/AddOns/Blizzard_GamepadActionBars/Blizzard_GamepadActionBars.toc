@@ -1,6 +1,8 @@
 ## Title: Blizzard_GamepadActionBars
 ## Author: Blizzard Entertainment
-## Dependencies: Blizzard_GamepadSharedUtility, Blizzard_Gamepad
+## Dep: Blizzard_Gamepad
+## Dep: Blizzard_GamepadInputStack
+## Dep: Blizzard_GamepadSharedUtility
 ## DefaultState: enabled
 ## AllowLoadGameType: camelot
 

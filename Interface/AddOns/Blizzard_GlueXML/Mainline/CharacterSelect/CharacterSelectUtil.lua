@@ -78,6 +78,8 @@ function CharacterSelectUtil.ChangeSuperDistrict(superDistrictID)
 	PlaySound(SOUNDKIT.GS_CHARACTER_SELECTION_DEL_CHARACTER);
 
 	if (superDistrictID ~= nil) then
+		-- Only used by the hardcore warning: picking a district allows the warning to show again.
+		CharacterSelectUtil.hasSeenHardcoreWarning = false;
 		SelectSuperDistrict(superDistrictID);
 		ConnectToSuperDistrictRealm();
 

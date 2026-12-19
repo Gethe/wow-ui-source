@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack");
+
 local AUTO_ATTACK_SPELL_ID = 6603;
 local AUTO_RANGED_ATTACK_SPELL_ID = 75;
 
@@ -11,7 +13,7 @@ local function AreActionBarsUsable(self)
 	if self.editModeActive then
 		return true;
 	end
-	return GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive();
+	return GamepadInputStack.IsOnlyCoreBindingSetActive();
 end
 
 local function InTargetingModifierVisualDelay()
@@ -366,7 +368,7 @@ function GamepadMainActionBarFrameMixin:UpdateInteractIcons()
 	end
 
 	local overheadTarget = nil;
-	if GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() then
+	if GamepadInputStack.IsOnlyCoreBindingSetActive() then
 		overheadTarget = action.overheadTarget;
 	end
 
@@ -620,6 +622,7 @@ local function SetupNonBindableInspect(gamepadActionBarFrame)
 
 	EventRegistry:RegisterFrameEventAndCallback("PLAYER_TARGET_CHANGED", UpdateInspectIcon);
 	EventRegistry:RegisterFrameEventAndCallback("RAID_TARGET_UPDATE", UpdateInspectIcon);
+	EventRegistry:RegisterFrameEventAndCallback("UNIT_DIED", UpdateInspectIcon);
 	GamepadMode.RegisterTargetModifierStateChanged(UpdateInspectIcon);
 	GamepadMode.RegisterTargetModifierStateCancelled(UpdateInspectIcon);
 
@@ -669,8 +672,7 @@ end
 function GamepadMainActionBarFrameMixin:PostVariableSetUp()
 	self:SetupNonbindableActions();
 
-	local abilityBindsActive = GenerateClosure(self.UpdateActionBarFocusedState, self);
-	GamepadSharedUtility.InputBindingManager:BindToCoreBindingActive(abilityBindsActive);
+	GamepadInputStack.RegisterCoreBindingsActiveCallback(self.UpdateActionBarFocusedState, self);
 	GamepadMode.RegisterInputModifierStateChangeCallback(self.OnInputModifierStateChange, self);
 	GamepadMode.RegisterTargetModifierVisualStateChanged(self.OnInputModifierStateChange, self);
 end

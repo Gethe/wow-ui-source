@@ -14,6 +14,13 @@ function AuctionCategoryMixin:AddBulkInventoryTypeCategories(classID, subClassID
 	end
 end
 
+do -- Favorites
+	if InputUtil.IsGamepadUIEnabled() then
+		local favoritesCategory = AuctionFrame_CreateCategory(FAVORITES);
+		favoritesCategory:SetFlag("FAVORITES_FLAG");
+	end
+end
+
 do -- Weapons
 	local weaponsCategory = AuctionFrame_CreateCategory(AUCTION_CATEGORY_WEAPONS);
 	weaponsCategory:SetDetailColumnString(AUCTION_HOUSE_BROWSE_HEADER_REQUIRED_LEVEL);

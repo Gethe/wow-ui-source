@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack.Init");
+
 --[[
 	Interface for handling the propagation and querying of the state of
 	gamepad-considered modifier keys.
@@ -100,7 +102,8 @@ function GamepadMode.SetHUDBindingModifier(down)
 		return;
 	end
 
-	if down and not GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() then
+	local allowUsage = overrideAllowLeftRightModifiers or GamepadInputStack.IsOnlyCoreBindingSetActive();
+	if down and not allowUsage then
 		return;
 	end
 
@@ -142,7 +145,8 @@ function GamepadMode.SetTargetModifier(flag, down)
 		return;
 	end
 
-	if down and not GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() then
+	local allowUsage = overrideAllowLeftRightModifiers or GamepadInputStack.IsOnlyCoreBindingSetActive();
+	if down and not allowUsage then
 		return;
 	end
 
@@ -208,16 +212,6 @@ function GamepadMode.OpenRadial()
 		return;
 	end
 
-	if (IsInCinematicScene() and CanCancelScene()) then
-		CancelScene();
-		return;
-	end
-
-	if (InCinematic()) then
-		StopCinematic();
-		return;
-	end
-
 	GamepadRadial:SetShown(not GamepadRadial:IsShown());
 end
 
@@ -261,18 +255,17 @@ end
 
 function GamepadMode.IsLeftModifierDown()
 	local leftModDown = GamepadMode.IsBindingDown("GAMEPADLEFTMOD");
-	return leftModDown and (GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() or GamepadMode.GetOverrideAllowLeftRightModifiers());
+	return leftModDown and (overrideAllowLeftRightModifiers or GamepadInputStack.IsOnlyCoreBindingSetActive());
 end
 
 function GamepadMode.IsRightModifierDown()
 	local rightModDown = GamepadMode.IsBindingDown("GAMEPADRIGHTMOD");
-	return rightModDown and (GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() or GamepadMode.GetOverrideAllowLeftRightModifiers());
+	return rightModDown and (overrideAllowLeftRightModifiers or GamepadInputStack.IsOnlyCoreBindingSetActive());
 end
 
 -- Override Left/Right Modifiers ----------------
 function GamepadMode.SetOverrideAllowLeftRightModifiers(allowUsage)
 	overrideAllowLeftRightModifiers = allowUsage;
-	GamepadSharedUtility.InputBindingManager:AssumeCoreBindingsAreUsable(allowUsage);
 end
 
 function GamepadMode.GetOverrideAllowLeftRightModifiers()

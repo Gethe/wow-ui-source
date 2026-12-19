@@ -89,6 +89,7 @@ local AUCTION_HOUSE_BUY_DIALOG_EVENTS = {
 	"COMMODITY_PRICE_UNAVAILABLE",
 	"COMMODITY_PURCHASE_SUCCEEDED",
 	"COMMODITY_PURCHASE_FAILED",
+	"COMMODITY_PRICE_UNAVAILABLE_SELF_FOUND",
 };
 
 local BuyState = EnumUtil.MakeEnum(
@@ -97,12 +98,21 @@ local BuyState = EnumUtil.MakeEnum(
 	"PriceUpdated",
 	"PriceUnavailable",
 	"Purchasing",
-	"Waiting"
+	"Waiting",
+	"PriceUnavailableSelfFound"
 );
+
+function AuctionHouseBuyDialogMixin:OnLoad()
+	self:RegisterForTransitions();
+end
 
 function AuctionHouseBuyDialogMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, AUCTION_HOUSE_BUY_DIALOG_EVENTS);
 	self:GetAuctionHouseFrame():SetDialogOverlayShown(true);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
 end
 
 function AuctionHouseBuyDialogMixin:OnHide()
@@ -115,6 +125,10 @@ function AuctionHouseBuyDialogMixin:OnHide()
 
 	if self.purchaseTimer then
 		self.purchaseTimer:Cancel();
+	end
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameHidden(self);
 	end
 end
 
@@ -155,6 +169,8 @@ function AuctionHouseBuyDialogMixin:OnEvent(event, ...)
 		end
 	elseif event == "COMMODITY_PRICE_UNAVAILABLE" then
 		self:SetState(BuyState.PriceUnavailable);
+	elseif event == "COMMODITY_PRICE_UNAVAILABLE_SELF_FOUND" then
+		self:SetState(BuyState.PriceUnavailableSelfFound);
 	elseif event == "COMMODITY_PURCHASE_SUCCEEDED" then
 		PlaySound(SOUNDKIT.LOOT_WINDOW_COIN_SOUND);
 		self:Hide();
@@ -194,6 +210,16 @@ function AuctionHouseBuyDialogMixin:SetState(buyState)
 		okayShown = true;
 		dialogHeight = 85;
 		notificationText = AUCTION_HOUSE_DIALOG_PRICE_UNAVAILABLE;
+		notificationFontObject = GameFontNormal;
+
+		local topOffset = 20;
+		local bottomOffset = self.OkayButton:GetTop() - self:GetBottom();
+		local yOffset = (dialogHeight - (bottomOffset + topOffset)) / 2;
+		notificationAnchor = { "CENTER", self.OkayButton, "TOP", 0, yOffset };
+	elseif buyState == BuyState.PriceUnavailableSelfFound then
+		okayShown = true;
+		dialogHeight = 85;
+		notificationText = ERR_PLAYER_IS_SELF_FOUND_CANNOT_USE_AUCTION_HOUSE;
 		notificationFontObject = GameFontNormal;
 
 		local topOffset = 20;
@@ -271,4 +297,44 @@ end
 
 function AuctionHouseBuyDialogMixin:Cancel()
 	self:Hide();
+end
+
+function AuctionHouseBuyDialogMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetUpGamepad, self));
+end
+
+function AuctionHouseBuyDialogMixin:SetUpGamepad()
+	self.useCustomNavigation = true;
+
+	local function Accept()
+		if self.BuyNowButton:IsShown() and self.BuyNowButton:IsEnabled() then
+			self.BuyNowButton:Click();
+		elseif self.OkayButton:IsShown() and self.OkayButton:IsEnabled() then
+			self.OkayButton:Click();
+		end
+	end
+
+	self.binding = GamepadMode.CreateBindingGroup("AuctionHouseBuyDialogBindings");
+	self.binding:BlockEverything();
+	self.binding:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, Accept);
+	self.binding:AddFunctionBinding(GAMEPAD_FACE_RIGHT, function() self.CancelButton:Click() end);
+
+	self.buyNowIcon = GamepadMode.AddGamepadIconToButton(self.BuyNowButton, GAMEPAD_FACE_BOTTOM);
+	self.okayIcon = GamepadMode.AddGamepadIconToButton(self.OkayButton, GAMEPAD_FACE_BOTTOM);
+	self.cancelIcon = GamepadMode.AddGamepadIconToButton(self.CancelButton, GAMEPAD_FACE_RIGHT);
+end
+
+function AuctionHouseBuyDialogMixin:FocusGamepad()
+	GamepadMode.ActivateBindingGroup(self.binding);
+	GamepadMode.SetGamepadIconShown(self.buyNowIcon, true);
+	GamepadMode.SetGamepadIconShown(self.okayIcon, true);
+	GamepadMode.SetGamepadIconShown(self.cancelIcon, true);
+end
+
+function AuctionHouseBuyDialogMixin:UnfocusGamepad()
+	GamepadMode.DeactivateBindingGroup(self.binding);
+	GamepadMode.SetGamepadIconShown(self.buyNowIcon, false);
+	GamepadMode.SetGamepadIconShown(self.okayIcon, false);
+	GamepadMode.SetGamepadIconShown(self.cancelIcon, false);
 end

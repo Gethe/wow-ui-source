@@ -403,6 +403,22 @@ local ChatInfo =
 			},
 		},
 		{
+			Name = "IsSendableAddonMessageType",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Determines if a given chat type is a valid chat type to send addon messages." },
+
+			Arguments =
+			{
+				{ Name = "chatType", Type = "ChatType", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "canSendOnChatType", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsTimerunningPlayer",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
@@ -522,7 +538,7 @@ local ChatInfo =
 			{
 				{ Name = "prefix", Type = "cstring", Nilable = false },
 				{ Name = "message", Type = "cstring", Nilable = false },
-				{ Name = "chatType", Type = "cstring", Nilable = true, Documentation = { "ChatType, defaults to SLASH_CMD_PARTY." } },
+				{ Name = "chatType", Type = "ChatType", Nilable = false, Default = "PARTY" },
 				{ Name = "target", Type = "cstring", Nilable = true, Documentation = { "Only applies for targeted channels" } },
 			},
 
@@ -541,7 +557,7 @@ local ChatInfo =
 			{
 				{ Name = "prefix", Type = "cstring", Nilable = false },
 				{ Name = "message", Type = "cstring", Nilable = false },
-				{ Name = "chatType", Type = "cstring", Nilable = true, Documentation = { "ChatType, defaults to SLASH_CMD_PARTY." } },
+				{ Name = "chatType", Type = "ChatType", Nilable = false, Default = "PARTY" },
 				{ Name = "target", Type = "cstring", Nilable = true, Documentation = { "Only applies for targeted channels" } },
 			},
 
@@ -570,7 +586,7 @@ local ChatInfo =
 			Arguments =
 			{
 				{ Name = "message", Type = "cstring", Nilable = false },
-				{ Name = "chatType", Type = "SendChatMessageType", Nilable = true, Documentation = { "Chat type string ('SAY', 'EMOTE', etc.). Defaults to 'SAY' if not specified." } },
+				{ Name = "chatType", Type = "ChatType", Nilable = true, Default = "SAY", Documentation = { "Chat type string ('SAY', 'EMOTE', etc.)." } },
 				{ Name = "languageID", Type = "number", Nilable = true, Documentation = { "Language to send the message in." } },
 				{ Name = "target", Type = "cstring", Nilable = true, Documentation = { "Name of the player to send a message to. Only applies to chat types that support targeted messages." } },
 			},
@@ -813,6 +829,7 @@ local ChatInfo =
 				{ Name = "localID", Type = "number", Nilable = false },
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "instanceID", Type = "number", Nilable = false },
+				{ Name = "senderGUID", Type = "WOWGUID", Nilable = false },
 			},
 		},
 		{
@@ -831,6 +848,7 @@ local ChatInfo =
 				{ Name = "localID", Type = "number", Nilable = false },
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "instanceID", Type = "number", Nilable = false },
+				{ Name = "senderGUID", Type = "WOWGUID", Nilable = false },
 			},
 		},
 		{
@@ -2867,7 +2885,7 @@ local ChatInfo =
 			Fields =
 			{
 				{ Name = "message", Type = "cstring", Nilable = false },
-				{ Name = "chatType", Type = "SendChatMessageType", Nilable = true, Documentation = { "Chat type string ('SAY', 'EMOTE', etc.). Defaults to 'SAY' if not specified." } },
+				{ Name = "chatType", Type = "ChatType", Nilable = true, Default = "SAY", Documentation = { "Chat type string ('SAY', 'EMOTE', etc.)." } },
 				{ Name = "languageID", Type = "number", Nilable = true, Documentation = { "Language to send the message in." } },
 				{ Name = "target", Type = "cstring", Nilable = true, Documentation = { "Name of the player to send a message to. Only applies to chat types that support targeted messages." } },
 			},

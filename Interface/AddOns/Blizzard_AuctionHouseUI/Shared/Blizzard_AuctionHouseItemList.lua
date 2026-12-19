@@ -34,7 +34,6 @@ function AuctionHouseItemListLineMixin:GetRowData()
 	return self.rowData;
 end
 
-
 AuctionHouseFavoritableLineMixin = {};
 
 function AuctionHouseFavoritableLineMixin:OnClick(buttonName, ...)

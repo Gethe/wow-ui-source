@@ -163,6 +163,7 @@ end
 
 function GameEvent.HandleShardTransferEvent(_dispatcher, _event)
 	StaticPopup_Hide("SHARD_TRANSFER_IMMINENT_EVENT");
+	StaticPopup_Hide("SHARD_TRANSFER_IMMEDIATE");
 end
 
 function GameEvent.HandlePlayerControlLost(_dispatcher, _event)
@@ -319,5 +320,10 @@ function GameEvent.HandlePlayerEnteringWorld(_dispatcher, _event, isInitialLogin
 	if Kiosk.IsEnabled() then
 		Kiosk_HandlePlayerEnteringWorld(isInitialLogin, isUIReload);
 	end
+end
+
+function GameEvent.HandlePlayerLeavingWorld(_dispatcher, _event, ...)
+	StaticPopup_Hide("SHARD_TRANSFER_IMMINENT_EVENT");
+	StaticPopup_Hide("SHARD_TRANSFER_IMMEDIATE");
 end
 

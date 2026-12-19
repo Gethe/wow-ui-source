@@ -48,8 +48,11 @@
 		</Scripts>
 	</Button>
 
-	<Frame name="AuctionHouseBuyDialogTemplate" mixin="AuctionHouseBuyDialogMixin" frameLevel="1000" virtual="true">
+	<Frame name="AuctionHouseBuyDialogTemplate" mixin="AuctionHouseBuyDialogMixin" inherits="FocusFramesInterfaceTemplate" frameLevel="1000" virtual="true">
 		<Size x="420" y="0"/>
+		<KeyValues>
+			<KeyValue key="layoutType" value="DialogFrameTemplate" type="string"/>
+		</KeyValues>
 		<Frames>
 			<Frame parentKey="Border" inherits="DialogBorderDarkTemplate" useParentLevel="true"/>
 
@@ -124,6 +127,7 @@
 			</Layer>
 		</Layers>
 		<Scripts>
+			<OnLoad method="OnLoad"/>
 			<OnShow method="OnShow"/>
 			<OnHide method="OnHide"/>
 			<OnUpdate method="OnUpdate"/>

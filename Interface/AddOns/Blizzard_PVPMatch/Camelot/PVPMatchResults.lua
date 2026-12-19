@@ -43,6 +43,7 @@ function PVPMatchResultsMixin:OnLoad()
 	self.tableBuilder = CreateTableBuilder();
 	self.tableBuilder:SetHeaderContainer(self.scrollCategories);
 	PVPMatchUtil.InitScrollBox(self.scrollBox, self.scrollBar, self.tableBuilder);
+	self:RegisterForTransitions();
 end
 
 function PVPMatchResultsMixin:Init()
@@ -181,4 +182,60 @@ function PVPMatchResultsMixin:OnTabGroupClicked(tab)
 
 	PVPMatchUtil.UpdateDataProvider(self.scrollBox);
 	self.scrollBox:ScrollToBegin();
+end
+
+function PVPMatchResultsMixin:FocusGamepad()
+	self.frameFooter:ShowAndActivateBindings();
+	self.content.tabContainer.tabGroup.TabIndicators:Show();
+
+	SmartNavigation:SetScrollFrameForFrame(self, self.scrollBox);
+	GamepadScrollBarHint:SetOwner(self.scrollBar.Track.Thumb, "CENTER");
+	GamepadScrollBarHint:Show();
+end
+
+function PVPMatchResultsMixin:UnfocusGamepad()
+	self.frameFooter:HideAndDeactivateBindings();
+	self.content.tabContainer.tabGroup.TabIndicators:Hide();
+end
+
+function PVPMatchResultsMixin:SetupGamepad()
+	self.content.tabContainer.tabGroup.TabIndicators:SetUpTabs(self.content.tabContainer.tabGroup.Tabs);
+
+	local leaveMatchAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, function()
+		self.buttonContainer.leaveButton:Click();
+	end, PVP_MATCH_LEAVE_BUTTON);
+
+	self.frameFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "PVPMatchResultsFooter");
+	self.frameFooter:AddPromptedBinding(leaveMatchAction);
+	self.frameFooter:AddStandardBackPrompt();
+	self.frameFooter:Finalize();
+end
+
+function PVPMatchResultsMixin:InitializeGamepad()
+	self.CloseButton:Hide();
+	self.buttonContainer:Hide();
+	self.content:ClearAllPoints();
+	self.content:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -23);
+	self.content:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 5);
+	self.content.BackgroundArt:ClearAllPoints();
+	self.content.BackgroundArt:SetPoint("TOPLEFT");
+	self.content.BackgroundArt:SetPoint("BOTTOMRIGHT");
+end
+
+function PVPMatchResultsMixin:UninitializeGamepad()
+	self.CloseButton:Show();
+	self.buttonContainer:Show();
+	self.content:ClearAllPoints();
+	self.content:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -23);
+	self.content:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 55);
+	self.content.BackgroundArt:ClearAllPoints();
+	self.content.BackgroundArt:SetPoint("TOPLEFT");
+	self.content.BackgroundArt:SetPoint("BOTTOMRIGHT", self.content, "BOTTOMRIGHT", 0, -50);
+end
+
+function PVPMatchResultsMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
 end

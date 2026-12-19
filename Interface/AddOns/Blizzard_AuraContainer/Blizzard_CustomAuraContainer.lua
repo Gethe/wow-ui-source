@@ -130,7 +130,8 @@ local function ValidateCandidateFilters(candidateFilters)
 		"nameplateShowPersonal",
 		"canApplyAura",
 		"isBossAura",
-		"isBossOrRoleAura"
+		"isBossOrRoleAura",
+		"hideOnPartyFrames",
 	};
 
 	for _index, fieldName in ipairs(BooleanOnlyCandidateFilterFields) do

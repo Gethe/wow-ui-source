@@ -590,6 +590,9 @@ StaticPopupDialogs["GUILDBANK_WITHDRAW"] = {
 		WithdrawGuildBankMoney(MoneyInputFrame_GetCopper(dialog.MoneyInputFrame));
 		dialog:Hide();
 	end,
+	GetMaxTransfer = function()
+		return min(GetGuildBankMoney(), GetGuildBankWithdrawMoney());
+	end,
 	hasMoneyInputFrame = 1,
 	timeout = 0,
 	hideOnEscape = 1
@@ -608,6 +611,9 @@ StaticPopupDialogs["GUILDBANK_DEPOSIT"] = {
 		local dialog = editBox:GetParent():GetParent();
 		DepositGuildBankMoney(MoneyInputFrame_GetCopper(dialog.MoneyInputFrame));
 		dialog:Hide();
+	end,
+	GetMaxTransfer = function()
+		return GetMoney();
 	end,
 	hasMoneyInputFrame = 1,
 	timeout = 0,
@@ -2900,6 +2906,9 @@ StaticPopupDialogs["PICKUP_MONEY"] = {
 		MoneyInputFrame_PickupPlayerMoney(dialog.MoneyInputFrame);
 		dialog:Hide();
 	end,
+	GetMaxTransfer = function()
+		return GetMoney();
+	end,
 	hasMoneyInputFrame = 1,
 	timeout = 0,
 	hideOnEscape = 1
@@ -3500,6 +3509,10 @@ StaticPopupDialogs["SHARD_TRANSFER_IMMEDIATE"] = {
 	skipGamepadAutoFocus = 1,
 };
 
+function GetDuelerInfoOverride()
+	return C_DuelInfo.GetDuelerInfo();
+end
+
 -- Hardcore popups
 if (C_GameRules.IsHardcoreActive()) then
 	StaticPopupDialogs["HARDCORE_DEATH"] = {
@@ -3600,7 +3613,7 @@ if (C_GameRules.IsHardcoreActive()) then
 				return;
 			end
 
-			local guid, level = GetDuelerInfo();
+			local guid, level = GetDuelerInfoOverride();
 			local className, classFilename, _, _, gender, characterName, _ = GetPlayerInfoByGUID(guid);
 			dialog.target = characterName;
 			GameTooltip:SetOwner(dialog.linkRegion, "ANCHOR_CURSOR_RIGHT");
@@ -3650,7 +3663,8 @@ if (C_GameRules.IsHardcoreActive()) then
 		text = DUEL_TO_THE_DEATH_REQUEST_CONFIRM,
 		button1 = ACCEPT,
 		button2 = DECLINE,
-		hasEditBox = 1,
+		requiresConfirmation = 1,
+		confirmationString = HARDCORE_DUEL_CONFIRMATION,
 		maxLetters = math.max(12, string.len(HARDCORE_DUEL_CONFIRMATION)),
 		wide = true,
 		OnAccept = function(dialog, data)
@@ -3658,14 +3672,6 @@ if (C_GameRules.IsHardcoreActive()) then
 		end,
 		OnCancel = function(dialog, data)
 			CancelDuel();
-		end,
-		EditBoxOnTextChanged = function(editBox, data)
-			local dialog = editBox:GetParent();
-			if (strupper(editBox:GetText()) == HARDCORE_DUEL_CONFIRMATION) then
-				dialog:GetButton1():Enable();
-			else
-				dialog:GetButton1():Disable();
-			end
 		end,
 		EditBoxOnEscapePressed = function(editBox, data)
 			CancelDuel();
@@ -3681,7 +3687,8 @@ if (C_GameRules.IsHardcoreActive()) then
 		text = DUEL_TO_THE_DEATH_CHALLENGE_CONFIRM,
 		button1 = ACCEPT,
 		button2 = DECLINE,
-		hasEditBox = 1,
+		requiresConfirmation = 1,
+		confirmationString = HARDCORE_DUEL_CONFIRMATION,
 		maxLetters = math.max(12, string.len(HARDCORE_DUEL_CONFIRMATION)),
 		wide = true,
 		OnAccept = function(dialog, data)
@@ -3689,17 +3696,6 @@ if (C_GameRules.IsHardcoreActive()) then
 		end,
 		OnCancel = function(dialog, data)
 			-- Duel hasn't started yet
-		end,
-		EditBoxOnTextChanged = function(editBox, data)
-			local dialog = editBox:GetParent();
-			if (strupper(editBox:GetText()) == HARDCORE_DUEL_CONFIRMATION) then
-				dialog:GetButton1():Enable();
-			else
-				dialog:GetButton1():Disable();
-			end
-		end,
-		EditBoxOnEscapePressed = function(editBox, data)
-			editBox:GetParent():Hide();
 		end,
 		OnShow = function(dialog, data)
 			dialog:GetButton1():Disable();

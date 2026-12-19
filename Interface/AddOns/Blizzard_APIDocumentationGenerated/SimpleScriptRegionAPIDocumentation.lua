@@ -755,6 +755,17 @@ local SimpleScriptRegionAPI =
 			{
 			},
 		},
+		{
+			Name = "Signal",
+			Type = "Function",
+			SecretArguments = "NotAllowed",
+			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.ScriptedInput } },
+
+			Arguments =
+			{
+				{ Name = "argument", Type = "cstring", Nilable = true },
+			},
+		},
 	},
 
 	Events =

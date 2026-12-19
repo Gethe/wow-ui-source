@@ -1,11 +1,13 @@
 ## Title: Blizzard_SocialUI
 ## Dependencies: Blizzard_SocialUIShared
 ## OptionalDeps: Blizzard_GlueStubs, Blizzard_FriendsFrame, Blizzard_RecentAllies, Blizzard_QuickJoin, Blizzard_RecruitAFriend, Blizzard_RaidFrame
-## AllowLoad: both
+## AllowLoad: both [AllowLoadGameType mainline] [ExcludeLoadGameType camelot]
+## AllowLoad: game [AllowLoadGameType camelot]
 ## AllowLoadGameType: mainline
 
 Mainline\SocialUITemplates.lua
 Mainline\SocialUITemplates.xml
+[Game]\SocialUITemplatesOverrides.lua [AllowLoadGameType camelot]
 
 Mainline\SocialUI.lua
 Mainline\SocialUI.xml

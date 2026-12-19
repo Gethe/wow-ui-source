@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack");
+
 local ROW_HEIGHT = 24;
 local HORIZONTAL_INDENT = 20;
 local VERTICAL_INDENT = 20;
@@ -267,7 +269,7 @@ function GamepadPersistentInputLegendMixin:RefreshVisibility()
 	local isBindingActive = GamepadActionBarEditFrame and GamepadActionBarEditFrame:IsVisible();
 	local isAOETargeting = AOEPrompt and AOEPrompt:IsShown();
 	local isHudModeActive = GamepadHudMode:IsShown();
-	local validInputMode = GamepadSharedUtility.BindingStack.InputBindingManager:IsOnlyCoreBindingSetActive()
+	local validInputMode = GamepadInputStack.IsOnlyCoreBindingSetActive()
 		or isHudModifierActive or isTargetingModActive or isAOETargeting or isHudModeActive;
 
 	if not GetCVarBool("GamepadShowPersistentInputLegend") or GamepadRadial:IsShown() or GameMenuFrame:IsShown() or isBindingActive then
@@ -300,7 +302,7 @@ function GamepadPersistentInputLegendMixin:PostVariableSetUp()
 	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.RefreshVisibility, self));
 	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.RefreshVisibility, self));
 
-	GamepadSharedUtility.BindingStack.InputBindingManager:BindToCoreBindingActive(GenerateClosure(self.RefreshVisibility, self));
+	GamepadInputStack.RegisterCoreBindingsActiveCallback(self.RefreshVisibility, self);
 	GamepadMode.RegisterInputModifierStateChangeCallback(GenerateClosure(self.RefreshVisibility, self), self);
 	GamepadMode.RegisterTargetModifierStateChanged(GenerateClosure(self.RefreshVisibility, self), self);
 	if GroupTargeting then
@@ -489,7 +491,7 @@ function GamepadPersistentInputLegendMixin:PostVariableSetUp()
 		else
 			local handler = GenerateClosure(RefreshTargetMarker, entry, indexGetter);
 			entry:SetCustomRefreshOnShow(handler);
-			entry:SetCustomRefreshWithEvents({"PLAYER_TARGET_CHANGED", "RAID_TARGET_UPDATE"}, handler);
+			entry:SetCustomRefreshWithEvents({"PLAYER_TARGET_CHANGED", "RAID_TARGET_UPDATE", "UNIT_DIED"}, handler);
 		end
 	end
 

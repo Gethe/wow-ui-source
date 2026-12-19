@@ -55,6 +55,9 @@
 		<Frames>
 			<Button parentKey="InviteButton" registerForClicks="LeftButtonUp" mixin="WhoInviteButtonMixin">
 				<Size x="36" y="36"/>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="RIGHT" x="-20" y="0"/>
 				</Anchors>
@@ -157,6 +160,16 @@
 				</Scripts>
 				<FontString inherits="UserScaledFontGameHighlight" justifyH="LEFT"/>
 			</EditBox>
+			<Frame parentKey="EditIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_LEFT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.EditBox" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 
 			<Button parentKey="WhoSearch" mixin="WhoSearchMixin" frameStrata="HIGH" >
 				<Size x="36" y="36"/>
@@ -186,6 +199,16 @@
 					<Anchor point="LEFT" relativeKey="$parent.WhoSearch" relativePoint="RIGHT" x="5" y="0"/>
 				</Anchors>
 			</DropdownButton>
+			<Frame parentKey="FilterIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.FilterDropdown" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 
 			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
 				<Size x="302" y="302"/>

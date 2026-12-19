@@ -1,0 +1,25 @@
+## Title: Blizzard_PaginatedContainerGrid
+## AllowLoadGameType: camelot
+## Dep: Blizzard_FrameXML
+## Dep: Blizzard_FrameXMLUtil
+## Dep: Blizzard_PagedContent
+## Dep: Blizzard_GamepadSharedUtility [AllowLoadGameType camelot]
+
+GridBaseData.lua
+GridBaseMixin.lua
+GridHeaderVisualState.lua
+GridHeaderData.lua
+GridHeaderFlyoutAnchorMixin.lua
+GridHeaderMixin.lua
+GridEntryData.lua
+GridEntryMixin.lua
+GridLayoutStyle.lua
+GridParams.lua
+GridContainerData.lua
+Grid.lua
+GridFrameLayout.lua
+GridGlobals.lua
+GridBaseTemplate.xml
+GridHeaderTemplate.xml
+GridEntryTemplate.xml
+Grid.xml

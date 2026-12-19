@@ -93,8 +93,6 @@
 	<Button name="FriendsListSocialCardTemplate" registerForClicks="LeftButtonUp, RightButtonUp" mixin="FriendsListSocialCardMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="baseHeight" value="70" type="number"/>
-			<KeyValue key="useScaleWeightForHeight" value="true" type="boolean"/>
-			<KeyValue key="scaleWeight" value="0.6" type="number"/>
 
 			<KeyValue key="presenceHolderXOffset" value="3" type="number"/>
 			<KeyValue key="presenceHolderYOffset" value="-4" type="number"/>
@@ -112,6 +110,7 @@
 			<KeyValue key="secondaryTextIndent" value="1" type="number"/>
 
 			<KeyValue key="stateDisplayXOffset" value="2" type="number"/>
+			<KeyValue key="buttonContext" value="ButtonContext_FriendsListCard" type="string"/>
 		</KeyValues>
 		<Frames>
 			<Frame parentKey="PresenceHolder" inherits="SocialCardPresenceHolderTemplate">
@@ -119,6 +118,9 @@
 			</Frame>
 
 			<Button parentKey="PartyButton" inherits="FriendsListSocialCardPartyButtonTemplate">
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="RIGHT" x="-4"/>
 				</Anchors>
@@ -169,6 +171,9 @@
 						<Anchor point="TOP" relativeKey="$parent.Level"/>
 						<Anchor point="RIGHT" relativeKey="$parent.TextHolder"/>
 					</Anchors>
+				</FontString>
+				<FontString parentKey="CharacterRuleSetOrServer" inherits="UserScaledFontBody" justifyH="LEFT" justifyV="MIDDLE" text="" hidden="true" maxLines="1" wordwrap="false">
+					<!-- Anchored dynamically in LayoutSecondaryTextLines -->
 				</FontString>
 				<FontString parentKey="Location" inherits="UserScaledFontBody" justifyH="LEFT" justifyV="MIDDLE" text="" maxLines="1" wordwrap="false">
 					<Anchors>

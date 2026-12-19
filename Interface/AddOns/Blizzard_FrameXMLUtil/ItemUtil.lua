@@ -320,11 +320,11 @@ function ItemUtil.GetCraftingReagentCount(itemID, characterInventoryOnly)
 	return C_Item.GetItemCount(itemID, includeBank, includeUses, includeReagentBank, includeAccountBank);
 end
 
-function ItemUtil.IterateBagSlots(bag, callback)
+function ItemUtil.IterateBagSlots(bag, callback, includeEmptySlots)
 	-- Only includes the backpack and held bag slots.
 	for slot = 1, ContainerFrame_GetContainerNumSlots(bag) do
 		local itemLocation = ItemLocation:CreateFromBagAndSlot(bag, slot);
-		if C_Item.DoesItemExist(itemLocation) then
+		if includeEmptySlots or C_Item.DoesItemExist(itemLocation) then
 			if callback(itemLocation) then
 				return true;
 			end
@@ -344,16 +344,16 @@ function ItemUtil.IterateInventorySlots(firstSlot, lastSlot, callback)
 	end
 end
 
-function ItemUtil.IteratePlayerInventory(callback)
+function ItemUtil.IteratePlayerInventory(callback, includeEmptySlots)
 	-- Only includes the backpack and held bag slots.
 	for bag = Enum.BagIndex.Backpack, NUM_TOTAL_BAG_FRAMES do
-		if ItemUtil.IterateBagSlots(bag, callback) then
+		if ItemUtil.IterateBagSlots(bag, callback, includeEmptySlots) then
 			return true;
 		end
 	end
 
 	if(C_ActionBar.ShouldShowKeyring()) then
-		if ItemUtil.IterateBagSlots(KEYRING_CONTAINER, callback) then
+		if ItemUtil.IterateBagSlots(KEYRING_CONTAINER, callback, includeEmptySlots) then
 			return true;
 		end
 	end

@@ -96,6 +96,9 @@ function TooltipComparisonManager:AnchorShoppingTooltips(primaryShown, secondary
 		side = "right";
 	elseif rightDist < leftPos then
 		side = "left";
+		if anchorType and (anchorType == "ANCHOR_NONE") and InputUtil.IsGamepadUIEnabled() and (totalWidth < rightDist) then
+			side = "right";
+		end
 	else
 		side = "right";
 	end

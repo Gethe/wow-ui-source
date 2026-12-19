@@ -235,6 +235,7 @@ function CharacterCreateMixin:OnShow()
 	else
 		self.currentPaidServiceName = nil;
 		C_CharacterCreation.ResetCharCustomize();
+		self.SelfFoundToggleButton:SetChecked(false);
 		if not C_GameRules.IsPlunderstorm() then
 			NameChoiceFrame.EditBox:SetText("");
 			NameChoiceFrame.EditBoxSurname:SetText("");
@@ -254,9 +255,9 @@ function CharacterCreateMixin:OnShow()
 
 		if C_GameRules.IsHardcoreActive() then
 			if (C_Reincarnation.IsReincarnating()) then
-				self.ForwardButton:SetText(DEATH_REINCARNATE_CHARACTER);
+				self.ForwardButton:UpdateText(DEATH_REINCARNATE_CHARACTER);
 			else
-				self.ForwardButton:SetText(CHARACTER_CREATE_ACCEPT);
+				self.ForwardButton:UpdateText(CHARACTER_CREATE_ACCEPT);
 			end
 		end
 	end
@@ -300,7 +301,7 @@ function CharacterCreateMixin:UpdateTimerunningChoice()
 end
 
 function CharacterCreateMixin:UpdateDetailsLists()
-	local fullHeight = FactionDetailsList:GetHeight() + RaceDetailsList:GetHeight() + ClassDetailsList:GetHeight();
+	local fullHeight = FactionDetailsList.originalHeight + RaceDetailsList.originalHeight + ClassDetailsList.originalHeight;
 	local availableHeight = self.DetailsListVerticalLayoutFrame:GetAvailableSpace();
 
 	if fullHeight > availableHeight then
@@ -620,6 +621,7 @@ function CharacterCreateMixin:SetMode(mode, instantRotate)
 		self:SetCameraZoomLevel(0);
 		self:SetModelDressState(true);
 		C_CharacterCreation.SetSelectedPreviewGearType(Enum.NewCharGear.Preview);
+		self.SelfFoundToggleButton:UpdateVisiblity();
 
 		if self:IsMode(CHAR_CREATE_MODE_CUSTOMIZE) then
 			self.BottomBackgroundOverlay.FadeIn:Play();
@@ -642,8 +644,6 @@ function CharacterCreateMixin:SetMode(mode, instantRotate)
 
 			ClassTrialSpecs:SetClass(RaceAndClassFrame.selectedClassID, RaceAndClassFrame.selectedSexID);
 			ZoneChoiceFrame:Setup();
-
-			CharacterCreateSelfFoundButton:CheckSelfFoundButton()
 
 			if not RaceAndClassFrame.selectedRaceData.enabled then
 				self:AddNavBlocker(CHARACTER_CREATION_REQUIREMENTS_NEED_ACHIEVEMENT, HIGH_PRIORITY);
@@ -809,9 +809,8 @@ function CharacterCreateMixin:GetCreateCharacterFaction()
 end
 
 function CharacterCreateMixin:CreateCharacter()
-	if CharacterCreateSelfFound then
-		C_CharacterCreation.ToggleSelfFoundMode(CharacterCreateSelfFound:GetChecked());
-	end
+	local isSelfFound = C_GameRules.IsSelfFoundAllowed() and self.SelfFoundToggleButton:GetChecked();
+	C_CharacterCreation.ToggleSelfFoundMode(isSelfFound);
 
 	if self.paidServiceType then
 		StaticPopup_Show("CONFIRM_PAID_SERVICE");
@@ -987,6 +986,8 @@ function CharacterCreateMixin:UpdateForwardButton()
 	if (InputUtil.IsGamepadUIEnabled()) then
 		if self:IsMode(CHAR_CREATE_MODE_CLASS_RACE) then
 			RaceAndClassFrame.footer:Refresh();
+		elseif self:IsMode(CHAR_CREATE_MODE_CUSTOMIZE) then
+			CharCustomizeFrame.footer:Refresh();
 		end
 	end
 end
@@ -1071,6 +1072,8 @@ function CharacterCreateNavButtonMixin:UpdateText(text, arrow)
 	else
 		self:SetText(text);
 	end
+
+	self.rawText = text;
 end
 
 function CharacterCreateNavButtonMixin:OnClick(button)
@@ -2176,18 +2179,16 @@ function CharacterCreateRaceAndClassMixin:SetupGamepad()
 	self.bindings:AddAxisBinding(GAMEPAD_STICK_RIGHT, GenerateClosure(self.GamepadHandleRStick, self));
 	self.bindings:AddAxisBinding(GAMEPAD_STICK_LEFT, GenerateClosure(self.GamepadNavigateSection, self));
 
-	local customizeAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function() self:GetParent().ForwardButton:Click(); end);
+	local customizeAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function()
+		self:GetParent().ForwardButton:Click();
+	end);
 	customizeAction:SetLabelFunction(function()
-		local forwardButton = self:GetParent().ForwardButton
-		local text = forwardButton:GetText();
+		local forwardButton = self:GetParent().ForwardButton;
+		local text = forwardButton.rawText;
 		if not text then
 			return CUSTOMIZE;
 		end
-		local matchedText = string.match(text, "^([%w]+)");
-		if not matchedText then
-			return CUSTOMIZE;
-		end
-		return matchedText;
+		return text;
 	end);
 
 	local resetView = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, function()
@@ -2354,6 +2355,9 @@ function CharacterCreateRaceAndClassMixin:RefreshSmartNavCustomJumps()
 
 	SmartNavigation_AddJumpNavigationOverride(bodyTypeButtons[1], SMART_NAV_INPUT_DIRECTION.LEFT, GetSelectedRaceClosure);
 	SmartNavigation_AddJumpNavigationOverride(bodyTypeButtons[2], SMART_NAV_INPUT_DIRECTION.RIGHT, SDToggleButton);
+
+	-- Self found toggle is stacked directly above the SD toggle
+	SmartNavigation_AddBidirectionalJumpNavigationOverride(SDToggleButton, SMART_NAV_INPUT_DIRECTION.UP, SelfFoundToggleButton);
 
 	SmartNavigation_AddJumpNavigationOverride(bodyTypeButtons[1], SMART_NAV_INPUT_DIRECTION.DOWN, GetSelectedClassClosure);
 	SmartNavigation_AddJumpNavigationOverride(bodyTypeButtons[2], SMART_NAV_INPUT_DIRECTION.DOWN, GetSelectedClassClosure);
@@ -2644,7 +2648,7 @@ function CharacterCreateRaceAndClassMixin:GamepadFindButtonGroup(currentButton)
 		end
 	end
 
-	if currentButton == SDToggleButton then
+	if currentButton == SDToggleButton or currentButton == SelfFoundToggleButton then
 		return CHECKBOXTOGGLE_FRAME_GROUP;
 	end
 
@@ -3054,40 +3058,6 @@ function CharacterCreateRandomNameButtonMixin:NarrationGetName()
 	return self.simpleTooltipLine;
 end
 
-CharacterCreateSelfFoundButtonMixin = {};
-
-function CharacterCreateSelfFoundButtonMixin:OnClick()
-	if ( self:GetChecked() ) then
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-	else
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF);
-	end
-	self:ToggleSelfFound(self)
-end
-
-function CharacterCreateSelfFoundButtonMixin:OnEnter()
-	GlueTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	GlueTooltip:AddLine(SELF_FOUND_TOOLTIP_TOGGLE, 1.0, 0.78, 0.0, 1.0, true);
-	GlueTooltip:AddLine(SELF_FOUND_TOOLTIP_INFO, 1.0, 0.78, 0.0, 1.0, true)
-	GlueTooltip:Show();
-end
-
-function CharacterCreateSelfFoundButtonMixin:OnLeave()
-	GlueTooltip:Hide();
-end
-
-function CharacterCreateSelfFoundButtonMixin:ToggleSelfFound()
-	C_CharacterCreation.ToggleSelfFoundMode(self:GetChecked());
-end
-
-function CharacterCreateSelfFoundButtonMixin:CheckSelfFoundButton()
-	if (C_GameRules.IsSelfFoundAllowed()) then
-		CharacterCreateSelfFoundButton:Show();
-	else
-		CharacterCreateSelfFoundButton:Hide();
-	end
-end
-
 CharacterCreateClassTrialSpecsMixin = {};
 
 function CharacterCreateClassTrialSpecsMixin:OnLoad()
@@ -3314,5 +3284,41 @@ function CharCreateSDToggleMixin:OnLeave()
 end
 
 function CharCreateSDToggleMixin:NarrationGetName()
+	return self.Text:GetText();
+end
+
+CharCreateSelfFoundToggleMixin = {};
+
+function CharCreateSelfFoundToggleMixin:UpdateVisiblity()
+	self:SetShown(C_GameRules.IsSelfFoundAllowed());
+end
+
+function CharCreateSelfFoundToggleMixin:OnShow()
+end
+
+function CharCreateSelfFoundToggleMixin:OnClick()
+	local checked = self:GetChecked();
+
+	if checked then
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+	else
+		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF);
+	end
+
+	C_CharacterCreation.ToggleSelfFoundMode(self:GetChecked());
+end
+
+function CharCreateSelfFoundToggleMixin:OnEnter()
+	GlueTooltip:SetOwner(self, "ANCHOR_RIGHT");
+	GlueTooltip:AddLine(SELF_FOUND_TOOLTIP_TOGGLE, 1.0, 1.0, 1.0, 1.0, true);
+	GlueTooltip:AddLine(SELF_FOUND_TOOLTIP_INFO, 1.0, 0.78, 0.0, 1.0, true)
+	GlueTooltip:Show();
+end
+
+function CharCreateSelfFoundToggleMixin:OnLeave()
+	GlueTooltip:Hide();
+end
+
+function CharCreateSelfFoundToggleMixin:NarrationGetName()
 	return self.Text:GetText();
 end

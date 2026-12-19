@@ -1,6 +1,7 @@
 ## Title: Blizzard_GamepadSharedUtility
 ## Dep: Blizzard_SharedXML
 ## Dep: Blizzard_StaticPopup
+## Dep: Blizzard_GamepadInputStack
 ## Dep: Blizzard_GamepadSmartNavigation
 ## AllowLoad: Both
 
@@ -18,18 +19,13 @@ InputPrompts\ScrollBarHint.xml
 PromptedBindings\PromptedBinding.lua
 PromptedBindings\PromptedBindingFooter.lua
 
-# Input Binding Stack
-InputBindingStack\InputButtonBinding.lua
-InputBindingStack\InputActionBinding.lua
-InputBindingStack\InputFunctionBinding.lua
-InputBindingStack\InputAxisBinding.lua
-InputBindingStack\InputBindingSet.lua
-InputBindingStack\InputBindingManager.lua
-InputBindingStack\BindingSetFactory.lua
-
 # Tab Indicators
 Tab\TabIndicators.lua
 Tab\TabIndicators.xml
+
+# Tab Strip
+Tab\TabStrip.lua
+Tab\TabStrip.xml
 
 # Page Indicators
 Page\PageIndicators.lua

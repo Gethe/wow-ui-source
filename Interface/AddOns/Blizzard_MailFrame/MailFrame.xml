@@ -450,7 +450,6 @@
 							<OnLoad method="OnLoad"/>
 							<OnEvent method="OnEvent"/>
 							<OnClick method="OnClick"/>
-							<OnUpdate method="OnUpdate"/>
 							<OnHide method="OnHide"/>
 						</Scripts>
 					</Button>

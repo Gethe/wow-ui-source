@@ -144,7 +144,7 @@
 		</Animations>
 	</Frame>
 
-	<Frame name="GamepadActionBarTemplate" frameStrata="LOW" virtual="true" mixin="GamepadActionBarMixin">
+	<Frame name="GamepadActionBarTemplate" virtual="true" mixin="GamepadActionBarMixin">
 		<!-- Left and Right elements are anchored to this width, adjust to change how close they are -->
 		<Size x="300" y="200" />
 		<Frames>
@@ -372,7 +372,7 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="GamepadPossessActionBarTemplate" frameStrata="LOW" virtual="true" mixin="GamepadPossessBarMixin">
+	<Frame name="GamepadPossessActionBarTemplate" virtual="true" mixin="GamepadPossessBarMixin">
 		<!-- Left and Right elements are anchored to this width, adjust to change how close they are -->
 		<Size x="300" y="200" />
 		<Frames>

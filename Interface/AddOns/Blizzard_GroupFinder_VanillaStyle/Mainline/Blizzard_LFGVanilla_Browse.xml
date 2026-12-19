@@ -115,6 +115,7 @@
 				<Size x="24" y="22"/>
 				<KeyValues>
 					<KeyValue key="tooltipText" value="LFG_LIST_UNLIST" type="global"/>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
 				</KeyValues>
 				<Anchors>
 					<Anchor point="RIGHT" x="-8" y="0"/>
@@ -136,7 +137,7 @@
 		</Frames>
 	</Frame>
 
-	<Button name="LFGBrowseSearchEntryBaseTemplate" virtual="true">
+	<Button name="LFGBrowseSearchEntryBaseTemplate" virtual="true" mixin="LFGBrowseSearchEntryMixin">
 		<Size x="312" y="52"/>
 		<KeyValues>
 			<KeyValue key="NameSoloOffsetX" value="5" type="number"/>
@@ -144,6 +145,7 @@
 			<KeyValue key="NameGroupOffsetX" value="0" type="number"/>
 			<KeyValue key="NameGroupOffsetY" value="0" type="number"/>
 			<KeyValue key="NameMaxWidth" value="200" type="number"/>
+			<KeyValue key="buttonContext" value="LFGBrowseSearchEntryContext" type="string"/>
 		</KeyValues>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -495,6 +497,16 @@
 					<OnLoad method="OnLoad"/>
 				</Scripts>
 			</DropdownButton>
+			<Frame parentKey="CategoryIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_MENU_RIGHT" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.CategoryDropdown" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 			<DropdownButton name="$parentActivityDropdown" parentKey="ActivityDropdown" inherits="WowStyle1DropdownTemplate" mixin="LFGBrowseActivityDropdownMixin">
 				<KeyValues>
 					<KeyValue key="showResetButton" value="false" type="boolean"/>
@@ -522,6 +534,9 @@
 			</DropdownButton>
 			<Button name="$parentRefreshButton" parentKey="RefreshButton">
 				<Size x="32" y="32"/>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="LEFT" relativeTo="$parentActivityDropdown" relativePoint="RIGHT" x="9" y="0"/>
 				</Anchors>
@@ -557,6 +572,16 @@
 					</OnClick>
 				</Scripts>
 			</Button>
+			<Frame parentKey="RefreshIcon" inherits="InputIconTextureFrameTemplate" hidden="true">
+				<KeyValues>
+					<KeyValue key="mappedButtonKey" value="GAMEPAD_STICK_RIGHT_PRESS" type="global"/>
+					<KeyValue key="useDropShadow" value="true" type="boolean"/>
+				</KeyValues>
+				<Size x="18" y="18"/>
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.RefreshButton" relativePoint="LEFT" x="-7" y="0" />
+				</Anchors>
+			</Frame>
 			<Frame name="$parentScrollBox" parentKey="ScrollBox" inherits="WowScrollBoxList">
 				<KeyValues>
 					<KeyValue key="AnchorOffsetLeft" value="7" type="number"/>
@@ -609,6 +634,9 @@
 			</Button>
 			<Button name="$parentGroupInviteButton" parentKey="GroupInviteButton" inherits="UIPanelButtonTemplate" text="GROUP_INVITE" mixin="LFGBrowseGroupInviteButtonMixin">
 				<Size x="109" y="28"/>
+				<KeyValues>
+					<KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+				</KeyValues>
 				<Anchors>
 					<Anchor point="BOTTOMRIGHT" x="-21" y="16"/>
 				</Anchors>

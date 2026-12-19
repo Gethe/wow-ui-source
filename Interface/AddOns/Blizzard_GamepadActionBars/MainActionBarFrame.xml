@@ -9,7 +9,7 @@
 			<OnEvent method="OnEvent"/>
 		</Scripts>
 		<Frames>
-			<Frame name="$parentPageUnit" parentKey="PageUnit" inherits="GamepadActionBarPageUnitTemplate">
+			<Frame name="$parentPageUnit" parentKey="PageUnit" frameStrata="LOW" inherits="GamepadActionBarPageUnitTemplate">
 				<Anchors>
 					<Anchor point="CENTER"/>
 				</Anchors>

@@ -768,6 +768,7 @@ function CharCustomizeMixin:OnOptionButtonsUpdated()
 			SmartNavigation_ClearJumpNavigationOverrides(v);
 		end
 		SmartNavigation_ClearJumpNavigationOverrides(SDToggleButton);
+		SmartNavigation_ClearJumpNavigationOverrides(SelfFoundToggleButton);
 
 		local firstOption = options[1];
 		local lastOption = options[#options];
@@ -781,7 +782,13 @@ function CharCustomizeMixin:OnOptionButtonsUpdated()
 		end
 
 		if (lastOption) then
-			SmartNavigation_AddBidirectionalJumpNavigationOverride(lastOption, SMART_NAV_INPUT_DIRECTION.DOWN, SDToggleButton);
+			-- The self found toggle is stacked above the SD toggle, and is only shown when the game rule allows it.
+			local firstToggle = SelfFoundToggleButton:IsShown() and SelfFoundToggleButton or SDToggleButton;
+			SmartNavigation_AddBidirectionalJumpNavigationOverride(lastOption, SMART_NAV_INPUT_DIRECTION.DOWN, firstToggle);
+
+			if SelfFoundToggleButton:IsShown() then
+				SmartNavigation_AddBidirectionalJumpNavigationOverride(SelfFoundToggleButton, SMART_NAV_INPUT_DIRECTION.DOWN, SDToggleButton);
+			end
 		end
 
 		-- Category buttons also get reset when the option buttons are updated, so we can update the gamepad tab indicators now too.
@@ -827,7 +834,29 @@ function CharCustomizeMixin:SetupGamepad()
 	self.bindings = GamepadMode.CreateBindingGroup("CharacterCreateCharacterCustomizeFrameBindings");
 	self.bindings:AddAxisBinding(GAMEPAD_STICK_RIGHT, GenerateClosure(self.RotateSubjectOrZoomCameraUsingAxes, self));
 
-	local finishAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function() self:GetParent().ForwardButton:Click(); end, FINISH);
+	local function FinishActionClick()
+		self:GetParent().ForwardButton:Click();
+	end
+	local function FinishActionLabel()
+		local forwardButton = self:GetParent().ForwardButton;
+		local text = forwardButton.rawText;
+		if not text then
+			return FINISH;
+		end
+		return text;
+	end
+	local function FinishActionEnabled()
+		return self:GetParent().ForwardButton:IsEnabled();
+	end
+
+	local finishAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, "CharCustomize_Finish_PromptedBinding");
+	finishAction:AddFooterBinding({
+		label = FinishActionLabel,
+		conditions = { FinishActionEnabled, },
+	})
+	finishAction:AddFooterFunction({
+		bindingFunctions = FinishActionClick,
+	})
 
 	--[[
 		This local function is needed because the customization frame gets loaded
@@ -906,6 +935,7 @@ function CharCustomizeMixin:UninitializeGamepad()
 	SmartNavigation_ClearJumpNavigationOverrides(surnameEditBox);
 
 	SmartNavigation_ClearJumpNavigationOverrides(SDToggleButton);
+	SmartNavigation_ClearJumpNavigationOverrides(SelfFoundToggleButton);
 
 	EventRegistry:UnregisterCallback("Customization.OnCategorySelected", self);
 	EventRegistry:UnregisterCallback("CharCustomize.OnShow", self);

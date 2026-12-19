@@ -8,6 +8,21 @@ local NameUtil =
 	Functions =
 	{
 		{
+			Name = "GetMaskedNameNumber",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "name", Type = "cstring", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "maskedNumber", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "ReplaceSurnameSeparatorWithLinkSeparator",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

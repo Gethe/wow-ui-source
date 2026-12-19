@@ -190,10 +190,10 @@ local CurrencyConstants =
 			Fields =
 			{
 				{ Name = "IgnoreMaxQtyOnload", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 1 },
-				{ Name = "Reuse1", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 2 },
+				{ Name = "Deprecated1", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 2 },
 				{ Name = "InBackpack", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 4 },
 				{ Name = "UnusedInUI", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 8 },
-				{ Name = "Reuse2", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 16 },
+				{ Name = "Deprecated2", Type = "PlayerCurrencyFlagsDbFlags", EnumValue = 16 },
 			},
 		},
 		{
@@ -232,7 +232,6 @@ local CurrencyConstants =
 				{ Name = "CURRENCY_ID_RESERVOIR_ANIMA", Type = "number", Value = 1813 },
 				{ Name = "CURRENCY_ID_PERKS_PROGRAM_DISPLAY_INFO", Type = "number", Value = 2032 },
 				{ Name = "CURRENCY_ID_RENOWN_PVP_RANK", Type = "number", Value = 3473 },
-				{ Name = "CURRENCY_ID_RENOWN_LEGACY", Type = "number", Value = 3485 },
 				{ Name = "IMMEDIATE_CURRENCY_WALLET_ITEM_ID", Type = "number", Value = 276637 },
 				{ Name = "CURRENCY_WALLET_TYPE_WOWMONEY", Type = "number", Value = 0 },
 			},

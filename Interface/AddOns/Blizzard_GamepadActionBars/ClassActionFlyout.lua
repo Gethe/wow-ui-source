@@ -1,3 +1,5 @@
+local GamepadInputStack = import("Blizzard_GamepadInputStack");
+
 GamepadClassActionButtonMixin = {};
 
 function GamepadClassActionButtonMixin:OnLoad()
@@ -66,7 +68,7 @@ function GamepadClassActionButtonMixin:OnUpdate(_)
 			self:TriggerSecureClick("LeftButton", false);
 		end
 	else
-		if isShoulderDown and isTriggerDown and GamepadSharedUtility.InputBindingManager:IsOnlyCoreBindingSetActive() then
+		if isShoulderDown and isTriggerDown and GamepadInputStack.IsOnlyCoreBindingSetActive() then
 			self:TriggerSecureClick("LeftButton", true);
 			-- Consume and reset targeting modifiers to ensure tab targeting doesn't kick in, and
 			-- that analog targeting gets disabled.

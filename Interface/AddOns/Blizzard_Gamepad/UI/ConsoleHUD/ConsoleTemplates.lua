@@ -33,7 +33,7 @@ function GamepadButtonIconWithTextMixin:OnLoad()
 	if (not self.startingScale) then self.startingScale = 1; end
 
 	local keyNames = self.keyNames;
-	local keyIcons = GamepadMode.GetBindingKeyIconsFromNames(keyNames);
+	local keyIcons = InputIconTextureSetUtility.GetNormalActiveInputIconButtonTextures(keyNames);
 
 	self.iconCount = 0;
 

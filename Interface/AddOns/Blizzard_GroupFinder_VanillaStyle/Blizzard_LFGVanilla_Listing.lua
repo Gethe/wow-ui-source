@@ -82,6 +82,8 @@ function LFGListingMixin:OnLoad()
 			self.Inset.Bg:Hide();
 		end
 	end
+
+	self:RegisterForTransitions();
 end
 
 function LFGListingMixin:OnEvent(event, ...)
@@ -193,6 +195,24 @@ function LFGListingMixin:UpdateFrameView()
 	self:UpdatePostButtonEnableState();
 	self:UpdateBackButtonEnableState();
 	self:UpdateNewPlayerFriendlyButtonEnableState();
+	
+	if InputUtil.IsGamepadUIEnabled() then
+		if self.SoloRoleButtons:IsShown() then
+			if self.CategoryView:IsShown() then
+				local target = self.CategoryView.CategoryButtons[1];
+				SmartNavigation_AddBidirectionalJumpNavigationOverride(self.SoloRoleButtons.Tank, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.SoloRoleButtons.Healer, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.SoloRoleButtons.DPS, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.NewPlayerFriendlyButton, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+			elseif self.ActivityView:IsShown() then
+				local target = self.ActivityView.PlayStyleDropdown;
+				SmartNavigation_AddBidirectionalJumpNavigationOverride(self.SoloRoleButtons.Tank, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.SoloRoleButtons.Healer, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.SoloRoleButtons.DPS, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+				SmartNavigation_AddJumpNavigationOverride(self.NewPlayerFriendlyButton, SMART_NAV_INPUT_DIRECTION.DOWN, target);
+			end
+		end
+	end
 end
 
 function LFGListingMixin:ClearUI()
@@ -479,14 +499,17 @@ function LFGListingMixin:UpdatePostButtonEnableState()
 			self.PostButton.errorText = LFG_LIST_ONLY_LEADER_CREATE;
 		end
 		self.PostButton:SetEnabled(false);
+		if self.myFooter then self.myFooter:Refresh(); end
 		return;
 	elseif (self.selectedActivities > Constants.LFGConstsExposed.GROUP_FINDER_MAX_ACTIVITY_CAPACITY) then
 		self.PostButton.errorText = LFG_LIST_TOO_MANY_ACTIVITIES_SELECTED;
 		self.PostButton:SetEnabled(false);
+		if self.myFooter then self.myFooter:Refresh(); end
 		return;
 	elseif self.ActivityView.PlayStyleDropdown and not self.ActivityView.generalPlaystyle then
 		self.PostButton.errorText = GROUP_FINDER_PLAYSTYLE_REQUIRED;
 		self.PostButton:SetEnabled(false);
+		if self.myFooter then self.myFooter:Refresh(); end
 		return;
 	end
 
@@ -495,12 +518,14 @@ function LFGListingMixin:UpdatePostButtonEnableState()
 	if (not self.dirty or (not C_LFGList.HasActiveEntryInfo() and not self:IsAnyActivitySelected())) then
 		self.PostButton.errorText = nil;
 		self.PostButton:SetEnabled(false);
+		if self.myFooter then self.myFooter:Refresh(); end
 		return;
 	end
 
 	if (not LFGListingActivityView_CanPostWithCurrentComment(self.ActivityView)) then
 		self.PostButton.errorText = nil;
 		self.PostButton:SetEnabled(false);
+		if self.myFooter then self.myFooter:Refresh(); end
 		return;
 	end
 
@@ -529,6 +554,7 @@ function LFGListingMixin:UpdatePostButtonEnableState()
 		if (not allActivitiesHaveSpace) then
 			self.PostButton.errorText = string.format(LFG_LIST_TOO_MANY_FOR_ACTIVITY, minPlayerCountForActivities);
 			self.PostButton:SetEnabled(false);
+			if self.myFooter then self.myFooter:Refresh(); end
 			return;
 		end
 	end
@@ -536,6 +562,7 @@ function LFGListingMixin:UpdatePostButtonEnableState()
 	-- Success! Enable the button.
 	self.PostButton.errorText = nil;
 	self.PostButton:SetEnabled(true);
+	if self.myFooter then self.myFooter:Refresh(); end
 end
 
 function LFGListingMixin:UpdateBackButtonEnableState()
@@ -754,6 +781,7 @@ end
 -------------------------------------------------------
 function LFGListingCategorySelection_OnShow(self)
 	LFGListingCategorySelection_UpdateCategoryButtons(self);
+	SmartNavigation:SelectButton(self.CategoryButtons[1]);
 end
 
 function LFGListingCategorySelection_ActivityFiltersChanged(self)
@@ -924,6 +952,13 @@ function LFGListingActivityView_OnShow(self)
 	LFGListingActivityView_SetupPlayStyleDropdown(self);
 
 	LFGListingActivityView_UpdateActivities(self);
+	RunNextFrame(function()
+		if self:IsShown() then
+			local node = self.ScrollBox:GetDataProvider():Find(1, false);
+			local target = self.ScrollBox:FindFrame(node).CheckButton;
+			SmartNavigation:SelectButton(target);
+		end
+	end);
 end
 
 function LFGListingActivityView_SetupPlayStyleDropdown(self)
@@ -1332,4 +1367,126 @@ end
 -------------------------------------------------------
 function LFGListingUtil_CanEditListing()
 	return not IsInGroup(LE_PARTY_CATEGORY_HOME) or UnitIsGroupLeader("player", LE_PARTY_CATEGORY_HOME);
+end
+
+-------------------------------------------------------
+----------Gamepad UI
+-------------------------------------------------------
+function LFGListingMixin:IsRoleSelected()
+	for _, role in ipairs(self.SoloRoleButtons.RoleButtons) do
+		if role.CheckButton:GetChecked() then
+			return true;
+		end
+	end
+	return false;
+end
+
+function LFGListingMixin:FocusGamepad()
+	if self.lastFocus then
+		SmartNavigation:SelectButton(self.lastFocus);
+		self.lastFocus = nil;
+		return;
+	end
+	if not self:IsRoleSelected() then
+		SmartNavigation:SelectButton(self.SoloRoleButtons.RoleButtons[1]);
+	else
+		if self.CategoryView:IsShown() then
+			SmartNavigation:SelectButton(self.CategoryView.CategoryButtons[1]);
+		elseif self.ActivityView:IsShown() then
+			RunNextFrame(function()
+				if self:IsShown() then
+					local firstData = self.ActivityView.ScrollBox:GetDataProvider():Find(1, false);
+					SmartNavigation:SelectButton(self.ActivityView.ScrollBox:FindFrame(firstData).CheckButton);
+				end
+			end);
+		end
+	end
+end
+
+function LFGListingMixin:UnfocusGamepad()
+	self.lastFocus = SmartNavigation:GetCurrentButton();
+end
+
+function LFGListingMixin:HandleBack()
+	if LFGListingComment.EditBox:HasFocus() then
+		LFGListingComment.EditBox:ClearFocus();
+		if LFGListingComment.prevFocus then
+			SmartNavigation:SelectButton(LFGListingComment.prevFocus);
+			LFGListingComment.prevFocus = nil;
+		end
+		return true;
+	end
+	if LFGListingFrameBackButton:IsEnabled() then
+		LFGListingFrameBackButton:Click();
+		return true;
+	end
+	return false;
+end
+
+function LFGListingMixin:ConfigureBindings(footer)
+	self.myFooter = footer;
+	local listAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function() self.PostButton:Click(); end);
+	listAction:SetLabelFunction(function()
+		if (C_LFGList.HasActiveEntryInfo()) then
+			return LFG_POST_GROUP_UPDATE;
+		elseif (IsInGroup(LE_PARTY_CATEGORY_HOME)) then
+			return LFG_POST_GROUP_PARTY;
+		else
+			return LFG_POST_GROUP_SOLO;
+		end
+	end);
+	listAction:AddCondition(function() return self.PostButton:IsEnabled(); end);
+	listAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+
+	local noteAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function()
+		if LFGListingComment.EditBox:HasFocus() then
+			LFGListingComment.EditBox:ClearFocus();
+			if LFGListingComment.prevFocus then
+				SmartNavigation:SelectButton(LFGListingComment.prevFocus);
+				LFGListingComment.prevFocus = nil;
+			end
+		else
+			LFGListingComment.prevFocus = SmartNavigation:GetCurrentButton();
+			SmartNavigation:SelectButton(LFGListingComment);
+			LFGListingComment.EditBox:SetFocus();
+		end
+	end, LABEL_NOTE);
+	noteAction:AddCondition(function() return LFGListingComment:IsShown(); end);
+	noteAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+	
+	local enterSearchBox = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:SelectButton(self.ActivityView.PlayStyleDropdown); end, nil);
+	enterSearchBox:SetCustomPromptFrame(self.ActivityView.DropdownIcon);
+	local levelRangeBox = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, function() self.ActivityView.LevelRangesCheckbox.Checkbox:Click(); end, nil);
+	levelRangeBox:SetCustomPromptFrame(self.ActivityView.RangesIcon);
+
+	footer:AddStandardSelectPrompt();
+	footer:AddPromptedBinding(listAction);
+	footer:AddPromptedBinding(noteAction);
+	footer:AddPromptedBinding(enterSearchBox);
+	footer:AddPromptedBinding(levelRangeBox);
+	footer:AddStandardBackPrompt();
+end
+
+function LFGListingMixin:InitializeGamepad()
+	LFGListingFrameBackButton:Hide();
+	LFGListingFramePostButton:ClearAllPoints();
+	LFGListingFramePostButton:SetPoint("BOTTOM", 0, 16);
+
+	self.ActivityView.VoiceChatLabel:Hide();
+	self.ActivityView.VoiceChatDropdown:Hide();
+end
+
+function LFGListingMixin:UninitializeGamepad()
+	LFGListingFrameBackButton:Show();
+	LFGListingFramePostButton:ClearAllPoints();
+	LFGListingFramePostButton:SetPoint("BOTTOMRIGHT", -21, 16);
+
+	self.ActivityView.VoiceChatLabel:Show();
+	self.ActivityView.VoiceChatDropdown:Show();
+end
+
+function LFGListingMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
 end

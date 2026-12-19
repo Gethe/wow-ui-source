@@ -246,6 +246,15 @@ local GameRules =
 			},
 		},
 		{
+			Name = "IsHonorSystemEnabled",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "enabled", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "IsMultiActionBarVisibilityForced",
 			Type = "Function",
 

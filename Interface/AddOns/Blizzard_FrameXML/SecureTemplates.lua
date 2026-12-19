@@ -854,11 +854,19 @@ function SecureUnitButton_OnClick(self, button, down)
 			return;
 		end
 
-		-- If this is an interaction binding, find the default button so that we can retrieve
-		-- the desired 'type' from the frame attributes. We need the default because the
-		-- attribute data is unaware of the click binding system.
 		if bindingType == Enum.ClickBindingType.Interaction then
+			-- If this is an interaction binding, find the default button so that we can retrieve
+			-- the desired 'type' from the frame attributes. We need the default because the
+			-- attribute data is unaware of the click binding system.
 			button = C_ClickBindings.GetEffectiveInteractionButton(button, modifiers);
+		elseif bindingType == Enum.ClickBindingType.None and modifiers ~= 0 then
+			-- If there's no binding found but we have modifiers, re-evaluate the click as if
+			-- no modifiers are present.
+			local effectiveButton = C_ClickBindings.GetEffectiveInteractionButton(button, 0);
+			if effectiveButton then
+				button = effectiveButton;
+				bindingType = Enum.ClickBindingType.Interaction;
+			end
 		end
 
 		type = SecureButton_GetModifiedAttribute(self, "type", button);

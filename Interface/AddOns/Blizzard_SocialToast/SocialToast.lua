@@ -36,10 +36,6 @@ function ShardTransferImminentMixin:OnLoad()
 	if C_Glue.IsOnGlueScreen() then
 		return;
 	end
-	
-	self:RegisterEvent("SHARD_TRANSFER_IMMINENT");
-	self:RegisterEvent("SHARD_TRANSFER_CANCELLED");
-	self:RegisterEvent("SHARD_TRANSFER");
 
 	self:ClearAllPoints();
 	self:SetPoint("BOTTOMLEFT", ChatAlertFrame, "TOPLEFT", 30, 55);
@@ -51,17 +47,36 @@ function ShardTransferImminentMixin:OnLoad()
 	end
 
 	-- If a shard transfer is already scheduled to occur, show the display immediately
-	if GetEvictionTimeRemaining() > 0 then
+	local evictionTimeRemaining = GetEvictionTimeRemaining();
+	if evictionTimeRemaining and evictionTimeRemaining > 0 then
 		self:Start()
 	end
+
+	InputUtil.RegisterForInterfaceTransitions(self);
+	InputUtil.RegisterMKBInit(self, GenerateClosure(self.InitMKB, self));
+	InputUtil.RegisterMKBUninit(self, GenerateClosure(self.UninitMKB, self));
+end
+
+function ShardTransferImminentMixin:InitMKB()
+	self:RegisterEvent("PLAYER_LEAVING_WORLD");
+	self:RegisterEvent("SHARD_TRANSFER_IMMINENT");
+	self:RegisterEvent("SHARD_TRANSFER_CANCELLED");
+	self:RegisterEvent("SHARD_TRANSFER");
+end
+
+function ShardTransferImminentMixin:UninitMKB()
+	self:UnregisterEvent("PLAYER_LEAVING_WORLD");
+	self:UnregisterEvent("SHARD_TRANSFER_IMMINENT");
+	self:UnregisterEvent("SHARD_TRANSFER_CANCELLED");
+	self:UnregisterEvent("SHARD_TRANSFER");
 end
 
 function ShardTransferImminentMixin:OnEvent(event, ...)
 	if (event == "SHARD_TRANSFER_IMMINENT") then
 		self:Start(...);
-	elseif (event == "SHARD_TRANSFER_CANCELLED") then
-		self:Hide();
-	elseif (event == "SHARD_TRANSFER") then
+	elseif (event == "PLAYER_LEAVING_WORLD" or event == "SHARD_TRANSFER_CANCELLED" or event == "SHARD_TRANSFER") then
+		self.timer = nil;
+		self.startingTimer = nil;
 		self:Hide();
 	end
 end
@@ -115,10 +130,6 @@ function ShardTransferImminentMinimizeMixin:OnLoad()
 		return;
 	end
 
-	self:RegisterEvent("SHARD_TRANSFER_IMMINENT");
-	self:RegisterEvent("SHARD_TRANSFER_CANCELLED");
-	self:RegisterEvent("SHARD_TRANSFER");
-
 	self:ClearAllPoints();
 	self:SetPoint("TOPRIGHT", ShardTransferImminentFrame, "TOPLEFT", -5, 0);
 
@@ -129,23 +140,42 @@ function ShardTransferImminentMinimizeMixin:OnLoad()
 	end
 
 	-- If a shard transfer is already scheduled to occur, show the display immediately
-	if GetEvictionTimeRemaining() > 0 then
+	if GetEvictionTimeRemaining() then
 		self:Start()
 	end
+
+	InputUtil.RegisterForInterfaceTransitions(self);
+	InputUtil.RegisterMKBInit(self, GenerateClosure(self.InitMKB, self));
+	InputUtil.RegisterMKBUninit(self, GenerateClosure(self.UninitMKB, self));
+end
+
+function ShardTransferImminentMinimizeMixin:InitMKB()
+	self:RegisterEvent("PLAYER_LEAVING_WORLD");
+	self:RegisterEvent("SHARD_TRANSFER_IMMINENT");
+	self:RegisterEvent("SHARD_TRANSFER_CANCELLED");
+	self:RegisterEvent("SHARD_TRANSFER");
+end
+
+function ShardTransferImminentMinimizeMixin:UninitMKB()
+	self:UnregisterEvent("PLAYER_LEAVING_WORLD");
+	self:UnregisterEvent("SHARD_TRANSFER_IMMINENT");
+	self:UnregisterEvent("SHARD_TRANSFER_CANCELLED");
+	self:UnregisterEvent("SHARD_TRANSFER");
 end
 
 function ShardTransferImminentMinimizeMixin:OnEvent(event, ...)
 	if (event == "SHARD_TRANSFER_IMMINENT") then
 		self:Start(...);
-	elseif (event == "SHARD_TRANSFER_CANCELLED") then
-		self:Hide();
-	elseif (event == "SHARD_TRANSFER") then
+	elseif (event == "PLAYER_LEAVING_WORLD" or event == "SHARD_TRANSFER_CANCELLED" or event == "SHARD_TRANSFER") then
+		self.timer = nil;
+		self.waitAndAnimOut:Stop();
 		self:Hide();
 	end
 end
 
 function ShardTransferImminentMinimizeMixin:Start()
 	self:SetExternallyManagedOutroAnimation(true);
+	self:GetNormalTexture():SetAtlas("RedButton-Condense");
 	AlertFrame_ShowNewAlert(self);
 	self.timer = GetEvictionTimeRemaining();
 end
@@ -163,7 +193,9 @@ end
 function ShardTransferImminentMinimizeMixin:OnClick()
 	if ShardTransferImminentFrame:IsShown() then
 		ShardTransferImminentFrame:Hide();
+		self:GetNormalTexture():SetAtlas("RedButton-Expand");
 	else
 		ShardTransferImminentFrame:Show();
+		self:GetNormalTexture():SetAtlas("RedButton-Condense");
 	end
 end

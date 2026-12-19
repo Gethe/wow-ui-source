@@ -28,8 +28,11 @@ durationFormatter:SetDesiredUnitCount(2);
 PVPRankFrameMixin = {};
 
 function PVPRankFrameMixin:OnLoad()
+	local honorSystemEnabled = C_GameRules.IsHonorSystemEnabled();
+	self.hidden = not honorSystemEnabled;
+
 	if CharacterFrame and CharacterFrame.ModeTabs and CharacterFrame.ModeTabs.PvPTab then
-		CharacterFrame.ModeTabs.PvPTab:SetShown(true);
+		CharacterFrame.ModeTabs.PvPTab:SetShown(honorSystemEnabled);
 	end
 
 	self.currentSeason = GetCurrentArenaSeason();
@@ -116,7 +119,9 @@ function PVPRankFrameMixin:Update()
 	-- Rank progress
 	local rankPoints = progressionInfo.renownReputationEarned;
 	local nextRankPointsThreshold = progressionInfo.renownLevelThreshold;
+	local reachedMaxRank = (rankLevel and rankLevel >= progressionInfo.maxLevel);
 	self.MainInfoFrame.CurrentRankProgressField:SetText(string.format(PVP_RANK_CURRENT_PROGRESS, rankPoints, nextRankPointsThreshold));
+	self.MainInfoFrame.CurrentRankProgressField:SetShown(not reachedMaxRank);
 
 	self.DetailFrame:Refresh();
 end

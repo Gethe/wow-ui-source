@@ -17,6 +17,7 @@
 ## Dep: Blizzard_FrameXMLUtil
 ## Dep: Blizzard_ManagedFrameSystem
 ## Dep: Blizzard_GameMenuEsc
+## Dep: Blizzard_PaginatedContainerGrid [AllowLoadGameType camelot]
 ## LoadFirst: 1 [AllowLoadGameType classic]
 
 Shared\PlayerInteractionFrameManager.lua
@@ -135,6 +136,9 @@ Shared\TaxiFrame.lua					[AllowLoadGameType mainline, cata, mists]
 [Family]\TaxiFrame.xml					[AllowLoadGameType vanilla, tbc, wrath]
 Shared\TaxiFrame.xml					[AllowLoadGameType mainline, cata, mists]
 [Family]\BankFrameTemplates.lua			[AllowLoadGameType mainline]
+[Family]\BankPanel.lua					[AllowLoadGameType mainline] [ExcludeLoadGameType camelot]
+[Family]\BankFrame.lua					[AllowLoadGameType mainline] [ExcludeLoadGameType camelot]
+[Game]\BankPanel.lua					[AllowLoadGameType camelot]
 [Game]\BankFrame.lua					[AllowLoadGameType camelot]
 [Family]\BankFrameTemplates.xml			[AllowLoadGameType mainline]
 [Family]\BankFrame.xml					[AllowLoadGameType mainline] [ExcludeLoadGameType camelot]

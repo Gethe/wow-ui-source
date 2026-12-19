@@ -130,10 +130,21 @@ function FriendRequestsListSocialViewMixin:InitializeFilterBar()
 	self:SetFilterBarShown(false);
 end
 
+local FriendRequestsListSocialViewNameMaskingCVars =
+{
+	"streamerMode",
+	"streamerNameMasking",
+	"realIDNameMasking",
+	"battleTagNameMasking",
+};
+
 function FriendRequestsListSocialViewMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, FriendRequestsListSocialViewDynamicEvents);
 
 	EventRegistry:RegisterCallback("TextSizeManager.OnTextScaleUpdated", self.OnFriendRequestsListTextScaleUpdated, self);
+	for _, cvar in ipairs(FriendRequestsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:RegisterCallback(cvar, self.OnNameMaskingCVarChanged, self);
+	end
 	self:ClearTemplateExtentCache();
 
 	self:Refresh(ScrollBoxConstants.DiscardScrollPosition);
@@ -143,10 +154,17 @@ function FriendRequestsListSocialViewMixin:OnFriendRequestsListTextScaleUpdated(
 	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
 end
 
+function FriendRequestsListSocialViewMixin:OnNameMaskingCVarChanged()
+	self:Refresh(ScrollBoxConstants.RetainScrollPosition);
+end
+
 function FriendRequestsListSocialViewMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, FriendRequestsListSocialViewDynamicEvents);
 
 	EventRegistry:UnregisterCallback("TextSizeManager.OnTextScaleUpdated", self.OnFriendRequestsListTextScaleUpdated, self);
+	for _, cvar in ipairs(FriendRequestsListSocialViewNameMaskingCVars) do
+		CVarCallbackRegistry:UnregisterCallback(cvar, self);
+	end
 
 	ClosePendingFriendRequestDialogs();
 end
@@ -386,7 +404,7 @@ local function GetRequesterNameColor(elementData)
 end
 
 local function BuildRequesterNameDisplayText(elementData)
-	local accountName = elementData.accountName or "";
+	local accountName = BNet_GetNameForDisplayByFriendLevel(elementData.accountName or "", elementData.friendLevel);
 	local nameColor = GetRequesterNameColor(elementData);
 	return nameColor:WrapTextInColorCode(accountName);
 end
@@ -543,7 +561,7 @@ function FriendRequestsListSocialCardDeclineButtonMixin:OnLoad()
 			local blockButton = rootDescription:CreateButton(BLOCK_INVITES, function()
 				local inviteInfo = C_BattleNet.GetFriendInviteInfo(self.inviteIndex);
 				local inviteID = inviteInfo and inviteInfo.inviteID or nil;
-				local accountName = inviteInfo and inviteInfo.accountName or nil;
+				local accountName = inviteInfo and BNet_GetNameForDisplayByFriendLevel(inviteInfo.accountName, inviteInfo.friendLevel) or nil;
 				StaticPopup_Show("CONFIRM_BLOCK_INVITES", accountName, nil, inviteID);
 			end);
 			blockButton:AddInitializer(SocialUIUtil.InitializeUserScaledDropdownButton);

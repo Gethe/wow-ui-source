@@ -415,6 +415,7 @@
 				<xs:element name="OnReceiveDrag" type="ScriptType"/>
 				<xs:element name="PreClick" type="ScriptType"/>
 				<xs:element name="OnClick" type="ScriptType"/>
+				<xs:element name="OnSignal" type="ScriptType"/>
 				<xs:element name="PostClick" type="ScriptType"/>
 				<xs:element name="OnDoubleClick" type="ScriptType"/>
 				<xs:element name="OnValueChanged" type="ScriptType"/>
@@ -566,6 +567,7 @@
 		<xs:attribute name="propagateMouseInput" type="PROPAGATE_MOUSE"/>
 		<xs:attribute name="propagateMouseInputMask" type="PROPAGATE_MOUSE"/>
 		<xs:attribute name="preventSecretValues" type="xs:boolean" default="false"/>
+		<xs:attribute name="anchoringRestricted" type="xs:boolean" default="false"/>
 		<xs:attribute name="parentPartition" type="SCRIPTOBJECTPARTITION" use="optional"/>
 	</xs:attributeGroup>
 

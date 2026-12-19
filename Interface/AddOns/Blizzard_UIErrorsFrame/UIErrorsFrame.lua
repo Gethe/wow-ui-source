@@ -49,7 +49,7 @@ function UIErrorsMixin:OnUpdate()
 	end
 end
 
-local THROTTLED_MESSAGE_TYPES = {
+THROTTLED_MESSAGE_TYPES = {
 	[LE_GAME_ERR_SPELL_FAILED_TOTEMS] = true,
 	[LE_GAME_ERR_SPELL_FAILED_EQUIPPED_ITEM] = true,
 	[LE_GAME_ERR_SPELL_ALREADY_KNOWN_S] = true,
@@ -74,10 +74,10 @@ local THROTTLED_MESSAGE_TYPES = {
 	[LE_GAME_ERR_SPELL_FAILED_ANOTHER_IN_PROGRESS] = true,
 };
 
-BLACK_LISTED_MESSAGE_TYPES = {
+BLOCK_LISTED_MESSAGE_TYPES = {
+	[LE_GAME_ERR_SPELL_FAILED_ANOTHER_IN_PROGRESS] = true,
 	[LE_GAME_ERR_ABILITY_COOLDOWN] = true,
 	[LE_GAME_ERR_SPELL_COOLDOWN] = true,
-	[LE_GAME_ERR_SPELL_FAILED_ANOTHER_IN_PROGRESS] = true,
 
 	[LE_GAME_ERR_OUT_OF_HOLY_POWER] = true,
 	[LE_GAME_ERR_OUT_OF_POWER_DISPLAY] = true,
@@ -102,7 +102,7 @@ BLACK_LISTED_MESSAGE_TYPES = {
 
 function UIErrorsMixin:SetMessageTypeEnabled(messageType, enabled)
 	if messageType then
-		BLACK_LISTED_MESSAGE_TYPES[messageType] = not enabled;
+		BLOCK_LISTED_MESSAGE_TYPES[messageType] = not enabled;
 	end
 end
 
@@ -131,7 +131,7 @@ function UIErrorsMixin:TryFlashingExistingMessage(messageType, message)
 end
 
 function UIErrorsMixin:ShouldDisplayMessageType(messageType, message)
-	if BLACK_LISTED_MESSAGE_TYPES[messageType] then
+	if BLOCK_LISTED_MESSAGE_TYPES[messageType] then
 		return false;
 	end
 	if THROTTLED_MESSAGE_TYPES[messageType] then
@@ -185,7 +185,7 @@ function UIErrorsMixin:SuppressMessagesThisFrame()
 	end
 	
 	self:SetMessagesSuppressed(true);
-	C_Timer.After(0, GenerateClosure(self.SetMessagesSuppressed, self, false));
+	RunNextFrame(GenerateClosure(self.SetMessagesSuppressed, self, false));
 end
 
 function UIErrorsMixin:CheckAddMessage(...)

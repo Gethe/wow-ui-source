@@ -6,16 +6,83 @@ function EditModeBaseDialogMixin:EditModeDialog_OnLoad()
 	self:SetupButtonClickHandlers();
 
 	self.managerExitCallbackEventName = self:GetManagerExitCallbackEventName();
+
+	-- Opt in with <KeyValue key="supportsGamepad" value="true" type="boolean"/>.
+	if self.supportsGamepad then
+		InputUtil.RegisterForInterfaceTransitions(self, nil);
+		InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetupGamepad, self));
+	end
+end
+
+local function SetGamepadIconsShown(dialog, shown)
+	for _, icon in ipairs(dialog.gamepadIcons) do
+		GamepadMode.SetGamepadIconShown(icon, shown);
+	end
+end
+
+local function OnButtonDown(callback)
+	return function(down)
+		if down then
+			callback();
+		end
+	end;
+end
+
+-- Same pattern as static popups: A accepts, B cancels, with the prompts shown inside the buttons.
+function EditModeBaseDialogMixin:SetupGamepad()
+	self.useCustomNavigation = true;
+	GamepadMode.FrameControlsManager:DisableFrameFocusPagingWhenFocused(self);
+
+	self.gamepadBindings = GamepadMode.CreateBindingGroup(self:GetName() .. "Bindings");
+	self.gamepadBindings:BlockEverything();
+	self.gamepadBindings:AddFunctionBinding(GAMEPAD_FACE_BOTTOM, OnButtonDown(GenerateClosure(self.OnAccept, self)), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
+	self.gamepadBindings:AddFunctionBinding(GAMEPAD_FACE_RIGHT, OnButtonDown(GenerateClosure(self.OnCancel, self)), GAMEPAD_BUTTON_ANY_DOWN_OR_UP);
+
+	self.gamepadIcons = {
+		GamepadMode.AddGamepadIconToButton(self:GetAcceptButton(), GAMEPAD_FACE_BOTTOM),
+		GamepadMode.AddGamepadIconToButton(self:GetCancelButton(), GAMEPAD_FACE_RIGHT),
+	};
+end
+
+function EditModeBaseDialogMixin:FocusGamepad()
+	GamepadMode.ActivateBindingGroup(self.gamepadBindings);
+	SetGamepadIconsShown(self, true);
+
+	local editBox = self:GetEditBox();
+	if editBox and editBox:IsShown() then
+		editBox:SetFocus();
+	end
+end
+
+function EditModeBaseDialogMixin:UnfocusGamepad()
+	GamepadMode.DeactivateBindingGroup(self.gamepadBindings);
+	SetGamepadIconsShown(self, false);
+
+	-- Like static popups with hideOnEscape, losing focus dismisses the dialog.
+	if self:IsShown() then
+		self:OnCancel();
+	end
 end
 
 function EditModeBaseDialogMixin:EditModeDialog_OnShow()
 	if self.managerExitCallbackEventName then
 		EventRegistry:RegisterCallback(self.managerExitCallbackEventName, self.OnManagerExit, self);
 	end
+
+	if self.supportsGamepad and InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:HandlePopupShown(self);
+	end
 end
 
 function EditModeBaseDialogMixin:EditModeDialog_OnHide()
 	PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE);
+
+	if self.supportsGamepad and InputUtil.IsGamepadUIEnabled() then
+		-- Resumes the frame that was suspended when the layout menu opened.
+		GamepadMode.FrameControlsManager:UnsuspendFrame();
+
+		GamepadMode.FrameControlsManager:HandlePopupHide(self);
+	end
 
 	if self.managerExitCallbackEventName then
 		EventRegistry:UnregisterCallback(self.managerExitCallbackEventName, self);
@@ -305,6 +372,11 @@ end
 
 function EditModeImportLayoutDialogMixin:ShowImportLayoutDialog()
 	self:SetMode("importLayout");
+end
+
+function EditModeImportLayoutDialogMixin:FocusGamepad()
+	EditModeBaseDialogMixin.FocusGamepad(self);
+	self:GetImportEditBox():SetFocus();
 end
 
 function EditModeImportLayoutDialogMixin:SetupControlsForMode(modeData, ...)

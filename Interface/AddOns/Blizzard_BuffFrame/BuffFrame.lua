@@ -847,8 +847,22 @@ end
 function BuffFrameMixin:IsCancelSelectedBuffContextActionValid()
 	local focusedButton = SmartNavigation:GetCurrentButton();
 	if focusedButton then
-		return focusedButton.auraType == "Buff" or focusedButton.auraType == "TempEnchant";
+		if focusedButton.auraType == "TempEnchant" then
+			return true;
+		end
+
+		if focusedButton.auraType == "Buff" then
+			local auraInstanceID = focusedButton.buttonInfo and focusedButton.buttonInfo.auraInstanceID;
+			if not auraInstanceID then
+				return false;
+			end
+
+			local filter = AuraUtil.CreateFilterString(AuraUtil.AuraFilters.Helpful, AuraUtil.AuraFilters.Cancelable);
+			return not C_UnitAuras.IsAuraFilteredOutByInstanceID(PlayerFrame.unit, auraInstanceID, filter);
+		end
 	end
+
+	return false;
 end
 
 function BuffFrameMixin:SetupGamepad()

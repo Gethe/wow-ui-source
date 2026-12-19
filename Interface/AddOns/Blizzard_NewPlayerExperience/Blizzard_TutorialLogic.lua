@@ -178,6 +178,7 @@ function TutorialLogic:Shutdown()
 	TutorialManager:ShutdownWatcher(Class_LootCorpseWatcher.name);
 	TutorialManager:ShutdownWatcher(Class_LowHealthWatcher.name);
 	TutorialManager:ShutdownWatcher(Class_TabTargetingWatcher.name);
+	TutorialManager:ShutdownWatcher(Class_WalkDistanceWatcher.name);
 
 	TutorialManager:ShutdownTutorial(Class_AddSpellToActionBarService.name);
 	TutorialManager:ShutdownTutorial(Class_ItemUpgradeCheckingService.name);

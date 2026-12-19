@@ -130,6 +130,21 @@ local KeyBindings =
 			},
 		},
 		{
+			Name = "SetOverrideBindingSignal",
+			Type = "Function",
+			HasRestrictions = true,
+			SecretArguments = "NotAllowed",
+
+			Arguments =
+			{
+				{ Name = "owner", Type = "ScriptRegion", Nilable = false },
+				{ Name = "isPriority", Type = "bool", Nilable = false },
+				{ Name = "key", Type = "cstring", Nilable = false },
+				{ Name = "frameName", Type = "cstring", Nilable = false },
+				{ Name = "argument", Type = "cstring", Nilable = true },
+			},
+		},
+		{
 			Name = "SetTurnStrafeStyle",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",

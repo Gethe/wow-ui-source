@@ -282,7 +282,42 @@
 									</Anchors>
 								</FontString>
 							</Layer>
+							<Layer level="OVERLAY">
+								<Texture parentKey="graveIcon" atlas="poi-graveyard-neutral" hidden="true">
+									<Size x="18" y="24"/>
+									<Anchors>
+										<Anchor point="LEFT" relativeKey="$parent.Name" relativePoint="RIGHT"/>
+									</Anchors>
+								</Texture>
+							</Layer>
 						</Layers>
+					</Frame> 
+					<Frame name="SelfFoundIcon" parentKey="selfFoundIcon" mixin="CharacterSelectSelfFoundIconMixin" enableMouseMotion="true" hidden="true">
+						<Size x="40" y="40"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="-22" y="-4"/>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture parentKey="Background" atlas="glues-characterSelect-icon-notify-BG-b" useAtlasSize="true">
+									<Anchors>
+										<Anchor point="CENTER"/>
+									</Anchors>
+								</Texture>
+							</Layer>
+							<Layer level="ARTWORK">
+								<Texture parentKey="Icon" atlas="glues-characterSelect-icon-selfFound" useAtlasSize="true">
+									<Anchors>
+										<Anchor point="CENTER"/>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnEnter method="OnEnter"/>
+							<OnLeave method="HideTooltip"/>
+							<OnHide method="HideTooltip"/>
+						</Scripts>
 					</Frame>
 					<Button parentKey="NotificationButton" mixin="CharacterSelectListNotificationButtonMixin">
 						<Size x="40" y="40"/>

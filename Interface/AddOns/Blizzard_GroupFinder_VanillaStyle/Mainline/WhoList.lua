@@ -205,6 +205,7 @@ function LFGWhoListMixin:OnLoad()
 	self:SetupScrollView();
 
 	self:InitFilterMenu(self.FilterDropdown);
+	self:RegisterForTransitions();
 end
 
 function LFGWhoListMixin:OnEvent(event, ...)
@@ -248,6 +249,14 @@ end
 
 function LFGWhoListMixin:OnShow()
 	C_FriendList.SetWhoToUi(true);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		if self.ScrollBox:GetFrameCount() > 0 then
+			SmartNavigation:SelectButton(self.ScrollBox:GetFrames()[1]);
+		else
+			SmartNavigation:SelectButton(self.EditBox);
+		end
+	end
 end
 
 function LFGWhoListMixin:OnHide()
@@ -537,4 +546,65 @@ function LFGWhoListFilterUtil.InitSortOptions(rootDescription)
 	sortSubmenu:QueueDivider();
 	sortSubmenu:CreateRadio(WHO_SORT_ASCENDING_LABEL, IsOrderChecked, SetOrderChecked, WHO_SORT_ASCENDING);
 	sortSubmenu:CreateRadio(WHO_SORT_DESCENDING_LABEL, IsOrderChecked, SetOrderChecked, WHO_SORT_DESCENDING);
+end
+
+-------------------------------------------------------
+----------Gamepad UI
+-------------------------------------------------------
+function LFGWhoListMixin:FocusGamepad()
+	if self.lastFocus then
+		SmartNavigation:SelectButton(self.lastFocus);
+		self.lastFocus = nil;
+	elseif self.ScrollBox:GetFrameCount() > 0 then
+		SmartNavigation:SelectButton(self.ScrollBox:GetFrames()[1]);
+	else
+		SmartNavigation:SelectButton(self.EditBox);
+	end
+end
+
+function LFGWhoListMixin:UnfocusGamepad()
+	self.lastFocus = SmartNavigation:GetCurrentButton();
+end
+
+function LFGWhoListMixin:ConfigureBindings(footer)
+	local editIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function() SmartNavigation:SelectButton(self.EditBox); end, nil);
+	editIcon:SetCustomPromptFrame(self.EditIcon);
+	local filterIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:SelectButton(self.FilterDropdown); end, nil);
+	filterIcon:SetCustomPromptFrame(self.FilterIcon);
+
+	local inviteAction = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, function()
+		local button = SmartNavigation:GetCurrentButton();
+		if button and button.InviteButton and button.InviteButton:IsShown() and button.InviteButton:IsEnabled() then
+			button.InviteButton:Click();
+		end
+		return;
+	end, WHO_PARTY_BUTTON_TOOLTIP);
+	inviteAction:AddCondition(function()
+		local button = SmartNavigation:GetCurrentButton();
+		return button and button.InviteButton and button.InviteButton:IsShown();
+	end);
+	inviteAction:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ALWAYS);
+
+	footer:AddPromptedBinding(editIcon);
+	footer:AddPromptedBinding(filterIcon);
+	footer:AddPromptedBinding(inviteAction);
+	footer:AddStandardBackPrompt();
+end
+
+function LFGWhoListMixin:InitializeGamepad()
+	self.FilterDropdown:ClearAllPoints();
+	self.FilterDropdown:SetPoint("LEFT", self.WhoSearch, "RIGHT", 25, 0);
+	self.EditBox:SetWidth(236);
+end
+
+function LFGWhoListMixin:UninitializeGamepad()
+	self.FilterDropdown:ClearAllPoints();
+	self.FilterDropdown:SetPoint("LEFT", self.WhoSearch, "RIGHT", 5, 0);
+	self.EditBox:SetWidth(255);
+end
+
+function LFGWhoListMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadInit(self, GenerateClosure(self.InitializeGamepad, self));
+	InputUtil.RegisterGamepadUninit(self, GenerateClosure(self.UninitializeGamepad, self));
 end

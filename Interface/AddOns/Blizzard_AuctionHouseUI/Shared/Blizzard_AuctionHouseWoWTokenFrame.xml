@@ -376,6 +376,7 @@
 					<Anchor point="TOPRIGHT" relativeKey="$parent.DummyItemList" relativePoint="TOPRIGHT" x="17" y="55"/>
 				</Anchors>
 			</Button>
+			<Frame parentKey="GamepadInset" inherits="AuctionHouseGamepadInsetTemplate" hidden="true"/>
 		</Frames>
 		<Scripts>
 			<OnLoad method="OnLoad"/>

@@ -1,9 +1,7 @@
 local MAW_BUFF_MAX_DISPLAY = 44;
 
 function ShouldShowMawBuffs()
-	local auraData = C_UnitAuras.GetAuraDataByIndex("player", 1, "MAW");
-	local hasMawBuff = auraData and auraData.icon;
-	return IsInJailersTower() or hasMawBuff or false;
+	return IsInJailersTower() or C_MawBuffs.HasAnyMawBuffs();
 end
 
 MawBuffsContainerMixin = {};
@@ -45,7 +43,7 @@ function MawBuffsContainerMixin:Update()
 	local mawBuffs = {};
 	local totalCount = 0;
 	for i=1, MAW_BUFF_MAX_DISPLAY do
-		local auraData = C_UnitAuras.GetAuraDataByIndex("player", i, "MAW");
+		local auraData = C_MawBuffs.GetMawBuff(i);
 		if auraData and auraData.icon then
 			if auraData.applications == 0 then
 				auraData.applications = 1;
@@ -284,15 +282,17 @@ end
 
 function MawBuffMixin:RefreshTooltip()
 	GameTooltip:SetOwner(self, "ANCHOR_LEFT");
-	GameTooltip:SetUnitAura("player", self.slot, "MAW");
+	GameTooltip:SetMawBuff(self.slot);
 
 	GameTooltip:Show();
 	self.HighlightBorder:Show(); 
 end
 
 function MawBuffMixin:OnClick()
+	EventRegistry:TriggerEvent("MawBuffMixin.OnClick", self);
+
 	if (IsModifiedClick("CHATLINK")) then
-		ChatFrameUtil.InsertLink(GetMawPowerLinkBySpellID(self.spellID));
+		ChatFrameUtil.InsertLink(C_Spell.GetMawPowerLinkBySpellID(self.spellID));
 		return;
 	end
 end

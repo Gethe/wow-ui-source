@@ -77,6 +77,14 @@
 			<OnHide method="OnHide"/>
 			<OnEvent method="OnEvent"/>
 			<OnUpdate method="OnUpdate"/>
+			<OnSignal method="OnSignal"/>
+
+			<!--
+				The mouse events are used to forward click actions to the currently selected button.
+				We don't want the handlers to invoke on *actual* mouse clicks.
+			-->
+			<OnMouseDown method="OnMouseDown" autoEnableInput="false"/>
+			<OnMouseUp method="OnMouseUp" autoEnableInput="false"/>
 		</Scripts>
 	</Frame>
 </Ui>

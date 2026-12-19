@@ -26,7 +26,8 @@ end
 LegacyTreePageMixin = {};
 
 function LegacyTreePageMixin:OnShow()
-	self:GetParent():SetTitle(LEGACY_TREE_FRAME_TITLE);
+	local title = C_GameRules.IsHardcoreActive() and HARDCORE_LEGACY_TREE_FRAME_TITLE or LEGACY_TREE_FRAME_TITLE;
+	self:GetParent():SetTitle(title);
 end
 
 LegacyTreeTraitPanelMixin = CreateFromMixins(ClassTalentSearchMixin);
