@@ -83,7 +83,6 @@ local ProfessionsRecipeFormEvents =
 	"TRADE_SKILL_ITEM_UPDATE",
 	"CRAFTING_DETAILS_UPDATE",
 	"TRADE_SKILL_FAVORITES_CHANGED",
-	"PLAYER_TALENT_UPDATE",
 	"PLAYER_EQUIPMENT_CHANGED",
 };
 
@@ -248,10 +247,6 @@ function ProfessionsRecipeSchematicFormMixin:OnEvent(event, ...)
 			self.FavoriteButton:SetChecked(isFavorite);
 			self.FavoriteButton:SetIsFavorite(isFavorite);
 		end
-	elseif event == "PLAYER_TALENT_UPDATE" then
-		self:Init(self.currentRecipeInfo);
-
-		EventRegistry:TriggerEvent("ProfessionsRecipeListMixin.Event.RefreshCraftableCount");
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
 		-- The pending load may no longer match the equipped tools.
 		if self:CancelEquippedToolsLoad() then
@@ -1609,6 +1604,17 @@ end
 
 function ProfessionsRecipeSchematicFormMixin:OnHyperlinkLeave()
 	GameTooltip_Hide();
+end
+
+function ProfessionsRecipeSchematicFormMixin:HandleTalentChangeUpdate()
+	if not self.currentRecipeInfo then
+		return;
+	end
+
+	self:ClearTransaction();
+	self:Init(self.currentRecipeInfo);
+
+	EventRegistry:TriggerEvent("ProfessionsRecipeListMixin.Event.RefreshCraftableCount");
 end
 
 ProfessionsFavoriteButtonMixin = {};

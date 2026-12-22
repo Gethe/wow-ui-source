@@ -86,7 +86,7 @@ local Flyout =
 
 			Returns =
 			{
-				{ Name = "textureID", Type = "fileID", Nilable = false },
+				{ Name = "textureID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{

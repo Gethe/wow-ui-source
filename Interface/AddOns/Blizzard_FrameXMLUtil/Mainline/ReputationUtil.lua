@@ -14,8 +14,14 @@ function ReputationUtil.AddParagonRewardsToTooltip(tooltip, factionID)
 		return;
 	end
 
+	-- Some factions are flagged to be hidden from the Reputation Panel so we can show them in the Journeys UI instead
+	-- In those cases, the faction might not have standard reputation data, so we try to get its major faction data instead 
+	local factionData = C_Reputation.GetFactionDataByID(factionID) or C_MajorFactions.GetMajorFactionData(factionID);
+	if not factionData then
+		return;
+	end
+
 	local factionStandingtext;
-	local factionData = C_Reputation.GetFactionDataByID(factionID);
 	local reputationInfo = C_GossipInfo.GetFriendshipReputation(factionID);
 	if reputationInfo and reputationInfo.friendshipFactionID > 0 then
 		factionStandingtext = reputationInfo.reaction;

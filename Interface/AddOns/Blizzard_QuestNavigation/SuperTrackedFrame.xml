@@ -1,40 +1,57 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Script file="SuperTrackedFrame.lua"/>
-
-	<Frame name="SuperTrackedFrame" parent="UIParent" frameStrata="BACKGROUND" mixin="SuperTrackedFrameMixin">
+	<Frame name="SuperTrackedFrame" parent="UIParent" frameStrata="BACKGROUND" anchoringRestricted="true">
 		<Size x="100" y="100"/>
+		<ForbiddenAspects>
+			<ForbiddenAspect aspect="RemoveSecretAspects"/>
+		</ForbiddenAspects>
+		<Mixins>
+			<Mixin key="SuperTrackedFrameInboundMixin" source="local" targetPartition="public" inboundPartition="forbidden" secureDelegates="true"/>
+			<Mixin key="SuperTrackedFramePrivateMixin" source="local" targetPartition="forbidden"/>
+		</Mixins>
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture parentKey="Icon" atlas="Navigation-Tracked-Icon" useAtlasSize="true">
+				<Texture parentKey="Icon" parentPartition="forbidden" atlas="Navigation-Tracked-Icon" useAtlasSize="true">
 					<Anchors>
 						<Anchor point="CENTER"/>
 					</Anchors>
+					<ForbiddenAspects>
+						<ForbiddenAspect aspect="RemoveSecretAspects"/>
+					</ForbiddenAspects>
 				</Texture>
-				<Texture parentKey="Arrow" atlas="Navigation-Tracked-Arrow" useAtlasSize="true" hidden="true">
+				<Texture parentKey="Arrow" parentPartition="forbidden" atlas="Navigation-Tracked-Arrow" useAtlasSize="true" hidden="true">
 					<Anchors>
 						<Anchor point="CENTER" x="0" y="60"/>
 					</Anchors>
+					<ForbiddenAspects>
+						<ForbiddenAspect aspect="RemoveSecretAspects"/>
+					</ForbiddenAspects>
 				</Texture>
-				<FontString parentKey="DistanceText" inherits="GameFontNormal" justifyV="TOP">
+				<FontString parentKey="DistanceText" parentPartition="forbidden" inherits="GameFontNormal" justifyV="TOP" hidden="true">
 					<Size x="0" y="20"/>
 					<Anchors>
 						<Anchor point="TOP" relativeKey="$parent.Icon" relativePoint="BOTTOM" x="0" y="-8"/>
 					</Anchors>
+					<ForbiddenAspects>
+						<ForbiddenAspect aspect="RemoveSecretAspects"/>
+					</ForbiddenAspects>
 				</FontString>
 			</Layer>
 			<Layer level="OVERLAY">
-				<Texture parentKey="IconBorder" hidden="true">
+				<Texture parentKey="IconBorder" parentPartition="forbidden" hidden="true">
 					<Anchors>
 						<Anchor point="TOPLEFT" relativeKey="$parent.Icon" relativePoint="TOPLEFT" x="-12" y="12"/>
 						<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Icon" relativePoint="BOTTOMRIGHT" x="12" y="-12"/>
 					</Anchors>
+					<ForbiddenAspects>
+						<ForbiddenAspect aspect="RemoveSecretAspects"/>
+					</ForbiddenAspects>
 				</Texture>
 			</Layer>
 		</Layers>
 		<Scripts>
-			<OnLoad method="OnLoad"/>
-			<OnEvent method="OnEvent"/>
-			<OnUpdate method="OnUpdate"/>
+			<OnLoad method="OnLoad" targetPartition="forbidden"/>
+			<OnEvent method="OnEvent" targetPartition="forbidden"/>
+			<OnUpdate method="OnUpdate" targetPartition="forbidden"/>
 		</Scripts>
 	</Frame>
 </Ui>

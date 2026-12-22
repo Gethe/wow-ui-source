@@ -1,0 +1,4 @@
+## Title: Blizzard Log
+## AllowLoad: both
+## DefaultState: enabled
+Blizzard_Log.lua

@@ -222,6 +222,8 @@ function TutorialLogic:Shutdown()
 	TutorialManager:ShutdownTutorial(Class_LootPointer.name);
 	TutorialManager:ShutdownTutorial(Class_Intro_TargetCreatureInRange.name);
 	TutorialManager:ShutdownTutorial(Class_EnterHostileZone.name);
+	TutorialManager:ShutdownTutorial(Class_RepairGear.name);
+	TutorialManager:ShutdownTutorial(Class_EquipSpellFromSpellbook.name);
 
 	TutorialQueue:Status();
 end

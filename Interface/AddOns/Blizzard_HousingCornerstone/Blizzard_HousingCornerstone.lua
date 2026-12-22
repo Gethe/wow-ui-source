@@ -310,13 +310,17 @@ function HousingCornerstoneVisitorFrameSharedMixin:OnViewGuestbookClicked()
 	if not HousingGuestbookFrame then
 		C_AddOns.LoadAddOn("Blizzard_HousingGuestbook");
 	end
-	HousingGuestbookFrame:SetHouseInfo(self.houseInfo);
+	HousingGuestbookFrame:SetHouseInfo(self.houseInfo, self:IsHouseOwner());
 	HideUIPanel(HousingCornerstoneVisitorFrame);
 	ShowUIPanel(HousingGuestbookFrame);
 end
 
 --//////////////////////////////Visitor Frame//////////////////////////////////////////
 HousingCornerstoneVisitorFrameMixin = CreateFromMixins(HousingCornerstoneVisitorFrameSharedMixin);
+
+function HousingCornerstoneVisitorFrameMixin:IsHouseOwner()
+	return C_HousingNeighborhood.IsPlotOwnedByPlayer();
+end
 
 local CornerstoneVisitorFrameShowingEvents =
 {
@@ -339,6 +343,12 @@ function HousingCornerstoneVisitorFrameMixin:OnShow()
 	self.PlotText:SetText(string.format(HOUSING_PLOT_NUMBER, self.houseInfo.plotID));
 	self.NeighborhoodText:SetText(self.neighborhoodInfo.neighborhoodName);
 
+	if self.houseInfo.canViewGuestbook then
+		self.ViewGuestbookButton:Show();
+	else
+		self.ViewGuestbookButton:Hide();
+	end
+
 	PlaySound(SOUNDKIT.HOUSING_CORNERSTONE_OWNED_OPEN);
 end
 
@@ -351,6 +361,10 @@ end
 --//////////////////////////////House Info Frame//////////////////////////////////////////
 HousingCornerstoneHouseInfoFrameMixin = CreateFromMixins(HousingCornerstoneVisitorFrameSharedMixin);
 
+function HousingCornerstoneHouseInfoFrameMixin:IsHouseOwner()
+	return C_Housing.IsInsideOwnedHouseOrPlot();
+end
+
 local CornerstoneHouseInfoFrameEvents =
 {
 	"CURRENT_HOUSE_INFO_RECIEVED",
@@ -362,6 +376,12 @@ function HousingCornerstoneHouseInfoFrameMixin:OnShow()
 	C_Housing.RequestCurrentHouseInfo();
 	self:UpdateHouseInfo();
 	EventRegistry:TriggerEvent("HouseInfoFrame.Toggled", true);
+
+	if C_HousingGuestbook.GetGuestbookAvailability() ~= Enum.HousingResult.Success then
+		self.ViewGuestbookButton:Hide();
+	else
+		self.ViewGuestbookButton:Show();
+	end
 end
 
 function HousingCornerstoneHouseInfoFrameMixin:OnHide()

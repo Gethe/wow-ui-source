@@ -74,6 +74,10 @@ function GuildBankFrameMixin:OnEvent(event, ...)
 		else
 			self.Info.SaveButton:Hide();
 		end
+		self.TabIndicators:SetUpTabs(self.BankTabs);
+		self.TabIndicators:SetCurrentIndex(tab);
+		self.TabIndicators:UpdateTabIndicators();
+		SmartNavigation:SelectFirstButton();
 	elseif ( event == "GUILDBANKLOG_UPDATE" ) then
 		if ( self.mode == "log" ) then
 			GuildBankFrame_UpdateLog();
@@ -434,7 +438,7 @@ function GuildBankFrameMixin:UpdateTabs()
 	local finalWidth = 25;
 	for i=1, #self.BankTabs do
 		if self.BankTabs[i]:IsShown() then
-			finalWidth = finalWidth + self.BankTabs[i]:GetWidth();
+			finalWidth = finalWidth + self.BankTabs[i]:GetWidth() + 7;
 		end
 	end
 	self.BankTabs[1]:ClearAllPoints();
@@ -606,69 +610,6 @@ function GuildBankFrameMixin:IsTabViewable(tab)
 	return view;
 end
 
-local function IsItemInSlot()
-	local button = SmartNavigation:GetCurrentButton();
-	if button == nil then
-		return false;
-	end
-
-	local texture, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), button:GetID());
-	if ( not locked and count and count > 0) then
-		return true;
-	end
-	return false;
-end
-
-local function IsBankVisible()
-	local numTabs = GetNumGuildBankTabs();
-	local currentTab = GetCurrentGuildBankTab();
-	local tabToBuyIndex;
-	if ( numTabs < MAX_BUY_GUILDBANK_TABS ) then
-		tabToBuyIndex = numTabs + 1;
-	end
-
-	return GuildBankFrame.mode == "bank" and currentTab ~= tabToBuyIndex;
-end
-
-local function GamepadIsSplittable(button)
-	if button == nil then
-		return false;
-	end
-
-	local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), button:GetID());
-	if (not locked and count and count > 1) then
-		return true;
-	end
-	return false;
-end
-
-local function GamepadSplitStack()
-	GamepadMode.FrameControlsManager:UnsuspendAllFrames();
-	local button = SmartNavigation:GetCurrentButton();
-	if button == nil then
-		return;
-	end
-
-	if ( not CursorHasItem() ) then
-		local texture, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), button:GetID());
-		if ( not locked and count and count > 1) then
-			button.SplitStack = function(button, split)
-				SplitGuildBankItem(GetCurrentGuildBankTab(), button:GetID(), split);
-			end
-			StackSplitFrame:OpenStackSplitFrame(count, button, "BOTTOMLEFT", "TOPLEFT");
-		end
-	end
-end
-
-local function GamepadTransfer()
-	GamepadMode.FrameControlsManager:UnsuspendAllFrames();
-	local button = SmartNavigation:GetCurrentButton();
-	if button == nil then
-		return;
-	end
-	AutoStoreGuildBankItem(GetCurrentGuildBankTab(), button:GetID());
-end
-
 function GuildBankFrameMixin:FocusGamepad()
 	self.TabIndicators:Show();
 	self.gamepadFooter:ShowAndActivateBindings();
@@ -687,36 +628,17 @@ function GuildBankFrameMixin:UnfocusGamepad()
 end
 
 function GuildBankFrameMixin:SetUpGamepad()
-	self.bankBindings = {};
+	local dropdownPrompt = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function() SmartNavigation:TrySelectButton(self.tabDropdown); end, nil);
+	dropdownPrompt:SetCustomPromptFrame(self.dropdownIcon);
 
-	self.bankBindings.dropdownIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_RIGHT, function()
-		SmartNavigation:SelectButton(self.tabDropdown);
-	end, nil);
-	self.bankBindings.dropdownIcon:SetCustomPromptFrame(self.dropdownIcon);
-
-	self.bankBindings.searchIcon = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function()
-		SmartNavigation:SelectButton(GuildItemSearchBox);
-	end, nil);
-	self.bankBindings.searchIcon:SetCustomPromptFrame(self.searchIcon);
-
-	self.bankBindings.pickUp = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, GenerateFlatClosure(SmartNavigation.Click, SmartNavigation), ACTION_LABEL_SELECT);
-	self.bankBindings.pickUp:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
-
-	self.bankBindings.retrieve = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_LEFT, GamepadTransfer, TRANSFER);
-	self.bankBindings.retrieve:AddCondition(IsItemInSlot);
-	self.bankBindings.retrieve:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
-
-	self.bankBindings.more = GamepadSharedUtility.CreateMoreActionsPromptedBinding(GAMEPAD_FACE_TOP);
-	self.bankBindings.more:AddCondition(IsItemInSlot);
-	self.bankBindings.more:SetVisibilityType(PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE);
-	self.bankBindings.more:AddMoreActionsEntry(CONTEXT_ACTION_LABEL_SPLIT_ITEM_STACK, GamepadSplitStack, GamepadIsSplittable);
+	local searchPrompt = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_MENU_LEFT, function() SmartNavigation:TrySelectButton(GuildItemSearchBox); end, nil);
+	searchPrompt:SetCustomPromptFrame(self.searchIcon);
 
 	self.gamepadFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "GuildBankFooter");
-	for k,v in pairs(self.bankBindings) do
-		self.gamepadFooter:AddPromptedBinding(v);
-	end
-
-	self.gamepadFooter:AddPromptedBinding(backpack);
+	self.gamepadFooter:AddPromptedBinding(dropdownPrompt);
+	self.gamepadFooter:AddPromptedBinding(searchPrompt);
+	self.gamepadFooter:AddPromptedBindings(ItemButtonGamepadUtil.CreatePromptedBindings());
+	self.gamepadFooter:AddStandardSelectPrompt();
 	self.gamepadFooter:AddStandardBackPrompt();
 	self.gamepadFooter:Finalize();
 end
@@ -893,6 +815,33 @@ end
 
 
 GuildBankItemButtonMixin = {};
+
+function GuildBankItemButtonMixin:GamepadGetItemLocation()
+	return nil;
+end
+
+function GuildBankItemButtonMixin:GamepadGetItemLink()
+	return GetGuildBankItemLink(GetCurrentGuildBankTab(), self:GetID());
+end
+
+function GuildBankItemButtonMixin:GamepadCanSplit()
+	local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+	return GetCursorInfo() ~= "item" and not locked and count and count > 1;
+end
+
+function GuildBankItemButtonMixin:GamepadSplit()
+	if ( not CursorHasItem() and GetCursorInfo() ~= "item") then
+		local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+		if ( not locked and count and count > 1) then
+			StackSplitFrame:OpenStackSplitFrame(count, self, "BOTTOMLEFT", "TOPLEFT");
+		end
+	end
+end
+
+function GuildBankItemButtonMixin:GamepadCanWithdraw()
+	local _, count, locked = GetGuildBankItemInfo(GetCurrentGuildBankTab(), self:GetID());
+	return GetCursorInfo() ~= "item" and not locked and count and count > 0;
+end
 
 function GuildBankItemButtonMixin:OnLoad()
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp");

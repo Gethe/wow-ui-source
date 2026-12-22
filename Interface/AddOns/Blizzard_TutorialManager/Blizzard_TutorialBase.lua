@@ -143,18 +143,18 @@ end
 -- Arrow frame that points at something on screen
 -- Frame is automatically closed when tutorial is shutdown
 -- This function clears any existing pointers before adding the new one
-function Class_TutorialBase:ShowPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth)
+function Class_TutorialBase:ShowPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth, contentOffsetX, closeCallback)
 	self:DebugLog("ShowPointerTutorial");
 
 	self:HidePointerTutorials();
-	return self:AddPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth);
+	return self:AddPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth, contentOffsetX, closeCallback);
 end
 
 -- ------------------------------------------------------------------------------------------------------------
 -- Adds a pointer tutorial ontop of existing pointers
-function Class_TutorialBase:AddPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth)
+function Class_TutorialBase:AddPointerTutorial(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth, contentOffsetX, closeCallback)
 	self:DebugLog("AddPointerTutorial");
-	local pointer = TutorialPointerFrame:Show(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth);
+	local pointer = TutorialPointerFrame:Show(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth, contentOffsetX, closeCallback);
 	table.insert(self._pointerTutorials, pointer);
 
 	return pointer;

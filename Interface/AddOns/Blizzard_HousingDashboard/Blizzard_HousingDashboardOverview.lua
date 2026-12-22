@@ -257,6 +257,11 @@ local HousingOverviewShowcaseShownEvents =
 	"ON_SHOWCASE_REWARDS_UPDATED",
 };
 
+StaticPopupDialogs["HOUSING_SHOWCASE_REWARDS_CLAIMED"] = {
+	text = HOUSING_SHOWCASE_REWARDS_NOTIFICATION,
+	button1 = OKAY,
+};
+
 function HousingOverviewShowcaseMixin:OnLoad()
 	self.showcaseButtonPool = CreateFramePool("BUTTON", self.ShowcaseArea.ButtonLayout, "HousingOverviewShowcaseButtonTemplate");
 	self.ClaimRewardsButton:SetScript("OnClick", GenerateClosure(self.OnClaimRewardsClicked, self));
@@ -286,10 +291,16 @@ function HousingOverviewShowcaseMixin:OnEvent(event, ...)
 		self.ShowcaseArea.ButtonLayout:MarkDirty();
 	elseif event == "ON_SHOWCASE_REWARDS_UPDATED" then
 		local hasRewards = ...;
+		self.ClaimLoadingSpinner:Hide();
 		if hasRewards then
 			GlowEmitterFactory:Show(self.ClaimRewardsButton, GlowEmitterMixin.Anims.NPE_RedButton_GreenGlow);
 			self.ClaimRewardsButton:Show();
+			self.ClaimRewardsButton:Enable();
 		else
+			if self.pressedClaimRewards then
+				self.pressedClaimRewards = false;
+				StaticPopup_Show("HOUSING_SHOWCASE_REWARDS_CLAIMED");
+			end
 			GlowEmitterFactory:Hide(self.ClaimRewardsButton);
 			self.ClaimRewardsButton:Hide();
 		end
@@ -309,10 +320,15 @@ end
 function HousingOverviewShowcaseMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, HousingOverviewShowcaseShownEvents);
 	self.ShowcaseArea.LoadingSpinner:Hide();
+	self.pressedClaimRewards = false;
+	self.ClaimLoadingSpinner:Hide();
 end
 
 function HousingOverviewShowcaseMixin:OnClaimRewardsClicked()
 	C_HousingShowcase.ClaimShowcaseRewards();
+	self.ClaimLoadingSpinner:Show();
+	self.pressedClaimRewards = true;
+	self.ClaimRewardsButton:Disable();
 end
 
 function HousingOverviewShowcaseMixin:OnShowcaseClicked(showcaseEventID)

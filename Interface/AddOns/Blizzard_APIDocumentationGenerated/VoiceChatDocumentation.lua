@@ -925,6 +925,15 @@ local VoiceChat =
 			Name = "ToggleMuted",
 			Type = "Function",
 		},
+		{
+			Name = "TryUseHeadsetIcon",
+			Type = "Function",
+
+			Returns =
+			{
+				{ Name = "canUse", Type = "bool", Nilable = false },
+			},
+		},
 	},
 
 	Events =

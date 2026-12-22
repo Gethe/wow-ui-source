@@ -430,6 +430,16 @@ local FriendList =
 			SynchronousEvent = true,
 		},
 		{
+			Name = "BattleNetFriendUpgradePromptShow",
+			Type = "Event",
+			LiteralName = "BATTLE_NET_FRIEND_UPGRADE_PROMPT_SHOW",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "targetName", Type = "cstring", Nilable = false },
+			},
+		},
+		{
 			Name = "BattleNetTitleFriendCustomNameEnabledStatusUpdated",
 			Type = "Event",
 			LiteralName = "BATTLE_NET_TITLE_FRIEND_CUSTOM_NAME_ENABLED_STATUS_UPDATED",

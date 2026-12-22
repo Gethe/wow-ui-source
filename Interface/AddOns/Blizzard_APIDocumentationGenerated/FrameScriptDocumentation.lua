@@ -250,6 +250,42 @@ local FrameScript =
 			},
 		},
 		{
+			Name = "hasallsecretcaps",
+			Type = "Function",
+			SecureHooksAllowed = false,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if a supplied value is a secret value that carries all capabilities in the supplied capability mask." },
+
+			Arguments =
+			{
+				{ Name = "value", Type = "any", Nilable = false },
+				{ Name = "caps", Type = "SecretCapability", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hasAllSecretCaps", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "hasanysecretcaps",
+			Type = "Function",
+			SecureHooksAllowed = false,
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Returns true if a supplied value is a secret value that carries any capability in the supplied capability mask." },
+
+			Arguments =
+			{
+				{ Name = "value", Type = "any", Nilable = false },
+				{ Name = "caps", Type = "SecretCapability", Nilable = false },
+			},
+
+			Returns =
+			{
+				{ Name = "hasAnySecretCaps", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "hasanysecretvalues",
 			Type = "Function",
 			SecureHooksAllowed = false,
@@ -264,24 +300,6 @@ local FrameScript =
 			Returns =
 			{
 				{ Name = "isAnyValueSecret", Type = "bool", Nilable = false },
-			},
-		},
-		{
-			Name = "hassecrettag",
-			Type = "Function",
-			SecureHooksAllowed = false,
-			SecretArguments = "AllowedWhenUntainted",
-			Documentation = { "Returns true if a supplied value is a secret value that carries the supplied tag." },
-
-			Arguments =
-			{
-				{ Name = "value", Type = "LuaValueReference", Nilable = false },
-				{ Name = "secretTag", Type = "SecretTag", Nilable = false },
-			},
-
-			Returns =
-			{
-				{ Name = "hasSecretTag", Type = "bool", Nilable = false },
 			},
 		},
 		{
@@ -458,15 +476,15 @@ local FrameScript =
 			},
 		},
 		{
-			Name = "secretwrapwithtag",
+			Name = "secretwrapwithcaps",
 			Type = "Function",
 			SecureHooksAllowed = false,
 			SecretArguments = "AllowedWhenUntainted",
-			Documentation = { "Converts all supplied values to secret values that carry the supplied tag. Values that cannot carry the tag become regular secret values, and values that are already secret are returned unchanged." },
+			Documentation = { "Converts all supplied values to secret values carrying the type-valid subset of the supplied capability mask. Values that are already secret are returned unchanged." },
 
 			Arguments =
 			{
-				{ Name = "secretTag", Type = "SecretTag", Nilable = false },
+				{ Name = "caps", Type = "SecretCapability", Nilable = false },
 				{ Name = "values", Type = "LuaValueReference", Nilable = false, StrideIndex = 1 },
 			},
 

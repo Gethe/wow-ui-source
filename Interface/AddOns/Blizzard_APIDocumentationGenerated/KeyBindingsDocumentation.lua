@@ -130,6 +130,17 @@ local KeyBindings =
 			},
 		},
 		{
+			Name = "SetBindingNameMarkup",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Sets the markup that binding names (|KB<ACTION>|k) show for gamepad components such as PAD1, PADLTRIGGER or PADLSTICKUP. Names that are not listed are left unchanged. An empty markup clears it. An empty binding name, or markup that contains a |K string, is rejected with a script error for that entry; a rejected name keeps its existing markup." },
+
+			Arguments =
+			{
+				{ Name = "markupByBindingName", Type = "table", InnerType = "cstring", KeyType = "string", Nilable = false },
+			},
+		},
+		{
 			Name = "SetOverrideBindingSignal",
 			Type = "Function",
 			HasRestrictions = true,

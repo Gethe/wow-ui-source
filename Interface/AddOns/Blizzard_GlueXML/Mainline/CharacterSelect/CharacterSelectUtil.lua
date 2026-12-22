@@ -75,6 +75,8 @@ end
 
 function CharacterSelectUtil.ChangeSuperDistrict(superDistrictID)
 	if (superDistrictID ~= nil) then
+		-- Only used by the hardcore warning: picking a district allows the warning to show again.
+		CharacterSelectUtil.hasSeenHardcoreWarning = false;
 		SelectSuperDistrict(superDistrictID);
 		ConnectToSuperDistrictRealm();
 

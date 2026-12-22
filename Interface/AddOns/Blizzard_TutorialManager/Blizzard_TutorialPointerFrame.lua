@@ -44,7 +44,9 @@ end
 
 -- ------------------------------------------------------------------------------------------------------------
 -- @Usage TutorialPointerFrame:Show(content, direction, frame, ofsX, ofsY [,relativePoint])
-function TutorialPointerFrame:Show(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth)
+-- contentOffsetX (optional) shifts only the text box, leaving the arrow where it is.
+-- closeCallback (optional) shows an X button on the text box that calls it when clicked.
+function TutorialPointerFrame:Show(content, direction, anchorFrame, ofsX, ofsY, relativePoint, backupDirection, overrideWidth, contentOffsetX, closeCallback)
 	ofsX = ofsX or 0;
 	ofsY = ofsY or 0;
 
@@ -91,12 +93,13 @@ function TutorialPointerFrame:Show(content, direction, anchorFrame, ofsX, ofsY, 
 
 	-- Set the content
 	frame.Content:ClearAllPoints();
-	frame.Content:SetPoint(directionData.Anchor, frame, directionData.RelativePoint, directionData.ContentOffsetX or 0, directionData.ContentOffsetY or 0);
+	frame.Content:SetPoint(directionData.Anchor, frame, directionData.RelativePoint, (directionData.ContentOffsetX or 0) + (contentOffsetX or 0), directionData.ContentOffsetY or 0);
 	if not frame.Content:IsAnchoringRestricted() then
 		frame.Content:SetClampedToScreen(true);
 	end
 	frame.Content.Text:SetText(content);
-
+	frame.closeCallback = closeCallback;
+	frame.Content.CloseButton:SetShown(closeCallback ~= nil);
 	local maxWidth = overrideWidth or 200;
 	frame.Content.Text:SetWidth(maxWidth);
 
@@ -202,6 +205,11 @@ function TutorialPointerFrame:_GetFrame(parentFrame)
 	else
 		self.FrameCount = self.FrameCount + 1;
 		frame = CreateFrame("frame", "TutorialPointerFrame_" .. self.FrameCount, UIParent, "TutorialPointerFrame");
+		frame.Content.CloseButton:SetScript("OnClick", function()
+			if (frame.closeCallback) then
+				frame.closeCallback();
+			end
+		end);
 	end
 
 	if (not parentFrame.hasHookedScriptsForNPE) then
@@ -231,6 +239,7 @@ function TutorialPointerFrame:_RetireFrame(frame)
 
 	-- TODO: fade the frame out?
 	frame:Hide();
+	frame.closeCallback = nil;
 
 	frame.currentTarget.currentNPEPointer = nil;
 	frame.currentTarget = nil;

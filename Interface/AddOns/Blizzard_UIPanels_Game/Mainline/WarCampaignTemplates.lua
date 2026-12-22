@@ -1,4 +1,26 @@
 local CAMPAIGN_TITLE_MAX_WIDTH = 214;
+local SEEN_CAMPAIGN_HEADERS_CVAR = "seenCampaignHeaders";
+
+-- Campaign IDs, least recently seen first
+local function GetSeenCampaignHeaders()
+	return GetCVarTable(SEEN_CAMPAIGN_HEADERS_CVAR);
+end
+
+local function MarkCampaignHeaderSeen(campaignID)
+	local seenCampaignIDs = GetSeenCampaignHeaders();
+	if tContains(seenCampaignIDs, campaignID) then
+		return;
+	end
+
+	table.insert(seenCampaignIDs, campaignID);
+
+	-- Just using 10 as a reasonable max number of campaigns to track "has seen" for.
+	while #seenCampaignIDs > 10 do
+		table.remove(seenCampaignIDs, 1);
+	end
+
+	SetCVarTable(SEEN_CAMPAIGN_HEADERS_CVAR, seenCampaignIDs);
+end
 
 CampaignTooltipMixin = {};
 
@@ -29,6 +51,9 @@ function CampaignTooltipMixin:SetWarCampaign(campaign)
 	-- Restore spacing
 	self.ChapterTitle:SetSpacing(0);
 	self.Description:SetSpacing(0);
+
+	self.NewLabel:Hide();
+	self.ExpansionText:Hide();
 
 	self.Title:SetText(campaign.name);
 
@@ -93,8 +118,17 @@ function CampaignTooltipMixin:SetJourneyCampaign(campaign)
 	self.Description:SetSpacing(lineSpacing);
 
 	self.Title:SetText(campaign.name);
+	self.NewLabel:SetShown(campaign.isCurrent);
+
+	local expansionName = GetExpansionName(campaign.expansionID);
+	self.ExpansionText:SetShown(expansionName ~= "");
+	self.ExpansionText:SetFormattedText(CAMPAIGN_TOOLTIP_EXPANSION, expansionName);
+
 	local canHideChapters = true;
-	self.ChapterTitle:SetText(CampaignUtil.BuildChapterProgressText(campaign, CAMPAIGN_PROGRESS_CHAPTERS_TOOLTIP, canHideChapters, CAMPAIGN_PROGRESS_CHAPTERS_PERCENT_TOOLTIP));
+	local chapterCountTooltip = campaign.isCurrent and CAMPAIGN_PROGRESS_CHAPTERS_TOOLTIP or CAMPAIGN_PROGRESS_CHAPTERS_TOOLTIP_PREVIOUS;
+	local chapterPercentTooltip = campaign.isCurrent and CAMPAIGN_PROGRESS_CHAPTERS_PERCENT_TOOLTIP or CAMPAIGN_PROGRESS_CHAPTERS_PERCENT_TOOLTIP_PREVIOUS;
+	self.ChapterTitle:SetText(CampaignUtil.BuildChapterProgressText(campaign, chapterCountTooltip, canHideChapters, chapterPercentTooltip));
+
 	self.Description:SetText(CampaignUtil.BuildAllChaptersText(campaign, lineSpacing, canHideChapters));
 
 	self:Layout();
@@ -278,7 +312,29 @@ function CampaignHeaderMixin:SetCampaign(campaignID)
 	CampaignHeaderDisplayMixin.SetCampaign(self, campaignID);
 
 	self:UpdateCollapsedState();
+	self:UpdateNewLabel();
 	self:RequestLore();
+end
+
+function CampaignHeaderMixin:IsNew()
+	local campaign = self:GetCampaign();
+
+	if not campaign.isCurrent then
+		return false;
+	end
+
+	return not tContains(GetSeenCampaignHeaders(), campaign:GetID());
+end
+
+function CampaignHeaderMixin:UpdateNewLabelAnchor()
+	local relativeTo = self.LoreButton:IsShown() and self.LoreButton or self.Text;
+	self.NewLabel:ClearAllPoints();
+	self.NewLabel:SetPoint("LEFT", relativeTo, "RIGHT", -16, 0);
+end
+
+function CampaignHeaderMixin:UpdateNewLabel()
+	self:UpdateNewLabelAnchor();
+	self.NewLabel:SetShown(self:IsNew());
 end
 
 function CampaignHeaderMixin:RequestLore()
@@ -289,6 +345,13 @@ function CampaignHeaderMixin:RequestLore()
 end
 
 function CampaignHeaderMixin:OnEnter()
+	-- Hovering acknowledges NEW, but this hover's tooltip still shows it.
+	local isNew = self:IsNew();
+	if isNew then
+		MarkCampaignHeaderSeen(self:GetCampaign():GetID());
+		self:UpdateNewLabel();
+	end
+
 	self:ShowTooltip();
 	self.HighlightTexture:Show();
 	-- Keep requesting lore for every mouse enter, the alternative is to make the dangerous assumption that lore would only update on quest complete
@@ -339,6 +402,7 @@ end
 function CampaignHeaderMixin:UpdateLoreButtonVisibility()
 	local showLore = self:HasLoreEntries();
 	self.LoreButton:SetShown(showLore);
+	self:UpdateNewLabelAnchor();
 	self:SetDrawLayerEnabled("HIGHLIGHT", mouseOver);
 end
 
@@ -350,6 +414,16 @@ end
 
 function CampaignHeaderMinimalMixin:CheckOnLeave()
 	self:OnLeave();
+end
+
+function CampaignHeaderMinimalMixin:OnEnter()
+	ListHeaderMixin.OnEnter(self);
+	self:ShowTooltip();
+end
+
+function CampaignHeaderMinimalMixin:OnLeave()
+	ListHeaderMixin.OnLeave(self);
+	QuestMapLog_GetCampaignTooltip():Hide();
 end
 
 function CampaignHeaderMinimalMixin:SetCampaign(campaignID)

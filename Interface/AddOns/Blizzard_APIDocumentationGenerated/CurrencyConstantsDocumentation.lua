@@ -232,7 +232,6 @@ local CurrencyConstants =
 				{ Name = "CURRENCY_ID_RESERVOIR_ANIMA", Type = "number", Value = 1813 },
 				{ Name = "CURRENCY_ID_PERKS_PROGRAM_DISPLAY_INFO", Type = "number", Value = 2032 },
 				{ Name = "CURRENCY_ID_RENOWN_PVP_RANK", Type = "number", Value = 3473 },
-				{ Name = "CURRENCY_ID_RENOWN_LEGACY", Type = "number", Value = 3485 },
 				{ Name = "IMMEDIATE_CURRENCY_WALLET_ITEM_ID", Type = "number", Value = 276637 },
 				{ Name = "CURRENCY_WALLET_TYPE_WOWMONEY", Type = "number", Value = 0 },
 			},

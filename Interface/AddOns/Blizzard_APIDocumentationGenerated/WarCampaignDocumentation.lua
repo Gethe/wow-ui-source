@@ -206,6 +206,8 @@ local WarCampaign =
 				{ Name = "isContainerCampaign", Type = "bool", Nilable = false },
 				{ Name = "sortAsNormalQuest", Type = "bool", Nilable = false },
 				{ Name = "hideFutureChapters", Type = "bool", Nilable = false },
+				{ Name = "isCurrent", Type = "bool", Nilable = false },
+				{ Name = "expansionID", Type = "number", Nilable = false },
 			},
 		},
 	},

@@ -157,14 +157,19 @@
 
 			<Frame parentKey="MessageEntryDialog" hidden="true" inherits="GuestbookMessageEntryDialogTemplate" >
 				<Anchors>
-					<Anchor point="TOPLEFT"  relativePoint="TOPRIGHT" x="10" y="0"/>
+					<Anchor point="TOPLEFT"  relativePoint="TOPRIGHT" x="10" y="-150"/>
 				</Anchors>
 			</Frame>
 		</Frames>
 	</Frame>
 
-	<Frame name="GuestbookEntryTemplate" mixin="GuestbookEntryElementFrameMixin" virtual="true">
+	<Frame name="GuestbookEntryTemplate" mixin="GuestbookEntryElementFrameMixin" enableMouse="true" virtual="true">
 		<Size x="764" y="88"/>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+		</Scripts>
 		<Layers>
 			<Layer level="BACKGROUND">
 				<Texture parentKey="Background" atlas="guestbook-item-backplate">
@@ -176,7 +181,7 @@
 			</Layer>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Message" inherits="SystemFont_Large" justifyH="LEFT" wordwrap="true">
-					<Size x="630"/>
+					<Size x="630" y = "32"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="30" y="-23"/>
 					</Anchors>
@@ -191,7 +196,7 @@
 			</Layer>
 		</Layers>
 		<Frames>
-			<DropdownButton parentKey="GearDropdown" inherits="UIPanelIconDropdownButtonTemplate">
+			<DropdownButton parentKey="GearDropdown" inherits="UIPanelIconDropdownButtonTemplate" propagateMouseInput="Motion" hidden="true">
 				<Anchors>
 					<Anchor point="TOPRIGHT" x="-100" y="-20"/>
 				</Anchors>

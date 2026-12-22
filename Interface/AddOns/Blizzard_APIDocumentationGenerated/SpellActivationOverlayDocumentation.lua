@@ -50,7 +50,6 @@ local SpellActivationOverlay =
 			Name = "SpellActivationOverlayHide",
 			Type = "Event",
 			LiteralName = "SPELL_ACTIVATION_OVERLAY_HIDE",
-			SecretWhenAurasRestricted = true,
 			SynchronousEvent = true,
 			Payload =
 			{
@@ -61,12 +60,11 @@ local SpellActivationOverlay =
 			Name = "SpellActivationOverlayShow",
 			Type = "Event",
 			LiteralName = "SPELL_ACTIVATION_OVERLAY_SHOW",
-			SecretWhenAurasRestricted = true,
 			SynchronousEvent = true,
 			Payload =
 			{
 				{ Name = "spellID", Type = "number", Nilable = false },
-				{ Name = "overlayFileDataID", Type = "number", Nilable = false },
+				{ Name = "overlayFileDataID", Type = "number", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "locationType", Type = "ScreenLocationType", Nilable = false },
 				{ Name = "scale", Type = "number", Nilable = false },
 				{ Name = "r", Type = "number", Nilable = false },

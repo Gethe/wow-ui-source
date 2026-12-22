@@ -35,14 +35,14 @@ local CurveUtil =
 
 			Arguments =
 			{
-				{ Name = "boolean", Type = "bool", Nilable = false },
-				{ Name = "valueIfTrue", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
-				{ Name = "valueIfFalse", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
+				{ Name = "boolean", Type = "bool", Nilable = false, SecretRequiredCaps = { "Toggle" } },
+				{ Name = "valueIfTrue", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretRequiredCaps = { "Color" } },
+				{ Name = "valueIfFalse", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretRequiredCaps = { "Color" } },
 			},
 
 			Returns =
 			{
-				{ Name = "value", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
+				{ Name = "value", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretCaps = { "Color" }, SecretCapsPolicy = "RequiresQualifiedArgs" },
 			},
 		},
 		{
@@ -53,14 +53,14 @@ local CurveUtil =
 
 			Arguments =
 			{
-				{ Name = "boolean", Type = "bool", Nilable = false },
-				{ Name = "valueIfTrue", Type = "SingleColorValue", Nilable = false },
-				{ Name = "valueIfFalse", Type = "SingleColorValue", Nilable = false },
+				{ Name = "boolean", Type = "bool", Nilable = false, SecretRequiredCaps = { "Toggle" } },
+				{ Name = "valueIfTrue", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" } },
+				{ Name = "valueIfFalse", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" } },
 			},
 
 			Returns =
 			{
-				{ Name = "value", Type = "SingleColorValue", Nilable = false },
+				{ Name = "value", Type = "SingleColorValue", Nilable = false, SecretCaps = { "Color" }, SecretCapsPolicy = "RequiresQualifiedArgs" },
 			},
 		},
 		{

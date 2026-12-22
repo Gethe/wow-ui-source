@@ -303,6 +303,17 @@ local HousingDecorModeShared =
 			},
 		},
 		{
+			Name = "SubmitDyedDecorCopyResponse",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+			Documentation = { "Conveys the player's response to the popup dialog shown in reaction to ShowDyedDecorCopyConfirmation" },
+
+			Arguments =
+			{
+				{ Name = "proceedWithCopy", Type = "bool", Nilable = false },
+			},
+		},
+		{
 			Name = "ToggleGroupSelectedDecor",
 			Type = "Function",
 			Documentation = { "Groups together the currently selected decor, or ungroups them if they're already grouped" },
@@ -463,9 +474,7 @@ local HousingDecorModeShared =
 			SynchronousEvent = true,
 			Payload =
 			{
-				{ Name = "wasMultipleTargets", Type = "bool", Nilable = false },
-				{ Name = "consumedDyeItemCounts", Type = "table", InnerType = "number", KeyType = "number", Nilable = false },
-				{ Name = "numSkippedDyes", Type = "number", Nilable = false },
+				{ Name = "resultInfo", Type = "HousingDecorPasteResultInfo", Nilable = false },
 			},
 		},
 		{
@@ -548,6 +557,12 @@ local HousingDecorModeShared =
 			UniqueEvent = true,
 			Documentation = { "Fires after creation of multiple decor has finished processing on the server, ie due to pasting multiple decor at once" },
 		},
+		{
+			Name = "ShowDyedDecorCopyConfirmation",
+			Type = "Event",
+			LiteralName = "SHOW_DYED_DECOR_COPY_CONFIRMATION",
+			SynchronousEvent = true,
+		},
 	},
 
 	Tables =
@@ -563,6 +578,17 @@ local HousingDecorModeShared =
 				{ Name = "Always", Type = "LightRadiusIndicatorType", EnumValue = 0 },
 				{ Name = "Overlap", Type = "LightRadiusIndicatorType", EnumValue = 1 },
 				{ Name = "Never", Type = "LightRadiusIndicatorType", EnumValue = 2 },
+			},
+		},
+		{
+			Name = "HousingDecorPasteResultInfo",
+			Type = "Structure",
+			Fields =
+			{
+				{ Name = "numPlacedDecor", Type = "number", Nilable = false },
+				{ Name = "numMissingDecor", Type = "number", Nilable = false },
+				{ Name = "consumedDyeItemCounts", Type = "table", InnerType = "number", KeyType = "number", Nilable = false },
+				{ Name = "numMissingDyes", Type = "number", Nilable = false },
 			},
 		},
 		{

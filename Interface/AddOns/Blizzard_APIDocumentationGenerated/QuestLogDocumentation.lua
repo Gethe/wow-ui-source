@@ -159,6 +159,7 @@ local QuestLog =
 			Name = "GetDistanceSqToQuest",
 			Type = "Function",
 			MayReturnNothing = true,
+			RequiresPlayerPositionAccess = true,
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =

@@ -3720,3 +3720,384 @@ function Class_EnterHostileZone:OnComplete()
 	self:HidePointerTutorials();
 	TutorialRangeManager:Shutdown();
 end
+
+-- ------------------------------------------------------------------------------------------------------------
+-- Repair Equipment
+-- ------------------------------------------------------------------------------------------------------------
+Class_RepairGear = class("Class_RepairGear", Class_TutorialBase);
+local PERFORMED_REPAIR_TUTORIAL_CVAR = "performedRepairTutorial";
+
+function Class_RepairGear:OnInitialize() 
+end
+
+function Class_RepairGear:OnAdded()
+	Dispatcher:RegisterEvent("MERCHANT_SHOW", self);
+end
+
+function Class_RepairGear:CanBegin()
+	return true;
+end
+
+-- Needs a merchant who can repair and at least one piece of damaged gear
+function Class_RepairGear:CanRepairGear()
+	if not CanMerchantRepair() then
+		return false;
+	end
+	local repairAllCost, canRepair = GetRepairAllCost();
+	if not canRepair then
+		return false;
+	end
+	return true;
+end
+
+function Class_RepairGear:MERCHANT_SHOW()
+	-- Only prompt until the player has repaired something once
+	if C_CVar.GetCVarBool(PERFORMED_REPAIR_TUTORIAL_CVAR) then
+		return;
+	end
+	if not self:CanRepairGear() then
+		return;
+	end
+	-- need a short delay to make sure we can check if MerchantFrame is visible.
+	C_Timer.After(0.1, function()
+		TutorialManager:Queue(Class_RepairGear.name);
+	end);
+end
+
+function Class_RepairGear:MERCHANT_CLOSED()
+	TutorialManager:Finished(self:Name());
+end
+
+function Class_RepairGear:OnBegin()
+	-- This could get queued and trigger when the merchant frame isn't visible.
+	if (not MerchantFrame:IsVisible()) then
+		self:Interrupt(self);
+		return;
+	end
+	-- Things could have changed while this was waiting in the queue.
+	if not self:CanRepairGear() then
+		self:Interrupt(self);
+		return;
+	end
+	self.initialRepairCost = GetRepairAllCost();
+	Dispatcher:RegisterEvent("UPDATE_INVENTORY_DURABILITY", self);
+	Dispatcher:RegisterEvent("MERCHANT_CLOSED", self);
+	self:ShowRepairAllButtonPointer();
+	self:ShowOpenCharacterPointer();
+end
+
+function Class_RepairGear:OnInterrupt(interruptedBy)
+	TutorialManager:Finished(self:Name());
+end
+
+function Class_RepairGear:UPDATE_INVENTORY_DURABILITY()
+	-- This also fires when taking damage or changing equipment, so only count it as a repair if the cost went down.
+	if GetRepairAllCost() >= self.initialRepairCost then
+		return;
+	end
+	C_CVar.SetCVar(PERFORMED_REPAIR_TUTORIAL_CVAR, "1");
+	TutorialManager:Finished(self:Name());
+end
+
+function Class_RepairGear:ShowRepairAllButtonPointer()
+	self:AddPointerTutorial(NPEV2_REPAIR_ALL_GEAR, "DOWN", MerchantRepairAllButton, 0, 0, nil, nil, nil, 25);
+end
+
+function Class_RepairGear:ShowOpenCharacterPointer()
+	EventRegistry:RegisterCallback("CharacterFrame.Show", self.CharacterSheetOpened, self);
+	EventRegistry:RegisterCallback("CharacterFrame.Hide", self.CharacterSheetClosed, self);
+
+	if not CharacterFrame:IsShown() then
+		self:ShowCharacterPointer();
+	end
+end
+
+function Class_RepairGear:ShowCharacterPointer()
+	if self.characterPointerID then
+		return;
+	end
+
+	local key = TutorialHelper:GetCharacterBinding();
+	self.characterPointerID = self:AddPointerTutorial(TutorialHelper:FormatString(string.format(NPEV2_OPENCHARACTER_TO_REPAIR, key)), "DOWN", CharacterMicroButton, 0, 0); 
+end
+
+function Class_RepairGear:HideCharacterPointer()
+	if self.characterPointerID then
+		self:HidePointerTutorial(self.characterPointerID);
+		self.characterPointerID = nil;
+	end
+end
+
+function Class_RepairGear:CleanupCharacterPointer()
+	EventRegistry:UnregisterCallback("CharacterFrame.Show", self);
+	EventRegistry:UnregisterCallback("CharacterFrame.Hide", self);
+	self:HideCharacterPointer();
+end
+
+function Class_RepairGear:CharacterSheetOpened()
+	self:HideCharacterPointer();
+end
+
+function Class_RepairGear:CharacterSheetClosed()
+	self:ShowCharacterPointer();
+end
+
+function Class_RepairGear:OnComplete()
+	self:CleanupCharacterPointer();
+	Dispatcher:UnregisterEvent("UPDATE_INVENTORY_DURABILITY", self);
+	Dispatcher:UnregisterEvent("MERCHANT_CLOSED", self);
+	self:HidePointerTutorials();
+end
+
+-- Shutdown unregisters every event, so listen for the next merchant again. MERCHANT_SHOW ignores merchants once the tutorial has been performed.
+function Class_RepairGear:OnShutdown()
+	Dispatcher:RegisterEvent("MERCHANT_SHOW", self);
+end
+
+function Class_RepairGear:OnRemoved()
+	Dispatcher:UnregisterEvent("MERCHANT_SHOW", self);
+end
+
+-- ------------------------------------------------------------------------------------------------------------
+-- Equip Spell From Spellbook - after learning a second spell from a trainer, teach dragging it onto the action bar
+-- ------------------------------------------------------------------------------------------------------------
+Class_EquipSpellFromSpellbook = class("EquipSpellFromSpellbook", Class_TutorialBase);
+local PERFORMED_SPELLBOOK_TUTORIAL_CVAR = "performedSpellbookTutorial";
+local SPELLBOOK_TUTORIAL_TRAINER_SPELL_COUNT_CVAR = "spellbookTutorialTrainerSpellCount";
+local SPELLBOOK_TUTORIAL_TRAINER_SPELL_REQUIREMENT = 2;
+
+function Class_EquipSpellFromSpellbook:OnInitialize()
+	self.isTrainerOpen = false;
+	self.isQueued = false;
+	self.pendingSpellID = nil;
+end
+
+function Class_EquipSpellFromSpellbook:OnAdded()
+	self:RegisterWatchEvents();
+	EventRegistry:RegisterCallback("TutorialManager.TutorialsReset", self.OnTutorialsReset, self);
+end
+
+-- Resetting tutorials clears the CVars without calling OnAdded again, so start watching again.
+function Class_EquipSpellFromSpellbook:OnTutorialsReset()
+	self.pendingSpellID = nil;
+	self.isTrainerOpen = false;
+	self:UnregisterWatchEvents();
+	self:RegisterWatchEvents();
+end
+
+function Class_EquipSpellFromSpellbook:HasPerformedTutorial()
+	return C_CVar.GetCVarBool(PERFORMED_SPELLBOOK_TUTORIAL_CVAR);
+end
+
+function Class_EquipSpellFromSpellbook:RegisterWatchEvents()
+	if self:HasPerformedTutorial() then
+		return;
+	end
+	Dispatcher:RegisterEvent("GOSSIP_SHOW", self);
+	Dispatcher:RegisterEvent("GOSSIP_CLOSED", self);
+	Dispatcher:RegisterEvent("TRAINER_SHOW", self);
+	Dispatcher:RegisterEvent("TRAINER_CLOSED", self);
+	Dispatcher:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE", self);
+	Dispatcher:RegisterEvent("ACTIONBAR_SLOT_CHANGED", self);
+end
+
+function Class_EquipSpellFromSpellbook:UnregisterWatchEvents()
+	Dispatcher:UnregisterEvent("GOSSIP_SHOW", self);
+	Dispatcher:UnregisterEvent("GOSSIP_CLOSED", self);
+	Dispatcher:UnregisterEvent("TRAINER_SHOW", self);
+	Dispatcher:UnregisterEvent("TRAINER_CLOSED", self);
+	Dispatcher:UnregisterEvent("LEARNED_SPELL_IN_SKILL_LINE", self);
+	Dispatcher:UnregisterEvent("ACTIONBAR_SLOT_CHANGED", self);
+	EventRegistry:UnregisterCallback("PlayerSpellsFrame.SpellBookFrame.Hide", self);
+	self:HideTrainerHighlight();
+end
+
+function Class_EquipSpellFromSpellbook:GetTrainerSpellCount()
+	return tonumber(C_CVar.GetCVar(SPELLBOOK_TUTORIAL_TRAINER_SPELL_COUNT_CVAR)) or 0;
+end
+
+-- Only help players find the trainer option until they have learned their first spell from a trainer.
+function Class_EquipSpellFromSpellbook:GOSSIP_SHOW()
+	if self:GetTrainerSpellCount() > 0 then
+		return;
+	end
+
+	-- The gossip buttons are created after this event, so wait for them to exist.
+	self:HideTrainerHighlight();
+	self.gossipHighlightTimer = C_Timer.NewTimer(0.1, function()
+		self.gossipHighlightTimer = nil;
+		self:HighlightTrainerOption();
+	end);
+end
+
+function Class_EquipSpellFromSpellbook:GOSSIP_CLOSED()
+	self:HideTrainerHighlight();
+end
+
+function Class_EquipSpellFromSpellbook:HighlightTrainerOption()
+	self:HideTrainerHighlight();
+	if self:HasPerformedTutorial() or not GossipFrame:IsShown() or self:GetTrainerSpellCount() > 0 then
+		return;
+	end
+
+	for _, button in GossipFrame.GreetingPanel.ScrollBox:EnumerateFrames() do
+		local elementData = button:GetElementData();
+		if elementData.buttonType == GOSSIP_BUTTON_TYPE_OPTION and elementData.info.npcOptionType == Enum.GossipNpcOption.Trainer then
+			self.trainerHighlightButton = button;
+			-- The gossip scroll box clips anything outside its sides, so only outset the glow vertically.
+			GlowEmitterFactory:ShowCalloutGlow(button, 3, 10, -2, 0);
+			return;
+		end
+	end
+end
+
+function Class_EquipSpellFromSpellbook:HideTrainerHighlight()
+	if self.gossipHighlightTimer then
+		self.gossipHighlightTimer:Cancel();
+		self.gossipHighlightTimer = nil;
+	end
+	if self.trainerHighlightButton then
+		GlowEmitterFactory:Hide(self.trainerHighlightButton);
+		self.trainerHighlightButton = nil;
+	end
+end
+
+function Class_EquipSpellFromSpellbook:TRAINER_SHOW()
+	self:HideTrainerHighlight();
+	self.isTrainerOpen = true;
+end
+
+function Class_EquipSpellFromSpellbook:TRAINER_CLOSED()
+	self.isTrainerOpen = false;
+	-- Only queue after the trainer menu is closed.
+	self:TryQueue();
+end
+
+function Class_EquipSpellFromSpellbook:LEARNED_SPELL_IN_SKILL_LINE(spellID)
+	if not self.isTrainerOpen or C_Spell.IsSpellPassive(spellID) then
+		return;
+	end
+
+	-- We keep track of how many skills they've learned.
+	local trainerSpellCount = self:GetTrainerSpellCount() + 1;
+	C_CVar.SetCVar(SPELLBOOK_TUTORIAL_TRAINER_SPELL_COUNT_CVAR, tostring(trainerSpellCount));
+	if trainerSpellCount >= SPELLBOOK_TUTORIAL_TRAINER_SPELL_REQUIREMENT then
+		self.pendingSpellID = spellID;
+	end
+end
+
+-- Any spell placed on the action bar while the spellbook is open counts as performing the tutorial, even before it has triggered.
+function Class_EquipSpellFromSpellbook:ACTIONBAR_SLOT_CHANGED(slot)
+	if not PlayerSpellsFrame or not PlayerSpellsFrame.SpellBookFrame:IsVisible() then
+		return;
+	end
+
+	local actionType = GetActionInfo(slot);
+	if actionType == "spell" then
+		self:MarkTutorialPerformed();
+	end
+end
+
+function Class_EquipSpellFromSpellbook:MarkTutorialPerformed()
+	C_CVar.SetCVar(PERFORMED_SPELLBOOK_TUTORIAL_CVAR, "1");
+	self.pendingSpellID = nil;
+	self:UnregisterWatchEvents();
+	if self.IsActive then
+		TutorialManager:Finished(self:Name());
+	end
+end
+
+-- Checks that the spell is valid for this tutorial.
+function Class_EquipSpellFromSpellbook:IsSpellReadyToEquip(spellID)
+	if not spellID then
+		return false;
+	end
+	-- A player knows this spell
+	if not C_SpellBook.IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Player, false) then
+		return false;
+	end
+	-- The spell isn't on the bar yet
+	return TutorialHelper:GetActionButtonBySpellID(spellID) == nil;
+end
+
+function Class_EquipSpellFromSpellbook:TryQueue()
+	if self.isQueued then
+		return;
+	end
+	if self.IsActive then
+		return;
+	end
+	if self:HasPerformedTutorial() then
+		return;
+	end
+
+	if not self:IsSpellReadyToEquip(self.pendingSpellID) then
+		self.pendingSpellID = nil;
+		EventRegistry:UnregisterCallback("PlayerSpellsFrame.SpellBookFrame.Hide", self);
+		return;
+	end
+
+	self.isQueued = true;
+	TutorialManager:Queue(self:Name(), self.pendingSpellID);
+end
+
+function Class_EquipSpellFromSpellbook:CanBegin(args)
+	return true;
+end
+
+function Class_EquipSpellFromSpellbook:OnBegin(args)
+	self.isQueued = false;
+	local spellID = unpack(args);
+	if self:HasPerformedTutorial() or not self:IsSpellReadyToEquip(spellID) then
+		TutorialManager:Finished(self:Name());
+		return;
+	end
+
+	self.spellID = spellID;
+
+	-- Stays registered after this tutorial hands off to the service so the pointer returns if the spellbook closes without a drag.
+	EventRegistry:RegisterCallback("PlayerSpellsFrame.SpellBookFrame.Hide", self.OnSpellBookHide, self);
+
+	if PlayerSpellsFrame and PlayerSpellsFrame.SpellBookFrame:IsVisible() then
+		self:OnSpellBookShow();
+		return;
+	end
+
+	local bindingKey = GetBindingKey("TOGGLESPELLBOOK");
+	local bindingText = bindingKey and GetBindingText(bindingKey) or "?";
+	local closeCallback = function() self:MarkTutorialPerformed(); end;
+	self:ShowPointerTutorial(TutorialHelper:FormatString(NPEV2_OPEN_SPELLBOOK:format(bindingText)), "DOWN", SpellbookMicroButton, 0, 0, nil, "DOWN", nil, nil, closeCallback);
+	EventRegistry:RegisterCallback("PlayerSpellsFrame.SpellBookFrame.Show", self.OnSpellBookShow, self);
+end
+
+-- The tutorial queue only runs one tutorial at a time, so queue the service and finish to let it take over.
+function Class_EquipSpellFromSpellbook:OnSpellBookShow()
+	EventRegistry:UnregisterCallback("PlayerSpellsFrame.SpellBookFrame.Show", self);
+	
+	TutorialManager:Queue(Class_AddSpellToActionBarService.name, self.spellID, nil, NPEV2_SPELLBOOK_TUTORIAL);
+	TutorialManager:Finished(self:Name());
+end
+
+function Class_EquipSpellFromSpellbook:OnSpellBookHide()
+	self:TryQueue();
+end
+
+function Class_EquipSpellFromSpellbook:OnInterrupt(interruptedBy)
+	TutorialManager:Finished(self:Name());
+end
+
+function Class_EquipSpellFromSpellbook:OnComplete()
+	EventRegistry:UnregisterCallback("PlayerSpellsFrame.SpellBookFrame.Show", self);
+	self:HidePointerTutorials();
+	self.spellID = nil;
+end
+
+-- Shutdown unregisters every event, so keep watching for trainer spells and spellbook drags until the tutorial has been performed.
+function Class_EquipSpellFromSpellbook:OnShutdown()
+	self:RegisterWatchEvents();
+end
+
+function Class_EquipSpellFromSpellbook:OnRemoved()
+	EventRegistry:UnregisterCallback("TutorialManager.TutorialsReset", self);
+	self:UnregisterWatchEvents();
+end

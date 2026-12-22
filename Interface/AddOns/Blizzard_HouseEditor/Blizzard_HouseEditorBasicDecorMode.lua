@@ -49,6 +49,7 @@ end
 function HouseEditorBasicDecorModeMixin:OnEvent(event, ...)
 	if event == "HOUSING_BASIC_MODE_SELECTED_TARGET_CHANGED" then
 		local selected, targetType, isPreview, isMultiselect = ...;
+		HousingFramesUtil.HideAnyTargetDecorPopups();
 		if selected then
 			self:OnTargetSelected();
 			if targetType == Enum.HousingBasicModeTargetType.Decor and not isMultiselect then
@@ -287,7 +288,7 @@ function HouseEditorBasicDecorModeMixin:ShowDecorInstanceTooltip(decorInstanceIn
 
 	if decorInstanceInfo.groupID then
 		self:MaybeAddTooltipSpacer(GameTooltip, anyText);
-		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, LIGHTBLUE_FONT_COLOR);
+		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, HOUSING_GROUPED_TEXT_COLOR);
 		anyText = true;
 	end
 	

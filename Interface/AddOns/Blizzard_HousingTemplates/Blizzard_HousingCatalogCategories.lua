@@ -181,7 +181,16 @@ function HousingCatalogCategoriesMixin:SetFocus(focusedCategoryID, focusedSubcat
 	local focusedCategory = focusedCategoryID and self.categories[focusedCategoryID] or nil;
 	if focusedCategory and self:DoesCategoryPassFilters(focusedCategoryID) then
 		newFocusedCategoryID = focusedCategoryID;
+	elseif self:IsDisplayingSingleCategory() then
+		-- If there's only one category after filtering, and no useable explicitly focused category, focus the single one that exists
+		local onlyCategoryID = next(self.filteredCategories);
+		focusedCategory = self.categories[onlyCategoryID];
+		if focusedCategory then
+			newFocusedCategoryID = onlyCategoryID;
+		end
+	end
 
+	if newFocusedCategoryID ~= Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID then
 		-- Check whether we can also focus the specified subcategory (if any)
 		local focusedSubcategory = focusedSubcategoryID and focusedCategory.subcategoryInfos[focusedSubcategoryID];
 		if focusedSubcategory and self:DoesSubcategoryPassFilters(focusedSubcategoryID) then
@@ -239,6 +248,24 @@ end
 
 function HousingCatalogCategoriesMixin:IsAllCategoryFocused()
 	return self.focusedCategoryID == Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID;
+end
+
+function HousingCatalogCategoriesMixin:IsDisplayingSingleCategory()
+	return self.filteredCategories and table.count(self.filteredCategories) == 1;
+end
+
+function HousingCatalogCategoriesMixin:IsDefaultCategoryFocused()
+	-- If focus hasn't been initialized at all, or it's the top level "all", then it's default
+	if not self.focusedCategoryID or self.focusedCategoryID == Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID then
+		return true;
+	end
+
+	-- Otherwise, if we're showing only one category, and we're focusing it, then also consider that as showing the default
+	if self:IsDisplayingSingleCategory() and self.focusedCategoryID == next(self.filteredCategories) and self.focusedSubcategoryID == nil then
+		return true;
+	end
+
+	return false;
 end
 
 function HousingCatalogCategoriesMixin:SetCategoryNotification(categoryID, shown)
@@ -360,16 +387,22 @@ function HousingCatalogCategoriesMixin:DisplaySubcategoriesUnderCategory(categor
 
 	local currLayoutIndex = 1;
 
-	-- Show the back button at the top
-	self.BackButton.layoutIndex = currLayoutIndex;
-	self.BackButton:Show();
+	if self:IsDisplayingSingleCategory() then
+		-- If we've currently only got one category showing, don't show the back button & divider
+		self.BackButton:Hide();
+		self.SubcategoriesDivider:Hide();
+	else
+		-- Show the back button at the top
+		self.BackButton.layoutIndex = currLayoutIndex;
+		self.BackButton:Show();
 
-	currLayoutIndex = currLayoutIndex + 1;
-	
-	-- Show divider between parent and subcategories
-	self.SubcategoriesDivider.layoutIndex = currLayoutIndex;
-	self.SubcategoriesDivider:Show();
-	currLayoutIndex = currLayoutIndex + 1;
+		currLayoutIndex = currLayoutIndex + 1;
+		
+		-- Show divider between parent and subcategories
+		self.SubcategoriesDivider.layoutIndex = currLayoutIndex;
+		self.SubcategoriesDivider:Show();
+		currLayoutIndex = currLayoutIndex + 1;
+	end
 
 	-- Show the"All" subcategory placeholder
 	self.AllSubcategoriesStandIn.layoutIndex = currLayoutIndex;

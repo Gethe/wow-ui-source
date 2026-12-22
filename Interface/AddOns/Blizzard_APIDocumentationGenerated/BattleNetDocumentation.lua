@@ -72,6 +72,10 @@ local BattleNet =
 			},
 		},
 		{
+			Name = "CancelTitleFriendUpgradeInvite",
+			Type = "Function",
+		},
+		{
 			Name = "GetAccountInfoByGUID",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
@@ -373,6 +377,11 @@ local BattleNet =
 			{
 				{ Name = "name", Type = "cstring", Nilable = false },
 			},
+		},
+		{
+			Name = "SendTitleFriendUpgradeInvite",
+			Type = "Function",
+			HasRestrictions = true,
 		},
 		{
 			Name = "SendVerifiedBattleNetFriendInvite",

@@ -50,6 +50,7 @@ function HouseEditorExpertDecorModeMixin:OnEvent(event, ...)
 		local forceUpdateState = false;
 		self:UpdateActiveSubmode(activeSubmode, forceUpdateState);
 	elseif event == "HOUSING_EXPERT_MODE_SELECTED_TARGET_CHANGED" then
+		HousingFramesUtil.HideAnyTargetDecorPopups();
 		self.isManipulating = false;
 		self:UpdateShownInstructions();
 		local forceUpdateState = true;
@@ -287,7 +288,7 @@ function HouseEditorExpertDecorModeMixin:ShowDecorInstanceTooltip(decorInstanceI
 
 	if decorInstanceInfo.groupID then
 		self:MaybeAddTooltipSpacer(GameTooltip, anyText);
-		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, LIGHTBLUE_FONT_COLOR);
+		GameTooltip_AddColoredLine(GameTooltip, HOUSING_DECOR_TOOLTIP_GROUPED, HOUSING_GROUPED_TEXT_COLOR);
 		anyText = true;
 	end
 

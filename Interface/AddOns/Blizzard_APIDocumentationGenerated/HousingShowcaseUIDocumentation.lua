@@ -83,11 +83,21 @@ local HousingShowcaseUI =
 			Type = "Function",
 		},
 		{
+			Name = "RequestAdditionalShowcaseEntries",
+			Type = "Function",
+			SecretArguments = "AllowedWhenUntainted",
+
+			Arguments =
+			{
+				{ Name = "currentlyShown", Type = "number", Nilable = false },
+			},
+		},
+		{
 			Name = "RequestCheckShowcaseRewards",
 			Type = "Function",
 		},
 		{
-			Name = "RequestPlayerShowcaseSubmission",
+			Name = "RequestInitialShowcaseEntries",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
 
@@ -97,7 +107,7 @@ local HousingShowcaseUI =
 			},
 		},
 		{
-			Name = "RequestShowcaseEntries",
+			Name = "RequestPlayerShowcaseSubmission",
 			Type = "Function",
 			SecretArguments = "AllowedWhenUntainted",
 
@@ -139,6 +149,10 @@ local HousingShowcaseUI =
 				{ Name = "showcaseEventID", Type = "number", Nilable = false },
 				{ Name = "styleTagIDs", Type = "table", InnerType = "number", Nilable = false },
 			},
+		},
+		{
+			Name = "VisitRandomShowcaseEntry",
+			Type = "Function",
 		},
 		{
 			Name = "VisitShowcaseEntry",
@@ -192,6 +206,16 @@ local HousingShowcaseUI =
 			Payload =
 			{
 				{ Name = "hasRewards", Type = "bool", Nilable = false },
+			},
+		},
+		{
+			Name = "ShowcaseAppendEntries",
+			Type = "Event",
+			LiteralName = "SHOWCASE_APPEND_ENTRIES",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "entries", Type = "table", InnerType = "HousingShowcaseEntry", Nilable = false },
 			},
 		},
 		{

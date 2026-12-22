@@ -648,7 +648,7 @@ local ActionBarFrame =
 
 			Returns =
 			{
-				{ Name = "hasSpellActionButtons", Type = "bool", Nilable = false },
+				{ Name = "hasSpellActionButtons", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -936,7 +936,7 @@ local ActionBarFrame =
 
 			Returns =
 			{
-				{ Name = "isOnBarOrSpecialBar", Type = "bool", Nilable = false },
+				{ Name = "isOnBarOrSpecialBar", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{

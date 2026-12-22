@@ -1,5 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<ItemButton name="GuildBankItemButtonTemplate" mixin="GuildBankItemButtonMixin" parentArray="Buttons" virtual="true">
+	<ItemButton name="GuildBankItemButtonTemplate" mixin="GuildBankItemButtonMixin" inherits="ItemButtonGamepadTemplate" parentArray="Buttons" virtual="true">
+		<KeyValues>
+			<KeyValue key="gamepadItemActions" value="Select, Withdraw, Split" type="string"/>
+		</KeyValues>
 		<Frames>
 			<Cooldown name="$parentCooldown" inherits="CooldownFrameTemplate" />
 		</Frames>

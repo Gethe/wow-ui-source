@@ -114,6 +114,10 @@ function VoiceChatHeadsetButtonMixin:OnVoiceChatError(platformCode, statusCode)
 end
 
 function VoiceChatHeadsetButtonMixin:OnClick()
+	if not C_VoiceChat.TryUseHeadsetIcon() then
+		return;
+	end
+
 	local operationRequested = true;
 	local voiceChannel = self:GetVoiceChannel();
 

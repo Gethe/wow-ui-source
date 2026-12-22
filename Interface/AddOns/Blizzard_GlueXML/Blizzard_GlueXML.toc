@@ -116,6 +116,8 @@ Shared\CharacterServicesFreeCharacterTransfer.lua
 [Family]\CharacterServicesFreeCharacterTransfer.xml
 [Game]\CharacterServicesHardcoreCharacterTransfer.lua [AllowLoadGameType camelot]
 [Game]\CharacterServicesHardcoreCharacterTransfer.xml [AllowLoadGameType camelot]
+[Game]\CharacterServicesDatacenterLocalityMigration.lua [AllowLoadGameType camelot]
+[Game]\CharacterServicesDatacenterLocalityMigration.xml [AllowLoadGameType camelot]
 [Family]\CharacterServicesPaidFactionChange.lua
 [Family]\CharacterServicesPaidFactionChange.xml
 [Family]\CharacterServicesPaidRaceChange.lua

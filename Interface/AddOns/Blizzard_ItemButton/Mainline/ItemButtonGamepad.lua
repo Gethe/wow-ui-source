@@ -161,7 +161,7 @@ function ItemButtonGamepadMixin:GamepadGetItemID()
 end
 
 function ItemButtonGamepadMixin:GamepadHasItem()
-	return self:GamepadGetItemLocation() ~= nil or self:GetItemLink() ~= nil;
+	return self:GamepadGetItemLocation() ~= nil or self:GamepadGetItemLink() ~= nil;
 end
 
 function ItemButtonGamepadMixin:GamepadIsOwned()
@@ -173,7 +173,8 @@ function ItemButtonGamepadMixin:GamepadIsInteractable()
 end
 
 function ItemButtonGamepadMixin:GamepadCanSelect()
-	return not InRepairMode() and (CursorHasItem() or self:GamepadHasItem());
+	local type = GetCursorInfo();
+	return not InRepairMode() and (CursorHasItem() or self:GamepadHasItem() or type == "item");
 end
 
 function ItemButtonGamepadMixin:GamepadCanRepair()

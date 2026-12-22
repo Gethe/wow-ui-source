@@ -230,8 +230,8 @@ local SimpleStatusBarAPI =
 			Name = "SetMinMaxValues",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.BarValue },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{
@@ -285,6 +285,7 @@ local SimpleStatusBarAPI =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.VertexColor, Enum.SecretAspect.Alpha },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{
@@ -309,8 +310,8 @@ local SimpleStatusBarAPI =
 			Name = "SetStatusBarDesaturation",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Desaturation },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{
@@ -358,8 +359,8 @@ local SimpleStatusBarAPI =
 			Name = "SetValue",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.BarValue },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{

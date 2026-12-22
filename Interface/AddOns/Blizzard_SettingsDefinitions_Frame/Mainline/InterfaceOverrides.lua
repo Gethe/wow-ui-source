@@ -262,8 +262,6 @@ end
 
 function InterfaceOverrides.ShowTutorialsOnButtonClick()
 	SetCVar("skipTutorialAchievement", "1");
-	SetCVar("performedVendorTutorial", "0");
-	SetCVar("performedDeathTutorial", "0");
 	SetCVar("closedInfoFrames", ""); -- reset the help plates too
 	SetCVar("closedInfoFramesAccountWide", "");
 	SetCVar("showNPETutorials", "1");

@@ -192,7 +192,7 @@ function HousingCatalogFrameMixin:OnSearchTextUpdated(newSearchText)
 		if newSearchText and newSearchText ~= "" then
 			self.catalogSearcher:SetFilteredCategoryID(nil);
 			self.catalogSearcher:SetFilteredSubcategoryID(nil);
-			self.Categories:SetFocus(Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID);
+			self.Categories:SetFocus(nil);
 
 			self:UpdateCategoryText();
 		end
@@ -216,7 +216,7 @@ function HousingCatalogFrameMixin:OnCategoryFocusChanged(focusedCategoryID, focu
 
 	-- On focusing categories, clear out any previous search text
 	if (focusedCategoryID or focusedSubcategoryID) and self.catalogSearcher:GetSearchText() then
-		if focusedCategoryID ~= Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID then
+		if not self.Categories:IsDefaultCategoryFocused() then
 			self:ClearSearchText();
 		end
 	end

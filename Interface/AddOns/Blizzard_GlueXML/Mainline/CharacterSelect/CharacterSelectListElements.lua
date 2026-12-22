@@ -939,6 +939,26 @@ function CharacterSelectListCharacterInnerContentMixin:UpdateCharacterDisplayInf
 			statusText:SetText(CHARSELECT_CHAR_INACTIVE_CHAR);
 		end
 	end
+
+	-- If we are in realmless and the above has put our realm name in, clear it out
+	if C_CharacterServices.IsRealmlessRealmSelectionEnabled() then
+		if not characterInfo or not CharSelectServicesFlowFrame:IsShown() then
+			return;
+		end
+
+		local realmName = characterInfo.realmName;
+		if not realmName or realmName == "" or statusText:GetText() ~= realmName then
+			return;
+		end
+
+		if IsRPEBoostEligible(self:GetParent():GetCharacterID()) then
+			statusText:SetFontObject("GlueFontHighlightLarge");
+			statusText:SetText(RPE_CATCH_UP_AVAILABLE);
+		else
+			statusText:SetFontObject("GlueFontDisableLarge");
+			statusText:SetText(characterInfo.areaName or "");
+		end
+	end
 end
 
 function CharacterSelectListCharacterInnerContentMixin:SetupPadlock()

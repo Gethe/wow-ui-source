@@ -16,6 +16,28 @@
 
 			<Frame parentKey="Content" name="$parentContent" clampedToScreen="true" inherits="GlowBoxTemplate" >
 				<Size x="240" y="100" />
+				<Frames>
+					<Button parentKey="CloseButton" mixin="HelpTipCloseButtonMixin" hidden="true" frameLevel="100">
+						<Size x="18" y="18" />
+						<Anchors>
+							<Anchor point="TOPRIGHT" x="-4" y="-4" />
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<Texture parentKey="Texture">
+									<Anchors>
+										<Anchor point="TOPLEFT" />
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnShow method="OnShow" />
+							<OnEnter method="OnEnter" />
+							<OnLeave method="OnLeave" />
+						</Scripts>
+					</Button>
+				</Frames>
 				<Layers>
 					<Layer level="ARTWORK">
 						<FontString parentKey="Text" setAllPoints="true" inherits="GameFontNormalLarge" justifyH="LEFT">

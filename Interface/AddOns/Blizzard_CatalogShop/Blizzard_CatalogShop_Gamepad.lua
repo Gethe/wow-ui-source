@@ -38,6 +38,7 @@ function CatalogShopShowProductDetails(frame)
 	local data = GetGamepadData(frame);
 	data.footer:HideAndDeactivateBindings();
 	data.detailsFooter:ShowAndActivateBindings();
+	CatalogShopRefreshSmartNav(frame);
 end
 
 function CatalogShopHideProductDetails(frame)
@@ -48,6 +49,7 @@ function CatalogShopHideProductDetails(frame)
 	local data = GetGamepadData(frame);
 	data.detailsFooter:HideAndDeactivateBindings();
 	data.footer:ShowAndActivateBindings();
+	CatalogShopRefreshSmartNav(frame);
 end
 
 function CatalogShopRefreshGamepadPurchaseButton(frame)
@@ -79,13 +81,20 @@ function CatalogShopRefreshGamepadPurchaseButton(frame)
 end
 
 function CatalogShopRefreshSmartNav(frame)
-	local data = GetGamepadData(frame);
-
 	SmartNavigation:RefreshButtonGroups(frame);
+
+	local productContainer = frame.showDetails and frame.ProductDetailsContainerFrame.DetailsProductContainerFrame or frame.ProductContainerFrame;
+	local scrollContainer = productContainer.ProductsScrollBoxContainer;
+	if scrollContainer.ScrollBox:IsVisible() then
+		SmartNavigation:SetScrollFrameForFrame(frame, scrollContainer.ScrollBox);
+		GamepadScrollBarHint:SetOwner(scrollContainer.ScrollBar.Track.Thumb, "CENTER");
+		GamepadScrollBarHint:Show();
+	else
+		SmartNavigation:SetScrollFrameForFrame(frame, nil);
+		GamepadScrollBarHint:Hide();
+	end
+
 	SmartNavigation:SelectFirstButton(true);
-	SmartNavigation:SetScrollFrameForFrame(frame, frame.ProductContainerFrame.ProductsScrollBoxContainer.ScrollBox);
-	GamepadScrollBarHint:SetOwner(frame.ProductContainerFrame.ProductsScrollBoxContainer.ScrollBar.Track.Thumb, "CENTER");
-	GamepadScrollBarHint:Show();
 	CatalogShopRefreshGamepadPurchaseButton(frame);
 end
 
@@ -125,7 +134,6 @@ function CatalogShopSetupGamepad(frame)
 
 	local function ViewProductDetails()
 		detailsButton:Click();
-		SmartNavigation:HideCursor();
 	end
 
 	local modelScene = frame.ModelSceneContainerFrame.MainModelScene;
@@ -156,7 +164,6 @@ function CatalogShopSetupGamepad(frame)
 
 		if frame.showDetails then
 			detailsBackButton:Click();
-			SmartNavigation:ShowCursor();
 			return;
 		end
 

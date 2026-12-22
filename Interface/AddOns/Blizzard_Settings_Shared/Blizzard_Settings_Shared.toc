@@ -56,6 +56,8 @@ Controls\ColorSwatchControl.lua
 Controls\ColorSwatchControl.xml
 Controls\CheckboxWithButtonControl.lua
 Controls\CheckboxWithButtonControl.xml
+Controls\DropdownWithButtonControl.lua
+Controls\DropdownWithButtonControl.xml
 Controls\CheckboxSliderControl.lua
 Controls\CheckboxSliderControl.xml
 Controls\CheckboxDropdownControl.lua

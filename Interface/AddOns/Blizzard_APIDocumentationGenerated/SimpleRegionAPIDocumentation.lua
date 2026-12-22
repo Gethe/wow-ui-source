@@ -137,6 +137,7 @@ local SimpleRegionAPI =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Alpha },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{
@@ -151,9 +152,9 @@ local SimpleRegionAPI =
 
 			Arguments =
 			{
-				{ Name = "value", Type = "bool", Nilable = false },
-				{ Name = "alphaIfTrue", Type = "SingleColorValue", Nilable = false, Default = 255 },
-				{ Name = "alphaIfFalse", Type = "SingleColorValue", Nilable = false, Default = 0 },
+				{ Name = "value", Type = "bool", Nilable = false, SecretRequiredCaps = { "Toggle" } },
+				{ Name = "alphaIfTrue", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" }, Default = 255 },
+				{ Name = "alphaIfFalse", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" }, Default = 0 },
 			},
 		},
 		{
@@ -205,6 +206,7 @@ local SimpleRegionAPI =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.VertexColor, Enum.SecretAspect.Alpha },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{
@@ -222,9 +224,9 @@ local SimpleRegionAPI =
 
 			Arguments =
 			{
-				{ Name = "value", Type = "bool", Nilable = false },
-				{ Name = "colorIfTrue", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
-				{ Name = "colorIfFalse", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
+				{ Name = "value", Type = "bool", Nilable = false, SecretRequiredCaps = { "Toggle" } },
+				{ Name = "colorIfTrue", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretRequiredCaps = { "Color" } },
+				{ Name = "colorIfFalse", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretRequiredCaps = { "Color" } },
 			},
 		},
 	},

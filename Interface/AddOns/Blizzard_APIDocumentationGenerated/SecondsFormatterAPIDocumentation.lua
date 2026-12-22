@@ -107,7 +107,8 @@ local SecondsFormatterAPI =
 			Name = "Format",
 			Type = "Function",
 			ConstSecretAccessor = true,
-			SecretArguments = "AllowedWhenUntainted",
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 			Documentation = { "Formats a number of seconds and returns the resulting string." },
 
 			Arguments =

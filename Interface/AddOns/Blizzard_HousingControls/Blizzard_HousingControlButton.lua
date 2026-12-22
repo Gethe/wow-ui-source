@@ -297,7 +297,7 @@ function HouseGuestbookButtonMixin:EnterMode()
 	if not HousingGuestbookFrame then
 		C_AddOns.LoadAddOn("Blizzard_HousingGuestbook");
 	end
-	HousingGuestbookFrame:SetHouseInfo(C_Housing.GetCurrentHouseInfo());
+	HousingGuestbookFrame:SetHouseInfo(C_Housing.GetCurrentHouseInfo(), C_Housing.IsInsideOwnedHouseOrPlot());
 	ShowUIPanel(HousingGuestbookFrame);
 end
 

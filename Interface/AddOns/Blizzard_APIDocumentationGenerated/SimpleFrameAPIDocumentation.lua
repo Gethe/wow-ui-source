@@ -1135,6 +1135,7 @@ local SimpleFrameAPI =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Alpha },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{
@@ -1149,9 +1150,9 @@ local SimpleFrameAPI =
 
 			Arguments =
 			{
-				{ Name = "value", Type = "bool", Nilable = false },
-				{ Name = "alphaIfTrue", Type = "SingleColorValue", Nilable = false, Default = 255 },
-				{ Name = "alphaIfFalse", Type = "SingleColorValue", Nilable = false, Default = 0 },
+				{ Name = "value", Type = "bool", Nilable = false, SecretRequiredCaps = { "Toggle" } },
+				{ Name = "alphaIfTrue", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" }, Default = 255 },
+				{ Name = "alphaIfFalse", Type = "SingleColorValue", Nilable = false, SecretRequiredCaps = { "Color" }, Default = 0 },
 			},
 		},
 		{

@@ -1,9 +1,10 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 
-	<Frame name="AuctionHouseMultisellProgressFrame" mixin="MultisellProgressFrameMixin" inherits="BottomManagedFrameTemplate" toplevel="true" parent="UIParent" enableMouse="true" hidden="true">
+	<Frame name="AuctionHouseMultisellProgressFrame" mixin="MultisellProgressFrameMixin" inherits="BottomManagedFrameTemplate, FocusFramesInterfaceTemplate" toplevel="true" parent="UIParent" enableMouse="true" hidden="true">
 		<Size x="300" y="64"/>
 		<KeyValues>
 			<KeyValue key="layoutIndex" value="61" type="number"/>
+			<KeyValue key="layoutType" value="AuctionHouseMultisellProgressFrame" type="string"/>
 		</KeyValues>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -81,5 +82,10 @@
 				<HighlightTexture file="Interface\Buttons\CancelButton-Highlight" alphaMode="ADD"/>
 			</Button>
 		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+		</Scripts>
 	</Frame>
 </Ui>

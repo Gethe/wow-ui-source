@@ -1370,7 +1370,7 @@ local function Register()
 				end
 
 				if (nil == name) then
-					DeveloperConsole:AddMessage("GXAPI_"..strupper(api).." not found");
+					C_Log.LogMessage("GXAPI_"..strupper(api).." not found");
 				elseif (nil == tooltip) then
 					container:Add(api, name);
 				else

@@ -1,13 +1,42 @@
 GuestbookEntryElementFrameMixin = {};
 
+function GuestbookEntryElementFrameMixin:OnLoad()
+	self.GearDropdown:RegisterCallback(DropdownButtonMixin.Event.OnMenuClose, function()
+		self:UpdateGearDropdown();
+	end);
+end
+
+function GuestbookEntryElementFrameMixin:UpdateGearDropdown()
+	self.GearDropdown:SetShown(self:IsMouseOver() or self.GearDropdown:IsMenuOpen());
+end
+
+function GuestbookEntryElementFrameMixin:OnEnter()
+	self:UpdateGearDropdown();
+end
+
+function GuestbookEntryElementFrameMixin:OnLeave()
+	self:UpdateGearDropdown();
+end
+
 function GuestbookEntryElementFrameMixin:Init(elementData)
 	self.SenderName:SetText(elementData.sender);
 	self.Message:SetText(elementData.message);
 	self.entryInfo = elementData.entryInfo;
+	self.isHouseOwner = elementData.isHouseOwner;
+	self:UpdateGearDropdown();
 
 	self.GearDropdown:SetupMenu(function(_dropdown, rootDescription)
 		rootDescription:CreateButton(REPORTING_REPORT, GenerateClosure(self.OnReportClicked, self));
+		if self.isHouseOwner then
+			rootDescription:CreateButton(DELETE, GenerateClosure(self.OnDeleteClicked, self));
+		end
 	end);
+end
+
+function GuestbookEntryElementFrameMixin:OnDeleteClicked()
+	if self.isHouseOwner and self.entryInfo then
+		C_HousingGuestbook.DeleteFromGuestbook(self.entryInfo.id);
+	end
 end
 
 function GuestbookEntryElementFrameMixin:OnReportClicked()
@@ -22,23 +51,11 @@ local GuestbookEntryTemplates = {
 	["BasicEntry"] = { template = "GuestbookEntryTemplate", initFunc = GuestbookEntryElementFrameMixin.Init },
 };
 
-local testGuestbookData = {
-	{
-		elements = {
-			{ templateKey = "BasicEntry", sender = "player name 1", message = "Test guestbook message cool house"},
-			{ templateKey = "BasicEntry", sender = "player name 2", message = "Test guestbook message love it" },
-			{ templateKey = "BasicEntry", sender = "player name 3", message = "cool house" },
-			{ templateKey = "BasicEntry", sender = "player name 4", message = "SUPER long Test guestbook message so we can see how much space a message really can fill up before needing to be cut off! 1 2 3 4 5 6 7 8 9 0 This is epic!!!" },
-			{ templateKey = "BasicEntry", sender = "player name 5", message = "Test guestbook message" },
-			{ templateKey = "BasicEntry", sender = "player name 6", message = "this house rocks" },
-			{ templateKey = "BasicEntry", sender = "player name 7", message = "nice yard" },
-		},
-	},
-};
-
 local GuestbookFrameEvents =
 {
 	"ON_GUESTBOOK_ENTRIES_RETRIEVED",
+	"ON_GUESTBOOK_ENTRY_REPORTED",
+	"ON_GUESTBOOK_ENTRIES_CHANGED",
 };
 HousingGuestbookFrameMixin = {};
 
@@ -46,29 +63,43 @@ function HousingGuestbookFrameMixin:OnLoad()
 	self:SetPortraitAtlasRaw("housing-dashboard-homestone-icon");
 	self:SetTitle(HOUSING_GUESTBOOK_TITLE);
 	self.SignButton:SetScript("OnClick", GenerateClosure(self.OnSignGuestbookClicked, self));
+	self.PagedContent:SetElementTemplateData(GuestbookEntryTemplates);
 end
 
-function HousingGuestbookFrameMixin:SetHouseInfo(houseInfo)
+function HousingGuestbookFrameMixin:SetHouseInfo(houseInfo, isHouseOwner)
 	self.houseInfo = houseInfo;
+	self.isHouseOwner = isHouseOwner;
+	self.guestbookMessages = {};
+	self:OnMessagesUpdated(self.guestbookMessages);
 	self.Title:SetText(string.format(HOUSING_GUESTBOOK_OWNER_FORMAT, houseInfo.ownerName));
 	self.MessageEntryDialog:SetHouseInfo(houseInfo);
 end
 
 function HousingGuestbookFrameMixin:OnShow()
 	FrameUtil.RegisterFrameForEvents(self, GuestbookFrameEvents);
-	self.PagedContent:SetElementTemplateData(GuestbookEntryTemplates);
 	C_HousingGuestbook.RequestGuestbookEntries();
 end
 
 function HousingGuestbookFrameMixin:OnHide()
 	FrameUtil.UnregisterFrameForEvents(self, GuestbookFrameEvents);
 	self.MessageEntryDialog:Hide();
+	self.guestbookMessages = {};
+	self:OnMessagesUpdated(self.guestbookMessages);
 end
 
 function HousingGuestbookFrameMixin:OnEvent(event, ...)
 	if (event == "ON_GUESTBOOK_ENTRIES_RETRIEVED") then
 		local entries = ...;
 		self:OnMessagesUpdated(entries);
+	elseif (event == "ON_GUESTBOOK_ENTRY_REPORTED") then
+		local messageID = ...;
+		if self.isHouseOwner then
+			C_HousingGuestbook.DeleteFromGuestbook(messageID);
+		end
+	elseif (event == "ON_GUESTBOOK_ENTRIES_CHANGED") then
+		self.guestbookMessages = {};
+		self:OnMessagesUpdated(self.guestbookMessages);
+		C_HousingGuestbook.RequestGuestbookEntries();
 	end
 end
 
@@ -87,6 +118,7 @@ function HousingGuestbookFrameMixin:OnMessagesUpdated(messages)
 				sender = guestbookEntry.signedName,
 				message = guestbookEntry.messageBody,
 				entryInfo = guestbookEntry,
+				isHouseOwner = self.isHouseOwner,
 			});
 		end
 	end
@@ -109,15 +141,28 @@ end
 function HousingGuestbookMessageDialogMixin:OnLoad()
 	self.SignButton:SetScript("OnClick", GenerateClosure(self.OnSignClicked, self));
 	self.CancelButton:SetScript("OnClick", GenerateClosure(self.OnCancelClicked, self));
+	self.MessageEditBox.EditBox:HookScript("OnTextChanged", GenerateClosure(self.OnTextChanged, self));
+	self.SignButton:Disable();
+end
+
+function HousingGuestbookMessageDialogMixin:OnTextChanged()
+	local text = self.MessageEditBox.EditBox:GetText();
+	if text and strtrim(text) ~= "" then
+		self.SignButton:Enable();
+	else
+		self.SignButton:Disable();
+	end
 end
 
 function HousingGuestbookMessageDialogMixin:OnHide()
 	self.MessageEditBox.EditBox:SetText("");
 	self.MessageEditBox.EditBox:ClearFocus();
+	self.SignButton:Disable();
 end
 
 function HousingGuestbookMessageDialogMixin:OnSignClicked()
-	C_HousingGuestbook.SignGuestbook(self.MessageEditBox.EditBox:GetText());
+	C_HousingGuestbook.SignGuestbook(strtrim(self.MessageEditBox.EditBox:GetText()));
+	self:Hide();
 end
 
 function HousingGuestbookMessageDialogMixin:OnCancelClicked()

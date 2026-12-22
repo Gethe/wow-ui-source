@@ -377,6 +377,7 @@ local GossipInfo =
 				{ Name = "selectOptionWhenOnlyOption", Type = "bool", Nilable = false },
 				{ Name = "orderIndex", Type = "number", Nilable = false },
 				{ Name = "failureDescription", Type = "string", Nilable = true },
+				{ Name = "npcOptionType", Type = "GossipNpcOption", Nilable = false },
 			},
 		},
 		{

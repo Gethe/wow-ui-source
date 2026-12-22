@@ -197,6 +197,7 @@ Interface/AddOns/Blizzard_Kiosk/Blizzard_Kiosk.toc
 Interface/AddOns/Blizzard_LFGUtil/Blizzard_LFGUtil.toc
 Interface/AddOns/Blizzard_LandingSoulbinds/Blizzard_LandingSoulbinds.toc
 Interface/AddOns/Blizzard_LoadLocale/Blizzard_LoadLocale.toc
+Interface/AddOns/Blizzard_Log/Blizzard_Log.toc
 Interface/AddOns/Blizzard_LoginWarningDialogs/Blizzard_LoginWarningDialogs.toc
 Interface/AddOns/Blizzard_MacroUI/Blizzard_MacroUI.toc
 Interface/AddOns/Blizzard_MailFrame/Blizzard_MailFrame.toc

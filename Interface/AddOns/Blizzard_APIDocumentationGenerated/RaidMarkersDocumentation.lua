@@ -64,7 +64,7 @@ local RaidMarkers =
 
 			Returns =
 			{
-				{ Name = "result", Type = "luaIndex", Nilable = true },
+				{ Name = "result", Type = "luaIndex", Nilable = true, SecretCaps = { "Index", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{

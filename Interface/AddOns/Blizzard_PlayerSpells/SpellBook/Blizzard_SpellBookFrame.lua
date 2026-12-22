@@ -381,11 +381,16 @@ function SpellBookFrameMixin:GoToSpellForGlyph(spellID, isGlyphActivation)
 	end
 end
 
+-- Returns true if spell lookups should resolve spells inside flyouts to the flyout's slot, rather than the spell's own slot
+function SpellBookFrameMixin:ShouldFindSpellsInFlyouts()
+	return true;
+end
+
 -- If found, navigates to the category and page containing the spell and returns its frame
 -- If spell is inside a flyout, returns Flyout button and SpellBookItem frame; Otherwise, returns only SpellBookItem frame
 function SpellBookFrameMixin:GoToSpell(spellID, knownSpellsOnly, toggleFlyout, flyoutReason)
 	local includeHidden = false;
-	local includeFlyouts = true;
+	local includeFlyouts = self:ShouldFindSpellsInFlyouts();
 	local includeFutureSpells = not knownSpellsOnly;
 	local includeOffSpec = not knownSpellsOnly;
 
@@ -436,7 +441,7 @@ end
 -- If spell is inside a flyout, returns Flyout button and SpellBookItem frame; Otherwise, returns only SpellBookItem frame
 function SpellBookFrameMixin:GetSpellFrame(spellID, knownSpellsOnly, toggleFlyout, flyoutReason)
 	local includeHidden = false;
-	local includeFlyouts = true;
+	local includeFlyouts = self:ShouldFindSpellsInFlyouts();
 	local includeFutureSpells = not knownSpellsOnly;
 	local includeOffSpec = not knownSpellsOnly;
 

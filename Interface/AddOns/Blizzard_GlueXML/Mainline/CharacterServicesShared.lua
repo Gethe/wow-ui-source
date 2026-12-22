@@ -91,7 +91,7 @@ function VASAssignConfirmationBlockBase:IsFinished()
 
 		return true;
 	elseif warningState == "declined" then
-		CharSelectServicesFlowFrame.CloseButton:Show();
+		CharSelectServicesFlowFrame:SetCloseButtonShown(true);
 		CharacterServicesMaster.flow:RequestRewind();
 		self.warningState = "rewind";
 	elseif warningState == "unseen" then

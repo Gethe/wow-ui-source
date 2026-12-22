@@ -13,6 +13,7 @@ ClassColors.lua
 SharedColorConstants.lua [AllowLoadGameType mainline]
 LinkUtil.lua
 InterfaceUtil.lua
+[Game]\InterfaceUtilOverrides.lua [AllowLoadGameType camelot]
 UnitUtil.lua
 NameMaskingUtil.lua
 AccountUtil.lua
@@ -67,6 +68,7 @@ ButtonGroup.lua
 Shared\InputIcons\InputDeviceIconSetManager.lua
 Shared\InputIcons\InputIconTexture.lua
 Shared\InputIcons\InputIconTexture.xml
+Shared\InputIcons\InputBindingNameMarkup.lua
 Shared\Button\CheckButtonTemplates.xml
 Shared\Button\UIButtonTemplate.lua
 Shared\Button\UIButtonTemplate.xml

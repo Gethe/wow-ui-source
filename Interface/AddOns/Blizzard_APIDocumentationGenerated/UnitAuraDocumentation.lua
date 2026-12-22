@@ -63,7 +63,7 @@ local UnitAura =
 
 			Returns =
 			{
-				{ Name = "isBigDefensive", Type = "bool", Nilable = false },
+				{ Name = "isBigDefensive", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -78,7 +78,7 @@ local UnitAura =
 
 			Returns =
 			{
-				{ Name = "isPrivate", Type = "bool", Nilable = false },
+				{ Name = "isPrivate", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -121,7 +121,7 @@ local UnitAura =
 
 			Returns =
 			{
-				{ Name = "hasExpirationTime", Type = "bool", Nilable = false },
+				{ Name = "hasExpirationTime", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -266,7 +266,6 @@ local UnitAura =
 			RequiresUnitAuraAccess = true,
 			RequiresValidUnitAuraInstance = true,
 			SecretWhenUnitAuraRestricted = true,
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Queries the dispel type associated with an aura instance and remaps it to a color via a curve, with the dispel type ID used as the 'x' value." },
 
@@ -279,7 +278,7 @@ local UnitAura =
 
 			Returns =
 			{
-				{ Name = "dispelTypeColor", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
+				{ Name = "dispelTypeColor", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretCaps = { "Color" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{

@@ -104,8 +104,6 @@ function RequestPreferredPlaySettings.Setup(category, layout)
 	RefreshPreferredPlayState();
 	RequestPreferredPlayState();
 
-	local addSearchTags = false;
-
 	-- Locale Selector --
 
 	local function GetPreferredLocaleID()
@@ -147,15 +145,10 @@ function RequestPreferredPlaySettings.Setup(category, layout)
 		local localeSetting = Settings.RegisterProxySetting(category, "PROXY_PREFERRED_PLAY_LOCALE", Settings.VarType.Number, PREFERRED_LOCALE_LABEL, 0, GetPreferredLocaleID, SetPreferredLocaleID);
 		stagedPreferredPlayState.localeID = preferredPlayState.preferredLocaleID;
 		localeSetting:SetValue(preferredPlayState.preferredLocaleID);
-		local localeInitializer = Settings.CreateDropdown(category, localeSetting, BuildLocaleOptions, GetLocaleTooltip);
+		local localeInitializer = CreateSettingsDropdownWithButtonInitializer(localeSetting, BuildLocaleOptions, GetLocaleTooltip, APPLY, ApplyLocaleSelection, CanApplyLocale, GetLocaleApplyTooltip);
 		localeInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_UPDATED");
-
-		local applyLocaleButtonInitializer = CreateSettingsButtonInitializer("", APPLY, ApplyLocaleSelection, GetLocaleApplyTooltip, addSearchTags);
-		applyLocaleButtonInitializer.data.buttonAlignment = "CENTER";
-		applyLocaleButtonInitializer:AddModifyPredicate(CanApplyLocale);
-		applyLocaleButtonInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_UPDATED");
-		applyLocaleButtonInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_SELECTION_CHANGED");
-		layout:AddInitializer(applyLocaleButtonInitializer);
+		localeInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_SELECTION_CHANGED");
+		layout:AddInitializer(localeInitializer);
 	end
 
 	-- Datacenter Locality Selector --
@@ -199,15 +192,10 @@ function RequestPreferredPlaySettings.Setup(category, layout)
 		local datacenterLocalitySetting = Settings.RegisterProxySetting(category, "PROXY_PREFERRED_PLAY_DATACENTER_LOCALITY", Settings.VarType.Number, PREFERRED_DATACENTER_LOCALITY_LABEL, 0, GetPreferredDatacenterLocalityID, SetPreferredDatacenterLocalityID);
 		stagedPreferredPlayState.datacenterLocalityID = preferredPlayState.preferredDatacenterLocalityID;
 		datacenterLocalitySetting:SetValue(preferredPlayState.preferredDatacenterLocalityID);
-		local datacenterLocalityInitializer = Settings.CreateDropdown(category, datacenterLocalitySetting, BuildDatacenterLocalityOptions, GetDatacenterLocalityTooltip);
+		local datacenterLocalityInitializer = CreateSettingsDropdownWithButtonInitializer(datacenterLocalitySetting, BuildDatacenterLocalityOptions, GetDatacenterLocalityTooltip, APPLY, ApplyDatacenterLocalitySelection, CanApplyDatacenterLocality, GetDatacenterLocalityApplyTooltip);
 		datacenterLocalityInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_UPDATED");
-
-		local applyDatacenterButtonInitializer = CreateSettingsButtonInitializer("", APPLY, ApplyDatacenterLocalitySelection, GetDatacenterLocalityApplyTooltip, addSearchTags);
-		applyDatacenterButtonInitializer.data.buttonAlignment = "CENTER";
-		applyDatacenterButtonInitializer:AddModifyPredicate(CanApplyDatacenterLocality);
-		applyDatacenterButtonInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_UPDATED");
-		applyDatacenterButtonInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_SELECTION_CHANGED");
-		layout:AddInitializer(applyDatacenterButtonInitializer);
+		datacenterLocalityInitializer:AddEvaluateStateFrameEvent("PREFERRED_PLAY_SETTINGS_SELECTION_CHANGED");
+		layout:AddInitializer(datacenterLocalityInitializer);
 	end
 
 	-- Global Hooks --

@@ -322,7 +322,7 @@ function PCTEndStep:OnStoreVASPurchaseError()
 	local displayMsg = VASErrorData_GetCombinedMessage(self.results.selectedCharacterGUID);
 
 	CharSelectServicesFlowFrame:SetErrorMessage(displayMsg);
-	CharSelectServicesFlowFrame.CloseButton:Show();
+	CharSelectServicesFlowFrame:SetCloseButtonShown(true);
 	CharacterServicesMaster_Update();
 end
 

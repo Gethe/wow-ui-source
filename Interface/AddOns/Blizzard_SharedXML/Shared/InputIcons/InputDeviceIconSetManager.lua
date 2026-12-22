@@ -16,6 +16,9 @@ function InputDeviceIconSetManager:Init()
 	CVarCallbackRegistry:RegisterCallback("GamePadSingleActiveID", self.OnGamepadDeviceConnected, self);
 	CVarCallbackRegistry:RegisterCallback("GamePadTouchCursorEnable", self.OnTouchPadCvarChanged, self);
 
+	-- A config change can change the active device's label style without a connect or disconnect.
+	EventRegistry:RegisterFrameEventAndCallback("GAME_PAD_CONFIGS_CHANGED", self.OnGamepadDeviceConnected, self);
+
 	local interfaceStyle = InputUtil.GetCurrentInterfaceStyle();
 	self:UpdateActiveInputDeviceIconSet(interfaceStyle);
 end

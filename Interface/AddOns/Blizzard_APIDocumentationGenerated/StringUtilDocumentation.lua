@@ -106,6 +106,7 @@ local StringUtil =
 			Name = "FloorToNearestString",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 
 			Arguments =
 			{
@@ -138,6 +139,7 @@ local StringUtil =
 			Name = "RoundToNearestString",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 
 			Arguments =
 			{
@@ -188,6 +190,7 @@ local StringUtil =
 			Name = "TruncateWhenZero",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 			Documentation = { "Formats the given number to a string as an integer (rounding down). If the integer is zero, returns an empty string." },
 
 			Arguments =

@@ -2328,6 +2328,8 @@ Interface/AddOns/Blizzard_LoadLocale/ptPT/LoadLocale.lua
 Interface/AddOns/Blizzard_LoadLocale/ruRU/LoadLocale.lua
 Interface/AddOns/Blizzard_LoadLocale/zhCN/LoadLocale.lua
 Interface/AddOns/Blizzard_LoadLocale/zhTW/LoadLocale.lua
+Interface/AddOns/Blizzard_Log/Blizzard_Log.lua
+Interface/AddOns/Blizzard_Log/Blizzard_Log.toc
 Interface/AddOns/Blizzard_LoginWarningDialogs/Blizzard_LoginWarningDialogs.lua
 Interface/AddOns/Blizzard_LoginWarningDialogs/Blizzard_LoginWarningDialogs.toc
 Interface/AddOns/Blizzard_LoginWarningDialogs/Blizzard_LoginWarningDialogs.xml
@@ -2840,6 +2842,8 @@ Interface/AddOns/Blizzard_ProjectConstants/WoWLabs/ProjectConstants.lua
 Interface/AddOns/Blizzard_QuestNavigation/Blizzard_QuestNavigation.toc
 Interface/AddOns/Blizzard_QuestNavigation/SuperTrackedFrame.lua
 Interface/AddOns/Blizzard_QuestNavigation/SuperTrackedFrame.xml
+Interface/AddOns/Blizzard_QuestNavigation/SuperTrackedFrameCallbacks.lua
+Interface/AddOns/Blizzard_QuestNavigation/SuperTrackedFrameOutbound.lua
 Interface/AddOns/Blizzard_QueueStatusFrame/Blizzard_QueueStatusFrame.toc
 Interface/AddOns/Blizzard_QueueStatusFrame/Mainline/QueueStatusFrame.lua
 Interface/AddOns/Blizzard_QueueStatusFrame/Mainline/QueueStatusFrame.xml
@@ -3045,6 +3049,8 @@ Interface/AddOns/Blizzard_Settings_Shared/Controls/ColorSwatchControl.lua
 Interface/AddOns/Blizzard_Settings_Shared/Controls/ColorSwatchControl.xml
 Interface/AddOns/Blizzard_Settings_Shared/Controls/DropdownControl.lua
 Interface/AddOns/Blizzard_Settings_Shared/Controls/DropdownControl.xml
+Interface/AddOns/Blizzard_Settings_Shared/Controls/DropdownWithButtonControl.lua
+Interface/AddOns/Blizzard_Settings_Shared/Controls/DropdownWithButtonControl.xml
 Interface/AddOns/Blizzard_Settings_Shared/Controls/ExpandableSection.lua
 Interface/AddOns/Blizzard_Settings_Shared/Controls/ExpandableSection.xml
 Interface/AddOns/Blizzard_Settings_Shared/Controls/SectionHeader.lua
@@ -3375,6 +3381,7 @@ Interface/AddOns/Blizzard_SharedXML/Shared/FrameTemplate/RingedFrameTemplate.xml
 Interface/AddOns/Blizzard_SharedXML/Shared/GamepadConstants.lua
 Interface/AddOns/Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.lua
 Interface/AddOns/Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml
+Interface/AddOns/Blizzard_SharedXML/Shared/InputIcons/InputBindingNameMarkup.lua
 Interface/AddOns/Blizzard_SharedXML/Shared/InputIcons/InputDeviceIconSetManager.lua
 Interface/AddOns/Blizzard_SharedXML/Shared/InputIcons/InputIconTexture.lua
 Interface/AddOns/Blizzard_SharedXML/Shared/InputIcons/InputIconTexture.xml
@@ -4162,3 +4169,40 @@ Interface/AddOns/Deprecated_PaperDoll/Deprecated_PaperDoll.lua
 Interface/AddOns/Deprecated_PaperDoll/Deprecated_PaperDoll.toc
 Interface/AddOns/middleclass/middleclass.lua
 Interface/AddOns/middleclass/middleclass.toc
+Interface/WorldMap/Argus.zmp
+Interface/WorldMap/Azeroth.zmp
+Interface/WorldMap/BlastedLands_terrain1.zmp
+Interface/WorldMap/BrokenIsles.zmp
+Interface/WorldMap/BrokenShore_terrain1.zmp
+Interface/WorldMap/BrokenShore_terrain2.zmp
+Interface/WorldMap/Draenor.zmp
+Interface/WorldMap/DragonIsles.zmp
+Interface/WorldMap/Dustwallow_terrain1.zmp
+Interface/WorldMap/Expansion01.zmp
+Interface/WorldMap/Gilneas_terrain1.zmp
+Interface/WorldMap/Gilneas_terrain2.zmp
+Interface/WorldMap/Harandar.zmp
+Interface/WorldMap/Hyjal_terrain1.zmp
+Interface/WorldMap/Kalimdor.zmp
+Interface/WorldMap/Khaz Algar (Surface).zmp
+Interface/WorldMap/Khaz Algar.zmp
+Interface/WorldMap/Krasarang_terrain1.zmp
+Interface/WorldMap/KulTiras.zmp
+Interface/WorldMap/LostCityofTolvir.zmp
+Interface/WorldMap/Northrend.zmp
+Interface/WorldMap/Pandaria.zmp
+Interface/WorldMap/Silithus_terrain1.zmp
+Interface/WorldMap/TheLostIsles_terrain1.zmp
+Interface/WorldMap/TheLostIsles_terrain2.zmp
+Interface/WorldMap/TwilightHighlands_terrain1.zmp
+Interface/WorldMap/Uldum_terrain1.zmp
+Interface/WorldMap/Voidstorm.zmp
+Interface/WorldMap/Zandalar.zmp
+Interface/WorldMap/garrisonffhorde_tier1.zmp
+Interface/WorldMap/garrisonffhorde_tier2.zmp
+Interface/WorldMap/garrisonffhorde_tier3.zmp
+Interface/WorldMap/garrisonffhorde_tier4.zmp
+Interface/WorldMap/garrisonsmvalliance_tier1.zmp
+Interface/WorldMap/garrisonsmvalliance_tier2.zmp
+Interface/WorldMap/garrisonsmvalliance_tier3.zmp
+Interface/WorldMap/garrisonsmvalliance_tier4.zmp

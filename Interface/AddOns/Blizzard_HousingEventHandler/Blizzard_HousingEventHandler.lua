@@ -7,6 +7,11 @@ HousingFramesUtil.HouseChestTabs = {
 	Blueprints = 3,
 };
 
+function HousingFramesUtil.HideAnyTargetDecorPopups()
+	-- Hide any popups that are specific to an actively targeted decor, and therefore don't make sense to open once the target has changed
+	StaticPopup_Hide("CONFIRM_COPY_DYED_DECOR");
+end
+
 function HousingFramesUtil.IsHousingMarketShopAvailable()
 	return C_Housing.IsHousingMarketShopEnabled() and C_StorePublic.IsEnabled() and C_HousingCatalog.HasFeaturedEntries();
 end
@@ -28,6 +33,7 @@ StaticPopupDialogs["CONFIRM_DESTROY_PREVIEW_DECOR"] = {
 --TODO: eventually we want a more robust "confirm leaving mode" system
 --See HouseEditorUI.cpp
 function HousingFramesUtil.LeaveHouseEditor()
+	HousingFramesUtil.HideAnyTargetDecorPopups();
 	if C_HousingDecor.GetNumPreviewDecor() > 0 then
 		StaticPopup_Show("CONFIRM_DESTROY_PREVIEW_DECOR", nil, nil, function()
 			C_HouseEditor.LeaveHouseEditor();
@@ -79,6 +85,7 @@ function HousingFramesUtil.ActivateHouseEditorMode(mode)
 		return;
 	end
 
+	HousingFramesUtil.HideAnyTargetDecorPopups();
 	C_HouseEditor.ActivateHouseEditorMode(mode);
 end
 
@@ -149,91 +156,64 @@ end
 
 function HousingFramesUtil.RemoveSelectedDecor()
 	if C_HousingDecor.IsDecorSelected() then
+		HousingFramesUtil.HideAnyTargetDecorPopups();
 		PlaySound(SOUNDKIT.HOUSING_DECOR_EDIT_OPTION_REMOVE_ITEM);
 		C_HousingDecor.RemoveSelectedDecor();
 	end
 end
 
 function HousingFramesUtil.ToggleGroupSelectedDecor()
-	if C_HousingDecor.IsDecorSelected() then
-		--PlaySound(SOUNDKIT.HOUSING_DECOR_EDIT_OPTION_GROUP);  -- commenting this out so its obvious theres a missing sound
+	if C_HousingDecor.CanSelectionBeGrouped() then
+		C_HousingDecor.ToggleGroupSelectedDecor();
 	end
+end
 
-	C_HousingDecor.ToggleGroupSelectedDecor();
+StaticPopupDialogs["CONFIRM_COPY_DYED_DECOR"] = {
+	text = HOUSING_DECOR_COPY_DYE_WARNING,
+	button1 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CONFIRM,
+	button2 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CANCEL,
+	hideOnEscape = 1,
+	exclusive = 1,
+	selectCallbackByIndex = true,
+	OnButton1 = function(self, data)
+		-- Confirm
+		data.proceedWithCopy = true;
+	end,
+	OnButton2 = function(self, data)
+		-- Cancel
+		data.proceedWithCopy = false;
+	end,
+	OnHide = function(self, data)
+		data.callback(data.proceedWithCopy);
+	end,
+};
+
+function HousingFramesUtil.ShowDyedDecorCopyConfirmation()
+	local callback = function(proceedWithCopy)
+		if proceedWithCopy ~= nil then
+			-- Any value means the player at least acknowledged the popup via a button press
+			SetCVar("housingDecorDyeCopyConfirmationShown", true);
+		else
+			-- If no value, then it was hidden automatically, so don't set popup as acknowledged/seen
+			-- And treat as a "no" to proceeding with the copy
+			proceedWithCopy = false;
+		end
+		
+		C_HousingDecor.SubmitDyedDecorCopyResponse(proceedWithCopy);
+	end
+	StaticPopup_Show("CONFIRM_COPY_DYED_DECOR", nil, nil, { callback = callback });
 end
 
 function HousingFramesUtil.CopyTargetDecor()
 	if C_HousingDecor.CanCopyTargetDecor() then
+		HousingFramesUtil.HideAnyTargetDecorPopups();
 		C_HousingDecor.CopyTargetDecor();
 	end
 end
 
-StaticPopupDialogs["CONFIRM_PASTE_DYED_DECOR"] = {
-	text = "%s",
-	button1 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CONFIRM,
-	button2 = HOUSING_DECOR_COPY_DYE_CONFIRMATION_CANCEL,
-	hideOnEscape = 1,
-	selectCallbackByIndex = true,
-	OnButton1 = function(self, data)
-		-- Confirm
-		if C_HousingDecor.HasCopiedDecor() then
-			C_HousingDecor.PasteCopiedDecor();
-		end
-	end,
-	OnButton2 = function(self, data)
-		-- Cancel
-		self:Hide();
-	end,
-};
-
-function HousingFramesUtil.MakeDecorItemCountString(dyeItemCounts)
-	if not dyeItemCounts or TableIsEmpty(dyeItemCounts) then
-		return nil;
-	end
-
-	-- Sort by dye item id so the dyes are always presented in a consistent order
-	local dyeItemIDs = GetKeysArray(dyeItemCounts);
-	table.sort(dyeItemIDs, function(a, b) return a < b; end)
-	
-	local dyeStrings = {};
-	for _, dyeItemID in ipairs(dyeItemIDs) do
-		local consumedCount = dyeItemCounts[dyeItemID];
-
-		local dyeItemName = C_Item.GetItemNameByID(dyeItemID);
-		if dyeItemName then
-			if consumedCount > 1 then
-				dyeItemName = HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE_ENTRY:format(dyeItemName, consumedCount);
-			end
-			tinsert(dyeStrings, dyeItemName);
-		end
-	end
-	if #dyeStrings > 0 then
-		local allDyes = table.concat(dyeStrings, ", ");
-		return allDyes;
-	end
-	return nil;
-end
-
 function HousingFramesUtil.PasteCopiedDecor()
-	if not C_HousingDecor.HasCopiedDecor() then
-		return;
-	end
-
-	local dyeConfirmationStr = nil;
-
-	local shouldShowDyeConfirmation = GetCVarBool("housingDecorDyeCopyConfirmationEnabled") and (not GetCVarBool("housingDecorDyeCopyConfirmationShown"));
-	if shouldShowDyeConfirmation then
-		local targetDyeItems = C_HousingDecor.GetCopiedDecorDyeItems();
-		local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(targetDyeItems);
-		if allDyesStr then
-			dyeConfirmationStr = HOUSING_DECOR_COPY_DYE_CONFIRMATION_TEXT:format(allDyesStr);
-		end
-	end
-
-	if dyeConfirmationStr then
-		SetCVar("housingDecorDyeCopyConfirmationShown", true);
-		StaticPopup_Show("CONFIRM_PASTE_DYED_DECOR", dyeConfirmationStr, nil);
-	else
+	if C_HousingDecor.HasCopiedDecor() then
+		HousingFramesUtil.HideAnyTargetDecorPopups();
 		C_HousingDecor.PasteCopiedDecor();
 	end
 end
@@ -473,6 +453,8 @@ function HousingEventHandlerMixin:OnPlotEntered()
 end
 
 function HousingEventHandlerMixin:OnEditorModeChanged(...)
+	HousingFramesUtil.HideAnyTargetDecorPopups();
+
 	if not HouseEditorFrame then
 		C_AddOns.LoadAddOn("Blizzard_HouseEditor");
 		HouseEditorFrame:OnEvent("HOUSE_EDITOR_MODE_CHANGED", ...);
@@ -658,14 +640,72 @@ function HousingEventHandlerMixin:OnDecorCopyResponse(result)
 	end
 end
 
-function HousingEventHandlerMixin:OnDecorPasteSuccess(wasMultipleTargets, consumedDyeItemCounts, numSkippedDyes)
-	local allDyesStr = HousingFramesUtil.MakeDecorItemCountString(consumedDyeItemCounts);
-	if allDyesStr then
-		ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE:format(allDyesStr));
+local function ProcessDecorItemCountString(dyeItemCounts)
+	if not dyeItemCounts or TableIsEmpty(dyeItemCounts) then
+		return nil, 0;
 	end
-	if numSkippedDyes and numSkippedDyes > 0 then
-		ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE);
-		UIErrorsFrame:AddExternalWarningMessage(HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COUNT:format(numSkippedDyes));
+
+	-- Sort by dye item id so the dyes are always presented in a consistent order
+	local dyeItemIDs = GetKeysArray(dyeItemCounts);
+	table.sort(dyeItemIDs, function(a, b) return a < b; end)
+	
+	local totalConsumed = 0;
+	local dyeStrings = {};
+	for _, dyeItemID in ipairs(dyeItemIDs) do
+		local consumedCount = dyeItemCounts[dyeItemID];
+
+		local dyeItemName = C_Item.GetItemNameByID(dyeItemID);
+		if dyeItemName then
+			if consumedCount > 1 then
+				dyeItemName = HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE_ENTRY:format(dyeItemName, consumedCount);
+			end
+			table.insert(dyeStrings, dyeItemName);
+			totalConsumed = totalConsumed + consumedCount;
+		end
+	end
+	if #dyeStrings > 0 then
+		local allDyes = table.concat(dyeStrings, ", ");
+		return allDyes, totalConsumed;
+	end
+	return nil, 0;
+end
+
+function HousingEventHandlerMixin:OnDecorPasteSuccess(pasteResults)
+	local decorMessage = nil;
+	if pasteResults.numMissingDecor == 0 then
+		-- "all placed"
+		decorMessage = HOUSING_DECOR_PASTE_SUCCESS_MESSAGE_ALL;
+	else
+		local totalCopiedDecor = pasteResults.numMissingDecor + pasteResults.numPlacedDecor;
+		-- "x out of y placed"
+		decorMessage = HOUSING_DECOR_PASTE_DECOR_SKIPPED_MESSAGE_COUNT:format(pasteResults.numPlacedDecor, totalCopiedDecor);
+	end
+
+	local dyeMessage = nil;
+	local allDyesStr, dyesConsumed = ProcessDecorItemCountString(pasteResults.consumedDyeItemCounts);
+	if pasteResults.numMissingDyes and pasteResults.numMissingDyes > 0 then
+		if dyesConsumed and dyesConsumed > 0 then
+			local totalCopiedDyes = pasteResults.numMissingDyes + dyesConsumed;
+			-- "x out of y applied"
+			dyeMessage = HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COMPARE:format(dyesConsumed, totalCopiedDyes);
+		else
+			-- "x not applied"
+			dyeMessage = HOUSING_DECOR_COPY_DYE_SKIPPED_MESSAGE_COUNT:format(pasteResults.numMissingDyes);
+		end
+	end
+
+	if decorMessage and dyeMessage then
+		-- Intentionally one after the other on one line, as both are full sentences and we want to keep them grouped as part of the same paste attempt
+		ChatFrameUtil.DisplaySystemMessageInPrimary(decorMessage.." "..dyeMessage);
+	elseif decorMessage then
+		ChatFrameUtil.DisplaySystemMessageInPrimary(decorMessage);
+	elseif dyeMessage then
+		ChatFrameUtil.DisplaySystemMessageInPrimary(dyeMessage);
+	end
+
+	if allDyesStr then
+		-- "dyes consumed: a, b, c"
+		ChatFrameUtil.DisplaySystemMessageInPrimary(HOUSING_DECOR_COPY_DYE_SUCCESS_MESSAGE:format(allDyesStr));
 	end
 end
 
@@ -704,3 +744,4 @@ EventRegistry:RegisterFrameEventAndCallback("SHOWCASE_SHOW_PENDING_VOTE_DIALOG",
 EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_COPY_RESPONSE", HousingEventHandler.OnDecorCopyResponse, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_SUCCESS", HousingEventHandler.OnDecorPasteSuccess, HousingEventHandler);
 EventRegistry:RegisterFrameEventAndCallback("HOUSING_DECOR_PASTE_FAILURE", HousingEventHandler.OnDecorPasteFailure, HousingEventHandler);
+EventRegistry:RegisterFrameEventAndCallback("SHOW_DYED_DECOR_COPY_CONFIRMATION", HousingFramesUtil.ShowDyedDecorCopyConfirmation, HousingFramesUtil);

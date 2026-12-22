@@ -45,6 +45,12 @@ local HousingGuestbookUI =
 	Events =
 	{
 		{
+			Name = "OnGuestbookEntriesChanged",
+			Type = "Event",
+			LiteralName = "ON_GUESTBOOK_ENTRIES_CHANGED",
+			SynchronousEvent = true,
+		},
+		{
 			Name = "OnGuestbookEntriesRetrieved",
 			Type = "Event",
 			LiteralName = "ON_GUESTBOOK_ENTRIES_RETRIEVED",
@@ -52,6 +58,16 @@ local HousingGuestbookUI =
 			Payload =
 			{
 				{ Name = "entries", Type = "table", InnerType = "HousingGuestbookEntry", Nilable = false },
+			},
+		},
+		{
+			Name = "OnGuestbookEntryReported",
+			Type = "Event",
+			LiteralName = "ON_GUESTBOOK_ENTRY_REPORTED",
+			SynchronousEvent = true,
+			Payload =
+			{
+				{ Name = "messageID", Type = "number", Nilable = false },
 			},
 		},
 	},

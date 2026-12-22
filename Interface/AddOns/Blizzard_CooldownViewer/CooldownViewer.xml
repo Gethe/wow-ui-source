@@ -16,15 +16,12 @@
 		</Layers>
 	</Frame>
 
-	<Frame name="CooldownViewerEssentialItemTemplate" inherits="CooldownViewerBaseItemTemplate, PingableCooldownViewerItemTemplate" mixin="CooldownViewerEssentialItemMixin" virtual="true">
+	<Frame name="CooldownViewerEssentialItemTemplate" inherits="CooldownViewerBaseItemTemplate, PingableCooldownViewerItemTemplate" mixin="CooldownViewerEssentialItemMixin" virtual="true" preventProtectedDependents="true">
 		<Size x="50" y="50"/>
 		<KeyValues>
 			<KeyValue key="cooldownFont" value="GameFontHighlightHugeOutline" type="string"/>
 			<KeyValue key="includeAsLayoutChildWhenHidden" value="true" type="boolean"/>
 		</KeyValues>
-		<AccessRestrictions>
-			<AccessRestriction restriction="DenyTaintedAccessWhenCooldownsAreSecret"/>
-		</AccessRestrictions>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="Icon" setAllPoints="true"/>
@@ -89,15 +86,12 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="CooldownViewerUtilityItemTemplate" inherits="CooldownViewerBaseItemTemplate, PingableCooldownViewerItemTemplate" mixin="CooldownViewerUtilityItemMixin" virtual="true">
+	<Frame name="CooldownViewerUtilityItemTemplate" inherits="CooldownViewerBaseItemTemplate, PingableCooldownViewerItemTemplate" mixin="CooldownViewerUtilityItemMixin" virtual="true" preventProtectedDependents="true">
 		<Size x="30" y="30"/>
 		<KeyValues>
 			<KeyValue key="cooldownFont" value="GameFontHighlightOutline" type="string"/>
 			<KeyValue key="includeAsLayoutChildWhenHidden" value="true" type="boolean"/>
 		</KeyValues>
-		<AccessRestrictions>
-			<AccessRestriction restriction="DenyTaintedAccessWhenCooldownsAreSecret"/>
-		</AccessRestrictions>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="Icon" setAllPoints="true"/>
@@ -162,15 +156,12 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="CooldownViewerBuffIconItemTemplate" inherits="CooldownViewerBaseItemTemplate" mixin="CooldownViewerBuffIconItemMixin" virtual="true">
+	<Frame name="CooldownViewerBuffIconItemTemplate" inherits="CooldownViewerBaseItemTemplate" mixin="CooldownViewerBuffIconItemMixin" virtual="true" preventProtectedDependents="true">
 		<Size x="40" y="40"/>
 		<KeyValues>
 			<KeyValue key="allowHideWhenInactive" value="true" type="boolean"/>
 			<KeyValue key="includeAsLayoutChildWhenHidden" value="true" type="boolean"/>
 		</KeyValues>
-		<AccessRestrictions>
-			<AccessRestriction restriction="DenyTaintedAccessWhenAurasAreSecret"/>
-		</AccessRestrictions>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="Icon" setAllPoints="true"/>
@@ -216,15 +207,12 @@
 		</Frames>
 	</Frame>
 
-	<Frame name="CooldownViewerBuffBarItemTemplate" inherits="CooldownViewerBaseItemTemplate" mixin="CooldownViewerBuffBarItemMixin" virtual="true">
+	<Frame name="CooldownViewerBuffBarItemTemplate" inherits="CooldownViewerBaseItemTemplate" mixin="CooldownViewerBuffBarItemMixin" virtual="true" preventProtectedDependents="true">
 		<Size x="220" y="30"/>
 		<KeyValues>
 			<KeyValue key="allowHideWhenInactive" value="true" type="boolean"/>
 			<KeyValue key="includeAsLayoutChildWhenHidden" value="true" type="boolean"/>
 		</KeyValues>
-		<AccessRestrictions>
-			<AccessRestriction restriction="DenyTaintedAccessWhenAurasAreSecret"/>
-		</AccessRestrictions>
 		<Frames>
 			<Frame parentKey="Icon" frameLevel="512">
 				<Anchors>

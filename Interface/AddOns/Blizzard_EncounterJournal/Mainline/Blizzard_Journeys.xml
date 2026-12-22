@@ -278,8 +278,7 @@
 						<Anchor point="LEFT" x="30"/>
 					</Anchors>
 				</Texture>
-				<MaskTexture parentKey="TextureMask" atlas="talents-node-choice-mask" useAtlasSize="false" vWrapMode="CLAMPTOBLACKADDITIVE" hWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
-					<Size x="40" y="40"/>
+				<MaskTexture parentKey="TextureMask" atlas="ui-journeys-delve-rewardicon-square-mask" useAtlasSize="true" vWrapMode="CLAMPTOBLACKADDITIVE" hWrapMode="CLAMPTOBLACKADDITIVE">
 					<Anchors>
 						<Anchor point="CENTER" relativeKey="$parent.RewardCardIcon"/>
 					</Anchors>
@@ -421,7 +420,7 @@
 								<FontString parentKey="JourneyLevelProgress" inherits="GameFontNormalMed2" justifyH="CENTER">
 									<Size x="250" y="30"/>
 									<Anchors>
-										<Anchor point="CENTER" relativeKey="$parent.JourneyLevelBar" relativePoint="CENTER"/>
+										<Anchor point="CENTER" relativeKey="$parent.JourneyLevelBar" relativePoint="CENTER" x="8"/>
 									</Anchors>
 								</FontString>
 							</Layer>

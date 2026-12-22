@@ -9,6 +9,11 @@ local InspectRecipeEvents =
 function InspectRecipeMixin:OnLoad()
 	self.SchematicForm.Background:Hide();
 	self.SchematicForm.NineSlice:Hide();
+
+	local function OnPlayerTalentUpdate()
+		self.SchematicForm:HandleTalentChangeUpdate();
+	end
+	EventRegistry:RegisterFrameEventAndCallback("PLAYER_TALENT_UPDATE", OnPlayerTalentUpdate, self);
 end
 
 function InspectRecipeMixin:OnShow()

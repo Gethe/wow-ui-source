@@ -20,17 +20,11 @@ function KioskFrameMixin:OnLoad()
 	self:RegisterEvent("KIOSK_SESSION_EXPIRED");
 	self:RegisterEvent("KIOSK_SESSION_SHUTDOWN");
 	self:RegisterEvent("KIOSK_SESSION_RESTART");
-	self:RegisterEvent("TOGGLE_CONSOLE");
 	self:RegisterEvent("DEBUG_MENU_TOGGLED");
 end
 
 function KioskFrameMixin:OnEvent(event, ...)
-	if event == "TOGGLE_CONSOLE" then
-		if DeveloperConsole and DeveloperConsole:IsShown() then
-			local shownRequested = false;
-			DeveloperConsole:Toggle(shownRequested);
-		end
-	elseif event == "DEBUG_MENU_TOGGLED" then
+	if event == "DEBUG_MENU_TOGGLED" then
 		if DebugMenu.IsVisible() then
 			DebugMenu.SetDebugMenuShown(false);
 		end

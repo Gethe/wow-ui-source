@@ -47,8 +47,8 @@ local LuaColorCurveObjectAPI =
 			Name = "Evaluate",
 			Type = "Function",
 			ConstSecretAccessor = true,
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 			Documentation = { "Returns a calculated color value from the configured curve points." },
 
 			Arguments =
@@ -58,15 +58,15 @@ local LuaColorCurveObjectAPI =
 
 			Returns =
 			{
-				{ Name = "y", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false },
+				{ Name = "y", Type = "colorRGBA", Mixin = "ColorMixin", Nilable = false, SecretCaps = { "Color" }, SecretCapsPolicy = "RequiresQualifiedArgs" },
 			},
 		},
 		{
 			Name = "EvaluateUnpacked",
 			Type = "Function",
 			ConstSecretAccessor = true,
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 			Documentation = { "Returns an unpacked calculated color value from the configured curve points." },
 
 			Arguments =

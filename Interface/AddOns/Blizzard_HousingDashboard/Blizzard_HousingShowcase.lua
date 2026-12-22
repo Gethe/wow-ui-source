@@ -20,6 +20,17 @@ function HousingShowcaseEntryMixin:OnLoad()
 		self.TeleportButton:SetPoint("RIGHT", -22, 0);
 	end);
 	self.TeleportButton:SetScript("OnClick", GenerateClosure(self.OnTeleportButtonClicked, self));
+
+	self.TeleportButton:SetScript("OnEnter", function()
+		GameTooltip:SetOwner(self.TeleportButton, "ANCHOR_RIGHT");
+		GameTooltip:SetText(HOUSING_SHOWCASE_VISIT_SHOWCASE);
+		GameTooltip:Show();
+	end);
+
+	self.TeleportButton:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+
 end
 
 function HousingShowcaseEntryMixin:Init(elementData)
@@ -81,6 +92,7 @@ local ShowcaseFrameWhileShownEvents = {
 	"HOUSE_PLOT_ENTERED",
 	"HOUSE_PLOT_EXITED",
 	"HOUSE_EDITOR_AVAILABILITY_CHANGED",
+	"SHOWCASE_APPEND_ENTRIES",
 };
 
 function HousingShowcaseFrameMixin:OnLoad()
@@ -106,11 +118,15 @@ function HousingShowcaseFrameMixin:OnLoad()
 	end);
 	listFrame.SearchBox:SetScript("OnEnterPressed", GenerateClosure(self.OnSearchButtonClicked, self));
 	listFrame.SearchButton:SetScript("OnClick", GenerateClosure(self.OnSearchButtonClicked, self));
+	listFrame.VisitRandomButton:SetScript("OnClick", GenerateClosure(self.OnVisitRandomButtonClicked, self));
 
 	self:SetupFilterDropdown();
 
 	self.OverviewFrame.SubmitButton:SetScript("OnClick", GenerateClosure(self.OnSubmitButtonClicked, self));
 	self.OverviewFrame.SubmitButton:SetDisabledTooltip(HOUSING_SHOWCASE_SUBMIT_DISABLED_TOOLTIP);
+
+	self.ShowcaseListFrame.ScrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, self.OnListScroll, self);
+	EventRegistry:RegisterCallback("HousingDashboard.Toggled", self.OnDashboardToggled, self);
 end
 
 function HousingShowcaseFrameMixin:SetupFilterDropdown()
@@ -216,6 +232,10 @@ function HousingShowcaseFrameMixin:AreFiltersAtDefault()
 	return true;
 end
 
+function HousingShowcaseFrameMixin:OnVisitRandomButtonClicked()
+	C_HousingShowcase.VisitRandomShowcaseEntry();
+end
+
 function HousingShowcaseFrameMixin:OnSubmitButtonClicked()
 	if self.playerSubmission then
 		HousingViewShowcaseSubmissionFrame:SetSubmission(self.playerSubmission);
@@ -241,33 +261,75 @@ function HousingShowcaseFrameMixin:OnShow()
 	self:UpdateSubmitButton();
 	C_HousingShowcase.RequestPlayerShowcaseSubmission(self.showcaseEventID);
 	self:InitializeShowcaseFilters();
-	self:RequestShowcaseEntries();
+	if not self.entries then
+		self:RequestShowcaseEntries();
+	end
 
 	self.showcaseInfo = C_HousingShowcase.GetShowcaseInfo(self.showcaseEventID);
 	self.OverviewFrame.Title:SetText(HOUSING_SHOWCASE_ACTIVE_SHOWCASE_TITLE:format(self.showcaseInfo.title));
 	self.OverviewFrame.Description:SetText(self.showcaseInfo.description);
 end
 
+function HousingShowcaseFrameMixin:OnDashboardToggled()
+	if not HousingDashboardFrame:IsShown() then
+		self.entries = nil;
+		self:RefreshList();
+	end
+end
+
 function HousingShowcaseFrameMixin:OnHide()
 	C_HousingShowcase.ResetShowcaseData();
 	FrameUtil.UnregisterFrameForEvents(self, ShowcaseFrameWhileShownEvents);
 	self:SetLoading(false);
+	self.requestedEntries = false;
 end
 
 function HousingShowcaseFrameMixin:OnUpdate()
 	self:UpdateEventTime();
 end
 
+function HousingShowcaseFrameMixin:OnListScroll()
+	if self.requestedEntries then
+		return;
+	end
+
+	local textUsesScrollBar = self.ShowcaseListFrame.ScrollBox:HasScrollableExtent();
+	if textUsesScrollBar and (self.ShowcaseListFrame.ScrollBox:GetScrollPercentage() >= .9) then
+		self.requestedEntries = true;
+		local currentEntries = 0;
+		if self.entries then
+			currentEntries = #self.entries;
+		end
+		C_HousingShowcase.RequestAdditionalShowcaseEntries(currentEntries);
+	end
+end
+
 function HousingShowcaseFrameMixin:OnEvent(event, ...)
 	if event == "ON_SHOWCASE_ENTRIES_RECIEVED" then
 		local entries = ...;
 		self.entries = entries;
+		self.requestedEntries = false;
 		self:SetLoading(false);
 		self:RefreshList();
 	elseif event == "ON_PLAYER_SHOWCASE_SUBMISSION_RECIEVED" then
 		local entry = ...;
 		self.playerSubmission = entry;
 		self:UpdateSubmitButton();
+	elseif event == "SHOWCASE_APPEND_ENTRIES" then
+		local entries = ...;
+		self.requestedEntries = false;
+		if not self.entries then
+			self.entries = {};
+		end
+		for _, entry in ipairs(entries) do
+			table.insert(self.entries, entry);
+		end
+		local dataProvider = self.ShowcaseListFrame.ScrollBox:GetDataProvider();
+		if dataProvider then
+			dataProvider:InsertTable(entries);
+		else
+			self:RefreshList();
+		end
 	else
 		self:UpdateSubmitButton();
 	end
@@ -297,10 +359,11 @@ end
 
 function HousingShowcaseFrameMixin:RequestShowcaseEntries()
 	self.entries = nil;
+	self.requestedEntries = false;
 	self:SetLoading(true);
 	self:RefreshList();
 
-	C_HousingShowcase.RequestShowcaseEntries(self.showcaseEventID);
+	C_HousingShowcase.RequestInitialShowcaseEntries(self.showcaseEventID);
 end
 
 function HousingShowcaseFrameMixin:GetCheckedFilterIDs(filters)

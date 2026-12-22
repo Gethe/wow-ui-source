@@ -1494,7 +1494,7 @@
 		TooltipUtil.DebugCopyGameTooltip();
 	</Binding>
 	<Binding name="REPEATCONSOLECOMMAND" hidden="true" debug="true" category="BINDING_HEADER_DEBUG">
-		DeveloperConsole_RepeatLastCommand();
+		C_Log.RepeatLastCommand();
 	</Binding>
 
 	<!-- Camera key bindings header="CAMERA" -->

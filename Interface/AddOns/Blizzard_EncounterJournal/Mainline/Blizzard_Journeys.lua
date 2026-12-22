@@ -497,10 +497,15 @@ function JourneyProgressFrameMixin:SetupProgressDetails()
 	local threshold;
 	local progress;
 
-	if self.majorFactionData.paragonInfo and self.majorFactionData.renownLevel == self.majorFactionData.maxLevel  then
-		level = self.majorFactionData.renownLevel + self.majorFactionData.paragonInfo.level;
-		threshold = self.majorFactionData.paragonInfo.threshold;
-		progress = self.majorFactionData.paragonInfo.value - (threshold * self.majorFactionData.paragonInfo.level);
+	-- If the progress frame is opened from a card in the Journeys list, we could use the paragonInfo that the card added to the faction data.
+	-- BUT if the progress frame is opened directly from another UI (Ex. View Journey in the PVP UI, or View Renown in the Reputation UI), then the faction data has no paragonInfo.
+	-- So we ask for the paragon numbers ourselves, which works for both.
+	local currentValue, paragonThreshold, _rewardQuestID, _hasRewardPending, _tooLowLevelForParagon, paragonStorageLevel = C_Reputation.GetFactionParagonInfo(self.majorFactionData.factionID);
+	local shouldShowParagonProgress = (paragonThreshold and paragonThreshold > 0) and (self.majorFactionData.renownLevel == self.majorFactionData.maxLevel);
+	if shouldShowParagonProgress then
+		level = self.majorFactionData.renownLevel + paragonStorageLevel;
+		threshold = paragonThreshold;
+		progress = currentValue % threshold;
 	else
 		level = self.majorFactionData.renownLevel;
 		threshold = self.majorFactionData.renownLevelThreshold;
@@ -508,7 +513,7 @@ function JourneyProgressFrameMixin:SetupProgressDetails()
 	end
 
 	progressFrame.JourneyLevel:SetText(level);
-	if not self.majorFactionData.paragonInfo and self.actualLevel == self.majorFactionData.maxLevel then
+	if not shouldShowParagonProgress and self.actualLevel == self.majorFactionData.maxLevel then
 		progressFrame.JourneyLevelProgress:SetText(JOURNEYS_CURRENT_PROGRESS:format(threshold, threshold));
 	else
 		progressFrame.JourneyLevelProgress:SetText(JOURNEYS_CURRENT_PROGRESS:format(progress, threshold));

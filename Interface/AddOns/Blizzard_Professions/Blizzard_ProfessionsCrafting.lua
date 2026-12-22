@@ -73,6 +73,11 @@ function ProfessionsCraftingPageMixin:OnLoad()
 	PaperDollItemSlotButton_SetAutoEquipSlotIDs(self.CookingToolSlot, self.CookingGear0Slot);
 	PaperDollItemSlotButton_SetAutoEquipSlotIDs(self.FishingToolSlot--[[, self.FishingGear0Slot, self.FishingGear1Slot]]);
 
+	local function OnPlayerTalentUpdate()
+		self.SchematicForm:HandleTalentChangeUpdate();
+	end
+	EventRegistry:RegisterFrameEventAndCallback("PLAYER_TALENT_UPDATE", OnPlayerTalentUpdate, self);
+
 	EventRegistry:RegisterCallback("ProfessionsRecipeListMixin.Event.OnRecipeSelected", self.OnRecipeSelected, self);
 
 	Professions.InitFilterMenu(self.RecipeList.FilterDropdown);

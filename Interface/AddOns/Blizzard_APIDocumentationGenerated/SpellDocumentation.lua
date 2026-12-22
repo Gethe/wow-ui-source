@@ -688,9 +688,9 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "iconID", Type = "fileID", Nilable = false },
-				{ Name = "originalIconID", Type = "fileID", Nilable = false },
-				{ Name = "conditionalIconID", Type = "fileID", Nilable = true },
+				{ Name = "iconID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "Unconditional" },
+				{ Name = "originalIconID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "Unconditional" },
+				{ Name = "conditionalIconID", Type = "fileID", Nilable = true, SecretCaps = { "Asset" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -976,7 +976,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "disabled", Type = "bool", Nilable = false },
+				{ Name = "disabled", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -992,7 +992,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "isHarmful", Type = "bool", Nilable = false },
+				{ Name = "isHarmful", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -1008,7 +1008,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "isHelpful", Type = "bool", Nilable = false },
+				{ Name = "isHelpful", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -1024,7 +1024,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "isImportant", Type = "bool", Nilable = false },
+				{ Name = "isImportant", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -1041,7 +1041,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "inRange", Type = "bool", Nilable = true, Documentation = { "May be nil if the range check was invalid, ie due to unknown/invalid spell, missing/invalid target, etc" } },
+				{ Name = "inRange", Type = "bool", Nilable = true, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional", Documentation = { "May be nil if the range check was invalid, ie due to unknown/invalid spell, missing/invalid target, etc" } },
 			},
 		},
 		{
@@ -1056,7 +1056,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "isPassive", Type = "bool", Nilable = false },
+				{ Name = "isPassive", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -1072,8 +1072,8 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "isUsable", Type = "bool", Nilable = false },
-				{ Name = "insufficientPower", Type = "bool", Nilable = false, Documentation = { "True if spell is specifically unusable due to insufficient power (ie MANA, RAGE, etc)" } },
+				{ Name = "isUsable", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
+				{ Name = "insufficientPower", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional", Documentation = { "True if spell is specifically unusable due to insufficient power (ie MANA, RAGE, etc)" } },
 			},
 		},
 		{
@@ -1126,7 +1126,7 @@ local Spell =
 
 			Returns =
 			{
-				{ Name = "hasRange", Type = "bool", Nilable = false },
+				{ Name = "hasRange", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{

@@ -676,6 +676,7 @@ local SimpleFontStringAPI =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.VertexColor, Enum.SecretAspect.Alpha },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{

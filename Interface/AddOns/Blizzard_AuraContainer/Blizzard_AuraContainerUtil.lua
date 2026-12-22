@@ -23,6 +23,11 @@ function AuraContainerUtil.GetPandemicWindow(unitToken, auraData)
 
 	local pandemicEndTime = auraData.expirationTime;
 	local pandemicStartTime = pandemicEndTime - carriedOverDuration;
+	local timeNow = GetTime();
+
+	if ApproximatelyEqual(pandemicStartTime, timeNow) then
+		pandemicStartTime = timeNow;
+	end
 
 	return pandemicStartTime, pandemicEndTime;
 end

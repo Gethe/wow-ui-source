@@ -57,6 +57,7 @@ local HousingUIShared =
 				{ Name = "neighborhoodGUID", Type = "WOWGUID", Nilable = true },
 				{ Name = "houseGUID", Type = "WOWGUID", Nilable = true },
 				{ Name = "privateVisitCode", Type = "string", Nilable = true },
+				{ Name = "canViewGuestbook", Type = "bool", Nilable = true },
 			},
 		},
 		{

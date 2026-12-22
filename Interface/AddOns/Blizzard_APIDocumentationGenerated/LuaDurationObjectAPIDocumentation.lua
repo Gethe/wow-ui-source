@@ -36,7 +36,6 @@ local LuaDurationObjectAPI =
 		{
 			Name = "EvaluateElapsedDuration",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the elapsed duration in seconds and evaluates it against a supplied curve." },
 
@@ -48,13 +47,12 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateElapsedPercent",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the elapsed duration as a percentage value and evaluates it against a supplied curve." },
 
@@ -66,13 +64,12 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateRemainingDuration",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the remaining duration in seconds and evaluates it against a supplied curve." },
 
@@ -84,13 +81,12 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateRemainingPercent",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the remaining duration as a percentage value and evaluates it against a supplied curve." },
 
@@ -102,13 +98,12 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateTotalDuration",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the total duration in seconds and evaluates it against a supplied curve." },
 
@@ -120,13 +115,12 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "FormatElapsedDuration",
 			Type = "Function",
-			SecretWhenNumericFormatterSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Formats the elapsed duration of this object to a string." },
 
@@ -144,7 +138,6 @@ local LuaDurationObjectAPI =
 		{
 			Name = "FormatRemainingDuration",
 			Type = "Function",
-			SecretWhenNumericFormatterSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Formats the remaining duration of this object to a string." },
 
@@ -162,7 +155,6 @@ local LuaDurationObjectAPI =
 		{
 			Name = "FormatTotalDuration",
 			Type = "Function",
-			SecretWhenNumericFormatterSecret = true,
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Formats the total duration of this object to a string." },
 
@@ -218,7 +210,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "elapsedDuration", Type = "Seconds", Nilable = false },
+				{ Name = "elapsedDuration", Type = "Seconds", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -234,7 +226,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "elapsedPercent", Type = "number", Nilable = false },
+				{ Name = "elapsedPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -250,7 +242,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "endTime", Type = "FrameTime", Nilable = false },
+				{ Name = "endTime", Type = "FrameTime", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -264,7 +256,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "modRate", Type = "number", Nilable = false },
+				{ Name = "modRate", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -280,7 +272,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "remainingDuration", Type = "Seconds", Nilable = false },
+				{ Name = "remainingDuration", Type = "Seconds", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -296,7 +288,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "remainingPercent", Type = "number", Nilable = false },
+				{ Name = "remainingPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -312,7 +304,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "startTime", Type = "FrameTime", Nilable = false },
+				{ Name = "startTime", Type = "FrameTime", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -328,7 +320,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "totalDuration", Type = "Seconds", Nilable = false },
+				{ Name = "totalDuration", Type = "Seconds", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -344,7 +336,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "hasExpired", Type = "bool", Nilable = false },
+				{ Name = "hasExpired", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -375,7 +367,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "hasStarted", Type = "bool", Nilable = false },
+				{ Name = "hasStarted", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -391,7 +383,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "isActive", Type = "bool", Nilable = false },
+				{ Name = "isActive", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -405,7 +397,7 @@ local LuaDurationObjectAPI =
 
 			Returns =
 			{
-				{ Name = "isZero", Type = "bool", Nilable = false },
+				{ Name = "isZero", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{

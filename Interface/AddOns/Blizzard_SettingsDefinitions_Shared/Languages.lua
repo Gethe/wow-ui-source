@@ -43,17 +43,18 @@ SettingsLanguageDropdownMixin = {};
 
 function SettingsLanguageDropdownMixin:OnLoad()
 	WowStyle2DropdownMixin.OnLoad(self);
-	
+
 	self:SetDisplacedRegions(2, -1, self.Language);
 
-	self:SetSelectionText(function(selections)
-		local selection = selections[1];
+	self.languageSelectionFunc = function(selections)
+		local selection = selections and selections[1];
 		if selection then
 			local localeTbl = selection.data;
 			SetupLanguageAtlas(self.Language, localeTbl);
 		end
 		return nil;
-	end);
+	end;
+	self:SetSelectionText(self.languageSelectionFunc);
 
 	-- See CreateDropdownButton below.
 	self.Text:Hide();
@@ -65,13 +66,13 @@ local function SetupDropdown(dropdown, setting, options, width, initTooltip)
 			local function IsSelected(optionData)
 				return setting:GetValue() == optionData.value;
 			end
-			
+
 			local function SetSelected(optionData)
 				return setting:SetValue(optionData.value);
 			end
 
 			local optionDescription = Settings.CreateDropdownButton(rootDescription, localeTbl, IsSelected, SetSelected);
-			
+
 			-- Language dropdown requires all the initialization from Settings.CreateDropdownButton,
 			-- except it needs to display it's selected value as a texture, not text.
 			optionDescription:AddInitializer(function(button, description, menu)
@@ -87,10 +88,12 @@ local function SetupDropdown(dropdown, setting, options, width, initTooltip)
 	setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
 
 	Settings.InitDropdown(dropdown, setting, Inserter, initTooltip);
+	dropdown:SetSelectionText(dropdown.languageSelectionFunc);
+	dropdown:UpdateToMenuSelections(dropdown:GetMenuDescription());
 end
 
 -- SettingsDropdownControlTemplate inherited in XML.
-local BaseLanguageDropdownControlMixin = {}; 
+local BaseLanguageDropdownControlMixin = {};
 
 function BaseLanguageDropdownControlMixin:Init(initializer)
 	SettingsDropdownControlMixin.Init(self, initializer);
@@ -152,13 +155,13 @@ local function Register()
 
 	-- Text
 	local textLocaleSetting = Settings.RegisterCVarSetting(category, "textLocale", Settings.VarType.String, LOCALE_TEXT_LABEL);
-	local textLocaleInitializer = Settings.CreateControlInitializer("SettingsLanguageTemplate", 
+	local textLocaleInitializer = Settings.CreateControlInitializer("SettingsLanguageTemplate",
 		textLocaleSetting, GetTextLocalesOptions, OPTION_TOOLTIP_LOCALE);
 	layout:AddInitializer(textLocaleInitializer);
 
 	-- Audio
 	local audioLocaleSetting = Settings.RegisterCVarSetting(category, "audioLocale", Settings.VarType.String, LOCALE_AUDIO_LABEL);
-	local audioLocaleInitializer = Settings.CreateControlInitializer("SettingsAudioLocaleTemplate", 
+	local audioLocaleInitializer = Settings.CreateControlInitializer("SettingsAudioLocaleTemplate",
 		audioLocaleSetting, GetAudioLocalesOptions, OPTION_TOOLTIP_AUDIO_LOCALE);
 	layout:AddInitializer(audioLocaleInitializer);
 
@@ -167,7 +170,7 @@ local function Register()
 	local restartNeededInitializer = Settings.CreateElementInitializer("SettingsLanguageRestartNeededTemplate", restartNeededData);
 	restartNeededInitializer:SetParentInitializer(textLocaleInitializer);
 	layout:AddInitializer(restartNeededInitializer);
-	
+
 	-- Defaulting the audio locale cvar based on a dependent cvar ideally wouldn't be done
 	-- on the Lua side at all. Should investigate moving this into the client code. Also
 	-- see OnTextLocaleChanged above in SettingsAudioLocaleDropdownMixin!

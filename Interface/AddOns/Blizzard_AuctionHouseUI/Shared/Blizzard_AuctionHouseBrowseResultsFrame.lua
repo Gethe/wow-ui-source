@@ -37,7 +37,16 @@ function AuctionHouseBrowseResultsFrameMixin:OnLoad()
 	self:SetupTableBuilder(extraInfoColumn);
 
 	local function BrowseListSearchStarted()
-		return self.searchStarted, AUCTION_HOUSE_BROWSE_FAVORITES_TIP;
+		local tipText;
+		if InputUtil.IsMKBUIEnabled() then
+			tipText = AUCTION_HOUSE_BROWSE_FAVORITES_TIP;
+		else
+			local iconAtlas = InputIconTextureSetUtility.GetNormalActiveInputIconButtonTexture(GAMEPAD_FACE_TOP);
+			local inputIcon = CreateAtlasMarkup(iconAtlas, 30, 30, 0, 0);
+			tipText = AUCTION_HOUSE_BROWSE_FAVORITES_TIP_GAMEPAD:format(inputIcon);
+		end
+
+		return self.searchStarted, tipText;
 	end
 
 	local function BrowseListGetNumEntries()

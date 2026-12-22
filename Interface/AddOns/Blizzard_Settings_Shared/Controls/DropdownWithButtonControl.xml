@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<Frame name="SettingsDropdownWithButtonControlTemplate" inherits="SettingsListElementTemplate" mixin="SettingsDropdownWithButtonControlMixin" virtual="true">
+		<Size x="280" y="61"/>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+</Ui>

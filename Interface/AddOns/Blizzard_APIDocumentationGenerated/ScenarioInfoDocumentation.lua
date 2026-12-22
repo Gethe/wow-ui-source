@@ -131,8 +131,8 @@ local ScenarioInfo =
 
 			Returns =
 			{
-				{ Name = "actualValue", Type = "number", Nilable = false },
-				{ Name = "percentValue", Type = "number", Nilable = false },
+				{ Name = "actualValue", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "percentValue", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "percentValueString", Type = "string", Nilable = false },
 			},
 		},
@@ -267,13 +267,13 @@ local ScenarioInfo =
 				{ Name = "description", Type = "string", Nilable = false },
 				{ Name = "criteriaType", Type = "number", Nilable = false, Default = 0 },
 				{ Name = "completed", Type = "bool", Nilable = false, Default = false },
-				{ Name = "quantity", Type = "number", Nilable = false, Default = 0 },
-				{ Name = "totalQuantity", Type = "number", Nilable = false, Default = 0 },
+				{ Name = "quantity", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Default = 0 },
+				{ Name = "totalQuantity", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Default = 0 },
 				{ Name = "flags", Type = "number", Nilable = false, Default = 0 },
 				{ Name = "assetID", Type = "number", Nilable = false, Default = 0 },
 				{ Name = "criteriaID", Type = "number", Nilable = false },
-				{ Name = "duration", Type = "number", Nilable = false, Default = 0 },
-				{ Name = "elapsed", Type = "number", Nilable = false, Default = 0 },
+				{ Name = "duration", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Default = 0 },
+				{ Name = "elapsed", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Default = 0 },
 				{ Name = "failed", Type = "bool", Nilable = false, Default = false },
 				{ Name = "isWeightedProgress", Type = "bool", Nilable = false, Default = false },
 				{ Name = "isFormatted", Type = "bool", Nilable = false, Default = false },

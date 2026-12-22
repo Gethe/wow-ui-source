@@ -51,7 +51,7 @@ local SimpleTextureBaseAPI =
 
 			Returns =
 			{
-				{ Name = "atlas", Type = "textureAtlas", Nilable = false },
+				{ Name = "atlas", Type = "textureAtlas", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -238,7 +238,7 @@ local SimpleTextureBaseAPI =
 
 			Returns =
 			{
-				{ Name = "textureFile", Type = "fileID", Nilable = false },
+				{ Name = "textureFile", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -382,6 +382,7 @@ local SimpleTextureBaseAPI =
 			Name = "SetAtlas",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Asset" },
 
 			Arguments =
 			{
@@ -417,6 +418,7 @@ local SimpleTextureBaseAPI =
 			Name = "SetColorTexture",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 			ChecksForbiddenAspects = { { Argument = "self", Aspect = Enum.ForbiddenAspect.SetTexture } },
 
 			Arguments =
@@ -442,8 +444,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetDesaturation",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Desaturation },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{
@@ -508,8 +510,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetRadialProgressBarPercent",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.RadialProgress },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 			Documentation = { "Sets the fill percentage of the radial progress bar (0 to 1)." },
 
 			Arguments =
@@ -543,8 +545,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetRotation",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.Rotation },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{
@@ -582,12 +584,11 @@ local SimpleTextureBaseAPI =
 			Name = "SetSpriteSheetCell",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.TexCoords },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
 
 			Arguments =
 			{
-				{ Name = "cell", Type = "luaIndex", Nilable = false, ConditionalSecret = true },
+				{ Name = "cell", Type = "luaIndex", Nilable = false, ConditionalSecret = true, SecretRequiredCaps = { "Index" } },
 				{ Name = "numRows", Type = "number", Nilable = false, NeverSecret = true },
 				{ Name = "numColumns", Type = "number", Nilable = false, NeverSecret = true },
 				{ Name = "cellWidth", Type = "number", Nilable = true, NeverSecret = true },
@@ -598,8 +599,8 @@ local SimpleTextureBaseAPI =
 			Name = "SetTexCoord",
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.TexCoords },
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 
 			Arguments =
 			{
@@ -623,10 +624,11 @@ local SimpleTextureBaseAPI =
 			Name = "SetTexture",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Asset" },
 
 			Arguments =
 			{
-				{ Name = "textureAsset", Type = "cstring", Nilable = true },
+				{ Name = "textureAsset", Type = "FileAsset", Nilable = true },
 				{ Name = "wrapModeHorizontal", Type = "cstring", Nilable = true },
 				{ Name = "wrapModeVertical", Type = "cstring", Nilable = true },
 				{ Name = "filterMode", Type = "cstring", Nilable = true },

@@ -139,6 +139,13 @@ function AuctionHouseSearchBarMixin:OnLoad()
 	self.FilterButton:SetWidth(93);
 	self.FilterButton:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetTag("MENU_AUCTION_HOUSE_SEARCH_FILTER");
+		rootDescription:AddMenuReleasedCallback(function(menu)
+			if menu.resetFiltersBinding then
+				menu.footer:RemovePromptedBinding(menu.resetFiltersBinding);
+				menu.footer:Finalize();
+				menu.resetFiltersBinding = nil;
+			end
+		end);
 
 		rootDescription:CreateTitle(AUCTION_HOUSE_FILTER_DROP_DOWN_LEVEL_RANGE);
 

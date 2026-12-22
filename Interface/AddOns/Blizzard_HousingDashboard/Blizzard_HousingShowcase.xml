@@ -187,6 +187,16 @@
 							<Anchor point="TOPRIGHT" x="-32" y="-14"/>
 						</Anchors>
 					</Button>
+					<Button parentKey="VisitRandomButton" inherits="UIPanelButtonTemplate" text="HOUSING_SHOWCASE_VISIT_RANDOM">
+						<Size x="116" y="22"/>
+						<Anchors>
+							<Anchor point="TOPLEFT" x="20" y="-15"/>
+						</Anchors>
+						<NormalFont style="GameFontNormalSmall"/>
+						<HighlightFont style="GameFontNormalSmall"/>
+						<DisabledFont style="GameFontDisableSmall"/>
+						<HighlightTexture inherits="UIPanelButtonHighlightTexture"/>
+					</Button>
 					<DropdownButton parentKey="FilterDropdown" inherits="WowStyle1FilterDropdownTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativeKey="$parent.SearchButton" relativePoint="LEFT" x="-8"/>
@@ -239,11 +249,6 @@
 								<Anchor point="TOPRIGHT" relativeKey="$parent.$parent" x="-1" y="-57"/>
 							</Anchors>
 						</Texture>
-						<Texture parentKey="FiligreeTL" atlas="housing-dashboard-filigree-corner-TL" useAtlasSize="true">
-							<Anchors>
-								<Anchor point="TOPLEFT" relativeKey="$parent.$parent" x="263" y="-57"/>
-							</Anchors>
-						</Texture>
 						<Texture parentKey="Divider" atlas="catalog-main-divider" useAtlasSize="true">
 							<Anchors>
 								<Anchor point="TOPLEFT" relativeKey="$parent.$parent.OverviewFrame" relativePoint="TOPRIGHT" x="-25"/>
@@ -252,6 +257,13 @@
 						<Texture parentKey="DividerBL" atlas="housing-dashboard-filigree-wood-small-BL" useAtlasSize="true">
 							<Anchors>
 								<Anchor point="BOTTOMRIGHT" relativeKey="$parent.Divider"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+					<Layer level="BORDER" textureSubLevel="1">
+						<Texture parentKey="FiligreeTL" atlas="housing-dashboard-filigree-corner-TL" useAtlasSize="true">
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.$parent" x="263" y="-57"/>
 							</Anchors>
 						</Texture>
 					</Layer>

@@ -10,6 +10,13 @@
 					<KeyValue key="layoutTextureKit" value="ButtonGreenGlow" type="string"/>
 				</KeyValues>
 			</Frame>
+			<Frame parentKey="CalloutNineSlice" inherits="NineSlicePanelTemplate" setAllPoints="true" hidden="true">
+				<KeyValues>
+					<KeyValue key="layoutType" value="CalloutGlowLayout" type="string"/>
+					<KeyValue key="layoutTextureKit" value="CalloutGlow" type="string"/>
+					<KeyValue key="layoutTextureLayer" value="OVERLAY" type="string"/>
+				</KeyValues>
+			</Frame>
 		</Frames>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -58,6 +65,15 @@
 				<Alpha smoothing="NONE" childKey="Right" order="1" fromAlpha="1" toAlpha="0"/>
 				<Alpha smoothing="NONE" childKey="Middle" order="1" fromAlpha="1" toAlpha="0"/>
 
+				<Alpha fromAlpha=".5" toAlpha="1" duration="1" order="1" smoothing="NONE"/>
+				<Alpha fromAlpha="1" toAlpha=".5" duration="1" order="2" smoothing="NONE"/>
+			</AnimationGroup>
+
+			<AnimationGroup parentKey="CalloutGlow" looping="REPEAT" setToFinalAlpha="true">
+				<Alpha smoothing="NONE" childKey="NineSlice" order="1" fromAlpha="1" toAlpha="0"/>
+				<Alpha smoothing="NONE" childKey="Left" order="1" fromAlpha="1" toAlpha="0"/>
+				<Alpha smoothing="NONE" childKey="Right" order="1" fromAlpha="1" toAlpha="0"/>
+				<Alpha smoothing="NONE" childKey="Middle" order="1" fromAlpha="1" toAlpha="0"/>
 				<Alpha fromAlpha=".5" toAlpha="1" duration="1" order="1" smoothing="NONE"/>
 				<Alpha fromAlpha="1" toAlpha=".5" duration="1" order="2" smoothing="NONE"/>
 			</AnimationGroup>

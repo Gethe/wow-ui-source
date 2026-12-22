@@ -28,3 +28,55 @@ function MultisellProgressFrameMixin:Refresh(currentCount, totalCount)
 		self:SetScript("OnUpdate", MultisellProgressFrame_OnUpdate);
 	end
 end
+
+function MultisellProgressFrameMixin:OnLoad()
+	self:RegisterForTransitions();
+end
+
+function MultisellProgressFrameMixin:OnShow()
+	ManagedFrameMixin.OnShow(self);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameShown(self);
+	end
+end
+
+function MultisellProgressFrameMixin:OnHide()
+	ManagedFrameMixin.OnHide(self);
+
+	if InputUtil.IsGamepadUIEnabled() then
+		GamepadMode.FrameControlsManager:FrameHidden(self);
+	end
+end
+
+function MultisellProgressFrameMixin:RegisterForTransitions()
+	InputUtil.RegisterForInterfaceTransitions(self, nil);
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.SetUpGamepad, self));
+	InputUtil.RegisterGamepadSetup(self, GenerateClosure(self.InitGamepad, self));
+end
+
+function MultisellProgressFrameMixin:SetUpGamepad()
+	local function Cancel()
+		self.CancelButton:Click();
+	end
+
+	local cancel = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, Cancel, CANCEL);
+
+	self.footer = GamepadSharedUtility.CreatePromptedBindingFooter(self);
+	self.footer:AddPromptedBinding(cancel);
+	self.footer:Finalize();
+	self.useCustomNavigation = true;
+end
+
+function MultisellProgressFrameMixin:InitGamepad()
+	self:SetFrameStrata("MEDIUM");
+	self:SetFixedFrameStrata(true);
+end
+
+function MultisellProgressFrameMixin:FocusGamepad()
+	self.footer:ShowAndActivateBindings();
+end
+
+function MultisellProgressFrameMixin:UnfocusGamepad()
+	self.footer:HideAndDeactivateBindings();
+end

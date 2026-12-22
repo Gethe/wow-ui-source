@@ -391,6 +391,7 @@ local FrameAPICooldown =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.CooldownStyle },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Toggle" },
 
 			Arguments =
 			{
@@ -402,6 +403,7 @@ local FrameAPICooldown =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.CooldownStyle },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Toggle" },
 
 			Arguments =
 			{
@@ -413,6 +415,7 @@ local FrameAPICooldown =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.CooldownStyle },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Toggle" },
 
 			Arguments =
 			{
@@ -424,6 +427,7 @@ local FrameAPICooldown =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.CooldownStyle },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{
@@ -513,6 +517,7 @@ local FrameAPICooldown =
 			Type = "Function",
 			SecretArgumentsAddAspect = { Enum.SecretAspect.CooldownStyle },
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 
 			Arguments =
 			{

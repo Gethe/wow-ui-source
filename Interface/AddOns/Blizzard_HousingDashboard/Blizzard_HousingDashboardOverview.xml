@@ -86,6 +86,12 @@
 				<Anchor point="TOPLEFT" relativeKey="$parent.Description" relativePoint="BOTTOMLEFT" x="0" y="-10"/>
 			</Anchors>
 		</Button>
+		<Frame parentKey="ClaimLoadingSpinner" hidden="true" inherits="SpinnerTemplate" frameLevel="2000">
+			<Size x="20" y="20"/>
+			<Anchors>
+				<Anchor point="LEFT" relativeKey="$parent.ClaimRewardsButton" relativePoint="RIGHT" x="5"/>
+			</Anchors>
+		</Frame>
 		<Frame parentKey="ShowcaseArea">
 			<Anchors>
 				<Anchor point="TOPLEFT" relativeKey="$parent.Description" relativePoint="BOTTOMLEFT" x="0" y="-45"/>

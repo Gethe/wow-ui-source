@@ -214,7 +214,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -231,7 +231,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -259,7 +259,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -278,7 +278,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -312,7 +312,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = true },
+				{ Name = "result", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -328,7 +328,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = true },
+				{ Name = "result", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -381,7 +381,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -398,7 +398,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "critChance", Type = "number", Nilable = false },
+				{ Name = "critChance", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -417,7 +417,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -427,7 +427,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -446,9 +446,9 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "mainhandExpertise", Type = "number", Nilable = false },
-				{ Name = "offhandExpertise", Type = "number", Nilable = false },
-				{ Name = "rangedExpertise", Type = "number", Nilable = false },
+				{ Name = "mainhandExpertise", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "offhandExpertise", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "rangedExpertise", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -458,9 +458,9 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "mainhandExpertisePercent", Type = "number", Nilable = false },
-				{ Name = "offhandExpertisePercent", Type = "number", Nilable = false },
-				{ Name = "rangedExpertisePercent", Type = "number", Nilable = false },
+				{ Name = "mainhandExpertisePercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "offhandExpertisePercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "rangedExpertisePercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -478,7 +478,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -496,7 +496,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -506,7 +506,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -536,7 +536,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -555,7 +555,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -574,8 +574,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "baseManaRegen", Type = "number", Nilable = false },
-				{ Name = "castingManaRegen", Type = "number", Nilable = false },
+				{ Name = "baseManaRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "castingManaRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -595,7 +595,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -605,8 +605,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "masteryEffect", Type = "number", Nilable = false },
-				{ Name = "bonusCoefficient", Type = "number", Nilable = false },
+				{ Name = "masteryEffect", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "bonusCoefficient", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -625,7 +625,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -635,7 +635,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -645,7 +645,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -673,7 +673,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -683,7 +683,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -693,7 +693,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -760,7 +760,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -770,7 +770,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -780,8 +780,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "meleeCrit", Type = "number", Nilable = false },
-				{ Name = "spellCrit", Type = "number", Nilable = false },
+				{ Name = "meleeCrit", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "spellCrit", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -791,7 +791,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -801,7 +801,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -811,7 +811,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -821,7 +821,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -831,7 +831,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -873,8 +873,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "basePowerRegen", Type = "number", Nilable = false },
-				{ Name = "castingPowerRegen", Type = "number", Nilable = false },
+				{ Name = "basePowerRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "castingPowerRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -890,8 +890,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "basePowerRegen", Type = "number", Nilable = false },
-				{ Name = "castingPowerRegen", Type = "number", Nilable = false },
+				{ Name = "basePowerRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "castingPowerRegen", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -901,7 +901,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -911,7 +911,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -928,7 +928,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -938,7 +938,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -948,8 +948,8 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
-				{ Name = "quiverHaste", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "quiverHaste", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -959,7 +959,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1053,7 +1053,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1063,7 +1063,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1079,7 +1079,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = true },
+				{ Name = "result", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1089,7 +1089,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1099,7 +1099,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1116,7 +1116,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "spellCritChance", Type = "number", Nilable = false },
+				{ Name = "spellCritChance", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1126,7 +1126,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1136,7 +1136,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1146,7 +1146,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1171,7 +1171,7 @@ local PlayerScript =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{

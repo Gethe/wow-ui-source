@@ -105,8 +105,31 @@ function AuctionHouseCategoriesListMixin:OnLoad()
 	end
 end
 
+local function IsSameFilterContext(categoriesList, filterType, categoryIndex, subCategoryIndex)
+	local currentCategoryIndex, currentSubCategoryIndex = categoriesList:GetSelectedCategory();
+
+	if filterType == "category" then
+		return true;
+	elseif filterType == "subCategory" then
+		return currentCategoryIndex == categoryIndex;
+	elseif filterType == "subSubCategory" then
+		return currentCategoryIndex == categoryIndex and currentSubCategoryIndex == subCategoryIndex;
+	end
+
+	return false;
+end
+
 function AuctionHouseCategoriesListMixin:OnFilterClicked(button, buttonName)
+	local filterType = button.type;
+	local indexKey = filterType .. "Index";
+	local filterIndex;
+
+	if InputUtil.IsGamepadUIEnabled() and SmartNavigation:IsCurrentButton(button) then
+		filterIndex = button[indexKey];
+	end
+
 	local selectedCategoryIndex, selectedSubCategoryIndex, selectedSubSubCategoryIndex = self:GetSelectedCategory();
+	local parentCategoryIndex, parentSubCategoryIndex = selectedCategoryIndex, selectedSubCategoryIndex;
 	if ( button.type == "category" ) then
 		local wasToken = AuctionFrame_DoesCategoryHaveFlag("WOW_TOKEN_FLAG", selectedCategoryIndex);
 		if ( selectedCategoryIndex == button.categoryIndex ) then
@@ -134,6 +157,23 @@ function AuctionHouseCategoriesListMixin:OnFilterClicked(button, buttonName)
 
 	self:SetSelectedCategory(selectedCategoryIndex, selectedSubCategoryIndex, selectedSubSubCategoryIndex);
 	AuctionFrameFilters_Update(self, true);
+
+	if not filterIndex or not SmartNavigation:IsCurrentButton(button) or not IsSameFilterContext(self, filterType, parentCategoryIndex, parentSubCategoryIndex) then
+		return;
+	end
+
+	-- Restore SmartNav focus to the original filter after the ScrollBox rebuilds
+	local data = self.ScrollBox:FindElementDataByPredicate(function(elementData)
+		return elementData.type == filterType and elementData[indexKey] == filterIndex;
+	end);
+
+	if data then
+		self.ScrollBox:ScrollToElementData(data, ScrollBoxConstants.AlignNearest, nil, ScrollBoxConstants.NoScrollInterpolation);
+		local frame = self.ScrollBox:FindFrame(data);
+		if frame and SmartNavigation:IsCurrentButton(button) and IsSameFilterContext(self, filterType, parentCategoryIndex, parentSubCategoryIndex) then
+			SmartNavigation:SelectButton(frame, true);
+		end
+	end
 end
 
 function AuctionHouseCategoriesListMixin:OnShow()

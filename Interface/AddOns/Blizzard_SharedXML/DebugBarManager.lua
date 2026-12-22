@@ -97,9 +97,9 @@ function DebugBarManager:UpdateAnchors()
 	if UpdateUIParentPosition then
 		UpdateUIParentPosition();
 	end
-	if DeveloperConsole then
-		DeveloperConsole:UpdateAnchors();
-	end
+
+	-- Whatever is placed below the bars, such as the console, follows them.
+	EventRegistry:TriggerEvent("DebugBarManager.AnchorsUpdated");
 end
 
 do

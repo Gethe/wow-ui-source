@@ -3418,27 +3418,27 @@ local function GetPVPSeasonJourneyLevelProgress(majorFactionData)
 
 	-- Once you max out the journey, your rep goes toward its paragon reward instead
 	if C_Reputation.IsFactionParagonForCurrentPlayer(factionID) then
-		local currentValue, threshold, _rewardQuestID, hasRewardPending, tooLowLevelForParagon, _paragonStorageLevel = C_Reputation.GetFactionParagonInfo(factionID);
-
-		-- If you have a paragon reward waiting, show a full bar to remind you to go claim it (even if you've kept earning rep since)
-		local canClaimParagonReward = hasRewardPending and not tooLowLevelForParagon;
-		if canClaimParagonReward then
-			return threshold, threshold;
+		local currentValue, threshold, _rewardQuestID, _hasRewardPending, _tooLowLevelForParagon, paragonStorageLevel = C_Reputation.GetFactionParagonInfo(factionID);
+		if not currentValue then
+			-- This faction is missing its paragon data, so we have no progress to show
+			return nil;
 		end
+
+		local displayLevel = majorFactionData.renownLevel + paragonStorageLevel;
 
 		-- currentValue keeps counting up rep across every paragon reward you've earned
 		-- We just care about how far you are into this next reward one (hence the mod)
-		return (currentValue % threshold), threshold;
+		return (currentValue % threshold), threshold, displayLevel;
 	end
 
-	return majorFactionData.renownReputationEarned, majorFactionData.renownLevelThreshold;
+	return majorFactionData.renownReputationEarned, majorFactionData.renownLevelThreshold, majorFactionData.renownLevel;
 end
 
 function PVPSeasonJourneyProgressBarMixin:RefreshProgress()
 	local factionID = C_PvP.GetCurrentPVPSeasonJourneyFactionID();
 	self.majorFactionData = factionID and C_MajorFactions.GetMajorFactionData(factionID);
 
-	local levelProgress, levelThreshold = GetPVPSeasonJourneyLevelProgress(self.majorFactionData);
+	local levelProgress, levelThreshold, displayLevel = GetPVPSeasonJourneyLevelProgress(self.majorFactionData);
 	if not levelProgress or not levelThreshold then
 		return;
 	end
@@ -3447,7 +3447,7 @@ function PVPSeasonJourneyProgressBarMixin:RefreshProgress()
 	self:SetValue(levelProgress);
 
 	self.Label:SetFormattedText(PVP_SEASON_JOURNEY_BAR_PROGRESS_FORMAT, levelProgress, levelThreshold);
-	self.RenownLevelDisplay.Level:SetText(self.majorFactionData.renownLevel);
+	self.RenownLevelDisplay.Level:SetText(displayLevel);
 end
 
 function PVPSeasonJourneyProgressBarMixin:OnEnter()

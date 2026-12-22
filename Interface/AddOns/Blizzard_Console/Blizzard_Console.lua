@@ -21,13 +21,10 @@ function DeveloperConsoleMixin:OnLoad()
 	self:RegisterEvent("CONSOLE_CLEAR");
 	self:RegisterEvent("CONSOLE_COLORS_CHANGED");
 	self:RegisterEvent("CONSOLE_FONT_SIZE_CHANGED");
-	if C_EventUtils.IsEventValid("DEBUG_MENU_TOGGLED") then
-		self:RegisterEvent("DEBUG_MENU_TOGGLED");
-	end
-	if C_EventUtils.IsEventValid("REVEAL_CAPTURE_TOGGLED") then
-		self:RegisterEvent("REVEAL_CAPTURE_TOGGLED");
-	end
 	self:RegisterEvent("SPELL_SCRIPT_ERROR");
+
+	-- The console is placed below the debug bars, so it follows them.
+	EventRegistry:RegisterCallback("DebugBarManager.AnchorsUpdated", self.UpdateAnchors, self);
 
 	self.MessageFrame:SetMaxLines(MAX_NUM_MESSAGE_HISTORY);
 
@@ -128,6 +125,12 @@ function DeveloperConsoleMixin:OnEvent(event, ...)
 		end
 	elseif event == "TOGGLE_CONSOLE" then
 		local shownRequested = ...;
+
+		-- The console is available to players, which the kiosk does not allow.
+		if Kiosk.IsEnabled() then
+			shownRequested = false;
+		end
+
 		self:Toggle(shownRequested);
 	elseif event == "CONSOLE_MESSAGE" then
 		local message, colorType = ...;
@@ -140,10 +143,6 @@ function DeveloperConsoleMixin:OnEvent(event, ...)
 	elseif event == "CONSOLE_FONT_SIZE_CHANGED" then
 		local fontHeight = ConsoleGetFontHeight();
 		self:SetFontHeight(fontHeight);
-	elseif event == "DEBUG_MENU_TOGGLED" then
-		self:UpdateAnchors();
-	elseif event == "REVEAL_CAPTURE_TOGGLED" then
-		self:UpdateAnchors();		
 	elseif event == "SPELL_SCRIPT_ERROR" then
 		local spellID, scriptID, lastEditUser, errorMessage, callStack = ...;
 		self:AddMessage(errorMessage, Enum.ConsoleColorType.ErrorColor);
@@ -558,7 +557,7 @@ function BlizzardConsoleMessageFrame_OnHyperlinkClick(self, link, text, button)
 	end
 end
 
-function DeveloperConsole_GetLastCommand()
+local function GetLastCommand()
 	local commandHistory = Blizzard_Console_SavedVars and Blizzard_Console_SavedVars.commandHistory;
 	if not commandHistory then
 		return nil;
@@ -568,13 +567,53 @@ function DeveloperConsole_GetLastCommand()
 	if historyCount < 1 then
 		return nil;
 	end
-			
+
 	return commandHistory[historyCount];
 end
 
-function DeveloperConsole_RepeatLastCommand()
-	local lastCommand = DeveloperConsole_GetLastCommand();
-	if lastCommand and type(lastCommand) == "string" then
-		ConsoleExec(lastCommand);
-	end
-end
+-- The console shows the log of the game, so it handles every request that is not handled by a tool that replaces it.
+C_Log.RegisterServicer({
+	Clear = function(servicer)
+		DeveloperConsole:Clear();
+	end,
+
+	Open = function(servicer)
+		DeveloperConsole:Toggle(true);
+		return true;
+	end,
+
+	Close = function(servicer)
+		DeveloperConsole:Toggle(false);
+		return true;
+	end,
+
+	OpenCommandLine = function(servicer)
+		DeveloperConsole:Toggle(true);
+		return true;
+	end,
+
+	EnterCommand = function(servicer, command, execute)
+		DeveloperConsole:Toggle(true);
+		if execute then
+			DeveloperConsole:ExecuteCommand(command);
+			DeveloperConsole.EditBox:SetText("");
+		else
+			DeveloperConsole.EditBox:SetText(command);
+		end
+
+		return true;
+	end,
+
+	ExecuteCommand = function(servicer, command)
+		DeveloperConsole:ExecuteCommand(command);
+		return true;
+	end,
+
+	GetCommandText = function(servicer)
+		return DeveloperConsole.EditBox:GetText();
+	end,
+
+	GetLastCommand = function(servicer)
+		return GetLastCommand();
+	end,
+});

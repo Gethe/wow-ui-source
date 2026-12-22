@@ -607,7 +607,7 @@ function UnitPopupPetAbandonButtonMixin:OnClick(contextData)
 end
 
 function UnitPopupPetRenameButtonMixin:CanShow(contextData)
-	return PetCanBeAbandoned();
+	return PetCanBeAbandoned(); -- If a pet can be abandoned, then it's a Hunter pet, so it can be renamed...
 end
 
 UnitPopupLootMethodButtonMixin = CreateFromMixins(UnitPopupButtonBaseMixin);

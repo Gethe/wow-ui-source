@@ -2,15 +2,9 @@ local LEGEND_BACKGROUND_PADDING = 10;   -- Spacing between the prompts and the b
 local BORDER_MERGE_OFFSEET = -6;		--[[ Offset applied to the prompt container group that shifts it to the left so that
 											 the border of the prompt container overlaps that of the modifier section's border ]]
 
-local LEGEND_BACKGROUND_BORDER_FOCUSED_STYLE_ATLAS = "gamepad-footer-slot-framefocused";
 local LEGEND_BACKGROUND_BORDER_ENABLED_STYLE_ATLAS = "gamepad-footer-slot-frameenabled";
 local LEGEND_BACKGROUND_BORDER_NEUTRAL_STYLE_ATLAS = "gamepad-footer-slot-frameneutral";
 local LEGEND_BACKGROUND_SLOT_ATLAS = "gamepad-footer-slot-bg";
-
-local MODIFIER_FOCUSED_FRAME_LEVEL = 5;
-local MODIFIER_ENABLED_FRAME_LEVEL = 4;
-local PROMPT_CONTAINER_FOCUSED_FRAME_LEVEL = 5;
-local PROMPT_CONTAINER_NEUTRAL_FRAME_LEVEL = 4;
 
 local SupportedPromptTemplates =
 {
@@ -33,13 +27,11 @@ local InputPromptLegendMixin = InputPromptLegends.InputPromptLegendMixin;
 	Creates an input prompt legend object.
 
 	parentFrame - The owner of the input prompt legend object.
-
-	parentKey - The key used to store the input prompt legend object in the parent .
 ]]
-function InputPromptLegends.CreateInputLegend(parentFrame, parentKey, useWideBackground)
+function InputPromptLegends.CreateInputLegend(parentFrame, debugName, useWideBackground)
 	local inputPromptLegend = CreateFrame("FRAME", nil, parentFrame);
 	inputPromptLegend = Mixin(inputPromptLegend, InputPromptLegendMixin);
-	inputPromptLegend:SetParentKey(parentKey);
+	inputPromptLegend:SetParentKey(debugName .. "inputLegend");
 
 	inputPromptLegend.promptMap = {};
 	inputPromptLegend.promptFrames = {};
@@ -60,17 +52,27 @@ function InputPromptLegends.CreateInputLegend(parentFrame, parentKey, useWideBac
 		inputPromptLegend:ApplyDefaultStyle();
 	end
 
-	if parentFrame and parentFrame.GetFocusFrameGlow then
-		local frameGlow = parentFrame:GetFocusFrameGlow();
-		promptContainerFrame:SetFrameStrata(frameGlow:GetFrameStrata());
-		promptContainerFrame:SetFrameLevel(frameGlow:GetFrameLevel() + 1);
-	else
-		promptContainerFrame:SetFrameLevel(PROMPT_CONTAINER_NEUTRAL_FRAME_LEVEL);
-	end
+	inputPromptLegend:RefreshFrameLevel(parentFrame);
 
 	inputPromptLegend:SetClampedToScreen(true);
 
 	return inputPromptLegend;
+end
+
+function InputPromptLegendMixin:RefreshFrameLevel(parentFrame)
+	if not parentFrame then
+		return;
+	end
+
+	if parentFrame.GetFocusFrameGlow then
+		parentFrame = parentFrame:GetFocusFrameGlow();
+	end
+
+	local frameStrata = parentFrame:GetFrameStrata();
+	self:SetFrameStrata(frameStrata);
+
+	local frameLevel = parentFrame:GetFrameLevel() + 1;
+	self:SetFrameLevel(frameLevel);
 end
 
 function InputPromptLegendMixin:ApplyDefaultStyle()
@@ -263,16 +265,6 @@ function InputPromptLegendMixin:ApplyDefaultPromptPositioning(orderedPromptFrame
 	local legendHeight = -rowHeightOffset + ICON_SIZE + LEGEND_BACKGROUND_PADDING;
 	self:SetHeight(legendHeight);
 	self.promptContainerFrame:SetHeight(legendHeight);
-end
-
-function InputPromptLegendMixin:ApplyFocusedStyleToPromptContainer()
-	self.promptContainerFrame.backgroundBorder:SetAtlas(LEGEND_BACKGROUND_BORDER_FOCUSED_STYLE_ATLAS, true);
-	self.promptContainerFrame:SetFrameLevel(PROMPT_CONTAINER_FOCUSED_FRAME_LEVEL);
-end
-
-function InputPromptLegendMixin:ApplyNeutralStyleToPromptContainer()
-	self.promptContainerFrame.backgroundBorder:SetAtlas(LEGEND_BACKGROUND_BORDER_NEUTRAL_STYLE_ATLAS, true);
-	self.promptContainerFrame:SetFrameLevel(PROMPT_CONTAINER_NEUTRAL_FRAME_LEVEL);
 end
 
 function InputPromptLegendMixin:OnBackgroundAlphaChanged()

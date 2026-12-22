@@ -31,6 +31,12 @@ local hideButtonHitRectInsets = {
 		top = 40,
 		bottom = 30,
 	},
+	["evergreen-score"] = {
+		left = 50,
+		right = 50,
+		top = 40,
+		bottom = 30,
+	},
 };
 
 local scenarioTextureKitOffsets = {
@@ -62,6 +68,15 @@ local scenarioTextureKitOffsets = {
 		footerBackgroundYPadding = -5,
 	},
 	["midnight-score"] = {
+		topperXOffset = 0,
+		topperYOffset = 44,
+		footerXOffset = 0,
+		footerYOffset = -58,
+		backgroundXPadding = -24.5,
+		topperBackgroundYPadding = 27,
+		footerBackgroundYPadding = 13,
+	},
+	["evergreen-score"] = {
 		topperXOffset = 0,
 		topperYOffset = 44,
 		footerXOffset = 0,

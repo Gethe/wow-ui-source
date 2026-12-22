@@ -480,6 +480,13 @@ end
 function MoneyInputFrameMixin:OnShow()
 	MoneyInputFrame_OnShow(self);
 	if InputUtil.IsGamepadUIEnabled() then
+		local money = MoneyInputFrame_GetCopper(self);
+		self:SetCopper(money);
+	end
+end
+
+function MoneyInputFrameMixin:SetCopper(money)
+	if InputUtil.IsGamepadUIEnabled() then
 		self.increment = 1;
 
 		local transferLimit = 0;
@@ -496,20 +503,16 @@ function MoneyInputFrameMixin:OnShow()
 		self.copper.currencyCap = COPPER_PER_SILVER;
 
 		local maxDigits = max(floor(log10(self.gold.amount)+1), 1);
-		local oldMax = self.gold:GetMaxLetters();
 		self.gold:SetMaxLetters(maxDigits);
 		self.silver:SetMaxLetters(2);
 		self.copper:SetMaxLetters(2);
+	end
 
-		local shouldInitialize = self.gold:GetText() == ""
-			or self.silver:GetText() == ""
-			or self.copper:GetText() == ""
-			or oldMax ~= maxDigits;
+	MoneyInputFrame_SetCopper(self, money);
 
-		if shouldInitialize then
-			self.gold:SetText(string.format("%0"..maxDigits.."d", 0));
-			self.silver:SetText(string.format("%02d", 0));
-			self.copper:SetText(string.format("%02d", 0));
+	if InputUtil.IsGamepadUIEnabled() then
+		for _, editBox in ipairs({ self.gold, self.silver, self.copper }) do
+			editBox:SetText(string.format("%0" .. editBox:GetMaxLetters() .. "d", editBox:GetNumber()));
 		end
 	end
 end

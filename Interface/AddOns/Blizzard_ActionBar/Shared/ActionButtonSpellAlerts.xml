@@ -1,9 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 
-	<Frame name="ActionButtonSpellAlertTemplate" virtual="true" mixin="ActionButtonSpellAlertMixin" hidden="true">
-		<AccessRestrictions>
-			<AccessRestriction restriction="DenyTaintedAccessWhenAurasAreSecret"/>
-		</AccessRestrictions>
+	<Frame name="ActionButtonSpellAlertTemplate" virtual="true" mixin="ActionButtonSpellAlertMixin" hidden="true" preventProtectedDependents="true">
 			<Layers>
 				<Layer level="ARTWORK">
 					<Texture parentKey="ProcStartFlipbook" atlas="UI-HUD-ActionBar-Proc-Start-Flipbook" alpha="1">

@@ -601,6 +601,8 @@
 		<xs:attribute name="propagateMouseInput" type="PROPAGATE_MOUSE"/>
 		<xs:attribute name="propagateMouseInputMask" type="PROPAGATE_MOUSE"/>
 		<xs:attribute name="preventSecretValues" type="xs:boolean" default="false"/>
+		<xs:attribute name="anchoringRestricted" type="xs:boolean" default="false"/>
+		<xs:attribute name="preventProtectedDependents" type="xs:boolean" default="false"/>
 		<xs:attribute name="parentPartition" type="SCRIPTOBJECTPARTITION" use="optional"/>
 	</xs:attributeGroup>
 

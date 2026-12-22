@@ -11,6 +11,7 @@ local Localization =
 			Type = "Function",
 			RequiresRestrictedAbbreviationBreakpoints = true,
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 
 			Arguments =
 			{
@@ -28,6 +29,7 @@ local Localization =
 			Type = "Function",
 			RequiresRestrictedAbbreviationBreakpoints = true,
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 
 			Arguments =
 			{
@@ -44,6 +46,7 @@ local Localization =
 			Name = "BreakUpLargeNumbers",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 
 			Arguments =
 			{

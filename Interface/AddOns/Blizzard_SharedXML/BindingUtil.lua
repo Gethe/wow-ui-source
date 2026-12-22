@@ -190,22 +190,16 @@ function KeybindFrames_InQuickKeybindMode()
 	return QuickKeybindFrame and QuickKeybindFrame:IsShown();
 end
 
--- Gets the key string for the action and formats it into keyStringFormat, then formats
--- that and the original text into bindingAvailableFormat and returns the resulting string.
+-- Formats a binding name token for the action into keyStringFormat, then formats that and the original text into
+-- bindingAvailableFormat and returns the resulting string.
 -- NOTE: The argument ordering for bindingAvailableFormat should be original text and then binding string text.
--- NOTE: If there is no binding and useNotBound is set, then the NOT_BOUND string is formatted into the location
--- where the key string would normally appear, otherwise only the original text is returned.
-function FormatBindingKeyIntoText(text, action, bindingAvailableFormat, keyStringFormat, useNotBound, useParentheses)
-	local bindingKey = GetBindingKeyForAction(action, useNotBound, useParentheses);
-
-	if bindingKey then
-		bindingAvailableFormat = bindingAvailableFormat or "%s %s";
-		keyStringFormat = keyStringFormat or "%s";
-		local keyString = keyStringFormat:format(bindingKey);
-		return bindingAvailableFormat:format(text, keyString);
-	end
-
-	return text;
+-- NOTE: The token resolves to the NOT_BOUND string when there is no binding.
+function FormatBindingKeyIntoText(text, action, bindingAvailableFormat, keyStringFormat)
+	text = text or "%s";
+	bindingAvailableFormat = bindingAvailableFormat or "%s %s";
+	keyStringFormat = keyStringFormat or "%s";
+	local keyString = keyStringFormat:format("|KB"..action.."|k");
+	return bindingAvailableFormat:format(text, keyString);
 end
 
 function MicroButtonTooltipText(text, action)

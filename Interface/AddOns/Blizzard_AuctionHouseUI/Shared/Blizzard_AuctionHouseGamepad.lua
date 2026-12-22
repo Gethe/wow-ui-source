@@ -8,6 +8,9 @@ StaticPopupDialogs["BID_AUCTION_GAMEPAD"] = {
 		local amount = MoneyInputFrame_GetCopper(dialog.MoneyInputFrame);
 		C_AuctionHouse.PlaceBid(data.auctionID, amount);
 	end,
+	OnShow = function(dialog, data)
+		dialog.MoneyInputFrame:SetCopper(data.bid);
+	end,
 	OnHide = function(dialog, data)
 		MoneyInputFrame_ResetMoney(dialog.MoneyInputFrame);
 	end,
@@ -140,6 +143,8 @@ local AUCTION_HOUSE_FOCUS_GROUP = {
 	COMMODITY_SELL = "CommoditySell",
 	COMMODITY_SELL_LIST = "CommoditySellList",
 	COMMODITY_SELL_HEADERS = "CommoditySellListHeaders",
+	WOW_TOKEN_BUY = "WoWTokenBuy",
+	WOW_TOKEN_SELL = "WoWTokenSell",
 	AUCTIONS_SUMMARY = "AuctionsSummary",
 	ALL_AUCTIONS = "AllAuctions",
 	ALL_AUCTIONS_HEADERS = "AllAuctionsHeaders",
@@ -343,6 +348,12 @@ function AuctionHouseFrameMixin:UpdateGamepadFocusForDisplayMode()
 	elseif displayMode == AuctionHouseFrameDisplayMode.Bids then
 		self:SetPendingScrollBoxFocus(AUCTION_HOUSE_FOCUS_GROUP.AUCTIONS_SUMMARY, self.AuctionsFrame.SummaryList.ScrollBox);
 		return;
+	elseif displayMode == AuctionHouseFrameDisplayMode.WoWTokenBuy then
+		focusGroupKey = AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_BUY;
+		targetButton = self.WoWTokenResults.TokenDisplay.ItemButton;
+	elseif displayMode == AuctionHouseFrameDisplayMode.WoWTokenSell then
+		focusGroupKey = AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_SELL;
+		targetButton = self.WoWTokenSellFrame.ItemDisplay.ItemButton;
 	end
 
 	if targetButton then
@@ -373,6 +384,8 @@ function AuctionHouseFrameMixin:UpdateActiveFooter()
 		newFooter = self.auctionsFooter;
 	elseif displayMode == AuctionHouseFrameDisplayMode.Bids then
 		newFooter = self.bidsFooter;
+	elseif displayMode == AuctionHouseFrameDisplayMode.WoWTokenBuy or displayMode == AuctionHouseFrameDisplayMode.WoWTokenSell then
+		newFooter = self.tokenFooter;
 	end
 
 	if newFooter == self.activeFooter then
@@ -418,9 +431,11 @@ function AuctionHouseFrameMixin:NavigateToPreviousFocusGroup()
 		focusGroupKey = headerFocusGroupInfo.scrollFocusGroupKey;
 	end
 
-	if focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.BROWSE or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.ITEM_BUY or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY_LIST then
+	if focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.BROWSE or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.ITEM_BUY or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY or focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_BUY then
 		local targetFrame = self.CategoriesList:GetSelectedCategoryFrame();
 		SmartNavigation:EnterFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.CATEGORIES, nil, targetFrame, self.CategoriesList.ScrollBox);
+	elseif focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY_LIST then
+		SmartNavigation:EnterFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY, nil, self.CommoditiesBuyFrame.BuyDisplay.QuantityInput.InputBox);
 	elseif focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.ITEM_SELL_LIST then
 		SmartNavigation:EnterFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.ITEM_SELL, nil, self.ItemSellFrame.ItemDisplay.ItemButton);
 	elseif focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITY_SELL_LIST then
@@ -448,6 +463,8 @@ function AuctionHouseFrameMixin:NavigateToNextFocusGroup()
 			self:EnterScrollBoxFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.ITEM_BUY, self.ItemBuyFrame.ItemList.ScrollBox);
 		elseif displayMode == AuctionHouseFrameDisplayMode.CommoditiesBuy then
 			SmartNavigation:EnterFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY, nil, self.CommoditiesBuyFrame.BuyDisplay.QuantityInput.InputBox);
+		elseif displayMode == AuctionHouseFrameDisplayMode.WoWTokenBuy then
+			SmartNavigation:EnterFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_BUY, nil, self.WoWTokenResults.TokenDisplay.ItemButton);
 		end
 	elseif focusGroupKey == AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY then
 		self:EnterScrollBoxFocusGroup(AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY_LIST, self.CommoditiesBuyFrame.ItemList.ScrollBox);
@@ -595,14 +612,95 @@ function AuctionHouseFrameMixin:SetUpSearch()
 	searchBox:HookScript("OnTextChanged", OnTextChanged);
 end
 
-function AuctionHouseFrameMixin:SetUpGamepadNumericInput(inputBox, inputIcon, bindingGroupName, minValue, maxValue)
-	local function SetInputValue(targetInput, value)
-		targetInput:SetNumber(value);
+function AuctionHouseFrameMixin:SetUpFilterReset()
+	local function ResetFilters()
+		local filterButton = self.SearchBar.FilterButton;
+		local menu = filterButton.menu;
+		local focusedButton = SmartNavigation:GetCurrentButton();
 
+		filterButton:Reset();
+		menu:ReinitializeAll();
+		self.SearchBar:UpdateClearFiltersButton();
+
+		if focusedButton and focusedButton:IsShown() then
+			SmartNavigation:SelectButton(focusedButton, true);
+		end
+	end
+
+	local function CanResetFilters()
+		return self.SearchBar.FilterButton.ClearFiltersButton:IsShown();
+	end
+
+	self.resetFilters = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, ResetFilters, RESET);
+	self.resetFilters:AddCondition(CanResetFilters);
+end
+
+local function FocusAdjacentNumericInput(owner, inputBoxes, currentInput, direction)
+	local index = tIndexOf(inputBoxes, currentInput);
+	if not index then
+		return;
+	end
+
+	local targetInput = inputBoxes[index + direction];
+	if targetInput and targetInput:IsVisible() and targetInput:IsEnabled() then
+		SmartNavigation:SetTargetButtonForFrame(owner, targetInput);
+		targetInput:SetFocus();
+	end
+end
+
+local function AddNumericInputHoldBindings(bindings, inputBoxes, adjustValueFxn)
+	local activeDirection;
+	local repeatTimer;
+
+	local function StopRepeating()
+		if repeatTimer then
+			repeatTimer:Cancel();
+			repeatTimer = nil;
+		end
+		activeDirection = nil;
+	end
+
+	local function StartRepeating(direction)
+		local Adjust = GenerateFlatClosure(adjustValueFxn, direction);
+
+		repeatTimer = C_Timer.NewTimer(0.4, function()
+			repeatTimer = C_Timer.NewTicker(0.2, Adjust);
+			Adjust();
+		end);
+
+		Adjust();
+	end
+
+	local function HandleInput(direction, down)
+		if down then
+			StopRepeating();
+			activeDirection = direction;
+			StartRepeating(direction);
+		elseif activeDirection == direction then
+			StopRepeating();
+		end
+	end
+
+	bindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, GenerateClosure(HandleInput, 1), GAMEPAD_BUTTON_ANY_DOWN_OR_UP, GenerateClosure(HandleInput, 1, false));
+	bindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, GenerateClosure(HandleInput, -1), GAMEPAD_BUTTON_ANY_DOWN_OR_UP, GenerateClosure(HandleInput, -1, false));
+
+	for _, inputBox in ipairs(inputBoxes) do
+		inputBox:HookScript("OnEditFocusLost", StopRepeating);
+		inputBox:HookScript("OnHide", StopRepeating);
+	end
+end
+
+function AuctionHouseFrameMixin:SetUpGamepadNumericInput(inputBox, inputIcon, bindingGroupName, minValue, maxValue, inputBoxes)
+	local function NotifyInputChanged(targetInput)
 		local inputChangedCallback = targetInput.GetInputChangedCallback and targetInput:GetInputChangedCallback();
 		if inputChangedCallback then
 			inputChangedCallback();
 		end
+	end
+
+	local function SetInputValue(targetInput, value)
+		targetInput:SetNumber(value);
+		NotifyInputChanged(targetInput);
 	end
 
 	if not self.numericInputFooter then
@@ -621,22 +719,20 @@ function AuctionHouseFrameMixin:SetUpGamepadNumericInput(inputBox, inputIcon, bi
 			local activeInput = self.activeNumericInputBox;
 			local startingText = self.activeNumericInputStartText;
 			if activeInput and startingText ~= nil then
-				if activeInput:GetText() == startingText then
-					activeInput:ClearFocus();
-				else
+				if CanReset() then
 					activeInput:SetText(startingText);
-
-					local inputChangedCallback = activeInput.GetInputChangedCallback and activeInput:GetInputChangedCallback();
-					if inputChangedCallback then
-						inputChangedCallback();
-					end
+					NotifyInputChanged(activeInput);
+				else
+					Confirm();
 				end
 			end
 		end
 
 		local confirm = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_BOTTOM, Confirm, FRAME_ACTION_CONFIRM);
 		local reset = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_FACE_RIGHT, Reset, RESET);
-		reset:AddCondition(CanReset);
+		reset:SetLabelFunction(function()
+			return CanReset() and RESET or FRAME_ACTION_BACK;
+		end);
 
 		self.numericInputFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self, "AuctionHouseNumericInputFooter");
 		self.numericInputFooter:AddPromptedBinding(confirm);
@@ -653,21 +749,22 @@ function AuctionHouseFrameMixin:SetUpGamepadNumericInput(inputBox, inputIcon, bi
 		SetInputValue(inputBox, Clamp(value + delta, minValue, GetMaxValue()));
 	end
 
-	local function Increment()
-		AdjustValue(1);
-	end
-
-	local function Decrement()
-		AdjustValue(-1);
-	end
-
-	local function Confirm()
-		inputBox:ClearFocus();
-	end
-
 	local bindings = GamepadMode.CreateBindingGroup(bindingGroupName);
-	bindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, Increment);
-	bindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, Decrement);
+	AddNumericInputHoldBindings(bindings, { inputBox }, AdjustValue);
+	if inputBoxes then
+		local function NavigateLeft()
+			local direction = -1;
+			FocusAdjacentNumericInput(self, inputBoxes, inputBox, direction);
+		end
+
+		local function NavigateRight()
+			local direction = 1;
+			FocusAdjacentNumericInput(self, inputBoxes, inputBox, direction);
+		end
+
+		bindings:AddFunctionBinding(GAMEPAD_DPAD_LEFT, NavigateLeft);
+		bindings:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, NavigateRight);
+	end
 
 	local function OnEditFocusGained()
 		-- Numeric editing temporarily owns D-pad input and replaces the current footer.
@@ -719,29 +816,9 @@ function AuctionHouseFrameMixin:SetupGamepadLevelRangeInput(levelRangeFrame, men
 	levelRangeFrame.gamepadMenu = menu;
 	menu.auctionHouseLevelRangeFrame = levelRangeFrame;
 
-	local function ResetFilters()
-		local filterButton = self.SearchBar.FilterButton;
-		local focusedButton = SmartNavigation:GetCurrentButton();
-
-		filterButton:Reset();
-		menu:ReinitializeAll();
-		self.SearchBar:UpdateClearFiltersButton();
-		menu.footer:Refresh();
-
-		if focusedButton and focusedButton:IsShown() then
-			SmartNavigation:SelectButton(focusedButton, true);
-		end
-	end
-
-	local function CanResetFilters()
-		return self.SearchBar.FilterButton.ClearFiltersButton:IsShown();
-	end
-
-	if menu.footer and not menu.auctionHouseResetFiltersBinding then
-		local resetFilters = GamepadSharedUtility.CreatePromptedBinding(GAMEPAD_STICK_RIGHT_PRESS, ResetFilters, RESET);
-		resetFilters:AddCondition(CanResetFilters);
-		menu.footer:AddPromptedBinding(resetFilters);
-		menu.auctionHouseResetFiltersBinding = resetFilters;
+	if menu.footer and not menu.resetFiltersBinding then
+		menu.footer:AddPromptedBinding(self.resetFilters);
+		menu.resetFiltersBinding = self.resetFilters;
 		menu.footer:Finalize();
 	end
 
@@ -784,27 +861,37 @@ function AuctionHouseFrameMixin:SetupGamepadLevelRangeInput(levelRangeFrame, men
 	end
 
 	if not levelRangeFrame.gamepadLevelRangeBindings then
-		local function IncrementLevel()
+		local function AdjustLevel(direction)
 			local activeInput = levelRangeFrame.gamepadActiveLevelInput;
 			if not activeInput then
 				return;
 			end
 
+			local level = activeInput:GetNumber() + direction;
 			local maxLevel = GetMaxLevelForPlayerExpansion();
-			local level = activeInput:GetNumber() + 1;
-			activeInput:SetNumber(level > maxLevel and 1 or level);
+
+			if direction > 0 and level > maxLevel then
+				level = 1;
+			elseif direction < 0 and level < 1 then
+				level = maxLevel;
+			end
+			activeInput:SetNumber(level);
 		end
 
-		local function DecrementLevel()
-			local activeInput = levelRangeFrame.gamepadActiveLevelInput;
-			if activeInput then
-				activeInput:SetNumber(math.max(1, activeInput:GetNumber() - 1));
-			end
+		local function NavigateLeft()
+			local direction = -1;
+			FocusAdjacentNumericInput(levelRangeFrame.gamepadMenu, levelInputs, levelRangeFrame.gamepadActiveLevelInput, direction);
+		end
+
+		local function NavigateRight()
+			local direction = 1;
+			FocusAdjacentNumericInput(levelRangeFrame.gamepadMenu, levelInputs, levelRangeFrame.gamepadActiveLevelInput, direction);
 		end
 
 		local bindings = GamepadMode.CreateBindingGroup("AuctionHouseFilterLevelRangeBindings");
-		bindings:AddFunctionBinding(GAMEPAD_DPAD_TOP, IncrementLevel);
-		bindings:AddFunctionBinding(GAMEPAD_DPAD_BOTTOM, DecrementLevel);
+		AddNumericInputHoldBindings(bindings, levelInputs, AdjustLevel);
+		bindings:AddFunctionBinding(GAMEPAD_DPAD_LEFT, NavigateLeft);
+		bindings:AddFunctionBinding(GAMEPAD_DPAD_RIGHT, NavigateRight);
 		levelRangeFrame.gamepadLevelRangeBindings = bindings;
 
 		local function OnLevelInputFocusGained(input)
@@ -866,51 +953,59 @@ function AuctionHouseFrameMixin:SetUpSellFrameInputBoxes(sellFrame, bindingPrefi
 
 	local priceInput = sellFrame.PriceInput;
 	local moneyInput = priceInput.MoneyInputFrame;
+	local moneyInputs = { moneyInput.GoldBox, moneyInput.SilverBox, moneyInput.CopperBox };
 
 	self:SetUpGamepadNumericInput(moneyInput.GoldBox,
 		priceInput.QuantityInputIcon,
 		bindingPrefix .. "GoldInputBindings",
 		0,
-		9999999
+		9999999,
+		moneyInputs
 	);
 
 	self:SetUpGamepadNumericInput(moneyInput.SilverBox,
 		priceInput.QuantityInputIcon,
 		bindingPrefix .. "SilverInputBindings",
 		0,
-		99
+		99,
+		moneyInputs
 	);
 
 	self:SetUpGamepadNumericInput(moneyInput.CopperBox,
 		priceInput.QuantityInputIcon,
 		bindingPrefix .. "CopperInputBindings",
 		0,
-		99
+		99,
+		moneyInputs
 	);
 
 	local secondaryPriceInput = sellFrame.SecondaryPriceInput;
 	if secondaryPriceInput then
 		local secondaryMoneyInput = secondaryPriceInput.MoneyInputFrame;
+		local secondaryMoneyInputs = { secondaryMoneyInput.GoldBox, secondaryMoneyInput.SilverBox, secondaryMoneyInput.CopperBox };
 
 		self:SetUpGamepadNumericInput(secondaryMoneyInput.GoldBox,
 			secondaryPriceInput.QuantityInputIcon,
 			bindingPrefix .. "SecondaryGoldInputBindings",
 			0,
-			9999999
+			9999999,
+			secondaryMoneyInputs
 		);
 
 		self:SetUpGamepadNumericInput(secondaryMoneyInput.SilverBox,
 			secondaryPriceInput.QuantityInputIcon,
 			bindingPrefix .. "SecondarySilverInputBindings",
 			0,
-			99
+			99,
+			secondaryMoneyInputs
 		);
 
 		self:SetUpGamepadNumericInput(secondaryMoneyInput.CopperBox,
 			secondaryPriceInput.QuantityInputIcon,
 			bindingPrefix .. "SecondaryCopperInputBindings",
 			0,
-			99
+			99,
+			secondaryMoneyInputs
 		);
 	end
 end
@@ -1013,7 +1108,13 @@ function AuctionHouseFrameMixin:SetUpItemBuyFooter()
 	end
 
 	local function Bid()
-		self.ItemBuyFrame.BidFrame.BidButton:Click();
+		if CanBid() then
+			self.ItemBuyFrame.BidFrame.BidButton:Click();
+		end
+	end
+
+	local function CanSelectOrBid()
+		return SmartNavigation_IsCurrentButtonClickable() or CanBid();
 	end
 
 	local function CanBuyout()
@@ -1035,16 +1136,23 @@ function AuctionHouseFrameMixin:SetUpItemBuyFooter()
 	openContextMenu:AddButtonContext("ButtonContext_ItemListLine");
 
 	local holdTime = 0.5;
-	local bid = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_BOTTOM, holdTime, GenerateClosure(SmartNavigation.Click, SmartNavigation), Bid, BID);
+	local bid = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_BOTTOM, holdTime, nil, nil, BID);
 	bid:AddCondition(CanBid);
 
 	local bidIcon = GamepadMode.AddGamepadIconToButton(self.ItemBuyFrame.BidFrame.BidButton, GAMEPAD_FACE_BOTTOM, { isHoldAction = true });
 	local bidIconBinding = bid:AddCustomPromptBinding({
-		conditions = { CanBid },
+		conditions = { CanSelectOrBid },
 		frame = bidIcon,
-		visibilityType = PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE,
+		visibilityType = function()
+			return CanBid() and PromptedBindingMixin.VISIBILITY_TYPE.ONLY_IF_USABLE
+				or PromptedBindingMixin.VISIBILITY_TYPE.NEVER;
+		end,
 	});
-	bid:AddCustomPromptHoldFunction(bidIconBinding, { holdTime = holdTime });
+	bid:AddCustomPromptHoldFunction(bidIconBinding, {
+		holdTime = holdTime,
+		onTap = GenerateClosure(SmartNavigation.Click, SmartNavigation),
+		onHeld = Bid,
+	});
 
 	local buyout = GamepadSharedUtility.CreateTapOrHoldPromptedBinding(GAMEPAD_FACE_LEFT, holdTime, nil, Buyout, BUYOUT);
 	buyout:AddCondition(CanBuyout);
@@ -1068,6 +1176,10 @@ function AuctionHouseFrameMixin:SetUpItemBuyFooter()
 	self.itemBuyFooter:AddPromptedBinding(back);
 	self.itemBuyFooter:AddStandardSelectPrompt();
 	self.itemBuyFooter:Finalize();
+
+	hooksecurefunc(self.ItemBuyFrame.ItemList, "SetSelectedEntry", function()
+		self.itemBuyFooter:Refresh();
+	end);
 end
 
 function AuctionHouseFrameMixin:SetUpCommodityBuyFooter()
@@ -1325,6 +1437,14 @@ function AuctionHouseFrameMixin:SetUpBidsFooter()
 	self.bidsFooter:Finalize();
 end
 
+function AuctionHouseFrameMixin:SetUpTokenFooter()
+	self.tokenFooter = GamepadSharedUtility.CreatePromptedBindingFooter(self);
+	self:AddSearchAndFilterBindings(self.tokenFooter);
+	self.tokenFooter:AddStandardBackPrompt(FRAME_ACTION_CLOSE);
+	self.tokenFooter:AddStandardSelectPrompt();
+	self.tokenFooter:Finalize();
+end
+
 function AuctionHouseFrameMixin:SetUpFooters()
 	self:SetUpCatgoriesFooter();
 	self:SetUpBrowseFooter();
@@ -1333,6 +1453,7 @@ function AuctionHouseFrameMixin:SetUpFooters()
 	self:SetUpSellFooter();
 	self:SetUpAuctionsFooter();
 	self:SetUpBidsFooter();
+	self:SetUpTokenFooter();
 end
 
 function AuctionHouseFrameMixin:SetUpGamepadIgnoredFrames()
@@ -1344,11 +1465,14 @@ function AuctionHouseFrameMixin:SetUpGamepadIgnoredFrames()
 	SmartNavigation_MarkFrameIgnored(self.SearchBar.SearchButton);
 	SmartNavigation_MarkFrameIgnored(self.SearchBar.FilterButton);
 	SmartNavigation_MarkFrameIgnored(self.CommoditiesBuyFrame.BuyDisplay.BuyButton);
+	SmartNavigation_MarkFrameIgnored(self.WoWTokenSellFrame.ItemDisplay, true);
+	SmartNavigation_MarkFrameIgnored(self.WoWTokenResults.TokenDisplay, true);
 end
 
 function AuctionHouseFrameMixin:SetUpGamepad()
 	self:SetUpFooters();
 	self:SetUpSearch();
+	self:SetUpFilterReset();
 	self:SetUpGamepadIgnoredFrames();
 	self.SearchBar.FilterButton:RegisterCallback(DropdownButtonMixin.Event.OnMenuOpen, function(_, filterButton)
 		local menu = filterButton.menu;
@@ -1414,12 +1538,14 @@ function AuctionHouseFrameMixin:SetUpGamepad()
 	MarkTableFocusGroups(self.ItemBuyFrame.ItemList, AUCTION_HOUSE_FOCUS_GROUP.ITEM_BUY);
 	SmartNavigation_MarkFrameSubSection(self.CommoditiesBuyFrame.BuyDisplay, AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY);
 	MarkTableFocusGroups(self.CommoditiesBuyFrame.ItemList, AUCTION_HOUSE_FOCUS_GROUP.COMMODITIES_BUY_LIST);
+	SmartNavigation_MarkFrameSubSection(self.WoWTokenResults, AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_BUY);
 
 	-- Sell frame sections
 	SmartNavigation_MarkFrameSubSection(self.ItemSellFrame, AUCTION_HOUSE_FOCUS_GROUP.ITEM_SELL);
 	MarkTableFocusGroups(self.ItemSellList, AUCTION_HOUSE_FOCUS_GROUP.ITEM_SELL_LIST);
 	SmartNavigation_MarkFrameSubSection(self.CommoditiesSellFrame, AUCTION_HOUSE_FOCUS_GROUP.COMMODITY_SELL);
 	MarkTableFocusGroups(self.CommoditiesSellList, AUCTION_HOUSE_FOCUS_GROUP.COMMODITY_SELL_LIST);
+	SmartNavigation_MarkFrameSubSection(self.WoWTokenSellFrame, AUCTION_HOUSE_FOCUS_GROUP.WOW_TOKEN_SELL);
 
 	-- Auctions frame sections
 	SmartNavigation_MarkFrameSubSection(self.AuctionsFrame.SummaryList, AUCTION_HOUSE_FOCUS_GROUP.AUCTIONS_SUMMARY);
@@ -1481,6 +1607,7 @@ function AuctionHouseFrameMixin:InitBuyFrameLayout()
 
 	local itemBrowseList = self.BrowseResultsFrame.ItemList;
 	itemBrowseList.Background:SetPoint("BOTTOMRIGHT", itemBrowseList.ScrollBox, "BOTTOMRIGHT");
+	itemBrowseList.ResultsText:ClearPoint("TOP");
 
 	-- Adjust Item Buy view layout
 	self.ItemBuyFrame.BackButton:Hide();
@@ -1505,6 +1632,9 @@ function AuctionHouseFrameMixin:InitBuyFrameLayout()
 
 	local commodityBuyDisplay = self.CommoditiesBuyFrame.BuyDisplay;
 	commodityBuyDisplay.Background:SetPoint("BOTTOMRIGHT", commodityBuyDisplay, "BOTTOMRIGHT", -3, 3);
+
+	-- Adjust Token Buy view layout
+	self.WoWTokenResults:SetPoint("TOPLEFT", self.CategoriesList, "TOPRIGHT");
 end
 
 function AuctionHouseFrameMixin:InitSellFrameLayout()
@@ -1543,6 +1673,25 @@ function AuctionHouseFrameMixin:InitSellFrameLayout()
 	self.CommoditiesSellFrame.CreateAuctionLabel:ClearAllPoints();
 	self.CommoditiesSellFrame.CreateAuctionLabel:SetPoint("LEFT", commodityGamepadInset, "LEFT", 10, -2);
 
+	-- Adjust WoW Token Sell layout
+	self.WoWTokenSellFrame:ClearPoint("TOP");
+	self.WoWTokenSellFrame:SetPoint("TOP", self, "TOP", 0, -93);
+
+	self.WoWTokenSellFrame.CreateAuctionTabLeft:Hide();
+	self.WoWTokenSellFrame.CreateAuctionTabMiddle:Hide();
+	self.WoWTokenSellFrame.CreateAuctionTabRight:Hide();
+	self.WoWTokenSellFrame.DummyRefreshButton:Hide();
+
+	local tokenGamepadInset = self.WoWTokenSellFrame.GamepadInset;
+	tokenGamepadInset:SetFrameLevel(self.WoWTokenSellFrame:GetFrameLevel() - 1);
+	tokenGamepadInset:SetPoint("BOTTOMLEFT", self.WoWTokenSellFrame, "TOPLEFT", 8, 4);
+	tokenGamepadInset:SetPoint("TOPRIGHT", self.WoWTokenSellFrame.DummyItemList, "TOPRIGHT", -7, 39);
+	tokenGamepadInset:Show();
+
+	self.WoWTokenSellFrame.CreateAuctionLabel:ClearAllPoints();
+	self.WoWTokenSellFrame.CreateAuctionLabel:SetPoint("LEFT", tokenGamepadInset, "LEFT", 10, -2);
+	self.WoWTokenSellFrame.DummyItemList:SetPoint("TOPLEFT", self.WoWTokenSellFrame, "TOPRIGHT", 3, 0);
+
 	-- Adjust nested elements
 	local buyoutCheckButton = self.ItemSellFrame.BuyoutModeCheckButton;
 	buyoutCheckButton:ClearAllPoints();
@@ -1561,6 +1710,8 @@ function AuctionHouseFrameMixin:InitSellFrameLayout()
 	self.ItemSellList.Background:SetPoint("BOTTOMRIGHT", self.ItemSellList.ScrollBox, "BOTTOMRIGHT");
 	self.CommoditiesSellFrame.Background:SetPoint("BOTTOMRIGHT", -3, 3);
 	self.CommoditiesSellList.Background:SetPoint("BOTTOMRIGHT", self.CommoditiesSellList.ScrollBox, "BOTTOMRIGHT");
+	self.WoWTokenSellFrame.Background:SetPoint("BOTTOMRIGHT", -3, 3);
+	self.WoWTokenSellFrame.DummyItemList.Background:SetPoint("BOTTOMRIGHT", -3, 3);
 end
 
 function AuctionHouseFrameMixin:InitAuctionFrameLayout()

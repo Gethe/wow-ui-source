@@ -21,6 +21,7 @@ local FrameGlowTable = {
 	},
 	CatalogShopCarousel = { atlas = "gamepad-menuproxy-focus-prototype", x = -16, y = 10, x1 = 16, y1 = -10, },
 	AuctionHouseItemPicker = { atlas = "gamepad-uiframemetal-focus", x = -12, y = 6, x1 = 11, y1 = -9, },
+	AuctionHouseMultisellProgressFrame = { atlas = "gamepad-uiframemetal-focus", x = 4, y = -1, x1 = -4, y1 = -1, },
 };
 
 -- Following the implementation of the function of the same name from NineSlicePanelMixin

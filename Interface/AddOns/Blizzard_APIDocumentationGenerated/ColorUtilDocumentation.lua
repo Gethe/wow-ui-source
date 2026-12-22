@@ -91,6 +91,7 @@ local ColorUtil =
 			Name = "GenerateTextColorCode",
 			Type = "Function",
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Color" },
 			Documentation = { "Generates a hex color code suitable for use in text color code markup." },
 
 			Arguments =
@@ -112,7 +113,7 @@ local ColorUtil =
 			Arguments =
 			{
 				{ Name = "text", Type = "cstring", Nilable = false, Documentation = { "Text to be wrapped in color markup." } },
-				{ Name = "color", Type = "colorRGB", Mixin = "ColorMixin", Nilable = false, Documentation = { "Color to apply to the text." } },
+				{ Name = "color", Type = "colorRGB", Mixin = "ColorMixin", Nilable = false, SecretRequiredCaps = { "Color" }, Documentation = { "Color to apply to the text." } },
 			},
 
 			Returns =

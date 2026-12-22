@@ -47,8 +47,8 @@ local LuaCurveObjectAPI =
 			Name = "Evaluate",
 			Type = "Function",
 			ConstSecretAccessor = true,
-			SecretArguments = "AllowedWhenTaintedIfTagged",
-			SecretArgumentsRequiredTags = { Enum.SecretTag.Quantity },
+			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Scalar" },
 			Documentation = { "Returns a calculated 'y' value from the configured curve points." },
 
 			Arguments =
@@ -58,7 +58,7 @@ local LuaCurveObjectAPI =
 
 			Returns =
 			{
-				{ Name = "y", Type = "number", Nilable = false },
+				{ Name = "y", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "ReducedBySecretArgs" },
 			},
 		},
 		{

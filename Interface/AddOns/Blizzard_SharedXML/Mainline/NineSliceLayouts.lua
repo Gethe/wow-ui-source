@@ -396,6 +396,18 @@ NineSliceLayouts =
 		["Center"] = { atlas = "%s-NineSlice-Center" },
 	};
 
+	CalloutGlowLayout =
+	{
+		["TopRightCorner"] = { atlas = "%s-NineSlice-CornerTopRight" },
+		["TopLeftCorner"] = { atlas = "%s-NineSlice-CornerTopLeft" },
+		["BottomLeftCorner"] = { atlas = "%s-NineSlice-CornerBottomLeft" },
+		["BottomRightCorner"] = { atlas = "%s-NineSlice-CornerBottomRight" },
+		["TopEdge"] = { atlas = "_%s-NineSlice-EdgeTop" },
+		["BottomEdge"] = { atlas = "_%s-NineSlice-EdgeBottom" },
+		["LeftEdge"] = { atlas = "!%s-NineSlice-EdgeLeft" },
+		["RightEdge"] = { atlas = "!%s-NineSlice-EdgeRight" },
+	};
+
 	UniqueCornersLayout =
 	{
 		["TopRightCorner"] = { atlas = "%s-NineSlice-CornerTopRight" },

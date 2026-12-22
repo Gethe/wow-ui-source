@@ -354,10 +354,10 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "currentSpeed", Type = "number", Nilable = false },
-				{ Name = "runSpeed", Type = "number", Nilable = false },
-				{ Name = "flightSpeed", Type = "number", Nilable = false },
-				{ Name = "swimSpeed", Type = "number", Nilable = false },
+				{ Name = "currentSpeed", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "runSpeed", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "flightSpeed", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "swimSpeed", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -849,12 +849,12 @@ local Unit =
 			{
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "displayName", Type = "string", Nilable = false },
-				{ Name = "textureID", Type = "fileID", Nilable = false },
+				{ Name = "textureID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "startTimeMs", Type = "number", Nilable = false },
 				{ Name = "endTimeMs", Type = "number", Nilable = false },
 				{ Name = "isTradeskill", Type = "bool", Nilable = false, NeverSecret = true },
 				{ Name = "castID", Type = "WOWGUID", Nilable = false },
-				{ Name = "notInterruptible", Type = "bool", Nilable = true },
+				{ Name = "notInterruptible", Type = "bool", Nilable = true, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "castingSpellID", Type = "number", Nilable = false },
 				{ Name = "castBarID", Type = "UnitCastBarID", Nilable = true, NeverSecret = true },
 				{ Name = "delayTimeMs", Type = "number", Nilable = false, NeverSecret = true },
@@ -891,11 +891,11 @@ local Unit =
 			{
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "displayName", Type = "cstring", Nilable = false },
-				{ Name = "textureID", Type = "fileID", Nilable = false },
+				{ Name = "textureID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "startTimeMs", Type = "number", Nilable = false },
 				{ Name = "endTimeMs", Type = "number", Nilable = false },
 				{ Name = "isTradeskill", Type = "bool", Nilable = false, NeverSecret = true },
-				{ Name = "notInterruptible", Type = "bool", Nilable = true },
+				{ Name = "notInterruptible", Type = "bool", Nilable = true, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "spellID", Type = "number", Nilable = false },
 				{ Name = "isEmpowered", Type = "bool", Nilable = false, NeverSecret = true },
 				{ Name = "numEmpowerStages", Type = "number", Nilable = false, NeverSecret = true },
@@ -933,7 +933,7 @@ local Unit =
 			{
 				{ Name = "className", Type = "cstring", Nilable = false, ConditionalSecret = true },
 				{ Name = "classFilename", Type = "cstring", Nilable = false },
-				{ Name = "classID", Type = "number", Nilable = false },
+				{ Name = "classID", Type = "number", Nilable = false, SecretCaps = { "Index", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -951,7 +951,7 @@ local Unit =
 			Returns =
 			{
 				{ Name = "classFilename", Type = "cstring", Nilable = false },
-				{ Name = "classID", Type = "number", Nilable = false },
+				{ Name = "classID", Type = "number", Nilable = false, SecretCaps = { "Index", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -969,7 +969,7 @@ local Unit =
 			{
 				{ Name = "className", Type = "cstring", Nilable = false, ConditionalSecret = true },
 				{ Name = "classFilename", Type = "cstring", Nilable = false },
-				{ Name = "classID", Type = "number", Nilable = false },
+				{ Name = "classID", Type = "number", Nilable = false, SecretCaps = { "Index", "Format" }, SecretCapsPolicy = "Unconditional" },
 			},
 		},
 		{
@@ -1109,9 +1109,9 @@ local Unit =
 			{
 				{ Name = "isTanking", Type = "bool", Nilable = false },
 				{ Name = "status", Type = "number", Nilable = false },
-				{ Name = "scaledPercentage", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
-				{ Name = "rawPercentage", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
-				{ Name = "rawThreat", Type = "number", Nilable = false, SecretTags = { Enum.SecretTag.Quantity } },
+				{ Name = "scaledPercentage", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "rawPercentage", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "rawThreat", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1279,7 +1279,6 @@ local Unit =
 			Name = "UnitGetIncomingHeals",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1290,14 +1289,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = true },
+				{ Name = "result", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitGetTotalAbsorbs",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1307,14 +1305,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitGetTotalHealAbsorbs",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1324,7 +1321,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1501,7 +1498,6 @@ local Unit =
 			Name = "UnitHealthMax",
 			Type = "Function",
 			SecretWhenUnitHealthMaxRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1511,14 +1507,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitHealthMissing",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Result of UnitHealthMax() - UnitHealth()" },
 
@@ -1530,15 +1525,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitHealthPercent",
 			Type = "Function",
-			SecretWhenCurveSecret = true,
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Returns percent of health remaining - can be scaled via a curve for display purposes" },
 
@@ -1551,14 +1544,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, Documentation = { "If no curve is specified, a floating point percentage value. Else, the result of evaluating the curve with the percentage as the input." } },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Documentation = { "If no curve is specified, a floating point percentage value. Else, the result of evaluating the curve with the percentage as the input." } },
 			},
 		},
 		{
 			Name = "UnitHealth",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -1569,7 +1561,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -1742,8 +1734,8 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "inRange", Type = "bool", Nilable = false },
-				{ Name = "checkedRange", Type = "bool", Nilable = false },
+				{ Name = "inRange", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
+				{ Name = "checkedRange", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2065,7 +2057,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "isAssistant", Type = "bool", Nilable = false },
+				{ Name = "isAssistant", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2082,7 +2074,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "isLeader", Type = "bool", Nilable = false },
+				{ Name = "isLeader", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2267,7 +2259,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "bool", Nilable = false },
+				{ Name = "result", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2500,7 +2492,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "isLeader", Type = "bool", Nilable = false },
+				{ Name = "isLeader", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2650,7 +2642,6 @@ local Unit =
 			Name = "UnitPartialPower",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2662,14 +2653,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "partialPower", Type = "number", Nilable = false },
+				{ Name = "partialPower", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitPercentHealthFromGUID",
 			Type = "Function",
 			SecretReturns = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenTainted",
 
 			Arguments =
@@ -2679,7 +2669,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "percentHealth", Type = "number", Nilable = true },
+				{ Name = "percentHealth", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2767,7 +2757,6 @@ local Unit =
 			Name = "UnitPower",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2779,7 +2768,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "power", Type = "number", Nilable = false },
+				{ Name = "power", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -2856,7 +2845,6 @@ local Unit =
 			Name = "UnitPowerMax",
 			Type = "Function",
 			SecretWhenUnitPowerMaxRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -2868,14 +2856,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "maxPower", Type = "number", Nilable = false },
+				{ Name = "maxPower", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitPowerMissing",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Result of UnitPowerMax() - UnitPower()" },
 
@@ -2888,15 +2875,13 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false },
+				{ Name = "result", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "UnitPowerPercent",
 			Type = "Function",
 			SecretWhenUnitPowerRestricted = true,
-			SecretWhenCurveSecret = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Queries the percent of power remaining, optionally evaluating it against a supplied curve." },
 
@@ -2910,7 +2895,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, Documentation = { "If no curve is specified, a floating point percentage value. Else, the result of evaluating the curve with the percentage as the input." } },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs", Documentation = { "If no curve is specified, a floating point percentage value. Else, the result of evaluating the curve with the percentage as the input." } },
 			},
 		},
 		{
@@ -3014,7 +2999,7 @@ local Unit =
 			{
 				{ Name = "localizedRaceName", Type = "cstring", Nilable = false },
 				{ Name = "englishRaceName", Type = "cstring", Nilable = false },
-				{ Name = "raceID", Type = "number", Nilable = false },
+				{ Name = "raceID", Type = "number", Nilable = false, SecretCaps = { "Index", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -3259,7 +3244,6 @@ local Unit =
 		{
 			Name = "UnitStagger",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -3269,7 +3253,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = false, ConditionalSecret = true },
+				{ Name = "result", Type = "number", Nilable = false, ConditionalSecret = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -3340,7 +3324,6 @@ local Unit =
 			Name = "UnitThreatPercentageOfLead",
 			Type = "Function",
 			SecretWhenUnitThreatValuesRestricted = true,
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 
 			Arguments =
@@ -3351,7 +3334,7 @@ local Unit =
 
 			Returns =
 			{
-				{ Name = "result", Type = "number", Nilable = true },
+				{ Name = "result", Type = "number", Nilable = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -4254,7 +4237,7 @@ local Unit =
 				{ Name = "unitTarget", Type = "UnitTokenVariant", Nilable = false },
 				{ Name = "event", Type = "cstring", Nilable = false },
 				{ Name = "flagText", Type = "cstring", Nilable = false },
-				{ Name = "amount", Type = "number", Nilable = false, SecretValue = true },
+				{ Name = "amount", Type = "number", Nilable = false, SecretValue = true, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "schoolMask", Type = "number", Nilable = false },
 			},
 		},
@@ -5073,12 +5056,12 @@ local Unit =
 			{
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "displayName", Type = "string", Nilable = false },
-				{ Name = "textureID", Type = "fileID", Nilable = false },
+				{ Name = "textureID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "startTimeMs", Type = "number", Nilable = false },
 				{ Name = "endTimeMs", Type = "number", Nilable = false },
 				{ Name = "isTradeskill", Type = "bool", Nilable = false, NeverSecret = true },
 				{ Name = "castID", Type = "WOWGUID", Nilable = false },
-				{ Name = "notInterruptible", Type = "bool", Nilable = true },
+				{ Name = "notInterruptible", Type = "bool", Nilable = true, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "castingSpellID", Type = "number", Nilable = false },
 				{ Name = "castBarID", Type = "UnitCastBarID", Nilable = true, NeverSecret = true },
 				{ Name = "delayTimeMs", Type = "number", Nilable = false, NeverSecret = true },
@@ -5091,11 +5074,11 @@ local Unit =
 			{
 				{ Name = "name", Type = "cstring", Nilable = false },
 				{ Name = "displayName", Type = "cstring", Nilable = false },
-				{ Name = "textureID", Type = "fileID", Nilable = false },
+				{ Name = "textureID", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "startTimeMs", Type = "number", Nilable = false },
 				{ Name = "endTimeMs", Type = "number", Nilable = false },
 				{ Name = "isTradeskill", Type = "bool", Nilable = false, NeverSecret = true },
-				{ Name = "notInterruptible", Type = "bool", Nilable = true },
+				{ Name = "notInterruptible", Type = "bool", Nilable = true, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "spellID", Type = "number", Nilable = false },
 				{ Name = "isEmpowered", Type = "bool", Nilable = false, NeverSecret = true },
 				{ Name = "numEmpowerStages", Type = "number", Nilable = false, NeverSecret = true },

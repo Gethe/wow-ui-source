@@ -37,6 +37,16 @@ local Input =
 			},
 		},
 		{
+			Name = "GetGamePadButtonBindingNames",
+			Type = "Function",
+			Documentation = { "Returns the binding name of every gamepad button, such as PAD1 or PADLTRIGGER." },
+
+			Returns =
+			{
+				{ Name = "bindingNames", Type = "table", InnerType = "cstring", Nilable = false },
+			},
+		},
+		{
 			Name = "GetMouseButtonClicked",
 			Type = "Function",
 

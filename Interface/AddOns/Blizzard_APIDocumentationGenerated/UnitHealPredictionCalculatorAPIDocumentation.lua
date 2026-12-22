@@ -10,7 +10,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "EvaluateCurrentHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the percentage of current unit health and evaluates it against the supplied curve." },
 
@@ -21,13 +20,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateEffectiveHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the percentage of effective health and evaluates it against the supplied curve." },
 
@@ -38,13 +36,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "EvaluateMissingHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			SecretArguments = "AllowedWhenUntainted",
 			Documentation = { "Calculates the percentage of missing unit health and evaluates it against the supplied curve." },
 
@@ -55,13 +52,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false },
+				{ Name = "result", Type = "LuaCurveEvaluatedResult", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetCurrentHealth",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base amount of unit health." },
 
 			Arguments =
@@ -70,13 +66,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "currentHealth", Type = "number", Nilable = false },
+				{ Name = "currentHealth", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetCurrentHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the percentage of current unit health." },
 
 			Arguments =
@@ -85,7 +80,7 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "currentHealthPercent", Type = "number", Nilable = false },
+				{ Name = "currentHealthPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -106,7 +101,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetDamageAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Calculates damage absorb values and clamping according to the configured options." },
 
 			Arguments =
@@ -123,7 +117,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetEffectiveHealth",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the effective health amount, calculated as a player's current health plus total damage absorbs." },
 
 			Arguments =
@@ -132,13 +125,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "effectiveHealth", Type = "number", Nilable = false },
+				{ Name = "effectiveHealth", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetEffectiveHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the effective health percentage calculated as a player's current health plus total damage absorbs divided by the unadjusted maximum health." },
 
 			Arguments =
@@ -147,7 +139,7 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "effectiveHealthPercent", Type = "number", Nilable = false },
+				{ Name = "effectiveHealthPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -183,7 +175,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetHealAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Calculates heal absorb values and clamping according to the configured options." },
 
 			Arguments =
@@ -230,7 +221,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetIncomingHeals",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Calculates incoming heal values and clamping according to the configured options." },
 
 			Arguments =
@@ -249,7 +239,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetMaximumDamageAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the maximum clamping amount for damage absorbs." },
 
 			Arguments =
@@ -258,13 +247,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "maximumDamageAbsorbs", Type = "number", Nilable = false },
+				{ Name = "maximumDamageAbsorbs", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetMaximumHealAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the maximum clamping amount for heal absorbs." },
 
 			Arguments =
@@ -273,13 +261,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "maximumHealAbsorbs", Type = "number", Nilable = false },
+				{ Name = "maximumHealAbsorbs", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetMaximumHealth",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base amount of maximum unit health." },
 
 			Arguments =
@@ -288,7 +275,7 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "maximumHealth", Type = "number", Nilable = false },
+				{ Name = "maximumHealth", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
@@ -309,7 +296,6 @@ local UnitHealPredictionCalculatorAPI =
 		{
 			Name = "GetMaximumIncomingHeals",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the maximum clamping amount for incoming heals." },
 
 			Arguments =
@@ -318,13 +304,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "maximumIncomingHeals", Type = "number", Nilable = false },
+				{ Name = "maximumIncomingHeals", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetMissingHealth",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base amount of missing unit health." },
 
 			Arguments =
@@ -333,13 +318,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "missingHealth", Type = "number", Nilable = false },
+				{ Name = "missingHealth", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetMissingHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the percentage of missing unit health." },
 
 			Arguments =
@@ -348,13 +332,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "missingHealthPercent", Type = "number", Nilable = false },
+				{ Name = "missingHealthPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetPredictedValues",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the raw total figures used for data calculations." },
 
 			Arguments =
@@ -363,13 +346,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "predictedValues", Type = "UnitHealPredictionValues", Nilable = false },
+				{ Name = "predictedValues", Type = "UnitHealPredictionValues", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetTotalDamageAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base total amount of all applied damage absorb shields." },
 
 			Arguments =
@@ -378,13 +360,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "totalDamageAbsorbs", Type = "number", Nilable = false },
+				{ Name = "totalDamageAbsorbs", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetTotalHealAbsorbs",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base total amount of all applied heal absorption effects." },
 
 			Arguments =
@@ -393,13 +374,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "totalHealAbsorbs", Type = "number", Nilable = false },
+				{ Name = "totalHealAbsorbs", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetTotalIncomingHeals",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base total amount of all incoming heals." },
 
 			Arguments =
@@ -408,13 +388,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "totalIncomingHeals", Type = "number", Nilable = false },
+				{ Name = "totalIncomingHeals", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetTotalIncomingHealsFromHealer",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the base total amount of all incoming heals from the healer unit, if any." },
 
 			Arguments =
@@ -423,13 +402,12 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "totalIncomingHealsFromHealer", Type = "number", Nilable = false },
+				{ Name = "totalIncomingHealsFromHealer", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{
 			Name = "GetTotalModifiedMaxHealthPercent",
 			Type = "Function",
-			SecretReturnTags = { Enum.SecretTag.Quantity },
 			Documentation = { "Returns the fraction of base maximum health changed by displayed health modifiers." },
 
 			Arguments =
@@ -438,7 +416,7 @@ local UnitHealPredictionCalculatorAPI =
 
 			Returns =
 			{
-				{ Name = "totalModifiedMaxHealthPercent", Type = "number", Nilable = false },
+				{ Name = "totalModifiedMaxHealthPercent", Type = "number", Nilable = false, SecretCaps = { "Scalar", "Format" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 			},
 		},
 		{

@@ -43,5 +43,5 @@ function CampaignUtil.BuildAllChaptersText(campaign, lineSpacing, canHideChapter
 		table.insert(chapterText, CampaignUtil.GetSingleChapterText(chapterID, lineSpacing));
 	end
 
-	return table.concat(chapterText, "\n");
+	return table.concat(chapterText, "|n");
 end

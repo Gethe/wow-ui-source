@@ -524,6 +524,14 @@ function CooldownViewerItemMixin:TriggerAvailableAlert()
 	self.availableAlertTriggerTime = nil;
 end
 
+local function GetBestPandemicStartTime(timeNow, proposedStartTime)
+	if ApproximatelyEqual(proposedStartTime, timeNow) then
+		return timeNow;
+	end
+
+	return proposedStartTime;
+end
+
 function CooldownViewerItemMixin:CheckSetPandemicAlertTriggerTime(auraData, timeNow)
 	if self:IsItem() or not self:CanUseAuraForDisplay() then
 		return false;
@@ -537,7 +545,7 @@ function CooldownViewerItemMixin:CheckSetPandemicAlertTriggerTime(auraData, time
 		local allowPandemicAlert = carriedOverDuration > 0;
 
 		if allowPandemicAlert then
-			self:SetPandemicAlertTriggerTime(timeNow, auraData.expirationTime - carriedOverDuration, auraData.expirationTime);
+			self:SetPandemicAlertTriggerTime(timeNow, GetBestPandemicStartTime(timeNow, auraData.expirationTime - carriedOverDuration), auraData.expirationTime);
 		end
 
 		-- CDMDebugGetDebugger():LogCooldownItem(self, "CheckSetPandemicAlertTriggerTime", "Spell[%d], AuraSpell[%d] Duration[%.2f] AStart[%.2f]: PEnd[%.2f] - PStart[%.2f] = Carry[%.2f], NextAllowedAlert[%.2f]", self:GetSpellID(), auraData.spellId, auraData.duration, auraData.expirationTime - auraData.duration, auraData.expirationTime, auraData.expirationTime - carriedOverDuration, carriedOverDuration, (self.nextAvailableTimeToPlayPandemicAlert or 0));

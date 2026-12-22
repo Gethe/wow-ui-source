@@ -71,6 +71,10 @@ function PromptedBindingFooterMixin:AddPromptedBinding(promptedBinding)
 	table.insert(self.promptedBindings, promptedBinding);
 end
 
+function PromptedBindingFooterMixin:RemovePromptedBinding(promptedBinding)
+	table.removevalue(self.promptedBindings, promptedBinding);
+end
+
 function PromptedBindingFooterMixin:AddPromptedBindings(promptedBindings)
 	for _, promptedBinding in ipairs(promptedBindings) do
 		self:AddPromptedBinding(promptedBinding);
@@ -137,6 +141,7 @@ function PromptedBindingFooterMixin:SetParentFrame(parentFrame)
 
 	if self.inputLegend then
 		self:ApplyInputLegendAttachment();
+		self.inputLegend:RefreshFrameLevel(self.parentFrame);
 	end
 end
 
@@ -301,7 +306,7 @@ end
 function PromptedBindingFooterMixin:RefreshInputLegend()
 	-- First time setup.
 	if not self.inputLegend then
-		self.inputLegend = InputPromptLegends.CreateInputLegend(self.parentFrame, self.debugName .. "inputLegend", self.useWideBackground);
+		self.inputLegend = InputPromptLegends.CreateInputLegend(self.parentFrame, self.debugName, self.useWideBackground);
 		self:ApplyInputLegendAttachment();
 	end
 
@@ -337,12 +342,13 @@ function PromptedBindingFooterMixin:RefreshInputLegend()
 end
 
 function PromptedBindingFooterMixin:RefreshBindingGroup()
-	if not self.requiresBindingGroup then
-		return;
-	end
-
 	if self.bindings and self.isShown then
 		GamepadMode.DeactivateBindingGroup(self.bindings);
+	end
+
+	if not self.requiresBindingGroup then
+		self.bindings = nil;
+		return;
 	end
 
 	self.bindings = GamepadMode.CreateBindingGroup(self.debugName);

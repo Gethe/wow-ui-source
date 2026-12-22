@@ -158,6 +158,7 @@ local Intl =
 			Type = "Function",
 			MayReturnNothing = true,
 			SecretArguments = "AllowedWhenTainted",
+			SecretArgumentsRequiredCaps = { "Format" },
 			Documentation = { "Formats a double with locale number formatting using locale symbols, grouping, and the selected non-currency style." },
 
 			Arguments =

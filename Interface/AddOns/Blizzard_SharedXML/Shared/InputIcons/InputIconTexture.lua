@@ -614,7 +614,15 @@ function InputIconTextureSetUtility.GetActiveInputIconButtonTextures(buttonKey, 
 end
 
 function InputIconTextureSetUtility.GetNormalActiveInputIconButtonTexture(buttonKey, variant)
-	return InputIconTextureSetUtility.GetActiveInputIconButtonTextures(buttonKey, variant)[InputIconTextureState.Normal];
+	local textures = InputIconTextureSetUtility.GetActiveInputIconButtonTextures(buttonKey, variant);
+	return textures and textures[InputIconTextureState.Normal];
+end
+
+-- Like GetNormalActiveInputIconButtonTexture, but from the named icon set (a labelStyle such as "Letters") instead of the active one.
+function InputIconTextureSetUtility.GetNormalInputIconButtonTextureForIconSet(iconSetName, buttonKey, variant)
+	local iconSet = INPUT_DEVICE_INPUT_ICON_TEXTURE_SETS[iconSetName];
+	local textures = iconSet and iconSet:GetInputIconTexturesForKey(buttonKey, variant);
+	return textures and textures[InputIconTextureState.Normal];
 end
 
 function InputIconTextureSetUtility.GetNormalActiveInputIconButtonTextures(buttonKeys, variant)

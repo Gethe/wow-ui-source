@@ -26,8 +26,11 @@ local mouseEventEnterData = nil;
 local mouseEventLeaveData = false;
 local mouseEventTimeRemaining = CreateSecureNumber(0);
 
-local isEditorShown = nil;
-local isEditMenuShown = nil;
+--[[
+For ease of debugging with internal tools, dropdowns can be prevented from
+automatically closing when clicked outside when desired.
+]]--
+local preventGlobalMouseClose = nil;
 
 local function HasAnyMouseEventData()
 	return mouseEventLeaveData or mouseEventEnterData;
@@ -40,14 +43,6 @@ local function ClearMouseLeaveEventData()
 	end
 	return false;
 end
-
---[[
-For ease of debugging with internal tools, dropdowns are prevented from automatically
-closing when clicked outside when either the edit menu or editor is shown.
-]]--
-EventRegistry:RegisterCallback("UIEditor.EditorVisibilityChanged", function(o, show)
-	isEditorShown = show;
-end);
 
 do
 	-- Handles closing dropdowns under the correct circumstances.
@@ -2022,9 +2017,27 @@ function MenuManagerMixin:HandleESC()
 	return false;
 end
 
+-- Menus owned by a region that sets closesMenusWhileGlobalMousePrevented, or by its descendants, still close on outside clicks while the UI editor is shown.
+local function ShouldPreventGlobalMouseClose(ownerRegion)
+	if not preventGlobalMouseClose then
+		return false;
+	end
+
+	local region = ownerRegion;
+	while region do
+		if region.closesMenusWhileGlobalMousePrevented then
+			return false;
+		end
+		region = region:GetParent();
+	end
+	return true;
+end
+
 function MenuManagerMixin:HandleGlobalMouseEvent(buttonName, event)
 	if event == "GLOBAL_MOUSE_DOWN" and (buttonName == "LeftButton" or buttonName == "RightButton") then
-		if isEditorShown or isEditMenuShown then
+		local rootMenu = self:GetOpenMenu();
+		local ownerRegion = rootMenu and rootMenu:ToProxy():GetOwnerRegion();
+		if securecallfunction(ShouldPreventGlobalMouseClose, ownerRegion) then
 			return false;
 		end
 
@@ -2816,5 +2829,9 @@ do
 
 	function Menu.IsMenuProxy(frame)
 		return frame.isMenuProxy == true;
+	end
+
+	function Menu.SetPreventCloseCheckOnGlobalMouse(prevent)
+		preventGlobalMouseClose = prevent;
 	end
 end

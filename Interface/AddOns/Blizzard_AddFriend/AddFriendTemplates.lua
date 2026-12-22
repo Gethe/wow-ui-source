@@ -1,5 +1,27 @@
 BattleNetInviteFrameMixin = {};
 
+StaticPopupDialogs["BATTLE_NET_FRIEND_UPGRADE"] = {
+	text = BATTLE_NET_FRIEND_UPGRADE_PROMPT,
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function()
+		C_BattleNet.SendTitleFriendUpgradeInvite();
+	end,
+	OnCancel = function()
+		C_BattleNet.CancelTitleFriendUpgradeInvite();
+	end,
+	timeout = 0,
+	exclusive = 1,
+	whileDead = 1,
+	hideOnEscape = 1,
+};
+
+EventRegistry:RegisterFrameEventAndCallback("BATTLE_NET_FRIEND_UPGRADE_PROMPT_SHOW", function(_owner, targetName)
+	-- Hide any previous prompt directly so its OnCancel doesn't clear the new pending invite
+	StaticPopup_Hide("BATTLE_NET_FRIEND_UPGRADE");
+	StaticPopup_Show("BATTLE_NET_FRIEND_UPGRADE", targetName);
+end);
+
 function BattleNetInviteFrameMixin:OnLoad()
 	self.exclusive = true;
 	self.hideOnEscape = true;

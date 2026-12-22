@@ -18,9 +18,16 @@
 					</KeyValues>
 					<Size x="250" y="0"/>
 				</FontString>
-				<FontString parentKey="ChapterTitle" inherits="GameFontNormal" justifyH="LEFT" text="STORY_PROGRESS">
+				<FontString parentKey="ExpansionText" inherits="GameFontNormal" justifyH="LEFT">
 					<KeyValues>
 						<KeyValue key="layoutIndex" value="2" type="number"/>
+						<KeyValue key="expand" value="true" type="boolean"/>
+					</KeyValues>
+					<Size x="250" y="0"/>
+				</FontString>
+				<FontString parentKey="ChapterTitle" inherits="GameFontNormal" justifyH="LEFT" text="STORY_PROGRESS">
+					<KeyValues>
+						<KeyValue key="layoutIndex" value="3" type="number"/>
 						<KeyValue key="expand" value="true" type="boolean"/>
 						<KeyValue key="topPadding" value="12" type="number"/>
 					</KeyValues>
@@ -28,7 +35,7 @@
 				</FontString>
 				<FontString parentKey="Description" justifyH="LEFT" inherits="GameFontHighlight">
 					<KeyValues>
-						<KeyValue key="layoutIndex" value="3" type="number"/>
+						<KeyValue key="layoutIndex" value="5" type="number"/>
 						<KeyValue key="expand" value="true" type="boolean"/>
 						<KeyValue key="bottomPadding" value="12" type="number"/>
 					</KeyValues>
@@ -36,7 +43,7 @@
 				</FontString>
 				<FontString parentKey="CompleteRewardText" inherits="GameFontNormal" justifyH="LEFT" text="WAR_CAMPAIGN_CHAPTER_REWARD_TEXT">
 					<KeyValues>
-						<KeyValue key="layoutIndex" value="4" type="number"/>
+						<KeyValue key="layoutIndex" value="6" type="number"/>
 						<KeyValue key="expand" value="true" type="boolean"/>
 						<KeyValue key="topPadding" value="12" type="number"/>
 					</KeyValues>
@@ -45,9 +52,17 @@
 			</Layer>
 		</Layers>
 		<Frames>
+			<Frame parentKey="NewLabel" inherits="NewFeatureLabelNoAnimateTemplate">
+				<KeyValues>
+					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-10" y="-8"/>
+				</Anchors>
+			</Frame>
 			<Frame parentKey="ItemTooltip" inherits="InternalEmbeddedItemTooltipTemplate">
 				<KeyValues>
-					<KeyValue key="layoutIndex" value="5" type="number"/>
+					<KeyValue key="layoutIndex" value="7" type="number"/>
 					<KeyValue key="topPadding" value="14" type="number"/>
 					<KeyValue key="bottomPadding" value="6" type="number"/>
 				</KeyValues>
@@ -194,6 +209,14 @@
 					</Layer>
 				</Layers>
 			</Button>
+			<Frame parentKey="NewLabel" inherits="NewFeatureLabelNoAnimateTemplate">
+				<KeyValues>
+					<KeyValue key="ignoreInLayout" value="true" type="boolean"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.Text" relativePoint="RIGHT" x="6" y="0"/>
+				</Anchors>
+			</Frame>
 		</Frames>
 		<Scripts>
 			<OnEnter method="OnEnter"/>
@@ -204,7 +227,7 @@
 		</Scripts>
 	</Frame>
 
-	<Button name="CampaignHeaderMinimalTemplate" inherits="ResizeLayoutFrame" mixin="QuestLogHeaderCodeMixin, ListHeaderVisualMixin, ListHeaderMixin, CampaignHeaderMinimalMixin, CampaignHeaderCollapsibleMixin" virtual="true">
+	<Button name="CampaignHeaderMinimalTemplate" inherits="ResizeLayoutFrame" mixin="QuestLogHeaderCodeMixin, ListHeaderVisualMixin, ListHeaderMixin, CampaignHeaderMinimalMixin, CampaignHeaderCollapsibleMixin, CampaignHeaderTooltipableMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="leftPadding" value="11" type="number"/>
 			<KeyValue key="minimumHeight" value="22" type="number"/>

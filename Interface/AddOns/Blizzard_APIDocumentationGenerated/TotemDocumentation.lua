@@ -69,11 +69,11 @@ local Totem =
 
 			Returns =
 			{
-				{ Name = "haveTotem", Type = "bool", Nilable = false },
+				{ Name = "haveTotem", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "totemName", Type = "cstring", Nilable = false },
 				{ Name = "startTime", Type = "number", Nilable = false },
 				{ Name = "duration", Type = "number", Nilable = false },
-				{ Name = "icon", Type = "fileID", Nilable = false },
+				{ Name = "icon", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "modRate", Type = "number", Nilable = false },
 				{ Name = "spellID", Type = "number", Nilable = false },
 			},
@@ -117,11 +117,11 @@ local Totem =
 			Type = "Structure",
 			Fields =
 			{
-				{ Name = "haveTotem", Type = "bool", Nilable = false },
+				{ Name = "haveTotem", Type = "bool", Nilable = false, SecretCaps = { "Toggle" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "totemName", Type = "cstring", Nilable = false },
 				{ Name = "startTime", Type = "number", Nilable = false },
 				{ Name = "duration", Type = "number", Nilable = false },
-				{ Name = "icon", Type = "fileID", Nilable = false },
+				{ Name = "icon", Type = "fileID", Nilable = false, SecretCaps = { "Asset" }, SecretCapsPolicy = "RequiresNoSecretArgs" },
 				{ Name = "modRate", Type = "number", Nilable = false },
 				{ Name = "spellID", Type = "number", Nilable = false },
 			},

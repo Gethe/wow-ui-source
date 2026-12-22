@@ -2936,6 +2936,9 @@ StaticPopupDialogs["PICKUP_MONEY"] = {
 		MoneyInputFrame_PickupPlayerMoney(dialog.MoneyInputFrame);
 		dialog:Hide();
 	end,
+	GetMaxTransfer = function()
+		return GetMoney();
+	end,
 	hasMoneyInputFrame = 1,
 	timeout = 0,
 	hideOnEscape = 1

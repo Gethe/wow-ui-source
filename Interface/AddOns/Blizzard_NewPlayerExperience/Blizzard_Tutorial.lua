@@ -57,13 +57,13 @@ function NewPlayerExperience:OnTutorialsDisabled()
 end
 
 function NewPlayerExperience:PLAYER_LEVEL_UP(newLevel)
-	if self:ShouldNPEShutdownOnLevelUp() then
+	if self:ShouldNPEShutdownOnLevelUp(newLevel) then
 		-- the player has leveled up beyond the NPE
 		self:Shutdown();
 	end
 end
 
-function NewPlayerExperience:ShouldNPEShutdownOnLevelUp()
+function NewPlayerExperience:ShouldNPEShutdownOnLevelUp(newLevel)
 	return not C_PlayerInfo.IsPlayerNPERestricted();
 end
 

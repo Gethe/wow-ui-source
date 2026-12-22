@@ -89,9 +89,11 @@ local function Register()
 	do
 		local action = "INTERACTTARGET";
 		local bindingIndex = C_KeyBindings.GetBindingIndex(action);
-		local initializer = CreateKeybindingEntryInitializer(bindingIndex, true);
-		initializer:AddSearchTags(GetBindingName(action));
-		layout:AddInitializer(initializer);
+		if bindingIndex then
+			local initializer = CreateKeybindingEntryInitializer(bindingIndex, true);
+			initializer:AddSearchTags(GetBindingName(action));
+			layout:AddInitializer(initializer);
+		end
 	end
 
 	-- Enable Interact Key Sound
