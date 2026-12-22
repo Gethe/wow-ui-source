@@ -19,6 +19,12 @@ local function Register()
 		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
 	end
 
+	if GetBuildOption("AllowTCPSelection") then
+		-- Allow TCP Selection
+		setting = Settings.SetupCVarCheckbox(category, "userTCPSelection", PREFER_TCP, OPTION_TOOLTIP_PREFER_TCP);
+		setting:SetCommitFlags(Settings.CommitFlag.KioskProtected);
+	end
+
 	Settings.RegisterCategory(category, SETTING_GROUP_SYSTEM);
 end
 
